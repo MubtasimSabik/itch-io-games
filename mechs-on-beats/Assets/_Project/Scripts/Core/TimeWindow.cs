@@ -2,7 +2,7 @@ namespace NeonRhythmBrawl.Core
 {
     /// <summary>
     /// Remembers when something happened and answers "was it within the last N seconds?".
-    /// Backs input buffering (jump/dash/attack pressed slightly early) and coyote time
+    /// Backs input buffering (jump/attack/guard pressed slightly early) and coyote time
     /// (grounded slightly ago). Times are passed in so it stays testable and follows scaled gameplay time.
     /// </summary>
     public class TimeWindow

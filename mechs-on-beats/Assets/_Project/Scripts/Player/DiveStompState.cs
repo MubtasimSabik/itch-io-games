@@ -7,7 +7,7 @@ namespace NeonRhythmBrawl.Player
 {
     /// <summary>
     /// EXPERIMENTAL. Down + attack in the air: brief hover, then a fast feet-first drop with the hitbox at the
-    /// feet. Connecting bounces the player back up and refreshes the air dash and air hang (the juggle loop);
+    /// feet. Connecting bounces the player back up and refreshes the air hang (the juggle loop);
     /// missing lands with a short recovery. Timed in code, not by animation events: the dive lasts until
     /// something is hit or the ground is reached, so there's no fixed clip length to place events in.
     /// </summary>

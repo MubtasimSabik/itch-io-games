@@ -6,8 +6,13 @@ namespace NeonRhythmBrawl.Player
     [CreateAssetMenu(menuName = "NRB/Movement Tuning", fileName = "MovementTuning")]
     public class MovementTuning : ScriptableObject
     {
-        [Header("Run")]
+        [Header("Walk / run")]
+        [Tooltip("Default movement speed.")]
+        [SerializeField] private float walkSpeed = 4.5f;
+        [Tooltip("Speed after double-tapping a direction (held until released).")]
         [SerializeField] private float maxRunSpeed = 9f;
+        [Tooltip("Max seconds between the two taps of a run double-tap.")]
+        [SerializeField] private float doubleTapWindow = 0.25f;
         [SerializeField] private float groundAcceleration = 80f;
         [SerializeField] private float groundDeceleration = 90f;
         [SerializeField] private float airAcceleration = 50f;
@@ -29,13 +34,6 @@ namespace NeonRhythmBrawl.Player
         [SerializeField] private float coyoteTime = 0.1f;
         [Tooltip("A jump pressed this long before landing still fires on landing.")]
         [SerializeField] private float jumpBufferTime = 0.1f;
-        [SerializeField] private float dashBufferTime = 0.1f;
-
-        [Header("Dash")]
-        [SerializeField] private float dashSpeed = 24f;
-        [SerializeField] private float dashDuration = 0.14f;
-        [Tooltip("Ground dash cooldown. Air dash is limited to one per airtime instead.")]
-        [SerializeField] private float dashCooldown = 0.25f;
 
         [Header("Platforms")]
         [Tooltip("Down + Jump on a one-way platform ignores platforms for this long.")]
@@ -45,7 +43,9 @@ namespace NeonRhythmBrawl.Player
                  "you're popped up onto it instead of falling through. 0 disables.")]
         [SerializeField] private float platformSnapUpHeight = 0.45f;
 
+        public float WalkSpeed => walkSpeed;
         public float MaxRunSpeed => maxRunSpeed;
+        public float DoubleTapWindow => doubleTapWindow;
         public float GroundAcceleration => groundAcceleration;
         public float GroundDeceleration => groundDeceleration;
         public float AirAcceleration => airAcceleration;
@@ -57,10 +57,6 @@ namespace NeonRhythmBrawl.Player
         public float MaxFallSpeed => maxFallSpeed;
         public float CoyoteTime => coyoteTime;
         public float JumpBufferTime => jumpBufferTime;
-        public float DashBufferTime => dashBufferTime;
-        public float DashSpeed => dashSpeed;
-        public float DashDuration => dashDuration;
-        public float DashCooldown => dashCooldown;
         public float DropThroughTime => dropThroughTime;
         public float GroundProbeDistance => groundProbeDistance;
         public float PlatformSnapUpHeight => platformSnapUpHeight;

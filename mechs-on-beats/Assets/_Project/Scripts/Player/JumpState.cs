@@ -33,11 +33,6 @@ namespace NeonRhythmBrawl.Player
                 Owner.StartAirKick();
                 return;
             }
-            if (Owner.WantsDash && Owner.CanDash)
-            {
-                Machine.ChangeState(Owner.Dash);
-                return;
-            }
             if (Owner.Body.linearVelocity.y <= 0f) Machine.ChangeState(Owner.Fall);
         }
 

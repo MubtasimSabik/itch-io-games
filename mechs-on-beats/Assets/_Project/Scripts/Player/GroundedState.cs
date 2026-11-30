@@ -2,7 +2,7 @@ using NeonRhythmBrawl.Core;
 
 namespace NeonRhythmBrawl.Player
 {
-    /// <summary>Shared exits for Idle and Run so both react to jump, dash, drop and ledges identically.</summary>
+    /// <summary>Shared exits for Idle, Walk and Run so all react to jump, attacks, drop and ledges identically.</summary>
     public abstract class GroundedState : State<PlayerController>
     {
         protected GroundedState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
@@ -29,11 +29,6 @@ namespace NeonRhythmBrawl.Player
             if (Owner.WantsKick)
             {
                 Owner.StartKick();
-                return true;
-            }
-            if (Owner.WantsDash && Owner.CanDash)
-            {
-                Machine.ChangeState(Owner.Dash);
                 return true;
             }
             if (!Owner.IsGrounded)

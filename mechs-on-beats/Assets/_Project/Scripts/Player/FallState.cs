@@ -30,7 +30,7 @@ namespace NeonRhythmBrawl.Player
                 Owner.StartAirKick();
                 return;
             }
-            if (Owner.WantsDash && Owner.CanDash) Machine.ChangeState(Owner.Dash);
+
         }
 
         public override void FixedTick(float dt)
