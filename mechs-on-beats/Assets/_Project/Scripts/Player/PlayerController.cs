@@ -46,7 +46,6 @@ namespace NeonRhythmBrawl.Player
         private readonly Vector2[] snapPositions = new Vector2[16];
 
         private CapsuleCollider capsule;
-        private float lastDashEnd = float.NegativeInfinity;
         private float dropThroughUntil = float.NegativeInfinity;
         private float invulnerableUntil = float.NegativeInfinity;
         private Vector3 spawnPosition;
@@ -65,7 +64,6 @@ namespace NeonRhythmBrawl.Player
 
         public bool IsGrounded { get; private set; }
         public bool IsOnOneWayPlatform { get; private set; }
-        public bool AirDashAvailable { get; set; } = true;
         /// <summary>The first air attack per airtime gets reduced gravity; refreshed on landing or bounce.</summary>
         public bool AirHangAvailable { get; set; } = true;
         /// <summary>+1 right, -1 left.</summary>
@@ -76,7 +74,7 @@ namespace NeonRhythmBrawl.Player
         public RunState Run { get; private set; }
         public JumpState Jump { get; private set; }
         public FallState Fall { get; private set; }
-        public DashState Dash { get; private set; }
+        public WalkState Walk { get; private set; }
         public AttackState Attack { get; private set; }
         public AirAttackState AirAttack { get; private set; }
         public DiveStompState DiveStomp { get; private set; }
@@ -102,7 +100,7 @@ namespace NeonRhythmBrawl.Player
             Run = new RunState(this, Machine);
             Jump = new JumpState(this, Machine);
             Fall = new FallState(this, Machine);
-            Dash = new DashState(this, Machine);
+            Walk = new WalkState(this, Machine);
             Attack = new AttackState(this, Machine);
             AirAttack = new AirAttackState(this, Machine);
             DiveStomp = new DiveStompState(this, Machine);
@@ -119,6 +117,7 @@ namespace NeonRhythmBrawl.Player
 
         private void Update()
         {
+            Input.RunTapWindow = tuning.DoubleTapWindow;
             if (hurtbox != null && hurtbox.Invulnerable && Time.time >= invulnerableUntil) hurtbox.Invulnerable = false;
             Machine.Tick(Time.deltaTime);
             UpdateVisualFacing();
@@ -136,10 +135,6 @@ namespace NeonRhythmBrawl.Player
         public bool WantsJump => Input.JumpPressed.IsOpen(Time.time, tuning.JumpBufferTime);
         public bool CanJump => IsGrounded || Coyote.IsOpen(Time.time, tuning.CoyoteTime);
 
-        public bool WantsDash => Input.DashPressed.IsOpen(Time.time, tuning.DashBufferTime);
-        public bool CanDash => IsGrounded
-            ? Time.time >= lastDashEnd + tuning.DashCooldown
-            : AirDashAvailable;
 
         public bool WantsAttack => combo != null && combo.Length > 0
                                    && Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime);
@@ -184,13 +179,12 @@ namespace NeonRhythmBrawl.Player
             Machine.ChangeState(AirAttack);
         }
 
-        /// <summary>Launch upward off an enemy: refreshes the air dash and the air-attack hang.</summary>
+        /// <summary>Launch upward off an enemy: refreshes the air-attack hang.</summary>
         public void Bounce(float upwardSpeed)
         {
             var v = Body.linearVelocity;
             v.y = upwardSpeed;
             Body.linearVelocity = v;
-            AirDashAvailable = true;
             AirHangAvailable = true;
             Coyote.Clear();
             IsGrounded = false;
@@ -198,8 +192,10 @@ namespace NeonRhythmBrawl.Player
 
         public bool WantsDropThrough => IsOnOneWayPlatform && Input.DownHeld && WantsJump;
 
-        /// <summary>The grounded state matching current input: Run if moving, Idle otherwise.</summary>
-        public IState GroundedState => HasMoveInput ? (IState)Run : Idle;
+        public bool IsRunning => Input.Running;
+
+        /// <summary>The grounded state matching current input: Idle, Walk, or Run (after a double-tap).</summary>
+        public IState GroundedState => !HasMoveInput ? Idle : IsRunning ? (IState)Run : Walk;
 
         // ---------- Actions used by states ----------
 
@@ -230,7 +226,6 @@ namespace NeonRhythmBrawl.Player
             Body.linearVelocity = v;
         }
 
-        public void MarkDashEnded() => lastDashEnd = Time.time;
 
         public void SetFacing(int direction)
         {
@@ -244,7 +239,7 @@ namespace NeonRhythmBrawl.Player
             float input = Input.MoveX;
             if (Mathf.Abs(input) > InputThreshold) SetFacing(input > 0f ? 1 : -1);
 
-            float target = input * tuning.MaxRunSpeed;
+            float target = input * (IsRunning ? tuning.MaxRunSpeed : tuning.WalkSpeed);
             bool accelerating = Mathf.Abs(target) > 0.01f;
             float rate = airborne
                 ? (accelerating ? tuning.AirAcceleration : tuning.AirDeceleration)
@@ -359,7 +354,6 @@ namespace NeonRhythmBrawl.Player
             if (IsGrounded)
             {
                 Coyote.Mark(Time.time);
-                AirDashAvailable = true;
                 AirHangAvailable = true;
             }
         }
@@ -387,7 +381,7 @@ namespace NeonRhythmBrawl.Player
                 var bounds = platform.bounds;
                 float top = bounds.max.y;
 
-                // Ledge assist. Without it, a dash or jump apex that ends with the feet a few cm below the
+                // Ledge assist. Without it, a jump apex or air attack that ends with the feet a few cm below the
                 // top leaves the player inside the platform, where collision is off, so they fall through.
                 if (!dropping && !rising && pos.y < top && pos.y >= top - tuning.PlatformSnapUpHeight
                     && pos.x >= bounds.min.x && pos.x <= bounds.max.x)

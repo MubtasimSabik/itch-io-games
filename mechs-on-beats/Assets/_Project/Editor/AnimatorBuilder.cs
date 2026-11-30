@@ -29,11 +29,11 @@ namespace NeonRhythmBrawl.Editor
         private static readonly (string state, string fbx, string clip)[] States =
         {
             ("Idle", UAL1, "Idle_Loop"),
+            ("Walk", UAL1, "Walk_Loop"),
             ("Run", UAL1, "Sprint_Loop"),
             ("Jump", UAL1, "Jump_Start"),
             ("Fall", UAL1, "Jump_Loop"),
             ("Land", UAL1, "Jump_Land"),
-            ("Dash", UAL1, "Sprint_Loop"),
             ("Attack1", UAL1, "Punch_Jab"),
             // Backhand → uppercut come from the same sword swing set, so they flow into each other.
             ("Attack2", UAL2, "Sword_Regular_B"),

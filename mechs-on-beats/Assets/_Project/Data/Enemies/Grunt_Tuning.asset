@@ -33,6 +33,41 @@ MonoBehaviour:
     range: 2.3
     impactNormalized: 0.6666667
     clipLength: 0.75
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+    weight: 0.6
+    range: 1.8
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+    weight: 0.6
+    range: 1.8
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+  - name: Kick
+    clip: Kick
+    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
+    weight: 0.4
+    range: 2.3
+    impactNormalized: 0.6666667
+    clipLength: 0.75
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+    weight: 0.6
+    range: 1.8
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+  - name: Kick
+    clip: Kick
+    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
+    weight: 0.4
+    range: 2.3
+    impactNormalized: 0.6666667
+    clipLength: 0.75
   minWindup: 0.1
   fallbackWindup: 0.4
   attackCooldown: 0.2

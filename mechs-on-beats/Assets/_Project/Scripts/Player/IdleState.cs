@@ -9,7 +9,7 @@ namespace NeonRhythmBrawl.Player
         public override void Tick(float dt)
         {
             if (TryCommonTransitions()) return;
-            if (Owner.HasMoveInput) Machine.ChangeState(Owner.Run);
+            if (Owner.HasMoveInput) Machine.ChangeState(Owner.GroundedState);
         }
     }
 }
