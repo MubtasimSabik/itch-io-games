@@ -15,3 +15,15 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** One-way platforms only become solid once the player's feet are above the platform top (that's how you jump up through them). A dash freezes vertical speed, so a dash started with the feet even a few cm below the top carried the capsule *inside* the platform with collision still off. When the dash ended, the player was already below the top and kept falling.
 - **Fix:** Ledge assist in `PlayerController.UpdateOneWayCollisions`: when not rising, not dropping through, horizontally over the platform and with feet within `MovementTuning.platformSnapUpHeight` (0.45 m) below its top, snap the body up onto the top and clear downward velocity. Tunable, 0 disables.
 - **Verified by:** Playtest in Sandbox: repeated jump + dash onto each platform from below the top edge.
+
+### 2026-11-30 — Animation clips imported with a corrupted leg rig
+- **Symptom:** Console on reimport: `Rig Error: Copied Avatar Rig Configuration mis-match. Bone length in copied configuration does not match position in animation file` for thighs, calves, feet (up to 50 mm).
+- **Cause:** The import rule made the UAL animation FBX copy the Superhero base model's avatar. The animation packs' skeleton has different leg proportions, so the copied avatar's bone lengths didn't match the clips.
+- **Fix:** `AnimationImportPostprocessor` now builds each animation pack's avatar from its own skeleton (`CreateFromThisModel`). Humanoid retargeting maps pack avatar → character avatar at runtime, which is what it's for.
+- **Verified by:** `NRB/Reimport Characters` with a cleared console: no rig errors; all three avatars report valid + human.
+
+### 2026-11-30 — Cyberpunk character can't become Humanoid ("Required human bone 'LeftFoot' not found")
+- **Symptom:** Importing the Cyberpunk Game Kit character as Humanoid failed; the avatar was valid but not human.
+- **Cause:** In that rig the feet are IK control bones parented to `Root`, not children of the shins. Humanoid requires Foot under LowerLeg, so auto-mapping can't find feet.
+- **Fix:** Explicit bone map for `Cyber_*` models in the postprocessor, mapping the shin end bones (`LowerLeg.L_end`/`.R_end`) as feet. New `FootFollower` component moves the real (skinned) foot bones to the shin ends after the Animator runs, keeping their bind rotation relative to the body so feet stay flat.
+- **Verified by:** Avatar reports human; Run clip from UAL1 sampled onto the character in the editor shows the retargeted pose. Foot tracking checked in Play mode.

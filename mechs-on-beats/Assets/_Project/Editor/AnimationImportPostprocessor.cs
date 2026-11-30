@@ -8,7 +8,7 @@ namespace NeonRhythmBrawl.Editor
     /// Enforces import rules for everything under Art/Characters so dropping in a new CC0 model or
     /// animation pack needs no manual Inspector setup:
     /// - Base models: Humanoid rig, avatar created from the model, no animation import.
-    /// - Animation packs: Humanoid rig with the avatar copied from the reference base model, clips renamed
+    /// - Animation packs: Humanoid rig with an avatar built from the pack's own skeleton, clips renamed
     ///   (Blender's "Armature|" prefix stripped), *_Loop clips loop, root motion baked into the pose.
     /// - Hair: left alone (rigged to the head bone only, so a Humanoid avatar can't be built from it).
     /// Changes are logged so the import step is visible in the console.
@@ -21,7 +21,7 @@ namespace NeonRhythmBrawl.Editor
         public const string ReferenceModelPath = ModelsFolder + "Superhero_Male_FullBody.fbx";
 
         // Bump when the rules change so Unity reimports affected assets.
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 5;
 
         private void OnPreprocessModel()
         {
@@ -34,28 +34,22 @@ namespace NeonRhythmBrawl.Editor
                 Set(log, "rig", importer.animationType, ModelImporterAnimationType.Human, v => importer.animationType = v);
                 Set(log, "avatar", importer.avatarSetup, ModelImporterAvatarSetup.CreateFromThisModel, v => importer.avatarSetup = v);
                 Set(log, "importAnimation", importer.importAnimation, false, v => importer.importAnimation = v);
+                if (System.IO.Path.GetFileName(assetPath).StartsWith(CyberPrefix)) ApplyCyberBoneMap(importer, log);
             }
             else if (assetPath.StartsWith(AnimationsFolder))
             {
                 Set(log, "rig", importer.animationType, ModelImporterAnimationType.Human, v => importer.animationType = v);
                 Set(log, "importAnimation", importer.importAnimation, true, v => importer.importAnimation = v);
 
-                // Sharing one avatar keeps retargeting exact; fall back to the pack's own skeleton
-                // (same Quaternius rig) if the reference model hasn't imported yet.
-                var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(ReferenceModelPath);
-                if (avatar != null && avatar.isHuman)
+                // Each pack builds its avatar from its own skeleton. Copying the base model's avatar looked tidier
+                // but the pack skeleton's leg lengths differ from the Superhero body ("Copied Avatar Rig
+                // Configuration mis-match", up to 5 cm), which corrupts the clips. Humanoid retargeting maps
+                // pack avatar -> character avatar at runtime anyway.
+                Set(log, "avatar", importer.avatarSetup, ModelImporterAvatarSetup.CreateFromThisModel, v => importer.avatarSetup = v);
+                if (importer.sourceAvatar != null)
                 {
-                    Set(log, "avatar", importer.avatarSetup, ModelImporterAvatarSetup.CopyFromOther, v => importer.avatarSetup = v);
-                    if (importer.sourceAvatar != avatar)
-                    {
-                        importer.sourceAvatar = avatar;
-                        log.Append(" sourceAvatar=").Append(avatar.name);
-                    }
-                }
-                else
-                {
-                    Set(log, "avatar", importer.avatarSetup, ModelImporterAvatarSetup.CreateFromThisModel, v => importer.avatarSetup = v);
-                    Debug.LogWarning($"[NRB Import] Reference avatar not ready; {assetPath} builds its own. Run NRB/Reimport Characters.");
+                    importer.sourceAvatar = null;
+                    log.Append(" sourceAvatar=none");
                 }
 
                 Set(log, "compression", importer.animationCompression, ModelImporterAnimationCompression.Optimal,
@@ -96,6 +90,52 @@ namespace NeonRhythmBrawl.Editor
             Debug.Log($"[NRB Import] {assetPath}: {clips.Length} clips, {looped} looping, root motion baked into pose.");
         }
 
+        /// <summary>
+        /// The Cyberpunk Game Kit character's feet are IK control bones parented to Root, not to the shins,
+        /// so Unity can't auto-map a Humanoid. Map the shin end bones as feet instead; FootFollower makes the
+        /// real foot bones track them at runtime.
+        /// </summary>
+        private static readonly (string human, string bone)[] CyberBoneMap =
+        {
+            ("Hips", "Body"), ("Spine", "Abdomen"), ("Chest", "Torso"), ("UpperChest", "Chest"),
+            ("Neck", "Neck"), ("Head", "Head"),
+            ("LeftShoulder", "Shoulder.L"), ("LeftUpperArm", "UpperArm.L"), ("LeftLowerArm", "LowerArm.L"), ("LeftHand", "Hand.L"),
+            ("RightShoulder", "Shoulder.R"), ("RightUpperArm", "UpperArm.R"), ("RightLowerArm", "LowerArm.R"), ("RightHand", "Hand.R"),
+            ("LeftUpperLeg", "UpperLeg.L"), ("LeftLowerLeg", "LowerLeg.L"), ("LeftFoot", "LowerLeg.L_end"),
+            ("RightUpperLeg", "UpperLeg.R"), ("RightLowerLeg", "LowerLeg.R"), ("RightFoot", "LowerLeg.R_end"),
+        };
+
+        private const string CyberPrefix = "Cyber_";
+
+        private static void ApplyCyberBoneMap(ModelImporter importer, StringBuilder log)
+        {
+            var description = importer.humanDescription;
+            // The skeleton list comes from a previous import; on the very first import there isn't one yet.
+            if (description.skeleton == null || description.skeleton.Length == 0)
+            {
+                Debug.LogWarning("[NRB Import] Cyber rig: first import, run NRB/Reimport Characters to apply the bone map.");
+                return;
+            }
+
+            if (description.human != null && description.human.Length == CyberBoneMap.Length)
+            {
+                bool same = true;
+                for (int i = 0; i < CyberBoneMap.Length && same; i++)
+                    same = description.human[i].humanName == CyberBoneMap[i].human && description.human[i].boneName == CyberBoneMap[i].bone;
+                if (same) return;
+            }
+
+            var human = new HumanBone[CyberBoneMap.Length];
+            for (int i = 0; i < CyberBoneMap.Length; i++)
+            {
+                human[i] = new HumanBone { humanName = CyberBoneMap[i].human, boneName = CyberBoneMap[i].bone };
+                human[i].limit.useDefaultValues = true;
+            }
+            description.human = human;
+            importer.humanDescription = description;
+            log.Append(" boneMap=cyber(feet->shin ends)");
+        }
+
         public static string CleanName(string name)
         {
             int bar = name.LastIndexOf('|');
@@ -112,9 +152,10 @@ namespace NeonRhythmBrawl.Editor
         [MenuItem("NRB/Reimport Characters")]
         public static void ReimportCharacters()
         {
-            // Models first so the animation packs can copy their avatar.
-            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { ModelsFolder.TrimEnd('/') }))
-                AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
+            // Models twice: the explicit bone maps need the skeleton recorded by a previous import.
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { ModelsFolder.TrimEnd('/') }))
+                    AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { AnimationsFolder.TrimEnd('/') }))
                 AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
         }

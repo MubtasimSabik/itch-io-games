@@ -16,9 +16,12 @@ namespace NeonRhythmBrawl.Editor
         private const string TuningPath = "Assets/_Project/Data/MovementTuning.asset";
         private const string PhysicsMaterialPath = "Assets/_Project/Data/PM_Frictionless.asset";
 
-        private const string ModelPath = AnimationImportPostprocessor.ReferenceModelPath;
+        // Cyberpunk Game Kit character (Quaternius, CC0). It faces +Z already and is 1.39 m tall,
+        // so it's scaled up to fill the 1.85 m capsule the movement was tuned around.
+        private const string ModelPath = "Assets/_Project/Art/Characters/BaseCharacters/Models/Cyber_Character.fbx";
+        private const float ModelScale = 1.3f;
+        private const float ModelYaw = 0f;
 
-        // Model is ~1.9 m tall.
         private const float Height = 1.85f;
         private const float Radius = 0.35f;
 
@@ -57,8 +60,13 @@ namespace NeonRhythmBrawl.Editor
             var model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset);
             model.name = "Model";
             model.transform.SetParent(visual, false);
-            // The Quaternius FBX faces -Z; turn it so the Visual's +Z is "forward", which the controller relies on.
-            model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            // The Visual's +Z must be "forward"; the controller turns the Visual to face ±X.
+            model.transform.localRotation = Quaternion.Euler(0f, ModelYaw, 0f);
+            model.transform.localScale = Vector3.one * ModelScale;
+
+            // Melee brawler: the pack's sword mesh is skinned to a Weapon bone, so hiding it is enough.
+            var sword = FindDeep(model.transform, "Sword");
+            if (sword != null) sword.gameObject.SetActive(false);
             // Explicit check: ?? skips Unity's fake-null for destroyed/missing components.
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
@@ -69,6 +77,7 @@ namespace NeonRhythmBrawl.Editor
             var driver = model.AddComponent<AnimationDriver>();
             BuilderUtils.SetRef(driver, "animator", animator);
             BuilderUtils.SetRef(controller, "animationDriver", driver);
+            AddFootFollower(model);
 
             BuilderUtils.SetRef(controller, "tuning", tuning);
             BuilderUtils.SetRef(controller, "visual", visual);
@@ -81,6 +90,39 @@ namespace NeonRhythmBrawl.Editor
             AssetDatabase.SaveAssets();
             Debug.Log("[NRB] Built " + PrefabPath);
             return prefab;
+        }
+
+        /// <summary>The cyber rig's feet sit outside the leg chain; see FootFollower.</summary>
+        private static void AddFootFollower(GameObject model)
+        {
+            var leftEnd = FindDeep(model.transform, "LowerLeg.L_end");
+            var rightEnd = FindDeep(model.transform, "LowerLeg.R_end");
+            var leftFoot = FindDeep(model.transform, "Foot.L");
+            var rightFoot = FindDeep(model.transform, "Foot.R");
+            var body = FindDeep(model.transform, "Body");
+            if (leftEnd == null || rightEnd == null || leftFoot == null || rightFoot == null) return;
+
+            var follower = model.AddComponent<FootFollower>();
+            var so = new SerializedObject(follower);
+            var feet = so.FindProperty("feet");
+            feet.arraySize = 2;
+            feet.GetArrayElementAtIndex(0).FindPropertyRelative("shinEnd").objectReferenceValue = leftEnd;
+            feet.GetArrayElementAtIndex(0).FindPropertyRelative("foot").objectReferenceValue = leftFoot;
+            feet.GetArrayElementAtIndex(1).FindPropertyRelative("shinEnd").objectReferenceValue = rightEnd;
+            feet.GetArrayElementAtIndex(1).FindPropertyRelative("foot").objectReferenceValue = rightFoot;
+            so.FindProperty("rotationReference").objectReferenceValue = body;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Transform FindDeep(Transform root, string name)
+        {
+            if (root.name == name) return root;
+            foreach (Transform child in root)
+            {
+                var found = FindDeep(child, name);
+                if (found != null) return found;
+            }
+            return null;
         }
 
         private static PhysicsMaterial GetOrCreateFrictionless()
