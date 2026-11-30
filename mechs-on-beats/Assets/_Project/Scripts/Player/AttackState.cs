@@ -47,6 +47,7 @@ namespace NeonRhythmBrawl.Player
         {
             data = pending;
             Owner.Input.AttackPressed.Clear();
+            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(data.StanceStraighten);
             comboWindowOpen = false;
             hitboxEventSeen = false;
             usingFallback = false;
@@ -106,6 +107,7 @@ namespace NeonRhythmBrawl.Player
         public override void Exit()
         {
             Owner.Hitbox.Deactivate();
+            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(0f);
         }
 
         // ---------- Animation events (via AnimationEventRelay → PlayerController) ----------

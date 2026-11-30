@@ -52,6 +52,14 @@ namespace NeonRhythmBrawl.Editor
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath)
                              ?? AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
 
+            // IK pass lets AnimationDriver straighten deep-crouch attack poses (stance straighten).
+            var layers = controller.layers;
+            if (!layers[0].iKPass)
+            {
+                layers[0].iKPass = true;
+                controller.layers = layers;
+            }
+
             var machine = controller.layers[0].stateMachine;
             foreach (var child in machine.states) machine.RemoveState(child.state);
 
