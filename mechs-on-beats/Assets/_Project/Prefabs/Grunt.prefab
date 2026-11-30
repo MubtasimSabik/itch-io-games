@@ -209,10 +209,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.45
-  m_Height: 2
+  m_Radius: 0.4
+  m_Height: 1.85
   m_Direction: 1
-  m_Center: {x: 0, y: 1, z: 0}
+  m_Center: {x: 0, y: 0.925, z: 0}
 --- !u!114 &8345948538225438767
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -305,7 +305,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ff79f0f47ca21a46974c09b2525a667, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.FsmDebugLabel
-  worldOffset: {x: 0, y: 3.1, z: 0}
+  worldOffset: {x: 0, y: 2.75, z: 0}
 --- !u!1 &6522613246075483652
 GameObject:
   m_ObjectHideFlags: 0
@@ -332,7 +332,7 @@ Transform:
   m_GameObject: {fileID: 6522613246075483652}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.7, z: 0}
+  m_LocalPosition: {x: 0, y: 2.35, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -364,15 +364,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.32741407
+      value: 0.28064063
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.32741407
+      value: 0.28064063
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.32741407
+      value: 0.28064063
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: m_LocalPosition.x
@@ -380,7 +380,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.003809406
+      value: -0.003265205
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: m_LocalPosition.z

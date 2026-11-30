@@ -29,10 +29,13 @@ namespace NeonRhythmBrawl.Editor
         private static readonly string[] FootBones = { "Foot.L", "Foot.R", "LowerLeg.L", "LowerLeg.R" };
         private const string ChevronPath = "Assets/_Project/Art/UI/ui_08_warning_chevron.png";
 
-        private const float TargetHeight = 2.1f;
+        // Same visual height as the player (cyber model 1.39 m × 1.3 ≈ 1.8 m). Taller grunts swung over the
+        // player's head while still connecting, which read as wrong.
+        private const float TargetHeight = 1.8f;
         private const float ModelYaw = 0f; // mechs face +Z (pole targets in front, left arm at -X)
-        private const float Height = 2.0f;
-        private const float Radius = 0.45f;
+        // Collider matches the player's capsule so both sides trade hits at the same heights.
+        private const float Height = 1.85f;
+        private const float Radius = 0.4f;
 
         [MenuItem("NRB/Build Grunt Prefab")]
         public static GameObject Build()
@@ -82,7 +85,7 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(flash, "feel", feel);
             var label = root.AddComponent<FsmDebugLabel>();
             var so = new SerializedObject(label);
-            so.FindProperty("worldOffset").vector3Value = new Vector3(0f, 3.1f, 0f);
+            so.FindProperty("worldOffset").vector3Value = new Vector3(0f, 2.75f, 0f);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
@@ -138,7 +141,7 @@ namespace NeonRhythmBrawl.Editor
         {
             var holder = new GameObject("Telegraph").transform;
             holder.SetParent(parent, false);
-            holder.localPosition = new Vector3(0f, 2.7f, 0f);
+            holder.localPosition = new Vector3(0f, 2.35f, 0f);
 
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = "Chevron";
