@@ -10,17 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5386c4d981a91d649aea2799be427473, type: 3}
-  m_Name: Attack_3_Hook
+  m_Name: Attack_Kick
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.AttackData
-  animatorState: Attack3
-  startupFrames: 8
+  animatorState: Kick
+  startupFrames: 15
   activeFrames: 5
-  recoveryFrames: 22
+  recoveryFrames: 16
   comboWindowFrame: -1
-  hitboxOffset: {x: 0.9, y: 1.2}
-  hitboxSize: {x: 1.5, y: 1.2}
-  damage: 20
-  knockback: {x: 9, y: 5}
-  hitStop: 0.12
-  shakeTrauma: 0.45
+  hitboxOffset: {x: 1, y: 1.1}
+  hitboxSize: {x: 1.5, y: 0.9}
+  damage: 18
+  knockback: {x: 6, y: 2.5}
+  hitStop: 0.1
+  shakeTrauma: 0.35
   lungeDistance: 0

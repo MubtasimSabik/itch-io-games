@@ -24,6 +24,8 @@ namespace NeonRhythmBrawl.Player
         [SerializeField] private FeelTuning feel;
         [Tooltip("Ground combo steps in order.")]
         [SerializeField] private AttackData[] combo;
+        [Tooltip("Standalone heavy attack on its own button. Will cost more stamina once that exists.")]
+        [SerializeField] private AttackData kick;
         [SerializeField] private Hitbox hitbox;
         [Tooltip("Layers holding enemy hurtboxes, for free-flow targeting.")]
         [SerializeField] private LayerMask enemyMask;
@@ -119,10 +121,19 @@ namespace NeonRhythmBrawl.Player
         public bool WantsAttack => combo != null && combo.Length > 0
                                    && Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime);
 
+        public bool WantsKick => kick != null && Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime);
+
         /// <summary>Starts the ground combo from its first step.</summary>
         public void StartCombo()
         {
-            Attack.Prepare(0);
+            Attack.PrepareCombo(0);
+            Machine.ChangeState(Attack);
+        }
+
+        public void StartKick()
+        {
+            Input.KickPressed.Clear();
+            Attack.PrepareSingle(kick);
             Machine.ChangeState(Attack);
         }
 

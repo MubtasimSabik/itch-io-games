@@ -19,6 +19,7 @@ namespace NeonRhythmBrawl.Player
         private InputAction jump;
         private InputAction dash;
         private InputAction attack;
+        private InputAction kick;
 
         public float MoveX { get; private set; }
         public bool DownHeld { get; private set; }
@@ -27,6 +28,7 @@ namespace NeonRhythmBrawl.Player
         public TimeWindow JumpPressed { get; } = new TimeWindow();
         public TimeWindow DashPressed { get; } = new TimeWindow();
         public TimeWindow AttackPressed { get; } = new TimeWindow();
+        public TimeWindow KickPressed { get; } = new TimeWindow();
 
         private void Awake()
         {
@@ -58,6 +60,11 @@ namespace NeonRhythmBrawl.Player
             attack.AddBinding("<Keyboard>/j");
             attack.AddBinding("<Mouse>/leftButton");
             attack.AddBinding("<Gamepad>/buttonWest");
+
+            kick = new InputAction("Kick", InputActionType.Button);
+            kick.AddBinding("<Keyboard>/l");
+            kick.AddBinding("<Mouse>/rightButton");
+            kick.AddBinding("<Gamepad>/buttonNorth");
         }
 
         private void OnEnable()
@@ -67,6 +74,7 @@ namespace NeonRhythmBrawl.Player
             jump.Enable();
             dash.Enable();
             attack.Enable();
+            kick.Enable();
         }
 
         private void OnDisable()
@@ -76,6 +84,7 @@ namespace NeonRhythmBrawl.Player
             jump.Disable();
             dash.Disable();
             attack.Disable();
+            kick.Disable();
         }
 
         private void OnDestroy()
@@ -85,6 +94,7 @@ namespace NeonRhythmBrawl.Player
             jump.Dispose();
             dash.Dispose();
             attack.Dispose();
+            kick.Dispose();
         }
 
         private void Update()
@@ -98,6 +108,7 @@ namespace NeonRhythmBrawl.Player
             if (jump.WasPressedThisFrame()) JumpPressed.Mark(now);
             if (dash.WasPressedThisFrame()) DashPressed.Mark(now);
             if (attack.WasPressedThisFrame()) AttackPressed.Mark(now);
+            if (kick.WasPressedThisFrame()) KickPressed.Mark(now);
         }
     }
 }

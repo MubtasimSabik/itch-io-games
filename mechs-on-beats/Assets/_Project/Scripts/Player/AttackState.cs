@@ -5,17 +5,18 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Player
 {
     /// <summary>
-    /// One state for the whole ground combo; <see cref="Prepare"/> picks the step and re-entering the state
-    /// starts the next one. Hitbox timing comes from animation events written from AttackData; a timing
+    /// One state for every ground attack: combo steps (<see cref="PrepareCombo"/>, re-entering starts the next
+    /// step) and standalone moves like the kick (<see cref="PrepareSingle"/>). Hitbox timing comes from animation events written from AttackData; a timing
     /// fallback keeps attacks working (with a warning) if the events were never synced.
     /// </summary>
     public class AttackState : State<PlayerController>
     {
-        private static readonly string[] StepNames = { "Attack1", "Attack2", "Attack3", "Attack4", "Attack5" };
         private static bool warnedMissingEvents;
 
-        private int step;
+        /// <summary>Index into the combo, or -1 for a standalone attack that doesn't chain.</summary>
+        private int step = -1;
         private AttackData data;
+        private AttackData pending;
         private int direction;
         private float lungeSpeed;
         private float lungeTime;
@@ -25,18 +26,26 @@ namespace NeonRhythmBrawl.Player
 
         public AttackState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
 
-        public override string Name => StepNames[step];
+        // The animator state name doubles as the FSM label (Attack1/2/3, Kick); it's a cached asset string.
+        public override string Name => pending != null ? pending.AnimatorState : "Attack";
         public int Step => step;
 
-        /// <summary>Call before ChangeState so the animator and overlay see the right step name.</summary>
-        public void Prepare(int comboStep)
+        /// <summary>Call before ChangeState so the animator and overlay see the right name.</summary>
+        public void PrepareCombo(int comboStep)
         {
-            step = Mathf.Clamp(comboStep, 0, Mathf.Min(Owner.Combo.Length, StepNames.Length) - 1);
+            step = Mathf.Clamp(comboStep, 0, Owner.Combo.Length - 1);
+            pending = Owner.Combo[step];
+        }
+
+        public void PrepareSingle(AttackData attack)
+        {
+            step = -1;
+            pending = attack;
         }
 
         public override void Enter()
         {
-            data = Owner.Combo[step];
+            data = pending;
             Owner.Input.AttackPressed.Clear();
             comboWindowOpen = false;
             hitboxEventSeen = false;
@@ -71,9 +80,9 @@ namespace NeonRhythmBrawl.Player
             float t = Machine.TimeInState;
             RunTimingFallback(t);
 
-            if (comboWindowOpen && data.CanChain && step + 1 < Owner.Combo.Length && Owner.WantsAttack)
+            if (comboWindowOpen && step >= 0 && data.CanChain && step + 1 < Owner.Combo.Length && Owner.WantsAttack)
             {
-                Prepare(step + 1);
+                PrepareCombo(step + 1);
                 Machine.ChangeState(this);
                 return;
             }

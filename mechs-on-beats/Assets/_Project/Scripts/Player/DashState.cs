@@ -36,6 +36,11 @@ namespace NeonRhythmBrawl.Player
                 Owner.StartCombo();
                 return;
             }
+            if (Owner.IsGrounded && Owner.WantsKick)
+            {
+                Owner.StartKick();
+                return;
+            }
             if (Machine.TimeInState < Owner.Tuning.DashDuration) return;
             Machine.ChangeState(Owner.IsGrounded ? Owner.GroundedState : Owner.Fall);
         }

@@ -16,6 +16,7 @@ namespace NeonRhythmBrawl.Editor
         public const string ControllerPath = "Assets/_Project/Art/Characters/Animators/Humanoid.controller";
         private const string UAL1 = "Assets/_Project/Art/Characters/Animations/UAL1_Standard.fbx";
         private const string UAL2 = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
+        private const string Cyber = "Assets/_Project/Art/Characters/BaseCharacters/Models/Cyber_Character.fbx";
 
         // (animator state, source FBX, clip). Gaps are filled by reusing clips; procedural layers add the rest.
         private static readonly (string state, string fbx, string clip)[] States =
@@ -28,7 +29,9 @@ namespace NeonRhythmBrawl.Editor
             ("Dash", UAL1, "Sprint_Loop"),
             ("Attack1", UAL1, "Punch_Jab"),
             ("Attack2", UAL1, "Punch_Cross"),
-            ("Attack3", UAL2, "Melee_Hook"),
+            // No uppercut in the packs; the sword swing reads as one once the sword is hidden.
+            ("Attack3", UAL2, "Sword_Regular_A"),
+            ("Kick", Cyber, "Kick_Right"),
             ("AirAttack", UAL2, "Melee_Hook"),
             ("Hitstun", UAL1, "Hit_Chest"),
             ("Stagger", UAL1, "Hit_Head"),
