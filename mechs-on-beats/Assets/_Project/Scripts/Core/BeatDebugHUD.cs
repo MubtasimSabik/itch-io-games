@@ -11,7 +11,6 @@ namespace NeonRhythmBrawl.Core
     public class BeatDebugHUD : MonoBehaviour
     {
         [SerializeField] private BeatClock beatClock;
-        [SerializeField] private bool visible = true;
         [Tooltip("Spread (std dev) below this counts as a good clock. The Day 1 target is 30 ms.")]
         [SerializeField] private float goodSpreadMs = 30f;
 
@@ -44,8 +43,8 @@ namespace NeonRhythmBrawl.Core
 
             var kb = Keyboard.current;
             if (kb == null) return;
-            if (kb.f1Key.wasPressedThisFrame) visible = !visible;
-            if (!visible || beatClock == null || !beatClock.IsPlaying) return;
+            if (kb.f1Key.wasPressedThisFrame) DebugOverlay.Visible = !DebugOverlay.Visible;
+            if (!DebugOverlay.Visible || beatClock == null || !beatClock.IsPlaying) return;
 
             // T rather than Space: Space is jump once the player exists.
             if (kb.tKey.wasPressedThisFrame)
@@ -69,7 +68,7 @@ namespace NeonRhythmBrawl.Core
 
         private void OnGUI()
         {
-            if (!visible || beatClock == null) return;
+            if (!DebugOverlay.Visible || beatClock == null) return;
             EnsureStyles();
 
             const float w = 320f;

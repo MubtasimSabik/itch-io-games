@@ -1,4 +1,5 @@
 using NeonRhythmBrawl.Core;
+using NeonRhythmBrawl.FX;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,14 +14,13 @@ namespace NeonRhythmBrawl.Editor
     public static class SandboxSceneBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Sandbox.unity";
-        private const string MaterialFolder = "Assets/_Project/Art/Materials";
         private const string MusicPath = "Assets/_Project/Audio/Music/neon_pump_130bpm_loop.wav";
 
         // Palette from AGENTS.md.
-        private static readonly Color Background = Hex("#0B0A1F");
-        private static readonly Color Cyan = Hex("#00F0FF");
-        private static readonly Color Accent = Hex("#8A5CFF");
-        private static readonly Color Magenta = Hex("#FF2BD6");
+        private static readonly Color Background = BuilderUtils.Hex("#0B0A1F");
+        private static readonly Color Cyan = BuilderUtils.Hex("#00F0FF");
+        private static readonly Color Accent = BuilderUtils.Hex("#8A5CFF");
+        private static readonly Color Magenta = BuilderUtils.Hex("#FF2BD6");
 
         private const float ArenaHalfWidth = 20f;
         private const float ArenaHeight = 20f;
@@ -33,11 +33,11 @@ namespace NeonRhythmBrawl.Editor
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var floorMat = GetOrCreateMaterial("M_Sandbox_Floor", Hex("#15132E"), Color.black);
-            var wallMat = GetOrCreateMaterial("M_Sandbox_Wall", Hex("#100E26"), Color.black);
-            var platformMat = GetOrCreateMaterial("M_Sandbox_Platform", Hex("#1A1640"), Accent * 0.35f);
-            var stripCyanMat = GetOrCreateMaterial("M_Sandbox_StripCyan", Color.black, Cyan * 3f);
-            var stripMagentaMat = GetOrCreateMaterial("M_Sandbox_StripMagenta", Color.black, Magenta * 3f);
+            var floorMat = BuilderUtils.GetOrCreateMaterial("M_Sandbox_Floor", BuilderUtils.Hex("#15132E"), Color.black);
+            var wallMat = BuilderUtils.GetOrCreateMaterial("M_Sandbox_Wall", BuilderUtils.Hex("#100E26"), Color.black);
+            var platformMat = BuilderUtils.GetOrCreateMaterial("M_Sandbox_Platform", BuilderUtils.Hex("#1A1640"), Accent * 0.35f);
+            var stripCyanMat = BuilderUtils.GetOrCreateMaterial("M_Sandbox_StripCyan", Color.black, Cyan * 3f);
+            var stripMagentaMat = BuilderUtils.GetOrCreateMaterial("M_Sandbox_StripMagenta", Color.black, Magenta * 3f);
 
             int ground = LayerMask.NameToLayer("Ground");
             int oneWay = LayerMask.NameToLayer("OneWay");
@@ -73,20 +73,21 @@ namespace NeonRhythmBrawl.Editor
             var spawn = new GameObject("PlayerSpawn");
             spawn.transform.position = new Vector3(0f, 1f, 0f);
 
-            BuildCamera();
+            var camera = BuildCamera();
             BuildLight();
             BuildBeatClock();
+            BuildPlayer(spawn.transform.position, camera);
 
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Hex("#2A2650");
+            RenderSettings.ambientLight = BuilderUtils.Hex("#2A2650");
 
-            EnsureFolder("Assets/_Project/Scenes");
+            BuilderUtils.EnsureFolder("Assets/_Project/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
             Debug.Log("[NRB] Built " + ScenePath);
         }
 
-        private static void BuildCamera()
+        private static Camera BuildCamera()
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             // Side-on with a slight downward tilt so platform tops read clearly.
@@ -103,6 +104,17 @@ namespace NeonRhythmBrawl.Editor
             var urpData = System.Type.GetType(
                 "UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime");
             if (urpData != null) go.AddComponent(urpData);
+            go.AddComponent<CameraFollow>();
+            return cam;
+        }
+
+        private static void BuildPlayer(Vector3 position, Camera camera)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabBuilder.PrefabPath);
+            if (prefab == null) prefab = PlayerPrefabBuilder.Build();
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            player.transform.position = position;
+            BuilderUtils.SetRef(camera.GetComponent<CameraFollow>(), "target", player.transform);
         }
 
         private static void BuildBeatClock()
@@ -119,15 +131,8 @@ namespace NeonRhythmBrawl.Editor
             var starter = go.AddComponent<SongStarter>();
             var hud = go.AddComponent<BeatDebugHUD>();
             go.AddComponent<VolumeControl>();
-            SetRef(starter, "beatClock", clock);
-            SetRef(hud, "beatClock", clock);
-        }
-
-        private static void SetRef(Object target, string field, Object value)
-        {
-            var so = new SerializedObject(target);
-            so.FindProperty(field).objectReferenceValue = value;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            BuilderUtils.SetRef(starter, "beatClock", clock);
+            BuilderUtils.SetRef(hud, "beatClock", clock);
         }
 
         private static void BuildLight()
@@ -136,7 +141,7 @@ namespace NeonRhythmBrawl.Editor
             go.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
             var light = go.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.color = Hex("#B8B4FF");
+            light.color = BuilderUtils.Hex("#B8B4FF");
             light.intensity = 0.8f;
             light.shadows = LightShadows.Soft;
         }
@@ -161,29 +166,6 @@ namespace NeonRhythmBrawl.Editor
             go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        // Placeholder URP/Lit materials until the NeonLit shader lands on Day 4.
-        private static Material GetOrCreateMaterial(string name, Color baseColor, Color emission)
-        {
-            EnsureFolder(MaterialFolder);
-            string path = MaterialFolder + "/" + name + ".mat";
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat == null)
-            {
-                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                AssetDatabase.CreateAsset(mat, path);
-            }
-
-            mat.SetColor("_BaseColor", baseColor);
-            mat.SetFloat("_Smoothness", 0.2f);
-            bool emissive = emission.maxColorComponent > 0f;
-            mat.SetColor("_EmissionColor", emission);
-            if (emissive) mat.EnableKeyword("_EMISSION");
-            else mat.DisableKeyword("_EMISSION");
-            mat.globalIlluminationFlags = emissive ? MaterialGlobalIlluminationFlags.RealtimeEmissive : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
-            EditorUtility.SetDirty(mat);
-            return mat;
-        }
-
         private static void AddToBuildSettings(string path)
         {
             var scenes = EditorBuildSettings.scenes;
@@ -195,20 +177,6 @@ namespace NeonRhythmBrawl.Editor
                 new EditorBuildSettingsScene(path, true)
             };
             EditorBuildSettings.scenes = list.ToArray();
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path)) return;
-            int slash = path.LastIndexOf('/');
-            EnsureFolder(path.Substring(0, slash));
-            AssetDatabase.CreateFolder(path.Substring(0, slash), path.Substring(slash + 1));
-        }
-
-        private static Color Hex(string hex)
-        {
-            ColorUtility.TryParseHtmlString(hex, out var c);
-            return c;
         }
     }
 }

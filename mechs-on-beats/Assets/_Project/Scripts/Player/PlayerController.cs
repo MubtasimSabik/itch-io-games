@@ -1,0 +1,242 @@
+using NeonRhythmBrawl.Core;
+using UnityEngine;
+
+namespace NeonRhythmBrawl.Player
+{
+    /// <summary>
+    /// Physics shell around the player FSM. Owns the Rigidbody, ground sensing and one-way platforms,
+    /// and exposes movement helpers; the states decide when to use them and when to transition.
+    /// Input is sampled in Update (via <see cref="PlayerInputReader"/>), physics runs in FixedUpdate.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider), typeof(PlayerInputReader))]
+    public class PlayerController : MonoBehaviour, IDebugStateSource
+    {
+        [SerializeField] private MovementTuning tuning;
+        [Tooltip("Child that holds the meshes. Rotated to face movement; never moved by physics code.")]
+        [SerializeField] private Transform visual;
+        [SerializeField] private LayerMask groundMask;
+        [SerializeField] private LayerMask oneWayMask;
+
+        private const float InputThreshold = 0.1f;
+
+        private readonly RaycastHit[] groundHits = new RaycastHit[8];
+        private readonly Collider[] nearbyPlatforms = new Collider[8];
+
+        private CapsuleCollider capsule;
+        private float lastDashEnd = float.NegativeInfinity;
+        private float dropThroughUntil = float.NegativeInfinity;
+
+        public MovementTuning Tuning => tuning;
+        public PlayerInputReader Input { get; private set; }
+        public Rigidbody Body { get; private set; }
+        public StateMachine<PlayerController> Machine { get; private set; }
+
+        public bool IsGrounded { get; private set; }
+        public bool IsOnOneWayPlatform { get; private set; }
+        public bool AirDashAvailable { get; set; } = true;
+        /// <summary>+1 right, -1 left.</summary>
+        public int Facing { get; private set; } = 1;
+        public TimeWindow Coyote { get; } = new TimeWindow();
+
+        public IdleState Idle { get; private set; }
+        public RunState Run { get; private set; }
+        public JumpState Jump { get; private set; }
+        public FallState Fall { get; private set; }
+        public DashState Dash { get; private set; }
+
+        public string DebugStateName => Machine != null ? Machine.CurrentStateName : "-";
+        public bool HasMoveInput => Mathf.Abs(Input.MoveX) > InputThreshold;
+
+        private void Awake()
+        {
+            Input = GetComponent<PlayerInputReader>();
+            Body = GetComponent<Rigidbody>();
+            capsule = GetComponent<CapsuleCollider>();
+
+            // Movement lives on the XY plane; gravity is ours so it can differ rising vs falling.
+            Body.useGravity = false;
+            Body.constraints = RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
+            Body.interpolation = RigidbodyInterpolation.Interpolate;
+            Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+
+            Machine = new StateMachine<PlayerController>(this);
+            Idle = new IdleState(this, Machine);
+            Run = new RunState(this, Machine);
+            Jump = new JumpState(this, Machine);
+            Fall = new FallState(this, Machine);
+            Dash = new DashState(this, Machine);
+        }
+
+        private void Start()
+        {
+            Machine.ChangeState(Idle);
+        }
+
+        private void Update()
+        {
+            Machine.Tick(Time.deltaTime);
+            UpdateVisualFacing();
+        }
+
+        private void FixedUpdate()
+        {
+            UpdateOneWayCollisions();
+            UpdateGround();
+            Machine.FixedTick(Time.fixedDeltaTime);
+        }
+
+        // ---------- Queries used by states ----------
+
+        public bool WantsJump => Input.JumpPressed.IsOpen(Time.time, tuning.JumpBufferTime);
+        public bool CanJump => IsGrounded || Coyote.IsOpen(Time.time, tuning.CoyoteTime);
+
+        public bool WantsDash => Input.DashPressed.IsOpen(Time.time, tuning.DashBufferTime);
+        public bool CanDash => IsGrounded
+            ? Time.time >= lastDashEnd + tuning.DashCooldown
+            : AirDashAvailable;
+
+        public bool WantsDropThrough => IsOnOneWayPlatform && Input.DownHeld && WantsJump;
+
+        /// <summary>The grounded state matching current input: Run if moving, Idle otherwise.</summary>
+        public IState GroundedState => HasMoveInput ? (IState)Run : Idle;
+
+        // ---------- Actions used by states ----------
+
+        public void StartJump()
+        {
+            var v = Body.linearVelocity;
+            v.y = tuning.JumpVelocity;
+            Body.linearVelocity = v;
+            Input.JumpPressed.Clear();
+            // Clearing coyote here is what prevents a second "coyote" jump right after this one.
+            Coyote.Clear();
+            IsGrounded = false;
+        }
+
+        public void StartDropThrough()
+        {
+            Input.JumpPressed.Clear();
+            dropThroughUntil = Time.time + tuning.DropThroughTime;
+            Coyote.Clear();
+            IsGrounded = false;
+        }
+
+        public void CutJump()
+        {
+            var v = Body.linearVelocity;
+            if (v.y <= 0f) return;
+            v.y *= tuning.JumpCutMultiplier;
+            Body.linearVelocity = v;
+        }
+
+        public void MarkDashEnded() => lastDashEnd = Time.time;
+
+        public void SetFacing(int direction)
+        {
+            if (direction != 0) Facing = direction > 0 ? 1 : -1;
+        }
+
+        public void SetVelocity(Vector2 velocity) => Body.linearVelocity = new Vector3(velocity.x, velocity.y, 0f);
+
+        public void ApplyHorizontal(float dt, bool airborne)
+        {
+            float input = Input.MoveX;
+            if (Mathf.Abs(input) > InputThreshold) SetFacing(input > 0f ? 1 : -1);
+
+            float target = input * tuning.MaxRunSpeed;
+            bool accelerating = Mathf.Abs(target) > 0.01f;
+            float rate = airborne
+                ? (accelerating ? tuning.AirAcceleration : tuning.AirDeceleration)
+                : (accelerating ? tuning.GroundAcceleration : tuning.GroundDeceleration);
+
+            var v = Body.linearVelocity;
+            v.x = Mathf.MoveTowards(v.x, target, rate * dt);
+            Body.linearVelocity = v;
+        }
+
+        public void ApplyGravity(float dt)
+        {
+            var v = Body.linearVelocity;
+            float g = tuning.Gravity;
+            if (v.y < 0f) g *= tuning.FallGravityMultiplier;
+            v.y = Mathf.Max(v.y - g * dt, -tuning.MaxFallSpeed);
+            Body.linearVelocity = v;
+        }
+
+        // ---------- Sensing ----------
+
+        private void UpdateGround()
+        {
+            IsGrounded = false;
+            IsOnOneWayPlatform = false;
+
+            // Rising means we just jumped or got launched; never count that as grounded or the
+            // jump would be cancelled on its first physics step.
+            if (Body.linearVelocity.y <= 0.1f)
+            {
+                float radius = capsule.radius * 0.9f;
+                const float lift = 0.05f;
+                Vector3 feet = Body.position;
+                Vector3 origin = feet + Vector3.up * (radius + lift);
+                int mask = groundMask | oneWayMask;
+                int count = Physics.SphereCastNonAlloc(origin, radius, Vector3.down, groundHits,
+                    lift + tuning.GroundProbeDistance, mask, QueryTriggerInteraction.Ignore);
+
+                bool dropping = Time.time < dropThroughUntil;
+                for (int i = 0; i < count; i++)
+                {
+                    var hit = groundHits[i];
+                    if (hit.normal.y < 0.6f) continue; // walls and steep faces
+
+                    bool oneWay = (oneWayMask.value & (1 << hit.collider.gameObject.layer)) != 0;
+                    if (oneWay)
+                    {
+                        if (dropping) continue;
+                        if (hit.collider.bounds.max.y > feet.y + 0.1f) continue; // passing up through it
+                        IsOnOneWayPlatform = true;
+                    }
+                    IsGrounded = true;
+                }
+            }
+
+            // While grounded the coyote stamp keeps refreshing; after walking off a ledge it keeps the
+            // last grounded time, which is what lets a slightly late jump still fire.
+            if (IsGrounded)
+            {
+                Coyote.Mark(Time.time);
+                AirDashAvailable = true;
+            }
+        }
+
+        /// <summary>
+        /// Turns collision off for any nearby one-way platform whose top is above our feet (or while
+        /// dropping through), so we pass up through it and land on it from above.
+        /// </summary>
+        private void UpdateOneWayCollisions()
+        {
+            Vector3 pos = Body.position;
+            float height = capsule.height;
+            float reach = Mathf.Abs(Body.linearVelocity.y) * Time.fixedDeltaTime + 1f;
+            var center = pos + Vector3.up * (height * 0.5f);
+            var halfExtents = new Vector3(capsule.radius + 1f, height * 0.5f + reach, 2f);
+
+            int count = Physics.OverlapBoxNonAlloc(center, halfExtents, nearbyPlatforms, Quaternion.identity,
+                oneWayMask, QueryTriggerInteraction.Ignore);
+
+            bool dropping = Time.time < dropThroughUntil;
+            for (int i = 0; i < count; i++)
+            {
+                var platform = nearbyPlatforms[i];
+                bool ignore = dropping || pos.y < platform.bounds.max.y - 0.05f;
+                Physics.IgnoreCollision(capsule, platform, ignore);
+            }
+        }
+
+        private void UpdateVisualFacing()
+        {
+            if (visual == null) return;
+            // Models face +Z; turning ±90° makes them face along the play plane.
+            visual.localRotation = Quaternion.Euler(0f, Facing > 0 ? 90f : -90f, 0f);
+        }
+    }
+}
