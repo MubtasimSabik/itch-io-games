@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: Attack_2_Backhand
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.AttackData
   animatorState: Attack2
+  useAnimationEvents: 1
   startupFrames: 11
   activeFrames: 4
   recoveryFrames: 9
   comboWindowFrame: 15
   hitboxOffset: {x: 0.9, y: 1.3}
   hitboxSize: {x: 1.6, y: 1}
-  damage: 12
+  damage: 1
   knockback: {x: 3, y: 1.5}
   hitStop: 0.07
   shakeTrauma: 0.25

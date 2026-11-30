@@ -52,9 +52,11 @@ namespace NeonRhythmBrawl.Core
             }
 
             const float w = 220f;
+            // Bottom-right: the top-right corner belongs to the enemy health bar.
             float x = Screen.width - w - 10f;
-            GUI.Label(new Rect(x, 10, 70, 20), $"VOL {Mathf.RoundToInt(volume * 100)}", label);
-            float v = GUI.HorizontalSlider(new Rect(x + 80, 15, w - 80, 20), volume, 0f, 1f);
+            float y = Screen.height - 34f;
+            GUI.Label(new Rect(x, y, 70, 20), $"VOL {Mathf.RoundToInt(volume * 100)}", label);
+            float v = GUI.HorizontalSlider(new Rect(x + 80, y + 5f, w - 80, 20), volume, 0f, 1f);
             if (!Mathf.Approximately(v, volume)) SetVolume(v);
         }
     }

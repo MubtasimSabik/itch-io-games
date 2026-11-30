@@ -11,7 +11,7 @@ namespace NeonRhythmBrawl.Enemies
     [RequireComponent(typeof(Rigidbody), typeof(Hurtbox))]
     public class TrainingDummy : MonoBehaviour, IHitReceiver, IDebugStateSource
     {
-        [SerializeField] private float maxHealth = 100f;
+        [SerializeField] private float maxHealth = 7f;
         [SerializeField] private float returnDelay = 1.5f;
         [SerializeField] private float returnSpeed = 3f;
         [SerializeField] private float gravity = 40f;

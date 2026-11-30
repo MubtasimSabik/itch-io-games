@@ -19,7 +19,8 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float snapStopDistance = 1.0f;
 
         [Header("On-beat bonus (scaled by BeatAccuracy)")]
-        [SerializeField] private float onBeatDamageMultiplier = 1.5f;
+        [Tooltip("Health is counted in hits (1 per landed hit), so this stays 1; on-beat hits get bigger juice instead.")]
+        [SerializeField] private float onBeatDamageMultiplier = 1f;
         [SerializeField] private float onBeatHitStopMultiplier = 1.6f;
         [SerializeField] private float onBeatKnockbackMultiplier = 1.25f;
         [SerializeField] private float onBeatShakeMultiplier = 1.6f;
@@ -59,6 +60,10 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("Parry swing length on screen, seconds (the slice is stretched/squeezed to fit). Rebuild animators after changing.")]
         [SerializeField] private float parryDuration = 0.43f;
 
+        [Header("Hit points")]
+        [Tooltip("Extra damage on the combo finisher when every earlier step of the chain landed.")]
+        [SerializeField] private float fullComboBonusDamage = 1f;
+
         [Header("Juice")]
         [SerializeField] private float hitFlashDuration = 0.08f;
         [SerializeField] private float slowMoScale = 0.25f;
@@ -88,6 +93,7 @@ namespace NeonRhythmBrawl.Combat
         public float ParryClipEnd => parryClipEnd;
         public float ParryDuration => parryDuration;
         public float GuardStanceStraighten => guardStanceStraighten;
+        public float FullComboBonusDamage => fullComboBonusDamage;
         public float HitFlashDuration => hitFlashDuration;
         public float SlowMoScale => slowMoScale;
     }

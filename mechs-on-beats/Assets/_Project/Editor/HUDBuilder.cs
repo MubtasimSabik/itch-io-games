@@ -1,0 +1,130 @@
+using NeonRhythmBrawl.UI;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace NeonRhythmBrawl.Editor
+{
+    /// <summary>
+    /// Builds Prefabs/HUD.prefab: an overlay canvas with the player's segmented health bar (top-left, steel
+    /// frame + neon green segments) and the enemy bar (top-right, shown on hit). Rebuild after layout changes.
+    /// </summary>
+    public static class HUDBuilder
+    {
+        public const string PrefabPath = "Assets/_Project/Prefabs/HUD.prefab";
+
+        // Steel frame colours and segment colours.
+        private static readonly Color SteelOuter = BuilderUtils.Hex("#8C96A3");
+        private static readonly Color SteelInner = BuilderUtils.Hex("#262B33");
+        private static readonly Color NeonGreen = BuilderUtils.Hex("#39FF6A");
+        private static readonly Color GreenEmpty = BuilderUtils.Hex("#0E1F14");
+        private static readonly Color NeonMagenta = BuilderUtils.Hex("#FF2BD6");
+        private static readonly Color MagentaEmpty = BuilderUtils.Hex("#260A22");
+
+        [MenuItem("NRB/Build HUD")]
+        public static GameObject Build()
+        {
+            var root = new GameObject("HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            // Player: top-left.
+            var playerBar = BuildBar(root.transform, "PlayerHealth", new Vector2(0f, 1f), new Vector2(40f, -40f),
+                new Vector2(560f, 44f), NeonGreen, GreenEmpty, segments: 7);
+            var playerHud = root.AddComponent<PlayerHealthHUD>();
+            BuilderUtils.SetRef(playerHud, "bar", playerBar);
+
+            // Enemy: top-right, name above the bar, hidden until something is hit.
+            var panel = new GameObject("EnemyHealth", typeof(RectTransform), typeof(CanvasGroup));
+            var prt = (RectTransform)panel.transform;
+            prt.SetParent(root.transform, false);
+            Anchor(prt, new Vector2(1f, 1f), new Vector2(-40f, -32f), new Vector2(460f, 82f));
+            var group = panel.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+
+            var label = new GameObject("Name", typeof(RectTransform), typeof(Text));
+            var lrt = (RectTransform)label.transform;
+            lrt.SetParent(prt, false);
+            lrt.anchorMin = new Vector2(0f, 1f);
+            lrt.anchorMax = new Vector2(1f, 1f);
+            lrt.pivot = new Vector2(1f, 1f);
+            lrt.sizeDelta = new Vector2(0f, 30f);
+            lrt.anchoredPosition = Vector2.zero;
+            var text = label.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = 24;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleRight;
+            text.color = NeonMagenta;
+            text.text = "GRUNT";
+
+            var enemyBar = BuildBar(prt, "Bar", new Vector2(1f, 0f), new Vector2(0f, 0f),
+                new Vector2(460f, 40f), NeonMagenta, MagentaEmpty, segments: 7);
+
+            var enemyHud = panel.AddComponent<EnemyHealthHUD>();
+            BuilderUtils.SetRef(enemyHud, "bar", enemyBar);
+            BuilderUtils.SetRef(enemyHud, "group", group);
+            BuilderUtils.SetRef(enemyHud, "nameLabel", text);
+
+            BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            Object.DestroyImmediate(root);
+            Debug.Log("[NRB] Built " + PrefabPath);
+            return prefab;
+        }
+
+        /// <summary>Steel frame (light rim around a dark inset) with a segment strip inside.</summary>
+        private static SegmentedHealthBar BuildBar(Transform parent, string name, Vector2 corner, Vector2 position,
+            Vector2 size, Color fill, Color empty, int segments)
+        {
+            var frame = new GameObject(name, typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)frame.transform;
+            rt.SetParent(parent, false);
+            Anchor(rt, corner, position, size);
+            frame.GetComponent<Image>().color = SteelOuter;
+
+            var inset = new GameObject("Inset", typeof(RectTransform), typeof(Image));
+            var irt = (RectTransform)inset.transform;
+            irt.SetParent(rt, false);
+            Stretch(irt, 3f);
+            inset.GetComponent<Image>().color = SteelInner;
+
+            var strip = new GameObject("Segments", typeof(RectTransform));
+            var srt = (RectTransform)strip.transform;
+            srt.SetParent(irt, false);
+            Stretch(srt, 4f);
+
+            var bar = frame.AddComponent<SegmentedHealthBar>();
+            BuilderUtils.SetRef(bar, "segmentRoot", srt);
+            var so = new SerializedObject(bar);
+            so.FindProperty("segments").intValue = segments;
+            so.FindProperty("fillColor").colorValue = fill;
+            so.FindProperty("emptyColor").colorValue = empty;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return bar;
+        }
+
+        private static void Anchor(RectTransform rt, Vector2 corner, Vector2 position, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = corner;
+            rt.pivot = corner;
+            rt.sizeDelta = size;
+            rt.anchoredPosition = position;
+        }
+
+        private static void Stretch(RectTransform rt, float inset)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(inset, inset);
+            rt.offsetMax = new Vector2(-inset, -inset);
+        }
+    }
+}

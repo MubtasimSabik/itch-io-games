@@ -203,16 +203,16 @@ namespace NeonRhythmBrawl.Editor
             var tuning = BuilderUtils.GetOrCreateAsset<EnemyTuning>(TuningPath);
             if (created)
             {
-                // "Toughest" enemy: more health than the 60 placeholder.
+                // Health is counted in hits: 7, like the player.
                 var so = new SerializedObject(tuning);
-                so.FindProperty("maxHealth").floatValue = 100f;
+                so.FindProperty("maxHealth").floatValue = 7f;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
             var punch = SeedAttack(PunchPath, 6, 24, new Vector2(1.0f, 1.2f), new Vector2(1.3f, 0.9f),
-                10f, new Vector2(5f, 3f), 0.05f, 0.3f);
+                1f, new Vector2(5f, 3f), 0.05f, 0.3f);
             var kick = SeedAttack(KickPath, 7, 28, new Vector2(1.2f, 0.9f), new Vector2(1.6f, 0.9f),
-                14f, new Vector2(7f, 3.5f), 0.07f, 0.35f);
+                1f, new Vector2(7f, 3.5f), 0.07f, 0.35f);
 
             var existing = tuning.Attacks ?? new EnemyAttackOption[0];
             var result = new System.Collections.Generic.List<EnemyAttackOption>(existing);
