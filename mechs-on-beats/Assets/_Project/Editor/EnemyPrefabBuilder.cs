@@ -20,7 +20,13 @@ namespace NeonRhythmBrawl.Editor
         private const string MechPath = AnimationImportPostprocessor.MechsFolder + "Mech_Stan.fbx";
         private const string ControllerPath = "Assets/_Project/Art/Characters/Animators/Mech_Stan.controller";
         private const string TuningPath = "Assets/_Project/Data/Enemies/Grunt_Tuning.asset";
-        private const string AttackPath = "Assets/_Project/Data/Attacks/Grunt_Punch.asset";
+        private const string PunchPath = "Assets/_Project/Data/Attacks/Grunt_Punch.asset";
+        private const string KickPath = "Assets/_Project/Data/Attacks/Grunt_Kick.asset";
+
+        // The grunt mirrors the player as closely as a mech can: punches and kicks, both beat-synced.
+        private static readonly (string move, string clip)[] Moves = { ("Punch", "Punch"), ("Kick", "Kick") };
+        private static readonly string[] HandBones = { "LowerArm.L", "LowerArm.R" };
+        private static readonly string[] FootBones = { "Foot.L", "Foot.R", "LowerLeg.L", "LowerLeg.R" };
         private const string ChevronPath = "Assets/_Project/Art/UI/ui_08_warning_chevron.png";
 
         private const float TargetHeight = 2.1f;
@@ -31,13 +37,8 @@ namespace NeonRhythmBrawl.Editor
         [MenuItem("NRB/Build Grunt Prefab")]
         public static GameObject Build()
         {
-            var controller = MechAnimatorBuilder.Build(MechPath, ControllerPath);
-            var punch = MechAnimatorBuilder.FindClip(MechPath, MechAnimatorBuilder.PunchClip);
-            float impact = MechAnimatorBuilder.DetectImpactNormalized(MechPath, punch);
-            Debug.Log($"[NRB] Grunt punch impact detected at {impact:0.00} of {punch.length:0.00}s.");
-
-            var attack = SeedAttack();
-            var tuning = SeedTuning(attack, punch.length, impact);
+            var controller = MechAnimatorBuilder.Build(MechPath, ControllerPath, Moves);
+            var tuning = SeedTuning();
             var feel = AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath);
 
             var root = new GameObject("Grunt") { layer = LayerMask.NameToLayer("Enemy") };
@@ -163,31 +164,64 @@ namespace NeonRhythmBrawl.Editor
             return indicator;
         }
 
-        private static AttackData SeedAttack()
+        // Startup is unused for enemy moves (the beat decides when they land); active + recovery run from impact.
+        private static AttackData SeedAttack(string path, int active, int recovery, Vector2 offset, Vector2 size,
+            float damage, Vector2 knockback, float hitStop, float trauma)
         {
-            var attack = AssetDatabase.LoadAssetAtPath<AttackData>(AttackPath);
+            var attack = AssetDatabase.LoadAssetAtPath<AttackData>(path);
             if (attack != null) return attack;
             attack = ScriptableObject.CreateInstance<AttackData>();
-            // Startup is unused (the beat decides when it lands); active + recovery run from the impact.
-            attack.EditorInit("Attack", 0, 6, 24, -1,
-                new Vector2(1.0f, 1.2f), new Vector2(1.3f, 0.9f), 10f, new Vector2(5f, 3f), 0.05f, 0.3f, 0f);
+            attack.EditorInit("Enemy", 0, active, recovery, -1, offset, size, damage, knockback, hitStop, trauma, 0f);
             attack.EditorSetUseAnimationEvents(false);
             BuilderUtils.EnsureFolder("Assets/_Project/Data/Attacks");
-            AssetDatabase.CreateAsset(attack, AttackPath);
+            AssetDatabase.CreateAsset(attack, path);
             return attack;
         }
 
-        private static EnemyTuning SeedTuning(AttackData attack, float clipLength, float impact)
+        /// <summary>
+        /// Keeps the moveset in sync with the mech: creates missing moves with starting values, refreshes clip
+        /// lengths every build, and re-detects impact frames only for newly created moves (so hand-tuned
+        /// impact values survive).
+        /// </summary>
+        private static EnemyTuning SeedTuning()
         {
             bool created = AssetDatabase.LoadAssetAtPath<EnemyTuning>(TuningPath) == null;
             var tuning = BuilderUtils.GetOrCreateAsset<EnemyTuning>(TuningPath);
-            tuning.EditorSetAttack(attack, clipLength);
             if (created)
             {
+                // "Toughest" enemy: more health than the 60 placeholder.
                 var so = new SerializedObject(tuning);
-                so.FindProperty("impactNormalized").floatValue = impact;
+                so.FindProperty("maxHealth").floatValue = 100f;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
+
+            var punch = SeedAttack(PunchPath, 6, 24, new Vector2(1.0f, 1.2f), new Vector2(1.3f, 0.9f),
+                10f, new Vector2(5f, 3f), 0.05f, 0.3f);
+            var kick = SeedAttack(KickPath, 7, 28, new Vector2(1.2f, 0.9f), new Vector2(1.6f, 0.9f),
+                14f, new Vector2(7f, 3.5f), 0.07f, 0.35f);
+
+            var existing = tuning.Attacks ?? new EnemyAttackOption[0];
+            var result = new System.Collections.Generic.List<EnemyAttackOption>(existing);
+            foreach (var (move, clipName) in Moves)
+            {
+                var clip = MechAnimatorBuilder.FindClip(MechPath, clipName);
+                bool isKick = move == "Kick";
+                float impact = MechAnimatorBuilder.DetectImpactNormalized(MechPath, clip, isKick ? FootBones : HandBones);
+                Debug.Log($"[NRB] Grunt {move} impact detected at {impact:0.00} of {clip.length:0.00}s.");
+
+                var option = result.Find(o => o.Name == move);
+                if (option == null)
+                {
+                    // Mostly punches like the player's combo, kicks for reach; kicks start a little further out.
+                    result.Add(new EnemyAttackOption(move, clipName, isKick ? kick : punch,
+                        isKick ? 0.4f : 0.6f, isKick ? 2.3f : 1.8f, impact, clip.length));
+                }
+                else
+                {
+                    option.EditorSetClipInfo(clip.length, impact, overwriteImpact: false);
+                }
+            }
+            tuning.EditorSetAttacks(result.ToArray());
             EditorUtility.SetDirty(tuning);
             return tuning;
         }

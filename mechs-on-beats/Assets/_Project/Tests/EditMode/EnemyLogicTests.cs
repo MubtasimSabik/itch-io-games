@@ -45,6 +45,26 @@ namespace NeonRhythmBrawl.Tests
             Assert.AreEqual(1, pool.Count);
         }
 
+        private static EnemyAttackOption Move(float weight) =>
+            new EnemyAttackOption("M", "M", null, weight, 1f, 0.5f, 1f);
+
+        [Test]
+        public void WeightedPick_SplitsRollByWeight()
+        {
+            var moves = new[] { Move(0.6f), Move(0.4f) }; // grunt: punch 60 / kick 40
+            Assert.AreEqual(0, WeightedPick.Index(moves, 0.0f));
+            Assert.AreEqual(0, WeightedPick.Index(moves, 0.59f));
+            Assert.AreEqual(1, WeightedPick.Index(moves, 0.61f));
+            Assert.AreEqual(1, WeightedPick.Index(moves, 0.999f));
+        }
+
+        [Test]
+        public void WeightedPick_SkipsZeroWeightAndHandlesAllZero()
+        {
+            Assert.AreEqual(1, WeightedPick.Index(new[] { Move(0f), Move(1f) }, 0.0f));
+            Assert.AreEqual(-1, WeightedPick.Index(new[] { Move(0f), Move(0f) }, 0.5f));
+        }
+
         [TestCase(4.0, 0.5, 5)]   // on a beat: next beat is a full beat away
         [TestCase(4.2, 0.5, 5)]   // 0.8 beats of warning: enough
         [TestCase(4.6, 0.5, 6)]   // only 0.4 left: skip to the one after

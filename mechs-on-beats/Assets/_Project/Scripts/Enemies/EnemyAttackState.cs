@@ -11,21 +11,20 @@ namespace NeonRhythmBrawl.Enemies
     /// </summary>
     public class EnemyAttackState : State<EnemyController>
     {
-        private static readonly int AttackHash = Animator.StringToHash("Attack");
-
         private AttackData data;
         private bool hitboxOn;
 
-        // Must match the animator state name.
-        public override string Name => "Attack";
+        // Must match the animator state name: AttackPunch, AttackKick…
+        public override string Name => Owner.NextAttack != null ? Owner.NextAttack.AttackStateName : "Attack";
 
         public EnemyAttackState(EnemyController owner, StateMachine<EnemyController> machine) : base(owner, machine) { }
 
         public override void Enter()
         {
-            data = Owner.Tuning.Attack;
-            // The driver already cross-faded to "Attack" from 0; jump to the impact pose instead.
-            if (Owner.Animation != null) Owner.Animation.PlayAt(AttackHash, 0.02f, Owner.Tuning.ImpactNormalized);
+            var move = Owner.NextAttack;
+            data = move.Attack;
+            // The driver already cross-faded to this state from 0; jump to the impact pose instead.
+            if (Owner.Animation != null) Owner.Animation.PlayAt(move.AttackStateHash, 0.02f, move.ImpactNormalized);
             Owner.Hitbox.Activate(data, Owner.Facing);
             hitboxOn = true;
         }
@@ -53,6 +52,7 @@ namespace NeonRhythmBrawl.Enemies
             Owner.Hitbox.Deactivate();
             Owner.ReleaseToken();
             Owner.NextAttackTime = Time.time + Owner.Tuning.AttackCooldown;
+            Owner.PickNextAttack();
         }
     }
 }
