@@ -24,5 +24,5 @@ MonoBehaviour:
   knockback: {x: 3, y: 2}
   hitStop: 0.05
   shakeTrauma: 0.2
-  stanceStraighten: 0
+  stanceStraighten: 0.9
   lungeDistance: 0
