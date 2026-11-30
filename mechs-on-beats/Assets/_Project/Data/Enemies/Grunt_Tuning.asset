@@ -71,8 +71,9 @@ MonoBehaviour:
   minWindup: 0.1
   fallbackWindup: 0.4
   attackCooldown: 0.2
-  guardDuration: 0.6
-  reactiveGuardChance: 0.3
+  blockDuration: 0.6
+  reactiveGuardChance: 0.509
+  reactiveParryShare: 0.5
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4

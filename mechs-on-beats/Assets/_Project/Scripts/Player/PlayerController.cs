@@ -82,6 +82,7 @@ namespace NeonRhythmBrawl.Player
         public DiveStompState DiveStomp { get; private set; }
         public HitstunState Hitstun { get; private set; }
         public BlockState Block { get; private set; }
+        public ParryState Parry { get; private set; }
 
         public string DebugStateName => Machine != null ? Machine.CurrentStateName : "-";
         public bool HasMoveInput => Mathf.Abs(Input.MoveX) > InputThreshold;
@@ -109,6 +110,7 @@ namespace NeonRhythmBrawl.Player
             DiveStomp = new DiveStompState(this, Machine);
             Hitstun = new HitstunState(this, Machine);
             Block = new BlockState(this, Machine);
+            Parry = new ParryState(this, Machine);
 
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
         }
@@ -144,7 +146,8 @@ namespace NeonRhythmBrawl.Player
                                    && Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime);
 
         public bool WantsKick => kick != null && Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime);
-        public bool WantsGuard => Input.GuardPressed.IsOpen(Time.time, feel.AttackBufferTime);
+        public bool WantsParry => Input.ParryPressed.IsOpen(Time.time, feel.AttackBufferTime);
+        public bool WantsBlock => Input.BlockHeld;
 
         /// <summary>Starts the ground combo from its first step.</summary>
         public void StartCombo()
@@ -283,9 +286,10 @@ namespace NeonRhythmBrawl.Player
 
         public HitResult ReceiveHit(in DamageInfo info)
         {
-            bool guarding = Machine.CurrentState == Block;
+            var current = Machine.CurrentState;
+            var mode = current == Parry ? GuardMode.Parry : current == Block ? GuardMode.Block : GuardMode.None;
             float dx = info.Attacker.position.x - Body.position.x;
-            var result = GuardRules.Resolve(guarding, Facing, dx, guarding ? Block.GuardAge : 0f, feel.ParryWindow);
+            var result = GuardRules.Resolve(mode, Facing, dx, mode == GuardMode.Parry ? Parry.Age : 0f, feel.ParryWindow);
             if (result == HitResult.Parried) return result; // no damage; the attacker gets stunned
             if (result == HitResult.Blocked)
             {

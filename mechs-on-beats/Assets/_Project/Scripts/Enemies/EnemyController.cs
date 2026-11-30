@@ -42,11 +42,13 @@ namespace NeonRhythmBrawl.Enemies
         public EnemyStaggerState Stagger { get; private set; }
         public EnemyKnockedDownState KnockedDown { get; private set; }
         public EnemyDeadState Dead { get; private set; }
-        public EnemyGuardState Guard { get; private set; }
+        public EnemyBlockState Block { get; private set; }
+        public EnemyParryState Parry { get; private set; }
 
         public float ParryWindow => feel != null ? feel.ParryWindow : 0.15f;
         public float GuardStanceStraighten => feel != null ? feel.GuardStanceStraighten : 1f;
         public float ParryAnimDuration => feel != null ? feel.ParryAnimDuration : 0.3f;
+        public float ParryClipStart => feel != null ? feel.ParryClipStart : 0.3f;
 
         /// <summary>How long the current Stagger lasts (normal hit or being parried).</summary>
         public float StunDuration { get; private set; }
@@ -88,7 +90,8 @@ namespace NeonRhythmBrawl.Enemies
             Stagger = new EnemyStaggerState(this, Machine);
             KnockedDown = new EnemyKnockedDownState(this, Machine);
             Dead = new EnemyDeadState(this, Machine);
-            Guard = new EnemyGuardState(this, Machine);
+            Block = new EnemyBlockState(this, Machine);
+            Parry = new EnemyParryState(this, Machine);
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
             PickNextAttack();
         }
@@ -118,15 +121,20 @@ namespace NeonRhythmBrawl.Enemies
 
         // ---------- Guard ----------
 
-        /// <summary>Raises the guard if the enemy is free to (not mid-attack, stunned or down). For the AI to call.</summary>
-        public bool TryGuard()
+        /// <summary>Starts a parry if free to (not mid-attack, stunned or down). For the AI to call.</summary>
+        public bool TryParry() => TryGuard(Parry, feel != null ? feel.ParryAnimDuration : 0.3f);
+
+        /// <summary>Raises a block if free to. For the AI to call.</summary>
+        public bool TryBlock() => TryGuard(Block, tuning.BlockDuration);
+
+        private bool TryGuard(IState guardState, float duration)
         {
             var current = Machine.CurrentState;
             bool free = current == Approach || current == TelegraphState;
             if (!free || !IsGrounded || Time.time < nextGuardTime) return false;
             ReleaseToken();
-            Machine.ChangeState(Guard);
-            nextGuardTime = Time.time + tuning.GuardDuration + tuning.GuardCooldown;
+            Machine.ChangeState(guardState);
+            nextGuardTime = Time.time + duration + tuning.GuardCooldown;
             return true;
         }
 
@@ -135,7 +143,9 @@ namespace NeonRhythmBrawl.Enemies
         {
             if (tuning.ReactiveGuardChance <= 0f) return;
             if (Mathf.Abs(playerPosition.x - Body.position.x) > tuning.GuardReactRange) return;
-            if (Random.value < tuning.ReactiveGuardChance) TryGuard();
+            if (Random.value >= tuning.ReactiveGuardChance) return;
+            if (Random.value < tuning.ReactiveParryShare) TryParry();
+            else TryBlock();
         }
 
         /// <summary>The player parried our strike: stunned, longer if they nailed the beat.</summary>
@@ -209,10 +219,11 @@ namespace NeonRhythmBrawl.Enemies
 
         public HitResult ReceiveHit(in DamageInfo info)
         {
-            bool guarding = Machine.CurrentState == Guard;
+            var current = Machine.CurrentState;
+            var mode = current == Parry ? GuardMode.Parry : current == Block ? GuardMode.Block : GuardMode.None;
             float attackerDx = info.Attacker.position.x - Body.position.x;
             float window = feel != null ? feel.ParryWindow : 0.15f;
-            var result = GuardRules.Resolve(guarding, Facing, attackerDx, guarding ? Guard.GuardAge : 0f, window);
+            var result = GuardRules.Resolve(mode, Facing, attackerDx, mode == GuardMode.Parry ? Parry.Age : 0f, window);
             if (result == HitResult.Parried) return result;
             if (result == HitResult.Blocked)
             {

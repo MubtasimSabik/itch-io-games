@@ -35,10 +35,12 @@ stateDiagram-v2
     AirAttack --> Idle: landed
     DiveStomp --> Fall: hit (bounce)
     DiveStomp --> Idle: landed + recovery
-    Idle --> Block: guard (first 0.15 s = parry window, then block)
-    Walk --> Block: guard
-    Run --> Block: guard
-    Block --> Idle: guard released
+    Idle --> Parry: parry (Shift)
+    Walk --> Parry: parry
+    Parry --> Idle: swing done
+    Idle --> Block: block held (K)
+    Walk --> Block: block held
+    Block --> Idle: released
     Attack --> Hitstun: attack parried by enemy
     Idle --> Hitstun: hit by enemy
     Walk --> Hitstun: hit
@@ -56,9 +58,12 @@ stateDiagram-v2
     Approach --> Telegraph: in range + off cooldown + got attack token
     Telegraph --> Attack: target beat reached (beat clock)
     Attack --> Approach: recovery done (token released)
-    Approach --> Block: TryGuard (placeholder: reactive chance)
-    Telegraph --> Block: TryGuard
-    Block --> Approach: guard time over
+    Approach --> Parry: TryParry (placeholder: reactive chance)
+    Approach --> Block: TryBlock
+    Telegraph --> Parry: TryParry
+    Telegraph --> Block: TryBlock
+    Parry --> Approach: swing done
+    Block --> Approach: block time over
     Attack --> Stagger: strike parried by player
     Approach --> Stagger: hit
     Telegraph --> Stagger: hit (interrupts wind-up)

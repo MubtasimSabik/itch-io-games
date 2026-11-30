@@ -28,10 +28,12 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private float attackCooldown = 1.2f;
 
         [Header("Guard (block / parry)")]
-        [Tooltip("How long a guard is held once raised.")]
-        [SerializeField] private float guardDuration = 0.6f;
-        [Tooltip("PLACEHOLDER until the AI pass: chance to guard when the player starts an attack within reach. 0 = never.")]
+        [Tooltip("How long a block is held once raised.")]
+        [SerializeField] private float blockDuration = 0.6f;
+        [Tooltip("PLACEHOLDER until the AI pass: chance to react when the player starts an attack within reach. 0 = never.")]
         [SerializeField, Range(0f, 1f)] private float reactiveGuardChance = 0.3f;
+        [Tooltip("PLACEHOLDER: of those reactions, the share that are parries (the rest are blocks).")]
+        [SerializeField, Range(0f, 1f)] private float reactiveParryShare = 0.5f;
         [Tooltip("Only react to attacks started within this horizontal distance.")]
         [SerializeField] private float guardReactRange = 3f;
         [Tooltip("Can't guard again for this long after a guard ends.")]
@@ -54,8 +56,9 @@ namespace NeonRhythmBrawl.Enemies
         public float MinWindup => minWindup;
         public float FallbackWindup => fallbackWindup;
         public float AttackCooldown => attackCooldown;
-        public float GuardDuration => guardDuration;
+        public float BlockDuration => blockDuration;
         public float ReactiveGuardChance => reactiveGuardChance;
+        public float ReactiveParryShare => reactiveParryShare;
         public float GuardReactRange => guardReactRange;
         public float GuardCooldown => guardCooldown;
         public float StaggerTime => staggerTime;
