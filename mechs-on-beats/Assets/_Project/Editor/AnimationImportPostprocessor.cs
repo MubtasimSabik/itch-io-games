@@ -200,8 +200,6 @@ namespace NeonRhythmBrawl.Editor
         {
             ("UAL2_Standard.fbx", "Sword_Regular_A", "Sword_Regular_A_Air", 0f, 1f, false),
             ("Cyber_Character.fbx", "Kick_Right", "Kick_Right_Air", 0f, 1f, false),
-            // Block: no "hands up by the face" hold exists, but the cyber punch starts in a boxer's guard.
-            ("Cyber_Character.fbx", "Punch_Right", "Guard_Hold", 0.04f, 0.12f, true),
         };
 
         private static bool IsLoopingAlias(string clipName)

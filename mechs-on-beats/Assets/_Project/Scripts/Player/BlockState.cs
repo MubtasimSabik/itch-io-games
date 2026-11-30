@@ -28,7 +28,7 @@ namespace NeonRhythmBrawl.Player
             startedAt = Time.time;
             Owner.Input.GuardPressed.Clear();
             // Sword_Block crouches; straighten it so the parry reads as a sharp deflect.
-            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(1f);
+            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(Owner.Feel.GuardStanceStraighten);
             Owner.SetFacing(Owner.HasMoveInput ? (Owner.Input.MoveX > 0f ? 1 : -1) : Owner.Facing);
         }
 

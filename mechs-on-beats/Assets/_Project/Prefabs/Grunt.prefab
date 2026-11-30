@@ -985,6 +985,10 @@ MonoBehaviour:
   stanceBlendSpeed: 12
   maxHipRaise: 0.35
   upperLayerBlendSpeed: 20
+  guardForward: 0.25
+  guardDrop: 0.1
+  guardSpread: 0.1
+  guardBlendSpeed: 14
 --- !u!4 &6357359961804420732 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7907586447700101245, guid: f771617699ff108429f184520219b156, type: 3}

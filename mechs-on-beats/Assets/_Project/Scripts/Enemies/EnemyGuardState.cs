@@ -26,7 +26,7 @@ namespace NeonRhythmBrawl.Enemies
         {
             startedAt = Time.time;
             Owner.FaceTarget();
-            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(1f);
+            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(Owner.GuardStanceStraighten);
         }
 
         public override void Tick(float dt)
