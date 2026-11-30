@@ -1,3 +1,4 @@
+using NeonRhythmBrawl.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace NeonRhythmBrawl.Editor
     {
         private const string ScenePath = "Assets/_Project/Scenes/Sandbox.unity";
         private const string MaterialFolder = "Assets/_Project/Art/Materials";
+        private const string MusicPath = "Assets/_Project/Audio/Music/neon_pump_130bpm_loop.wav";
 
         // Palette from AGENTS.md.
         private static readonly Color Background = Hex("#0B0A1F");
@@ -73,6 +75,7 @@ namespace NeonRhythmBrawl.Editor
 
             BuildCamera();
             BuildLight();
+            BuildBeatClock();
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = Hex("#2A2650");
@@ -100,6 +103,30 @@ namespace NeonRhythmBrawl.Editor
             var urpData = System.Type.GetType(
                 "UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime");
             if (urpData != null) go.AddComponent(urpData);
+        }
+
+        private static void BuildBeatClock()
+        {
+            var go = new GameObject("BeatClock");
+            var source = go.AddComponent<AudioSource>();
+            source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicPath);
+            if (source.clip == null) Debug.LogError("[NRB] Music clip not found at " + MusicPath);
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 0f;
+
+            var clock = go.AddComponent<BeatClock>();
+            var starter = go.AddComponent<SongStarter>();
+            var hud = go.AddComponent<BeatDebugHUD>();
+            SetRef(starter, "beatClock", clock);
+            SetRef(hud, "beatClock", clock);
+        }
+
+        private static void SetRef(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void BuildLight()
