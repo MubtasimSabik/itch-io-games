@@ -17,8 +17,9 @@ namespace NeonRhythmBrawl.Enemies
         private bool onBeatClock;
         private float strikeTime;
 
-        // Must match the animator state name.
-        public override string Name => "Telegraph";
+        // Must match the animator state name: TelegraphPunch, TelegraphKick… (read before Enter, so it comes
+        // from the move already chosen in Approach).
+        public override string Name => Owner.NextAttack != null ? Owner.NextAttack.TelegraphStateName : "Telegraph";
 
         public EnemyTelegraphState(EnemyController owner, StateMachine<EnemyController> machine) : base(owner, machine) { }
 
@@ -42,8 +43,9 @@ namespace NeonRhythmBrawl.Enemies
             }
             strikeTime = Time.time + windup;
 
-            // Play the punch's wind-up (clip start → impact) stretched over the telegraph.
-            float windupClipSeconds = t.ImpactNormalized * t.AttackClipLength;
+            // Play the move's wind-up (clip start → impact) stretched over the telegraph.
+            var move = Owner.NextAttack;
+            float windupClipSeconds = move.ImpactNormalized * move.ClipLength;
             if (Owner.Animation != null) Owner.Animation.SetFloat(WindupSpeedHash, windupClipSeconds / Mathf.Max(windup, 0.05f));
             if (Owner.Telegraph != null) Owner.Telegraph.Show();
         }

@@ -39,14 +39,16 @@ namespace NeonRhythmBrawl.Enemies
             bool reachable = Mathf.Abs(Owner.TargetDy) <= t.MaxVerticalReach;
             bool ready = Time.time >= Owner.NextAttackTime;
 
-            if (reachable && ready && distance <= t.AttackRange && Owner.IsGrounded && Owner.TryAcquireToken())
+            var move = Owner.NextAttack;
+            float range = move != null ? move.Range : 0f;
+            if (move != null && reachable && ready && distance <= range && Owner.IsGrounded && Owner.TryAcquireToken())
             {
                 Machine.ChangeState(Owner.TelegraphState);
                 return;
             }
 
             // Ready (and a token may be free): close to striking range. Otherwise keep a respectful distance.
-            float stop = ready && reachable ? t.AttackRange * 0.85f : t.HoldDistance;
+            float stop = move != null && ready && reachable ? range * 0.85f : t.HoldDistance;
             float direction = Mathf.Sign(Owner.TargetDx);
             if (distance > stop + 0.25f) desiredSpeed = direction * t.MoveSpeed;
             else if (distance < stop - 0.75f) desiredSpeed = -direction * t.MoveSpeed * 0.6f; // back off

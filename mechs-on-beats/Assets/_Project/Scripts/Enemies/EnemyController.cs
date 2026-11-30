@@ -46,6 +46,8 @@ namespace NeonRhythmBrawl.Enemies
         /// <summary>Earliest Time.time this enemy may start another attack.</summary>
         public float NextAttackTime { get; set; }
         public Vector2 LastKnockback { get; private set; }
+        /// <summary>The move this enemy will use next; chosen ahead so Approach knows how close to get.</summary>
+        public EnemyAttackOption NextAttack { get; private set; }
         public bool HasTarget => target != null;
         public string DebugStateName => Machine != null ? Machine.CurrentStateName : "-";
 
@@ -76,6 +78,15 @@ namespace NeonRhythmBrawl.Enemies
             KnockedDown = new EnemyKnockedDownState(this, Machine);
             Dead = new EnemyDeadState(this, Machine);
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
+            PickNextAttack();
+        }
+
+        /// <summary>Weighted roll over the moveset (e.g. grunt: mostly punches, some kicks).</summary>
+        public void PickNextAttack()
+        {
+            var options = tuning.Attacks;
+            int index = options != null && options.Length > 0 ? WeightedPick.Index(options, Random.value) : -1;
+            NextAttack = index >= 0 ? options[index] : null;
         }
 
         private void Start()

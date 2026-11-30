@@ -12,18 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
   m_Name: Grunt_Tuning
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
-  maxHealth: 60
+  maxHealth: 100
   moveSpeed: 3
   acceleration: 30
   gravity: 40
-  attackRange: 1.8
   holdDistance: 4
   maxVerticalReach: 1.5
-  attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+  attacks:
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+    weight: 0.6
+    range: 1.8
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+  - name: Kick
+    clip: Kick
+    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
+    weight: 0.4
+    range: 2.3
+    impactNormalized: 0.6666667
+    clipLength: 0.75
   minWindup: 0.45
   fallbackWindup: 0.6
-  impactNormalized: 0.6
-  attackClipLength: 0.7083334
   attackCooldown: 1.2
   staggerTime: 0.4
   launchThreshold: 6

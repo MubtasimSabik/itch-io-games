@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -6,27 +7,26 @@ namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
     /// Generates an Animator Controller for one Animated Mech Pack robot from its own clips (Generic rig,
-    /// so each mech needs its own controller). State names match the enemy FSM. The Telegraph state plays
-    /// the punch with a "WindupSpeed" multiplier so the wind-up can be stretched to land on the beat.
+    /// so each mech needs its own controller). State names match the enemy FSM. Every move in the moveset
+    /// gets a "Telegraph{Move}" state (driven by the "WindupSpeed" multiplier so the wind-up can be stretched
+    /// to land on the beat) and an "Attack{Move}" state.
     /// </summary>
     public static class MechAnimatorBuilder
     {
         public const string WindupSpeedParam = "WindupSpeed";
-        public const string PunchClip = "Punch";
 
         // (FSM/animator state, mech clip)
-        private static readonly (string state, string clip)[] States =
+        private static readonly (string state, string clip)[] CommonStates =
         {
             ("Idle", "Idle"),
             ("Approach", "Walk"),
-            ("Telegraph", PunchClip),
-            ("Attack", PunchClip),
             ("Stagger", "HitRecieve_1"),
             ("KnockedDown", "HitRecieve_2"),
             ("Dead", "Death"),
         };
 
-        public static AnimatorController Build(string mechFbxPath, string controllerPath)
+        /// <param name="moves">(move name, clip) pairs, e.g. ("Punch", "Punch"), ("Kick", "Kick").</param>
+        public static AnimatorController Build(string mechFbxPath, string controllerPath, IList<(string move, string clip)> moves)
         {
             BuilderUtils.EnsureFolder(controllerPath.Substring(0, controllerPath.LastIndexOf('/')));
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
@@ -41,9 +41,17 @@ namespace NeonRhythmBrawl.Editor
             var machine = controller.layers[0].stateMachine;
             foreach (var child in machine.states) machine.RemoveState(child.state);
 
-            for (int i = 0; i < States.Length; i++)
+            var states = new List<(string state, string clip, bool windup)>();
+            foreach (var (state, clip) in CommonStates) states.Add((state, clip, false));
+            foreach (var (move, clip) in moves)
             {
-                var (stateName, clipName) = States[i];
+                states.Add(("Telegraph" + move, clip, true));
+                states.Add(("Attack" + move, clip, false));
+            }
+
+            for (int i = 0; i < states.Count; i++)
+            {
+                var (stateName, clipName, windup) = states[i];
                 var clip = FindClip(mechFbxPath, clipName);
                 if (clip == null)
                 {
@@ -53,7 +61,7 @@ namespace NeonRhythmBrawl.Editor
                 var state = machine.AddState(stateName, new Vector3(300 + (i % 3) * 220, 60 + (i / 3) * 70, 0));
                 state.motion = clip;
                 state.writeDefaultValues = true;
-                if (stateName == "Telegraph")
+                if (windup)
                 {
                     state.speedParameterActive = true;
                     state.speedParameter = WindupSpeedParam;
@@ -63,7 +71,7 @@ namespace NeonRhythmBrawl.Editor
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[NRB] Built {controllerPath} from {System.IO.Path.GetFileName(mechFbxPath)}.");
+            Debug.Log($"[NRB] Built {controllerPath} from {System.IO.Path.GetFileName(mechFbxPath)} ({moves.Count} moves).");
             return controller;
         }
 
@@ -75,33 +83,33 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// Finds where in a punch clip (0..1) a hand is furthest forward from the body, i.e. the impact frame.
-        /// Samples the clip on a temporary instance; the mech faces +Z.
+        /// Finds where in an attack clip (0..1) a limb reaches furthest forward from the body, i.e. the impact
+        /// frame. Pass the hands' bones for punches and the feet's for kicks. The mech faces +Z.
         /// </summary>
-        public static float DetectImpactNormalized(string mechFbxPath, AnimationClip clip)
+        public static float DetectImpactNormalized(string mechFbxPath, AnimationClip clip, params string[] limbBones)
         {
             var instance = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(mechFbxPath));
             try
             {
-                Transform body = null, left = null, right = null;
+                Transform body = null;
+                var limbs = new List<Transform>();
                 foreach (var t in instance.GetComponentsInChildren<Transform>())
                 {
                     if (t.name == "Body") body = t;
-                    else if (t.name == "LowerArm.L") left = t;
-                    else if (t.name == "LowerArm.R") right = t;
+                    else if (System.Array.IndexOf(limbBones, t.name) >= 0) limbs.Add(t);
                 }
-                if (body == null || (left == null && right == null)) return 0.45f;
+                if (body == null || limbs.Count == 0) return 0.5f;
 
                 const int samples = 60;
-                float best = float.MinValue, bestT = 0.45f;
+                float best = float.MinValue, bestT = 0.5f;
                 for (int i = 0; i <= samples; i++)
                 {
                     float n = i / (float)samples;
                     clip.SampleAnimation(instance, n * clip.length);
-                    float reach = Mathf.Max(left ? left.position.z - body.position.z : float.MinValue,
-                                            right ? right.position.z - body.position.z : float.MinValue);
-                    if (reach > best)
+                    foreach (var limb in limbs)
                     {
+                        float reach = limb.position.z - body.position.z;
+                        if (reach <= best) continue;
                         best = reach;
                         bestT = n;
                     }
