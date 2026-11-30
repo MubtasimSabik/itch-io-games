@@ -26,7 +26,7 @@ MonoBehaviour:
   diveBounceVelocity: 14
   playerHitstun: 0.35
   playerInvulnerability: 0.9
-  parryWindow: 0.15
+  parryWindow: 0.25
   blockDamageMultiplier: 0.2
   blockPushback: 3
   parryStun: 0.8
@@ -34,10 +34,8 @@ MonoBehaviour:
   parryHitStop: 0.12
   parryShake: 0.35
   guardStanceStraighten: 1
-  parryAStart: 0
-  parryAEnd: 1
-  parryBStart: 0
-  parryBEnd: 1
-  parryAnimDuration: 0.3
+  parryClipStart: 0
+  parryClipEnd: 1
+  parryDuration: 0.43
   hitFlashDuration: 0.08
   slowMoScale: 0.25

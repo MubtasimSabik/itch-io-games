@@ -88,15 +88,14 @@ namespace NeonRhythmBrawl.Editor
         private const string ArmsMaskPath = "Assets/_Project/Art/Characters/Animators/ArmsOnly.mask";
         private const string UAL1Path = "Assets/_Project/Art/Characters/Animations/UAL1_Standard.fbx";
         private const string UAL2Path = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
-        // Parry variant → attack clip (A = Attack 3 uppercut, B = Attack 2 backhand).
-        private static readonly (string state, string clip)[] ParryClips =
-            { ("ParryA", "Sword_Regular_A"), ("ParryB", "Sword_Regular_B") };
+        // Parry → attack clip (Attack 2 backhand; the uppercut variant was dropped as a worse read).
+        private static readonly (string state, string clip)[] ParryClips = { ("Parry", "Sword_Regular_B") };
 
         /// <summary>
         /// Parry swings play on an arms-only overlay layer (head + arms, no hips or legs) over idle legs on the
-        /// base layer, so the attack clips' crouch never reaches the legs. Each variant plays its FeelTuning
-        /// slice over its own duration (start offset in code, speed here). Base-layer states ParryA/ParryB
-        /// must exist too (idle) so the FSM has somewhere to cross-fade.
+        /// base layer, so the attack clip's crouch never reaches the legs. It plays its FeelTuning slice over
+        /// ParryDuration (start offset in code, speed here). The base-layer "Parry" state must exist too (idle)
+        /// so the FSM has somewhere to cross-fade.
         /// </summary>
         public static void AddParryArmsLayer(UnityEditor.Animations.AnimatorController controller)
         {
@@ -127,8 +126,8 @@ namespace NeonRhythmBrawl.Editor
                 state.writeDefaultValues = true;
                 if (feel != null)
                 {
-                    feel.GetParrySlice(i, out float start, out float end);
-                    state.speed = clip.length * Mathf.Max(0.05f, end - start) / Mathf.Max(0.05f, feel.GetParryDuration(i));
+                    float portion = Mathf.Max(0.05f, feel.ParryClipEnd - feel.ParryClipStart);
+                    state.speed = clip.length * portion / Mathf.Max(0.05f, feel.ParryDuration);
                 }
             }
         }
