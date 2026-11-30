@@ -47,7 +47,9 @@ namespace NeonRhythmBrawl.Editor
             ("AirKick", Cyber, "Kick_Right_Air"),
             // EXPERIMENTAL dive stomp: timed in code, this is just the pose.
             ("DiveStomp", UAL1, "Jump_Loop"),
-            ("Block", UAL2, "Sword_Block"),
+            // Guard opens on the parry pose, then settles into a boxer's block (hands by the face).
+            ("Parry", UAL2, "Sword_Block"),
+            ("Block", Cyber, "Guard_Hold"),
             ("Hitstun", UAL1, "Hit_Chest"),
             ("Stagger", UAL1, "Hit_Head"),
             ("KnockedDown", UAL2, "Hit_Knockback"),

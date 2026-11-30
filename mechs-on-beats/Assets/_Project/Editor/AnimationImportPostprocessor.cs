@@ -27,7 +27,7 @@ namespace NeonRhythmBrawl.Editor
         public const string ReferenceModelPath = ModelsFolder + "Superhero_Male_FullBody.fbx";
 
         // Bump when the rules change so Unity reimports affected assets.
-        public override uint GetVersion() => 11;
+        public override uint GetVersion() => 13;
 
         private void OnPreprocessModel()
         {
@@ -104,7 +104,7 @@ namespace NeonRhythmBrawl.Editor
             foreach (var clip in clips)
             {
                 clip.name = CleanName(clip.name);
-                clip.loopTime = clip.name.EndsWith("_Loop") || (mech && MechLoops.Contains(clip.name));
+                clip.loopTime = clip.name.EndsWith("_Loop") || (mech && MechLoops.Contains(clip.name)) || IsLoopingAlias(clip.name);
                 if (clip.loopTime) looped++;
 
                 // Physics owns movement: bake every root channel into the pose so clips play in place.
@@ -193,18 +193,29 @@ namespace NeonRhythmBrawl.Editor
         /// <summary>
         /// Duplicate clips cut from the same take under a new name. Lets one animation serve two attacks
         /// (e.g. ground and air uppercut) with different frame data, since events live on the clip.
+        /// Optionally a slice (normalized start/end of the source) and looping, e.g. a held pose cut from the
+        /// first frames of a clip.
         /// </summary>
-        private static readonly (string file, string source, string alias)[] ClipAliases =
+        private static readonly (string file, string source, string alias, float start, float end, bool loop)[] ClipAliases =
         {
-            ("UAL2_Standard.fbx", "Sword_Regular_A", "Sword_Regular_A_Air"),
-            ("Cyber_Character.fbx", "Kick_Right", "Kick_Right_Air"),
+            ("UAL2_Standard.fbx", "Sword_Regular_A", "Sword_Regular_A_Air", 0f, 1f, false),
+            ("Cyber_Character.fbx", "Kick_Right", "Kick_Right_Air", 0f, 1f, false),
+            // Block: no "hands up by the face" hold exists, but the cyber punch starts in a boxer's guard.
+            ("Cyber_Character.fbx", "Punch_Right", "Guard_Hold", 0.04f, 0.12f, true),
         };
+
+        private static bool IsLoopingAlias(string clipName)
+        {
+            foreach (var entry in ClipAliases)
+                if (entry.alias == clipName) return entry.loop;
+            return false;
+        }
 
         private ModelImporterClipAnimation[] AddAliases(ModelImporterClipAnimation[] clips)
         {
             string file = System.IO.Path.GetFileName(assetPath);
             var list = new System.Collections.Generic.List<ModelImporterClipAnimation>(clips);
-            foreach (var (aliasFile, source, alias) in ClipAliases)
+            foreach (var (aliasFile, source, alias, start, end, loop) in ClipAliases)
             {
                 if (aliasFile != file || list.Exists(c => c.name == alias)) continue;
                 var src = list.Find(c => c.name == source);
@@ -213,9 +224,9 @@ namespace NeonRhythmBrawl.Editor
                 {
                     name = alias,
                     takeName = src.takeName,
-                    firstFrame = src.firstFrame,
-                    lastFrame = src.lastFrame,
-                    loopTime = src.loopTime,
+                    firstFrame = Mathf.Lerp(src.firstFrame, src.lastFrame, start),
+                    lastFrame = Mathf.Max(Mathf.Lerp(src.firstFrame, src.lastFrame, end), Mathf.Lerp(src.firstFrame, src.lastFrame, start) + 2f),
+                    loopTime = loop || src.loopTime,
                     loopPose = src.loopPose,
                     lockRootRotation = src.lockRootRotation,
                     lockRootHeightY = src.lockRootHeightY,

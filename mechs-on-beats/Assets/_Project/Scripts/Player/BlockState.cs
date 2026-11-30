@@ -10,11 +10,15 @@ namespace NeonRhythmBrawl.Player
     /// </summary>
     public class BlockState : State<PlayerController>
     {
+        private static readonly int BlockHash = Animator.StringToHash("Block");
+
         private float startedAt;
+        private bool blocking;
 
         public BlockState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
 
-        public override string Name => "Block";
+        // Opens as "Parry" (animator + overlay), switches to "Block" once the parry window has passed.
+        public override string Name => blocking ? "Block" : "Parry";
 
         /// <summary>Seconds since the guard went up (GuardRules compares this with the parry window).</summary>
         public float GuardAge => Time.time - startedAt;
@@ -23,11 +27,18 @@ namespace NeonRhythmBrawl.Player
         {
             startedAt = Time.time;
             Owner.Input.GuardPressed.Clear();
+            // Sword_Block crouches; straighten it so the parry reads as a sharp deflect.
+            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(1f);
             Owner.SetFacing(Owner.HasMoveInput ? (Owner.Input.MoveX > 0f ? 1 : -1) : Owner.Facing);
         }
 
         public override void Tick(float dt)
         {
+            if (!blocking && GuardAge > Owner.Feel.ParryWindow)
+            {
+                blocking = true;
+                if (Owner.Animation != null) Owner.Animation.Play(BlockHash, 0.1f);
+            }
             if (!Owner.IsGrounded)
             {
                 Machine.ChangeState(Owner.Fall);
@@ -43,6 +54,12 @@ namespace NeonRhythmBrawl.Player
             v.x = Mathf.MoveTowards(v.x, 0f, Owner.Tuning.GroundDeceleration * dt);
             Owner.Body.linearVelocity = v;
             Owner.ApplyGravity(dt);
+        }
+
+        public override void Exit()
+        {
+            blocking = false; // next guard opens on the parry pose again
+            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(0f);
         }
     }
 }

@@ -44,6 +44,8 @@ namespace NeonRhythmBrawl.Enemies
         public EnemyDeadState Dead { get; private set; }
         public EnemyGuardState Guard { get; private set; }
 
+        public float ParryWindow => feel != null ? feel.ParryWindow : 0.15f;
+
         /// <summary>How long the current Stagger lasts (normal hit or being parried).</summary>
         public float StunDuration { get; private set; }
         private float nextGuardTime;
