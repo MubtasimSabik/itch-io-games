@@ -130,7 +130,8 @@ namespace NeonRhythmBrawl.Editor
             var go = new GameObject("Services");
             var hitStop = go.AddComponent<HitStop>();
             BuilderUtils.SetRef(hitStop, "feel", AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath));
-            go.AddComponent<HitFeedback>();
+            var feedback = go.AddComponent<HitFeedback>();
+            BuilderUtils.SetRef(feedback, "feel", AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath));
             go.AddComponent<AttackTokenManager>();
         }
 

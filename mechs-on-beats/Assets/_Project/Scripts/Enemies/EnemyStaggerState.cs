@@ -21,7 +21,7 @@ namespace NeonRhythmBrawl.Enemies
 
         public override void Tick(float dt)
         {
-            if (Machine.TimeInState >= Owner.Tuning.StaggerTime && Owner.IsGrounded)
+            if (Machine.TimeInState >= Owner.StunDuration && Owner.IsGrounded)
                 Machine.ChangeState(Owner.Approach);
         }
 

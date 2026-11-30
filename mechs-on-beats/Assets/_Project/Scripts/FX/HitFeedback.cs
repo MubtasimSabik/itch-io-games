@@ -10,8 +10,28 @@ namespace NeonRhythmBrawl.FX
     /// </summary>
     public class HitFeedback : MonoBehaviour
     {
-        private void OnEnable() => GameEvents.OnHit += OnHit;
-        private void OnDisable() => GameEvents.OnHit -= OnHit;
+        [SerializeField] private FeelTuning feel;
+
+        private void OnEnable()
+        {
+            GameEvents.OnHit += OnHit;
+            GameEvents.OnParry += OnParry;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnHit -= OnHit;
+            GameEvents.OnParry -= OnParry;
+        }
+
+        // Parries get their own, heavier punctuation; on-beat ones hit harder still.
+        private void OnParry(DamageInfo info, bool onBeat)
+        {
+            if (feel == null) return;
+            float scale = onBeat ? 1.6f : 1f;
+            if (HitStop.Instance != null) HitStop.Instance.Request(feel.ParryHitStop * scale);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(feel.ParryShake * scale);
+        }
 
         private static void OnHit(DamageInfo info)
         {

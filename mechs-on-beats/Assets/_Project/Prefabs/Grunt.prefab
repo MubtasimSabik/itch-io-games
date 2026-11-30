@@ -277,6 +277,7 @@ MonoBehaviour:
   groundMask:
     serializedVersion: 2
     m_Bits: 256
+  feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
 --- !u!114 &3409538648885964431
 MonoBehaviour:
   m_ObjectHideFlags: 0

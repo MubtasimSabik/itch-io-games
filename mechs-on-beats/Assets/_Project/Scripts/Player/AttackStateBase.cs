@@ -44,6 +44,7 @@ namespace NeonRhythmBrawl.Player
                 gap = Mathf.Abs(dx);
             }
             Owner.SetFacing(direction);
+            GameEvents.RaisePlayerAttackStarted(Owner.Body.position);
             return gap;
         }
 

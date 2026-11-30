@@ -91,9 +91,26 @@ namespace NeonRhythmBrawl.Combat
                 Point = (boxCenter + target.transform.position + Vector3.up) * 0.5f,
             };
 
-            target.Receive(info);
-            HitLanded?.Invoke(info);
-            GameEvents.RaiseHit(info);
+            var result = target.Receive(info);
+            switch (result)
+            {
+                case HitResult.Parried:
+                    // Deflected: the attacker eats the stun. Judge the beat for the defender's timing, not ours.
+                    bool parryOnBeat = BeatClock.Instance != null && BeatClock.Instance.IsOnBeat();
+                    GameEvents.RaiseParry(info, parryOnBeat);
+                    if (TryGetComponent(out IParryable attacker)) attacker.OnParried(parryOnBeat);
+                    break;
+                case HitResult.Blocked:
+                    info.HitStop *= 0.5f;
+                    info.ShakeTrauma *= 0.4f;
+                    HitLanded?.Invoke(info);
+                    GameEvents.RaiseHit(info);
+                    break;
+                default:
+                    HitLanded?.Invoke(info);
+                    GameEvents.RaiseHit(info);
+                    break;
+            }
         }
 
         private void GetBox(out Vector3 center, out Vector3 halfExtents)

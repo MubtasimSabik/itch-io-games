@@ -13,7 +13,7 @@ namespace NeonRhythmBrawl.Enemies
     /// AttackTokenManager before swinging so only a couple of enemies attack at once.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider), typeof(Health))]
-    public class EnemyController : MonoBehaviour, IHitReceiver, IDebugStateSource
+    public class EnemyController : MonoBehaviour, IHitReceiver, IDebugStateSource, IParryable
     {
         [SerializeField] private EnemyTuning tuning;
         [SerializeField] private Transform visual;
@@ -22,6 +22,8 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private Hurtbox hurtbox;
         [SerializeField] private TelegraphIndicator telegraph;
         [SerializeField] private LayerMask groundMask;
+        [Tooltip("Shared block/parry rules (parry window, block damage, parry stun).")]
+        [SerializeField] private FeelTuning feel;
 
         private Health health;
         private Transform target;
@@ -40,6 +42,11 @@ namespace NeonRhythmBrawl.Enemies
         public EnemyStaggerState Stagger { get; private set; }
         public EnemyKnockedDownState KnockedDown { get; private set; }
         public EnemyDeadState Dead { get; private set; }
+        public EnemyGuardState Guard { get; private set; }
+
+        /// <summary>How long the current Stagger lasts (normal hit or being parried).</summary>
+        public float StunDuration { get; private set; }
+        private float nextGuardTime;
 
         public bool IsGrounded { get; private set; }
         public int Facing { get; private set; } = -1;
@@ -77,6 +84,7 @@ namespace NeonRhythmBrawl.Enemies
             Stagger = new EnemyStaggerState(this, Machine);
             KnockedDown = new EnemyKnockedDownState(this, Machine);
             Dead = new EnemyDeadState(this, Machine);
+            Guard = new EnemyGuardState(this, Machine);
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
             PickNextAttack();
         }
@@ -96,9 +104,42 @@ namespace NeonRhythmBrawl.Enemies
             Machine.ChangeState(Approach);
         }
 
+        private void OnEnable() => GameEvents.OnPlayerAttackStarted += OnPlayerAttackStarted;
+
         private void OnDisable()
         {
+            GameEvents.OnPlayerAttackStarted -= OnPlayerAttackStarted;
             ReleaseToken();
+        }
+
+        // ---------- Guard ----------
+
+        /// <summary>Raises the guard if the enemy is free to (not mid-attack, stunned or down). For the AI to call.</summary>
+        public bool TryGuard()
+        {
+            var current = Machine.CurrentState;
+            bool free = current == Approach || current == TelegraphState;
+            if (!free || !IsGrounded || Time.time < nextGuardTime) return false;
+            ReleaseToken();
+            Machine.ChangeState(Guard);
+            nextGuardTime = Time.time + tuning.GuardDuration + tuning.GuardCooldown;
+            return true;
+        }
+
+        // PLACEHOLDER reaction until the AI pass: sometimes guard when the player swings nearby.
+        private void OnPlayerAttackStarted(Vector3 playerPosition)
+        {
+            if (tuning.ReactiveGuardChance <= 0f) return;
+            if (Mathf.Abs(playerPosition.x - Body.position.x) > tuning.GuardReactRange) return;
+            if (Random.value < tuning.ReactiveGuardChance) TryGuard();
+        }
+
+        /// <summary>The player parried our strike: stunned, longer if they nailed the beat.</summary>
+        public void OnParried(bool onBeat)
+        {
+            LastKnockback = new Vector2(-Facing * 2f, 0f);
+            StunDuration = feel != null ? feel.ParryStun * (onBeat ? feel.OnBeatParryStunMultiplier : 1f) : tuning.StaggerTime * 2f;
+            Machine.ChangeState(Stagger);
         }
 
         private void Update()
@@ -162,11 +203,24 @@ namespace NeonRhythmBrawl.Enemies
 
         // ---------- Taking hits ----------
 
-        public void ReceiveHit(in DamageInfo info)
+        public HitResult ReceiveHit(in DamageInfo info)
         {
+            bool guarding = Machine.CurrentState == Guard;
+            float attackerDx = info.Attacker.position.x - Body.position.x;
+            float window = feel != null ? feel.ParryWindow : 0.15f;
+            var result = GuardRules.Resolve(guarding, Facing, attackerDx, guarding ? Guard.GuardAge : 0f, window);
+            if (result == HitResult.Parried) return result;
+            if (result == HitResult.Blocked)
+            {
+                health.Damage(info.Damage * (feel != null ? feel.BlockDamageMultiplier : 0.2f));
+                Body.linearVelocity = new Vector3(-Facing * (feel != null ? feel.BlockPushback : 3f), Body.linearVelocity.y, 0f);
+                return result;
+            }
+
             health.Damage(info.Damage);
             LastKnockback = info.Knockback;
-            if (health.IsDead) return; // OnDied switched to Dead
+            StunDuration = tuning.StaggerTime;
+            if (health.IsDead) return HitResult.Hit; // OnDied switched to Dead
 
             // Face the attacker so stagger/launch read as a reaction to the hit.
             float dx = info.Attacker.position.x - Body.position.x;
@@ -174,6 +228,7 @@ namespace NeonRhythmBrawl.Enemies
 
             bool launch = info.Knockback.y >= tuning.LaunchThreshold || !IsGrounded;
             Machine.ChangeState(launch ? (IState)KnockedDown : Stagger);
+            return HitResult.Hit;
         }
 
         private void OnDied()
