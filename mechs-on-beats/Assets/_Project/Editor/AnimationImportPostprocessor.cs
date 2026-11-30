@@ -27,7 +27,7 @@ namespace NeonRhythmBrawl.Editor
         public const string ReferenceModelPath = ModelsFolder + "Superhero_Male_FullBody.fbx";
 
         // Bump when the rules change so Unity reimports affected assets.
-        public override uint GetVersion() => 9;
+        public override uint GetVersion() => 10;
 
         private void OnPreprocessModel()
         {
@@ -42,7 +42,7 @@ namespace NeonRhythmBrawl.Editor
                 // The cyber character ships its own clips (kicks, punches); import them as extra humanoid clips.
                 bool cyber = IsCyber(assetPath);
                 Set(log, "importAnimation", importer.importAnimation, cyber, v => importer.importAnimation = v);
-                if (cyber) ApplyCyberBoneMap(importer, log);
+                if (cyber) ApplyBoneMap(importer, log, CyberBoneMap);
             }
             else if (assetPath.StartsWith(AnimationsFolder))
             {
@@ -65,9 +65,15 @@ namespace NeonRhythmBrawl.Editor
             }
             else if (assetPath.StartsWith(MechsFolder))
             {
-                // Enemies (Animated Mech Pack): non-humanoid rigs that play their own authored clips,
-                // so Generic with an avatar from the model; no retargeting involved.
-                Set(log, "rig", importer.animationType, ModelImporterAnimationType.Generic, v => importer.animationType = v);
+                // Enemies (Animated Mech Pack). Stan and Mike share the cyber character's rig family, so they
+                // become Humanoid with an explicit bone map and can play every player clip (block, hit
+                // reactions, knockdown/get-up) as well as their own. George (3-segment legs) and Leela (no
+                // arms) can't map to a humanoid and stay Generic with their own clips.
+                bool humanoid = IsHumanoidMech(assetPath);
+                Set(log, "rig", importer.animationType,
+                    humanoid ? ModelImporterAnimationType.Human : ModelImporterAnimationType.Generic,
+                    v => importer.animationType = v);
+                if (humanoid) ApplyBoneMap(importer, log, MechBoneMap);
                 Set(log, "avatar", importer.avatarSetup, ModelImporterAvatarSetup.CreateFromThisModel, v => importer.avatarSetup = v);
                 Set(log, "importAnimation", importer.importAnimation, true, v => importer.importAnimation = v);
                 Set(log, "compression", importer.animationCompression, ModelImporterAnimationCompression.Optimal,
@@ -130,38 +136,58 @@ namespace NeonRhythmBrawl.Editor
             ("RightUpperLeg", "UpperLeg.R"), ("RightLowerLeg", "LowerLeg.R"), ("RightFoot", "LowerLeg.R_end"),
         };
 
+        /// <summary>
+        /// Stan / Mike: same layout as the cyber rig (IK feet under the armature root, no Hips bone between
+        /// Body and Torso, four palm bones instead of one hand). Shin end bones stand in for feet (FootFollower
+        /// moves the real ones) and the index palm stands in for the hand.
+        /// </summary>
+        private static readonly (string human, string bone)[] MechBoneMap =
+        {
+            ("Hips", "Body"), ("Spine", "Torso"), ("Chest", "Chest"),
+            ("Neck", "Neck"), ("Head", "Head"),
+            ("LeftShoulder", "Shoulder.L"), ("LeftUpperArm", "UpperArm.L"), ("LeftLowerArm", "LowerArm.L"), ("LeftHand", "PalmI.L"),
+            ("RightShoulder", "Shoulder.R"), ("RightUpperArm", "UpperArm.R"), ("RightLowerArm", "LowerArm.R"), ("RightHand", "PalmI.R"),
+            ("LeftUpperLeg", "UpperLeg.L"), ("LeftLowerLeg", "LowerLeg.L"), ("LeftFoot", "LowerLeg.L_end"),
+            ("RightUpperLeg", "UpperLeg.R"), ("RightLowerLeg", "LowerLeg.R"), ("RightFoot", "LowerLeg.R_end"),
+        };
+
+        private static readonly string[] HumanoidMechs = { "Mech_Stan.fbx", "Mech_Mike.fbx" };
+
+        public static bool IsHumanoidMech(string path) =>
+            path.StartsWith(MechsFolder) && System.Array.IndexOf(HumanoidMechs, System.IO.Path.GetFileName(path)) >= 0;
+
         private const string CyberPrefix = "Cyber_";
 
         private static bool IsCyber(string path) =>
             path.StartsWith(ModelsFolder) && System.IO.Path.GetFileName(path).StartsWith(CyberPrefix);
 
-        private static void ApplyCyberBoneMap(ModelImporter importer, StringBuilder log)
+        private static void ApplyBoneMap(ModelImporter importer, StringBuilder log, (string human, string bone)[] map)
         {
             var description = importer.humanDescription;
             // The skeleton list comes from a previous import; on the very first import there isn't one yet.
             if (description.skeleton == null || description.skeleton.Length == 0)
             {
-                Debug.LogWarning("[NRB Import] Cyber rig: first import, run NRB/Reimport Characters to apply the bone map.");
+                Debug.LogWarning("[NRB Import] Bone map needs the skeleton from a previous import; run NRB/Reimport Characters.");
                 return;
             }
 
-            if (description.human != null && description.human.Length == CyberBoneMap.Length)
+            if (description.human != null && description.human.Length == map.Length)
             {
                 bool same = true;
-                for (int i = 0; i < CyberBoneMap.Length && same; i++)
-                    same = description.human[i].humanName == CyberBoneMap[i].human && description.human[i].boneName == CyberBoneMap[i].bone;
+                for (int i = 0; i < map.Length && same; i++)
+                    same = description.human[i].humanName == map[i].human && description.human[i].boneName == map[i].bone;
                 if (same) return;
             }
 
-            var human = new HumanBone[CyberBoneMap.Length];
-            for (int i = 0; i < CyberBoneMap.Length; i++)
+            var human = new HumanBone[map.Length];
+            for (int i = 0; i < map.Length; i++)
             {
-                human[i] = new HumanBone { humanName = CyberBoneMap[i].human, boneName = CyberBoneMap[i].bone };
+                human[i] = new HumanBone { humanName = map[i].human, boneName = map[i].bone };
                 human[i].limit.useDefaultValues = true;
             }
             description.human = human;
             importer.humanDescription = description;
-            log.Append(" boneMap=cyber(feet->shin ends)");
+            log.Append(" boneMap=explicit(feet->shin ends)");
         }
 
         /// <summary>
@@ -225,8 +251,9 @@ namespace NeonRhythmBrawl.Editor
         {
             // Models twice: the explicit bone maps need the skeleton recorded by a previous import.
             for (int pass = 0; pass < 2; pass++)
-                foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { ModelsFolder.TrimEnd('/') }))
-                    AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
+                foreach (var folder in new[] { ModelsFolder, MechsFolder })
+                    foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { folder.TrimEnd('/') }))
+                        AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { AnimationsFolder.TrimEnd('/') }))
                 AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
         }
