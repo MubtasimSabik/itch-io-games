@@ -45,17 +45,25 @@ namespace NeonRhythmBrawl.Player
             direction = Owner.HasMoveInput ? (Owner.Input.MoveX > 0f ? 1 : -1) : Owner.Facing;
             float distance = data.LungeDistance;
 
-            // Free-flow: if an enemy is in range on that side, turn to it and close the gap instead.
+            // Free-flow: if an enemy is in range on that side, turn to face it (and optionally close the gap).
             if (Owner.TryFindSnapTarget(direction, out var target))
             {
                 float dx = target.x - Owner.Body.position.x;
                 direction = dx >= 0f ? 1 : -1;
-                distance = Mathf.Max(0f, Mathf.Abs(dx) - Owner.Feel.SnapStopDistance);
+                if (Owner.Feel.SnapClosesGap) distance = Mathf.Max(0f, Mathf.Abs(dx) - Owner.Feel.SnapStopDistance);
             }
             Owner.SetFacing(direction);
 
             lungeTime = Mathf.Max(data.StartupSeconds, 1f / 30f);
             lungeSpeed = distance / lungeTime;
+
+            // No lunge means plant the feet: kill run momentum so the attack doesn't slide forward.
+            if (lungeSpeed <= 0f)
+            {
+                var v = Owner.Body.linearVelocity;
+                v.x = 0f;
+                Owner.Body.linearVelocity = v;
+            }
         }
 
         public override void Tick(float dt)
@@ -79,9 +87,9 @@ namespace NeonRhythmBrawl.Player
         public override void FixedTick(float dt)
         {
             var v = Owner.Body.linearVelocity;
-            v.x = Machine.TimeInState < lungeTime
-                ? direction * lungeSpeed
-                : Mathf.MoveTowards(v.x, 0f, Owner.Tuning.GroundDeceleration * dt);
+            if (lungeSpeed <= 0f) v.x = 0f;
+            else if (Machine.TimeInState < lungeTime) v.x = direction * lungeSpeed;
+            else v.x = Mathf.MoveTowards(v.x, 0f, Owner.Tuning.GroundDeceleration * dt);
             Owner.Body.linearVelocity = v;
             Owner.ApplyGravity(dt);
         }

@@ -29,11 +29,11 @@ namespace NeonRhythmBrawl.Editor
             // Quick jab, heavier cross, launching hook finisher. Windows open right as the active frames end,
             // so a buffered press chains with no dead time.
             Seed(ComboPaths[0], a => a.EditorInit("Attack1", 5, 4, 12, 9,
-                new Vector2(0.8f, 1.3f), new Vector2(1.2f, 0.9f), 10f, new Vector2(2.5f, 1.5f), 0.05f, 0.2f, 0.8f));
+                new Vector2(0.8f, 1.3f), new Vector2(1.2f, 0.9f), 10f, new Vector2(2.5f, 1.5f), 0.05f, 0.2f, 0f));
             Seed(ComboPaths[1], a => a.EditorInit("Attack2", 6, 4, 14, 10,
-                new Vector2(0.9f, 1.3f), new Vector2(1.3f, 0.9f), 12f, new Vector2(3f, 1.5f), 0.07f, 0.25f, 1.0f));
+                new Vector2(0.9f, 1.3f), new Vector2(1.3f, 0.9f), 12f, new Vector2(3f, 1.5f), 0.07f, 0.25f, 0f));
             Seed(ComboPaths[2], a => a.EditorInit("Attack3", 8, 5, 22, -1,
-                new Vector2(0.9f, 1.2f), new Vector2(1.5f, 1.2f), 20f, new Vector2(9f, 5f), 0.12f, 0.45f, 1.4f));
+                new Vector2(0.9f, 1.2f), new Vector2(1.5f, 1.2f), 20f, new Vector2(9f, 5f), 0.12f, 0.45f, 0f));
 
             AssetDatabase.SaveAssets();
             Debug.Log("[NRB] Combat data ready (existing assets untouched).");
