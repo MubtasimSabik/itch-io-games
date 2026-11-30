@@ -47,7 +47,6 @@ namespace NeonRhythmBrawl.UI
             {
                 Track(health);
                 nameLabel.text = enemy.DisplayName;
-                bar.Segments = Mathf.Max(1, Mathf.RoundToInt(health.Max)); // tougher enemies get more segments
                 bar.SetNormalized(health.Normalized, instant: true);
             }
             hideAt = Time.unscaledTime + (health.IsDead ? hideAfterDeath : hideAfter);

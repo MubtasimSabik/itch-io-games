@@ -22,9 +22,6 @@ namespace NeonRhythmBrawl.Player
 
         protected AttackStateBase(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
 
-        /// <summary>Extra damage for the current attack's hitbox (the ground combo's full-combo finisher).</summary>
-        protected virtual float BonusDamage => 0f;
-
         // The animator state name doubles as the FSM label (Attack1, AirPunch, Kick…); it's a cached asset string.
         public override string Name => pending != null ? pending.AnimatorState : "Attack";
 
@@ -62,7 +59,7 @@ namespace NeonRhythmBrawl.Player
         public void HandleHitboxOn()
         {
             hitboxEventSeen = true;
-            Owner.Hitbox.Activate(data, direction, BonusDamage);
+            Owner.Hitbox.Activate(data, direction);
         }
 
         public void HandleHitboxOff() => Owner.Hitbox.Deactivate();
@@ -85,7 +82,7 @@ namespace NeonRhythmBrawl.Player
                     warnedMissingEvents = true;
                     Debug.LogWarning($"[AttackState] No HitboxOn event from '{data.AnimatorState}'. Using frame-data timing. Run NRB/Sync Attack Events.");
                 }
-                Owner.Hitbox.Activate(data, direction, BonusDamage);
+                Owner.Hitbox.Activate(data, direction);
             }
             if (usingFallback)
             {

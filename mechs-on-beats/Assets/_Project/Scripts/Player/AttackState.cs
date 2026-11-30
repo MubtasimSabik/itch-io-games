@@ -15,20 +15,8 @@ namespace NeonRhythmBrawl.Player
         private int step = -1;
         private float lungeSpeed;
         private float lungeTime;
-        // Full-combo bonus bookkeeping: did this step connect, and how many earlier steps of the chain did.
-        private bool landedThisStep;
-        private int earlierStepsLanded;
-        private readonly System.Action<DamageInfo> onHitLanded;
 
-        public AttackState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine)
-        {
-            onHitLanded = _ => landedThisStep = true; // cached so subscribing per step doesn't allocate
-        }
-
-        protected override float BonusDamage =>
-            step >= 0 && ComboBonus.IsFullComboFinisher(step, Owner.Combo.Length, earlierStepsLanded)
-                ? Owner.Feel.FullComboBonusDamage
-                : 0f;
+        public AttackState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
 
         public int Step => step;
 
@@ -49,9 +37,6 @@ namespace NeonRhythmBrawl.Player
         {
             Owner.Input.AttackPressed.Clear();
             float gap = BeginAttack();
-            if (step <= 0) earlierStepsLanded = 0; // a new chain (or a standalone attack)
-            landedThisStep = false;
-            Owner.Hitbox.HitLanded += onHitLanded;
 
             float distance = data.LungeDistance;
             if (gap > 0f && Owner.Feel.SnapClosesGap) distance = Mathf.Max(0f, gap - Owner.Feel.SnapStopDistance);
@@ -74,7 +59,6 @@ namespace NeonRhythmBrawl.Player
 
             if (comboWindowOpen && step >= 0 && data.CanChain && step + 1 < Owner.Combo.Length && Owner.WantsAttack)
             {
-                if (landedThisStep) earlierStepsLanded++;
                 PrepareCombo(step + 1);
                 Machine.ChangeState(this);
                 return;
@@ -94,12 +78,6 @@ namespace NeonRhythmBrawl.Player
             else v.x = Mathf.MoveTowards(v.x, 0f, Owner.Tuning.GroundDeceleration * dt);
             Owner.Body.linearVelocity = v;
             Owner.ApplyGravity(dt);
-        }
-
-        public override void Exit()
-        {
-            Owner.Hitbox.HitLanded -= onHitLanded;
-            base.Exit();
         }
     }
 }

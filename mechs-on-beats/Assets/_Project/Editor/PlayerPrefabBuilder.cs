@@ -57,9 +57,6 @@ namespace NeonRhythmBrawl.Editor
             var hitbox = root.AddComponent<Hitbox>();
             var hurtbox = root.AddComponent<Hurtbox>();
             var health = root.AddComponent<Health>();
-            var healthSo = new SerializedObject(health);
-            healthSo.FindProperty("max").floatValue = 7f; // hit points: one per segment, one per landed hit
-            healthSo.ApplyModifiedPropertiesWithoutUndo();
 
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);

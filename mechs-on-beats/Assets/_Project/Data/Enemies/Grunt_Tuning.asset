@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Grunt_Tuning
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: GRUNT
-  maxHealth: 7
+  maxHealth: 100
   moveSpeed: 3
   acceleration: 30
   gravity: 40

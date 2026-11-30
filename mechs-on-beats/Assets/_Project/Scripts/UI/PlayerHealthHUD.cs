@@ -17,7 +17,6 @@ namespace NeonRhythmBrawl.UI
             health = player != null ? player.Health : null;
             if (health == null) return;
             health.Changed += OnChanged;
-            bar.Segments = Mathf.Max(1, Mathf.RoundToInt(health.Max)); // one segment per hit point
             bar.SetNormalized(health.Normalized, instant: true);
         }
 

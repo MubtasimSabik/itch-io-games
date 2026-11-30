@@ -35,30 +35,30 @@ namespace NeonRhythmBrawl.Editor
             // Quick jab, wide backhand, launching uppercut finisher. Windows open right as the active frames end,
             // so a buffered press chains with no dead time.
             Seed(ComboPaths[0], a => a.EditorInit("Attack1", 5, 4, 12, 9,
-                new Vector2(0.8f, 1.3f), new Vector2(1.2f, 0.9f), 1f, new Vector2(2.5f, 1.5f), 0.05f, 0.2f, 0f));
+                new Vector2(0.8f, 1.3f), new Vector2(1.2f, 0.9f), 10f, new Vector2(2.5f, 1.5f), 0.05f, 0.2f, 0f));
             // Backhand (Sword_Regular_B): squeezed from 0.53 s to 0.4 s; the sweep passes through ~half way.
             Seed(ComboPaths[1], a => a.EditorInit("Attack2", 11, 4, 9, 15,
-                new Vector2(0.9f, 1.3f), new Vector2(1.6f, 1.0f), 1f, new Vector2(3f, 1.5f), 0.07f, 0.25f, 0f));
+                new Vector2(0.9f, 1.3f), new Vector2(1.6f, 1.0f), 12f, new Vector2(3f, 1.5f), 0.07f, 0.25f, 0f));
             // Uppercut (Sword_Regular_A): the arm connects ~57% through the clip, so startup is long and the
             // knockback is mostly upward, a launcher.
             Seed(ComboPaths[2], a => a.EditorInit("Attack3", 17, 4, 9, -1,
-                new Vector2(0.8f, 1.6f), new Vector2(1.3f, 1.8f), 1f, new Vector2(2.5f, 9f), 0.12f, 0.45f, 0f));
+                new Vector2(0.8f, 1.6f), new Vector2(1.3f, 1.8f), 20f, new Vector2(2.5f, 9f), 0.12f, 0.45f, 0f));
             // Kick (cyber Kick_Right): peaks mid-clip. Heavier than a punch; will cost more stamina later.
             Seed(KickPath, a => a.EditorInit("Kick", 15, 5, 16, -1,
-                new Vector2(1.0f, 1.1f), new Vector2(1.5f, 0.9f), 1f, new Vector2(6f, 2.5f), 0.10f, 0.35f, 0f));
+                new Vector2(1.0f, 1.1f), new Vector2(1.5f, 0.9f), 18f, new Vector2(6f, 2.5f), 0.10f, 0.35f, 0f));
 
             // Air: punch (Punch_Cross arms), uppercut (alias of the ground uppercut), flying kick (alias).
             Seed(AirPunchPath, a => a.EditorInit("AirPunch", 6, 4, 10, -1,
-                new Vector2(0.9f, 1.2f), new Vector2(1.3f, 1.0f), 1f, new Vector2(3f, 2f), 0.05f, 0.2f, 0f));
+                new Vector2(0.9f, 1.2f), new Vector2(1.3f, 1.0f), 9f, new Vector2(3f, 2f), 0.05f, 0.2f, 0f));
             Seed(AirUppercutPath, a => a.EditorInit("AirUppercut", 12, 4, 10, -1,
-                new Vector2(0.7f, 1.7f), new Vector2(1.3f, 1.8f), 1f, new Vector2(1.5f, 10f), 0.08f, 0.3f, 0f));
+                new Vector2(0.7f, 1.7f), new Vector2(1.3f, 1.8f), 12f, new Vector2(1.5f, 10f), 0.08f, 0.3f, 0f));
             Seed(AirKickPath, a => a.EditorInit("AirKick", 12, 6, 12, -1,
-                new Vector2(1.0f, 1.0f), new Vector2(1.5f, 1.0f), 1f, new Vector2(6f, 3f), 0.08f, 0.3f, 0f));
+                new Vector2(1.0f, 1.0f), new Vector2(1.5f, 1.0f), 14f, new Vector2(6f, 3f), 0.08f, 0.3f, 0f));
             // EXPERIMENTAL dive stomp: startup = hover frames, recovery = landing lag on a miss.
             Seed(DiveStompPath, a =>
             {
                 a.EditorInit("DiveStomp", 6, 1, 12, -1,
-                    new Vector2(0f, 0.3f), new Vector2(1.2f, 0.9f), 1f, new Vector2(3f, 4f), 0.08f, 0.35f, 0f);
+                    new Vector2(0f, 0.3f), new Vector2(1.2f, 0.9f), 14f, new Vector2(3f, 4f), 0.08f, 0.35f, 0f);
                 a.EditorSetUseAnimationEvents(false);
             });
 
