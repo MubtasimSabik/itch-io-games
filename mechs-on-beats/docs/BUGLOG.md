@@ -32,10 +32,10 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Symptom:** Jump + air uppercut (and any air attack used early in a jump) sent the player roughly twice as high as a normal jump.
 - **Cause:** The first air attack per airtime gets a "hang": gravity × 0.3 through its active frames so hits connect. It was applied regardless of vertical direction, so attacking while still rising cut gravity on the way up and stretched the whole ascent.
 - **Fix:** `AirAttackState.FixedTick` only applies the hang when vertical velocity ≤ 0 (falling). Rising uses normal gravity.
-- **Verified by:** Playtest: jump + immediate air uppercut peaks at normal jump height; attacking on the way down still hangs.
+- **Verified by:** Pending playtest: jump + immediate air uppercut should peak at normal jump height; attacking on the way down should still hang.
 
 ### 2026-11-30 — Dive stomp holds the falling pose after landing
 - **Symptom:** After a dive stomp hit the floor, the character stood in the mid-air fall pose for the landing-lag window before snapping to idle.
 - **Cause:** `DiveStompState` stays active through its recovery frames after touching down, but nothing changed the animation on landing, so the Animator kept playing the dive's fall-pose state.
 - **Fix:** On touchdown the state cross-fades to the `Land` animator state (UAL1 `Jump_Land`) immediately; idle follows when recovery ends.
-- **Verified by:** Playtest in Sandbox: stomp into the floor shows the landing crouch at impact.
+- **Verified by:** Pending playtest: stomp into the floor should show the landing crouch at impact.
