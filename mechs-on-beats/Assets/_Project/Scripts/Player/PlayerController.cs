@@ -11,7 +11,7 @@ namespace NeonRhythmBrawl.Player
     /// Input is sampled in Update (via <see cref="PlayerInputReader"/>), physics runs in FixedUpdate.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider), typeof(PlayerInputReader))]
-    public class PlayerController : MonoBehaviour, IDebugStateSource, IAttackEventReceiver, IHitReceiver
+    public class PlayerController : MonoBehaviour, IDebugStateSource, IAttackEventReceiver, IHitReceiver, IParryable
     {
         [SerializeField] private MovementTuning tuning;
         [Tooltip("Child that holds the meshes. Rotated to face movement; never moved by physics code.")]
@@ -57,6 +57,8 @@ namespace NeonRhythmBrawl.Player
         public AttackData DiveStompData => diveStomp;
         public Health Health => health;
         public Vector2 LastKnockback { get; private set; }
+        /// <summary>How long the current Hitstun lasts (a normal hit, or being parried).</summary>
+        public float StunDuration { get; private set; }
         public PlayerInputReader Input { get; private set; }
         public Rigidbody Body { get; private set; }
         public AnimationDriver Animation => animationDriver;
@@ -79,6 +81,7 @@ namespace NeonRhythmBrawl.Player
         public AirAttackState AirAttack { get; private set; }
         public DiveStompState DiveStomp { get; private set; }
         public HitstunState Hitstun { get; private set; }
+        public BlockState Block { get; private set; }
 
         public string DebugStateName => Machine != null ? Machine.CurrentStateName : "-";
         public bool HasMoveInput => Mathf.Abs(Input.MoveX) > InputThreshold;
@@ -105,6 +108,7 @@ namespace NeonRhythmBrawl.Player
             AirAttack = new AirAttackState(this, Machine);
             DiveStomp = new DiveStompState(this, Machine);
             Hitstun = new HitstunState(this, Machine);
+            Block = new BlockState(this, Machine);
 
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
         }
@@ -140,6 +144,7 @@ namespace NeonRhythmBrawl.Player
                                    && Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime);
 
         public bool WantsKick => kick != null && Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime);
+        public bool WantsGuard => Input.GuardPressed.IsOpen(Time.time, feel.AttackBufferTime);
 
         /// <summary>Starts the ground combo from its first step.</summary>
         public void StartCombo()
@@ -276,24 +281,52 @@ namespace NeonRhythmBrawl.Player
 
         // ---------- Getting hit ----------
 
-        public void ReceiveHit(in DamageInfo info)
+        public HitResult ReceiveHit(in DamageInfo info)
         {
+            bool guarding = Machine.CurrentState == Block;
+            float dx = info.Attacker.position.x - Body.position.x;
+            var result = GuardRules.Resolve(guarding, Facing, dx, guarding ? Block.GuardAge : 0f, feel.ParryWindow);
+            if (result == HitResult.Parried) return result; // no damage; the attacker gets stunned
+            if (result == HitResult.Blocked)
+            {
+                if (health != null) health.Damage(info.Damage * feel.BlockDamageMultiplier);
+                // Slide back a little but keep guarding.
+                SetVelocity(new Vector2(-Facing * feel.BlockPushback, Body.linearVelocity.y));
+                if (health != null && health.IsDead) Die();
+                return result;
+            }
+
             LastKnockback = info.Knockback;
+            StunDuration = feel.PlayerHitstun;
             if (health != null) health.Damage(info.Damage);
             if (hurtbox != null) hurtbox.Invulnerable = true;
             invulnerableUntil = Time.time + feel.PlayerInvulnerability;
 
             if (health != null && health.IsDead)
             {
-                // No game-over flow yet: report it and respawn so testing can continue.
-                GameEvents.RaisePlayerDied();
-                health.Refill();
-                Body.position = spawnPosition;
-                Body.linearVelocity = Vector3.zero;
-                Machine.ChangeState(Idle);
-                return;
+                Die();
+                return HitResult.Hit;
             }
             Machine.ChangeState(Hitstun);
+            return HitResult.Hit;
+        }
+
+        /// <summary>An enemy parried our attack: we're the one left open.</summary>
+        public void OnParried(bool onBeat)
+        {
+            LastKnockback = new Vector2(-Facing * 2f, 0f);
+            StunDuration = feel.ParryStun * (onBeat ? feel.OnBeatParryStunMultiplier : 1f);
+            Machine.ChangeState(Hitstun);
+        }
+
+        private void Die()
+        {
+            // No game-over flow yet: report it and respawn so testing can continue.
+            GameEvents.RaisePlayerDied();
+            health.Refill();
+            Body.position = spawnPosition;
+            Body.linearVelocity = Vector3.zero;
+            Machine.ChangeState(Idle);
         }
 
         // ---------- Animation events ----------

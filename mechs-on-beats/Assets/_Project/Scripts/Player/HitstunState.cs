@@ -2,7 +2,10 @@ using NeonRhythmBrawl.Core;
 
 namespace NeonRhythmBrawl.Player
 {
-    /// <summary>Knocked back by an enemy hit; no control until it ends. I-frames run longer than this.</summary>
+    /// <summary>
+    /// Knocked back by an enemy hit, or left open after being parried; no control until it ends.
+    /// I-frames (normal hits only) run longer than this.
+    /// </summary>
     public class HitstunState : State<PlayerController>
     {
         public HitstunState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
@@ -15,7 +18,7 @@ namespace NeonRhythmBrawl.Player
 
         public override void Tick(float dt)
         {
-            if (Machine.TimeInState < Owner.Feel.PlayerHitstun) return;
+            if (Machine.TimeInState < Owner.StunDuration) return;
             Machine.ChangeState(Owner.IsGrounded ? Owner.GroundedState : Owner.Fall);
         }
 

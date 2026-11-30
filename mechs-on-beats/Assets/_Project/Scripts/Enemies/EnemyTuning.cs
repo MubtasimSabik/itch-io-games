@@ -27,6 +27,16 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private float fallbackWindup = 0.6f;
         [SerializeField] private float attackCooldown = 1.2f;
 
+        [Header("Guard (block / parry)")]
+        [Tooltip("How long a guard is held once raised.")]
+        [SerializeField] private float guardDuration = 0.6f;
+        [Tooltip("PLACEHOLDER until the AI pass: chance to guard when the player starts an attack within reach. 0 = never.")]
+        [SerializeField, Range(0f, 1f)] private float reactiveGuardChance = 0.3f;
+        [Tooltip("Only react to attacks started within this horizontal distance.")]
+        [SerializeField] private float guardReactRange = 3f;
+        [Tooltip("Can't guard again for this long after a guard ends.")]
+        [SerializeField] private float guardCooldown = 1.5f;
+
         [Header("Reactions")]
         [SerializeField] private float staggerTime = 0.4f;
         [Tooltip("Hits whose upward knockback is at least this launch the enemy into KnockedDown (juggle-able).")]
@@ -44,6 +54,10 @@ namespace NeonRhythmBrawl.Enemies
         public float MinWindup => minWindup;
         public float FallbackWindup => fallbackWindup;
         public float AttackCooldown => attackCooldown;
+        public float GuardDuration => guardDuration;
+        public float ReactiveGuardChance => reactiveGuardChance;
+        public float GuardReactRange => guardReactRange;
+        public float GuardCooldown => guardCooldown;
         public float StaggerTime => staggerTime;
         public float LaunchThreshold => launchThreshold;
         public float GetUpTime => getUpTime;

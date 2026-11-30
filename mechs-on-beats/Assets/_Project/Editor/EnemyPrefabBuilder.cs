@@ -81,6 +81,7 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(enemy, "hurtbox", hurtbox);
             BuilderUtils.SetRef(enemy, "telegraph", telegraph);
             BuilderUtils.SetLayerMask(enemy, "groundMask", "Ground");
+            BuilderUtils.SetRef(enemy, "feel", feel);
 
             // HitFlash caches renderers in Awake, so add it after the model exists.
             var flash = root.AddComponent<HitFlash>();

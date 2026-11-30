@@ -32,12 +32,29 @@ namespace NeonRhythmBrawl.FX
             block = new MaterialPropertyBlock();
         }
 
-        private void OnEnable() => hurtbox.Hurt += OnHurt;
-        private void OnDisable() => hurtbox.Hurt -= OnHurt;
-
-        private void OnHurt(DamageInfo info)
+        private void OnEnable()
         {
-            var color = (info.OnBeat ? onBeatColor : flashColor) * intensity;
+            hurtbox.Hurt += OnHurt;
+            hurtbox.Guarded += OnGuarded;
+        }
+
+        private void OnDisable()
+        {
+            hurtbox.Hurt -= OnHurt;
+            hurtbox.Guarded -= OnGuarded;
+        }
+
+        // A parry flashes bright white (the "clang"); a block gives a dim flash.
+        private void OnGuarded(DamageInfo info, HitResult result)
+        {
+            Flash(result == HitResult.Parried ? onBeatColor * 1.5f : flashColor * 0.4f);
+        }
+
+        private void OnHurt(DamageInfo info) => Flash(info.OnBeat ? onBeatColor : flashColor);
+
+        private void Flash(Color tint)
+        {
+            var color = tint * intensity;
             block.SetColor(EmissionColorId, color);
             block.SetColor(BaseColorId, Color.white);
             foreach (var r in renderers) r.SetPropertyBlock(block);

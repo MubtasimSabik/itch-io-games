@@ -37,6 +37,22 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("Invulnerable this long after being hit, so a crowd can't chain-stun you.")]
         [SerializeField] private float playerInvulnerability = 0.9f;
 
+        [Header("Block / parry (player and enemies)")]
+        [Tooltip("The first moments of a guard parry instead of block.")]
+        [SerializeField] private float parryWindow = 0.15f;
+        [Tooltip("Damage taken while blocking, as a fraction.")]
+        [SerializeField, Range(0f, 1f)] private float blockDamageMultiplier = 0.2f;
+        [Tooltip("Pushback speed when a hit is blocked.")]
+        [SerializeField] private float blockPushback = 3f;
+        [Tooltip("How long a parried attacker is stunned.")]
+        [SerializeField] private float parryStun = 0.8f;
+        [Tooltip("Stun multiplier when the parry lands on the beat.")]
+        [SerializeField] private float onBeatParryStunMultiplier = 1.75f;
+        [SerializeField] private float parryHitStop = 0.12f;
+        [SerializeField, Range(0f, 1f)] private float parryShake = 0.35f;
+        [Tooltip("A guard held shorter than this still lasts this long (so a quick tap covers its parry window).")]
+        [SerializeField] private float minGuardTime = 0.2f;
+
         [Header("Juice")]
         [SerializeField] private float hitFlashDuration = 0.08f;
         [SerializeField] private float slowMoScale = 0.25f;
@@ -55,6 +71,14 @@ namespace NeonRhythmBrawl.Combat
         public float DiveBounceVelocity => diveBounceVelocity;
         public float PlayerHitstun => playerHitstun;
         public float PlayerInvulnerability => playerInvulnerability;
+        public float ParryWindow => parryWindow;
+        public float BlockDamageMultiplier => blockDamageMultiplier;
+        public float BlockPushback => blockPushback;
+        public float ParryStun => parryStun;
+        public float OnBeatParryStunMultiplier => onBeatParryStunMultiplier;
+        public float ParryHitStop => parryHitStop;
+        public float ParryShake => parryShake;
+        public float MinGuardTime => minGuardTime;
         public float HitFlashDuration => hitFlashDuration;
         public float SlowMoScale => slowMoScale;
     }

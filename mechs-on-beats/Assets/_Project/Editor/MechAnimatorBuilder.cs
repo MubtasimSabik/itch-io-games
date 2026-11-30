@@ -15,14 +15,18 @@ namespace NeonRhythmBrawl.Editor
     {
         public const string WindupSpeedParam = "WindupSpeed";
 
-        // (FSM/animator state, mech clip)
-        private static readonly (string state, string clip)[] CommonStates =
+        private const string UAL2 = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
+
+        // (FSM/animator state, source FBX or null for the mech's own, clip)
+        private static readonly (string state, string fbx, string clip)[] CommonStates =
         {
-            ("Idle", "Idle"),
-            ("Approach", "Walk"),
-            ("Stagger", "HitRecieve_1"),
-            ("KnockedDown", "HitRecieve_2"),
-            ("Dead", "Death"),
+            ("Idle", null, "Idle"),
+            ("Approach", null, "Walk"),
+            ("Stagger", null, "HitRecieve_1"),
+            ("KnockedDown", null, "HitRecieve_2"),
+            ("Dead", null, "Death"),
+            // Humanoid mechs borrow the player's guard (no block clip in the mech pack).
+            ("Block", UAL2, "Sword_Block"),
         };
 
         /// <param name="moves">(move name, clip) pairs, e.g. ("Punch", "Punch"), ("Kick", "Kick").</param>
@@ -41,21 +45,26 @@ namespace NeonRhythmBrawl.Editor
             var machine = controller.layers[0].stateMachine;
             foreach (var child in machine.states) machine.RemoveState(child.state);
 
-            var states = new List<(string state, string clip, bool windup)>();
-            foreach (var (state, clip) in CommonStates) states.Add((state, clip, false));
+            bool humanoid = AnimationImportPostprocessor.IsHumanoidMech(mechFbxPath);
+            var states = new List<(string state, string fbx, string clip, bool windup)>();
+            foreach (var (state, fbx, clip) in CommonStates)
+            {
+                if (fbx != null && !humanoid) continue; // borrowed humanoid clips can't drive a Generic rig
+                states.Add((state, fbx ?? mechFbxPath, clip, false));
+            }
             foreach (var (move, clip) in moves)
             {
-                states.Add(("Telegraph" + move, clip, true));
-                states.Add(("Attack" + move, clip, false));
+                states.Add(("Telegraph" + move, mechFbxPath, clip, true));
+                states.Add(("Attack" + move, mechFbxPath, clip, false));
             }
 
             for (int i = 0; i < states.Count; i++)
             {
-                var (stateName, clipName, windup) = states[i];
-                var clip = FindClip(mechFbxPath, clipName);
+                var (stateName, fbxPath, clipName, windup) = states[i];
+                var clip = FindClip(fbxPath, clipName);
                 if (clip == null)
                 {
-                    Debug.LogError($"[NRB] MechAnimatorBuilder: '{clipName}' not found in {mechFbxPath}.");
+                    Debug.LogError($"[NRB] MechAnimatorBuilder: '{clipName}' not found in {fbxPath}.");
                     continue;
                 }
                 var state = machine.AddState(stateName, new Vector3(300 + (i % 3) * 220, 60 + (i / 3) * 70, 0));

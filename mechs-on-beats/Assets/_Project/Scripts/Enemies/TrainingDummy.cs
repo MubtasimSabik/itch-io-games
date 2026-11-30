@@ -35,13 +35,14 @@ namespace NeonRhythmBrawl.Enemies
             UpdateLabel(0f, false);
         }
 
-        public void ReceiveHit(in DamageInfo info)
+        public HitResult ReceiveHit(in DamageInfo info)
         {
             health -= info.Damage;
             if (health <= 0f) health = maxHealth;
             body.linearVelocity = new Vector3(info.Knockback.x, info.Knockback.y, 0f);
             lastHitTime = Time.time;
             UpdateLabel(info.Damage, info.OnBeat);
+            return HitResult.Hit;
         }
 
         private void FixedUpdate()

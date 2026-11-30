@@ -47,6 +47,7 @@ namespace NeonRhythmBrawl.Editor
             ("AirKick", Cyber, "Kick_Right_Air"),
             // EXPERIMENTAL dive stomp: timed in code, this is just the pose.
             ("DiveStomp", UAL1, "Jump_Loop"),
+            ("Block", UAL2, "Sword_Block"),
             ("Hitstun", UAL1, "Hit_Chest"),
             ("Stagger", UAL1, "Hit_Head"),
             ("KnockedDown", UAL2, "Hit_Knockback"),

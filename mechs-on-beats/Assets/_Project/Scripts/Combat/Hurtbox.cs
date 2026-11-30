@@ -13,6 +13,8 @@ namespace NeonRhythmBrawl.Combat
         private IHitReceiver receiver;
 
         public event Action<DamageInfo> Hurt;
+        /// <summary>Hit was blocked or parried (FX can show a guard spark instead of a damage flash).</summary>
+        public event Action<DamageInfo, HitResult> Guarded;
 
         /// <summary>Root of the character this hurtbox belongs to, used to stop self-hits.</summary>
         public Transform Owner => transform;
@@ -25,10 +27,12 @@ namespace NeonRhythmBrawl.Combat
             receiver = GetComponent<IHitReceiver>();
         }
 
-        public void Receive(in DamageInfo info)
+        public HitResult Receive(in DamageInfo info)
         {
-            receiver?.ReceiveHit(info);
-            Hurt?.Invoke(info);
+            var result = receiver != null ? receiver.ReceiveHit(info) : HitResult.Hit;
+            if (result == HitResult.Hit) Hurt?.Invoke(info);
+            else Guarded?.Invoke(info, result);
+            return result;
         }
     }
 }
