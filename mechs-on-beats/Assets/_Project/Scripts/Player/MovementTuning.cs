@@ -41,6 +41,9 @@ namespace NeonRhythmBrawl.Player
         [Tooltip("Down + Jump on a one-way platform ignores platforms for this long.")]
         [SerializeField] private float dropThroughTime = 0.25f;
         [SerializeField] private float groundProbeDistance = 0.1f;
+        [Tooltip("Ledge assist: if not rising and your feet are this far below a one-way platform's top while over it, " +
+                 "you're popped up onto it instead of falling through. 0 disables.")]
+        [SerializeField] private float platformSnapUpHeight = 0.45f;
 
         public float MaxRunSpeed => maxRunSpeed;
         public float GroundAcceleration => groundAcceleration;
@@ -60,6 +63,7 @@ namespace NeonRhythmBrawl.Player
         public float DashCooldown => dashCooldown;
         public float DropThroughTime => dropThroughTime;
         public float GroundProbeDistance => groundProbeDistance;
+        public float PlatformSnapUpHeight => platformSnapUpHeight;
 
         // Designers think in height and time; physics needs gravity and launch speed.
         // From h = v*t/2 and v = g*t at the apex.
