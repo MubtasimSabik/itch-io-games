@@ -1,0 +1,10 @@
+Neon Rhythm Brawl - 2D art (Sprite Cook, processed 30 Nov 2026)
+Put each folder under Assets/_Project/Art/ (VFX/, UI/, Props/, Background/).
+
+VFX/        9 white sprites (tint via particle Start Color). additive/ = white-on-black for additive materials.
+            vfx_hit_spark_flipbook_4x2.png: 8 frames, 4 columns x 2 rows, 256 px each.
+            Particle System > Texture Sheet Animation > Mode Grid, Tiles X 4, Y 2. ~24 fps (lifetime ~0.33 s).
+UI/         9 white HUD icons, tint with Image color. Texture Type: Sprite (2D and UI).
+Props/      9 colored arena props, transparent. Place on quads behind the play plane.
+Background/ bg_skyline.png, opaque, farthest layer behind the arena.
+All: Texture Type Sprite, pack VFX + UI into a Sprite Atlas. Credit Sprite Cook in the README.
