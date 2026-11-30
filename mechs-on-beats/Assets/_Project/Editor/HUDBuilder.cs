@@ -6,8 +6,9 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Builds Prefabs/HUD.prefab: an overlay canvas with the player's segmented health bar (top-left, steel
-    /// frame + neon green segments) and the enemy bar (top-right, shown on hit). Rebuild after layout changes.
+    /// Builds Prefabs/HUD.prefab: an overlay canvas with the player's health bar (top-left, steel frame +
+    /// solid neon green fill) and the enemy bar (top-right, magenta, shown on hit). Rebuild after layout changes.
+    /// The bars use SegmentedHealthBar with 1 segment (a solid bar); raise the count to split them again.
     /// </summary>
     public static class HUDBuilder
     {
@@ -35,7 +36,7 @@ namespace NeonRhythmBrawl.Editor
 
             // Player: top-left.
             var playerBar = BuildBar(root.transform, "PlayerHealth", new Vector2(0f, 1f), new Vector2(40f, -40f),
-                new Vector2(560f, 44f), NeonGreen, GreenEmpty, segments: 7);
+                new Vector2(560f, 44f), NeonGreen, GreenEmpty, segments: 1);
             var playerHud = root.AddComponent<PlayerHealthHUD>();
             BuilderUtils.SetRef(playerHud, "bar", playerBar);
 
@@ -66,7 +67,7 @@ namespace NeonRhythmBrawl.Editor
             text.text = "GRUNT";
 
             var enemyBar = BuildBar(prt, "Bar", new Vector2(1f, 0f), new Vector2(0f, 0f),
-                new Vector2(460f, 40f), NeonMagenta, MagentaEmpty, segments: 7);
+                new Vector2(460f, 40f), NeonMagenta, MagentaEmpty, segments: 1);
 
             var enemyHud = panel.AddComponent<EnemyHealthHUD>();
             BuilderUtils.SetRef(enemyHud, "bar", enemyBar);
