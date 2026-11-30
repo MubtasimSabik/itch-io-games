@@ -57,6 +57,8 @@ namespace NeonRhythmBrawl.Editor
             var model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset);
             model.name = "Model";
             model.transform.SetParent(visual, false);
+            // The Quaternius FBX faces -Z; turn it so the Visual's +Z is "forward", which the controller relies on.
+            model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             // Explicit check: ?? skips Unity's fake-null for destroyed/missing components.
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
