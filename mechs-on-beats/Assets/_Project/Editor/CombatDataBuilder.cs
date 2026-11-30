@@ -17,8 +17,10 @@ namespace NeonRhythmBrawl.Editor
         {
             AttackFolder + "/Attack_1_Jab.asset",
             AttackFolder + "/Attack_2_Cross.asset",
-            AttackFolder + "/Attack_3_Hook.asset",
+            AttackFolder + "/Attack_3_Uppercut.asset",
         };
+
+        public const string KickPath = AttackFolder + "/Attack_Kick.asset";
 
         [MenuItem("NRB/Build Combat Data")]
         public static void Build()
@@ -26,14 +28,19 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.GetOrCreateAsset<FeelTuning>(FeelPath);
             BuilderUtils.EnsureFolder(AttackFolder);
 
-            // Quick jab, heavier cross, launching hook finisher. Windows open right as the active frames end,
+            // Quick jab, heavier cross, launching uppercut finisher. Windows open right as the active frames end,
             // so a buffered press chains with no dead time.
             Seed(ComboPaths[0], a => a.EditorInit("Attack1", 5, 4, 12, 9,
-                new Vector2(0.8f, 1.3f), new Vector2(1.2f, 0.9f), 10f, new Vector2(2.5f, 1.5f), 0.05f, 0.2f, 0.8f));
+                new Vector2(0.8f, 1.3f), new Vector2(1.2f, 0.9f), 10f, new Vector2(2.5f, 1.5f), 0.05f, 0.2f, 0f));
             Seed(ComboPaths[1], a => a.EditorInit("Attack2", 6, 4, 14, 10,
-                new Vector2(0.9f, 1.3f), new Vector2(1.3f, 0.9f), 12f, new Vector2(3f, 1.5f), 0.07f, 0.25f, 1.0f));
-            Seed(ComboPaths[2], a => a.EditorInit("Attack3", 8, 5, 22, -1,
-                new Vector2(0.9f, 1.2f), new Vector2(1.5f, 1.2f), 20f, new Vector2(9f, 5f), 0.12f, 0.45f, 1.4f));
+                new Vector2(0.9f, 1.3f), new Vector2(1.3f, 0.9f), 12f, new Vector2(3f, 1.5f), 0.07f, 0.25f, 0f));
+            // Uppercut (Sword_Regular_A): the arm connects ~57% through the clip, so startup is long and the
+            // knockback is mostly upward, a launcher.
+            Seed(ComboPaths[2], a => a.EditorInit("Attack3", 17, 4, 9, -1,
+                new Vector2(0.8f, 1.6f), new Vector2(1.3f, 1.8f), 20f, new Vector2(2.5f, 9f), 0.12f, 0.45f, 0f));
+            // Kick (cyber Kick_Right): peaks mid-clip. Heavier than a punch; will cost more stamina later.
+            Seed(KickPath, a => a.EditorInit("Kick", 15, 5, 16, -1,
+                new Vector2(1.0f, 1.1f), new Vector2(1.5f, 0.9f), 18f, new Vector2(6f, 2.5f), 0.10f, 0.35f, 0f));
 
             AssetDatabase.SaveAssets();
             Debug.Log("[NRB] Combat data ready (existing assets untouched).");

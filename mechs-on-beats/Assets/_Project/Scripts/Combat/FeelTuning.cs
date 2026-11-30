@@ -11,6 +11,8 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float attackBufferTime = 0.15f;
 
         [Header("Free-flow targeting")]
+        [Tooltip("Off: attacks only turn you toward the nearest enemy. On: they also lunge to close the gap.")]
+        [SerializeField] private bool snapClosesGap = false;
         [SerializeField] private float snapRange = 4.5f;
         [SerializeField] private float snapMaxVertical = 1.5f;
         [Tooltip("Lunge stops this far from the target's centre.")]
@@ -27,6 +29,7 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float slowMoScale = 0.25f;
 
         public float AttackBufferTime => attackBufferTime;
+        public bool SnapClosesGap => snapClosesGap;
         public float SnapRange => snapRange;
         public float SnapMaxVertical => snapMaxVertical;
         public float SnapStopDistance => snapStopDistance;

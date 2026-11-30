@@ -21,7 +21,7 @@ namespace NeonRhythmBrawl.Editor
         public const string ReferenceModelPath = ModelsFolder + "Superhero_Male_FullBody.fbx";
 
         // Bump when the rules change so Unity reimports affected assets.
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
 
         private void OnPreprocessModel()
         {
@@ -33,8 +33,10 @@ namespace NeonRhythmBrawl.Editor
             {
                 Set(log, "rig", importer.animationType, ModelImporterAnimationType.Human, v => importer.animationType = v);
                 Set(log, "avatar", importer.avatarSetup, ModelImporterAvatarSetup.CreateFromThisModel, v => importer.avatarSetup = v);
-                Set(log, "importAnimation", importer.importAnimation, false, v => importer.importAnimation = v);
-                if (System.IO.Path.GetFileName(assetPath).StartsWith(CyberPrefix)) ApplyCyberBoneMap(importer, log);
+                // The cyber character ships its own clips (kicks, punches); import them as extra humanoid clips.
+                bool cyber = IsCyber(assetPath);
+                Set(log, "importAnimation", importer.importAnimation, cyber, v => importer.importAnimation = v);
+                if (cyber) ApplyCyberBoneMap(importer, log);
             }
             else if (assetPath.StartsWith(AnimationsFolder))
             {
@@ -65,7 +67,7 @@ namespace NeonRhythmBrawl.Editor
 
         private void OnPreprocessAnimation()
         {
-            if (!assetPath.StartsWith(AnimationsFolder)) return;
+            if (!assetPath.StartsWith(AnimationsFolder) && !IsCyber(assetPath)) return;
             var importer = (ModelImporter)assetImporter;
 
             var clips = importer.clipAnimations;
@@ -106,6 +108,9 @@ namespace NeonRhythmBrawl.Editor
         };
 
         private const string CyberPrefix = "Cyber_";
+
+        private static bool IsCyber(string path) =>
+            path.StartsWith(ModelsFolder) && System.IO.Path.GetFileName(path).StartsWith(CyberPrefix);
 
         private static void ApplyCyberBoneMap(ModelImporter importer, StringBuilder log)
         {

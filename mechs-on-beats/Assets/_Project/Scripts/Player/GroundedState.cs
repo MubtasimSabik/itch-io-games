@@ -26,6 +26,11 @@ namespace NeonRhythmBrawl.Player
                 Owner.StartCombo();
                 return true;
             }
+            if (Owner.WantsKick)
+            {
+                Owner.StartKick();
+                return true;
+            }
             if (Owner.WantsDash && Owner.CanDash)
             {
                 Machine.ChangeState(Owner.Dash);

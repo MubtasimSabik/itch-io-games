@@ -28,13 +28,15 @@ stateDiagram-v2
     Idle --> Attack: attack (buffered 0.15 s)
     Run --> Attack: attack
     Dash --> Attack: attack (dash-cancel)
+    Idle --> Attack: kick (own button)
+    Run --> Attack: kick
     Attack --> Attack: next step (combo window + buffered press)
     Attack --> Idle: done
     Attack --> Run: done, moving
     Attack --> Fall: done, airborne
 ```
 
-`Attack` is one state for all three combo steps (shown as Attack1/2/3); re-entering it starts the next step. AirAttack and Hitstun join on Day 3.
+`Attack` is one state for every ground attack: the three combo steps (shown as Attack1/2/3, re-entering starts the next step) and the standalone Kick (doesn't chain yet). AirAttack and Hitstun join on Day 3.
 
 ## Enemy
 
