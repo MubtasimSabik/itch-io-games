@@ -28,7 +28,8 @@ namespace NeonRhythmBrawl.Editor
             ("Land", UAL1, "Jump_Land"),
             ("Dash", UAL1, "Sprint_Loop"),
             ("Attack1", UAL1, "Punch_Jab"),
-            ("Attack2", UAL1, "Punch_Cross"),
+            // Backhand → uppercut come from the same sword swing set, so they flow into each other.
+            ("Attack2", UAL2, "Sword_Regular_B"),
             // No uppercut in the packs; the sword swing reads as one once the sword is hidden.
             ("Attack3", UAL2, "Sword_Regular_A"),
             ("Kick", Cyber, "Kick_Right"),

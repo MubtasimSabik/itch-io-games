@@ -16,7 +16,7 @@ namespace NeonRhythmBrawl.Editor
         public static readonly string[] ComboPaths =
         {
             AttackFolder + "/Attack_1_Jab.asset",
-            AttackFolder + "/Attack_2_Cross.asset",
+            AttackFolder + "/Attack_2_Backhand.asset",
             AttackFolder + "/Attack_3_Uppercut.asset",
         };
 
@@ -28,12 +28,13 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.GetOrCreateAsset<FeelTuning>(FeelPath);
             BuilderUtils.EnsureFolder(AttackFolder);
 
-            // Quick jab, heavier cross, launching uppercut finisher. Windows open right as the active frames end,
+            // Quick jab, wide backhand, launching uppercut finisher. Windows open right as the active frames end,
             // so a buffered press chains with no dead time.
             Seed(ComboPaths[0], a => a.EditorInit("Attack1", 5, 4, 12, 9,
                 new Vector2(0.8f, 1.3f), new Vector2(1.2f, 0.9f), 10f, new Vector2(2.5f, 1.5f), 0.05f, 0.2f, 0f));
-            Seed(ComboPaths[1], a => a.EditorInit("Attack2", 6, 4, 14, 10,
-                new Vector2(0.9f, 1.3f), new Vector2(1.3f, 0.9f), 12f, new Vector2(3f, 1.5f), 0.07f, 0.25f, 0f));
+            // Backhand (Sword_Regular_B): squeezed from 0.53 s to 0.4 s; the sweep passes through ~half way.
+            Seed(ComboPaths[1], a => a.EditorInit("Attack2", 11, 4, 9, 15,
+                new Vector2(0.9f, 1.3f), new Vector2(1.6f, 1.0f), 12f, new Vector2(3f, 1.5f), 0.07f, 0.25f, 0f));
             // Uppercut (Sword_Regular_A): the arm connects ~57% through the clip, so startup is long and the
             // knockback is mostly upward, a launcher.
             Seed(ComboPaths[2], a => a.EditorInit("Attack3", 17, 4, 9, -1,
