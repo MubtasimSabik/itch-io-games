@@ -16,7 +16,7 @@ namespace NeonRhythmBrawl.Editor
         public const string WindupSpeedParam = "WindupSpeed";
 
         private const string UAL2 = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
-        private const string Cyber = "Assets/_Project/Art/Characters/BaseCharacters/Models/Cyber_Character.fbx";
+        private const string UAL1 = "Assets/_Project/Art/Characters/Animations/UAL1_Standard.fbx";
 
         // (FSM/animator state, source FBX or null for the mech's own, clip)
         private static readonly (string state, string fbx, string clip)[] CommonStates =
@@ -28,7 +28,7 @@ namespace NeonRhythmBrawl.Editor
             ("Dead", null, "Death"),
             // Humanoid mechs borrow the player's guard (no block clip in the mech pack).
             ("Parry", UAL2, "Sword_Block"),
-            ("Block", Cyber, "Guard_Hold"),
+            ("Block", UAL1, "Idle_Loop"),
         };
 
         /// <param name="moves">(move name, clip) pairs, e.g. ("Punch", "Punch"), ("Kick", "Kick").</param>

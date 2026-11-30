@@ -50,6 +50,9 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float onBeatParryStunMultiplier = 1.75f;
         [SerializeField] private float parryHitStop = 0.12f;
         [SerializeField, Range(0f, 1f)] private float parryShake = 0.35f;
+        [Tooltip("Hip height while guarding (parry and block), player and enemies: 0 = the clip's crouch, " +
+                 "1 = full standing height. Feet stay planted.")]
+        [SerializeField, Range(0f, 1f)] private float guardStanceStraighten = 1f;
         [Tooltip("A guard held shorter than this still lasts this long (so a quick tap covers its parry window).")]
         [SerializeField] private float minGuardTime = 0.2f;
 
@@ -79,6 +82,7 @@ namespace NeonRhythmBrawl.Combat
         public float ParryHitStop => parryHitStop;
         public float ParryShake => parryShake;
         public float MinGuardTime => minGuardTime;
+        public float GuardStanceStraighten => guardStanceStraighten;
         public float HitFlashDuration => hitFlashDuration;
         public float SlowMoScale => slowMoScale;
     }

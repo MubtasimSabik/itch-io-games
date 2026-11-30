@@ -49,7 +49,8 @@ namespace NeonRhythmBrawl.Editor
             ("DiveStomp", UAL1, "Jump_Loop"),
             // Guard opens on the parry pose, then settles into a boxer's block (hands by the face).
             ("Parry", UAL2, "Sword_Block"),
-            ("Block", Cyber, "Guard_Hold"),
+            // Block: idle breathing underneath (subtle motion); the fists come from IK guard hands.
+            ("Block", UAL1, "Idle_Loop"),
             ("Hitstun", UAL1, "Hit_Chest"),
             ("Stagger", UAL1, "Hit_Head"),
             ("KnockedDown", UAL2, "Hit_Knockback"),
