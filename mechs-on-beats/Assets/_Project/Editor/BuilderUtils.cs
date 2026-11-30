@@ -84,6 +84,22 @@ namespace NeonRhythmBrawl.Editor
             SandboxSceneBuilder.Build();
         }
 
+        /// <summary>
+        /// Parry states play only the first ParryClipPortion of their attack clip, over ParryAnimDuration.
+        /// The guard state leaves them at that point, so the follow-through never shows.
+        /// </summary>
+        public static void ApplyParrySpeeds(UnityEditor.Animations.AnimatorStateMachine machine)
+        {
+            var feel = AssetDatabase.LoadAssetAtPath<NeonRhythmBrawl.Combat.FeelTuning>(CombatDataBuilder.FeelPath);
+            if (feel == null) return;
+            foreach (var child in machine.states)
+            {
+                var state = child.state;
+                if (!state.name.StartsWith("Parry") || !(state.motion is AnimationClip clip)) continue;
+                state.speed = clip.length * feel.ParryClipPortion / Mathf.Max(0.05f, feel.ParryAnimDuration);
+            }
+        }
+
         public static Color Hex(string hex)
         {
             ColorUtility.TryParseHtmlString(hex, out var c);

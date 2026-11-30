@@ -4,21 +4,24 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Enemies
 {
     /// <summary>
-    /// Enemy block/parry, the same rules as the player's: the first moments parry, after that it blocks,
-    /// frontal hits only. Entered via <see cref="EnemyController.TryGuard"/>; today a simple reactive chance
-    /// triggers it, the AI pass will decide when to guard.
+    /// Enemy block/parry, the same rules as the player's: opens with a parry swing (part of the Attack 2 or
+    /// Attack 3 clip), the first ParryWindow deflects, then it blocks until GuardDuration ends; frontal hits
+    /// only. Entered via <see cref="EnemyController.TryGuard"/>; today a simple reactive chance triggers it,
+    /// the AI pass will decide when to guard.
     /// </summary>
     public class EnemyGuardState : State<EnemyController>
     {
         private static readonly int BlockHash = Animator.StringToHash("Block");
+        private static readonly string[] ParryVariants = { "ParryA", "ParryB" };
 
         private float startedAt;
         private bool blocking;
+        private string parryState = ParryVariants[0];
 
         public EnemyGuardState(EnemyController owner, StateMachine<EnemyController> machine) : base(owner, machine) { }
 
-        // Must match the animator state name: opens as "Parry", settles into "Block".
-        public override string Name => blocking ? "Block" : "Parry";
+        // Must match the animator state name: opens as ParryA/ParryB, settles into "Block".
+        public override string Name => blocking ? "Block" : parryState;
 
         public float GuardAge => Time.time - startedAt;
 
@@ -31,12 +34,13 @@ namespace NeonRhythmBrawl.Enemies
 
         public override void Tick(float dt)
         {
-            if (!blocking && GuardAge > Owner.ParryWindow)
+            if (!blocking && GuardAge >= Owner.ParryAnimDuration)
             {
                 blocking = true;
                 if (Owner.Animation != null)
                 {
-                    Owner.Animation.Play(BlockHash, 0.1f);
+                    Owner.Animation.SetStanceStraighten(0f);
+                    Owner.Animation.Play(BlockHash, 0.12f);
                     Owner.Animation.SetGuardHands(true);
                 }
             }
@@ -52,6 +56,7 @@ namespace NeonRhythmBrawl.Enemies
         public override void Exit()
         {
             blocking = false;
+            parryState = ParryVariants[Random.Range(0, ParryVariants.Length)];
             if (Owner.Animation != null)
             {
                 Owner.Animation.SetStanceStraighten(0f);

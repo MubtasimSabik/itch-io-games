@@ -929,6 +929,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f771617699ff108429f184520219b156, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3401563053598508057}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f771617699ff108429f184520219b156, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6158404170759060497}
   m_SourcePrefab: {fileID: 100100000, guid: f771617699ff108429f184520219b156, type: 3}
 --- !u!4 &1825633998477381899 stripped
 Transform:
@@ -989,6 +992,18 @@ MonoBehaviour:
   guardDrop: 0.1
   guardSpread: 0.1
   guardBlendSpeed: 14
+--- !u!114 &6158404170759060497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4126963123501531984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a3bc67fb21a97a44bc7e95b21450d70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Animation.AnimationEventRelay
 --- !u!4 &6357359961804420732 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7907586447700101245, guid: f771617699ff108429f184520219b156, type: 3}
