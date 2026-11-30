@@ -1,0 +1,40 @@
+using UnityEngine;
+
+namespace NeonRhythmBrawl.Combat
+{
+    /// <summary>Global combat feel: buffering, targeting, on-beat bonuses and juice strength.</summary>
+    [CreateAssetMenu(menuName = "NRB/Feel Tuning", fileName = "FeelTuning")]
+    public class FeelTuning : ScriptableObject
+    {
+        [Header("Input")]
+        [Tooltip("An attack pressed this long before the combo window opens still chains.")]
+        [SerializeField] private float attackBufferTime = 0.15f;
+
+        [Header("Free-flow targeting")]
+        [SerializeField] private float snapRange = 4.5f;
+        [SerializeField] private float snapMaxVertical = 1.5f;
+        [Tooltip("Lunge stops this far from the target's centre.")]
+        [SerializeField] private float snapStopDistance = 1.0f;
+
+        [Header("On-beat bonus (scaled by BeatAccuracy)")]
+        [SerializeField] private float onBeatDamageMultiplier = 1.5f;
+        [SerializeField] private float onBeatHitStopMultiplier = 1.6f;
+        [SerializeField] private float onBeatKnockbackMultiplier = 1.25f;
+        [SerializeField] private float onBeatShakeMultiplier = 1.6f;
+
+        [Header("Juice")]
+        [SerializeField] private float hitFlashDuration = 0.08f;
+        [SerializeField] private float slowMoScale = 0.25f;
+
+        public float AttackBufferTime => attackBufferTime;
+        public float SnapRange => snapRange;
+        public float SnapMaxVertical => snapMaxVertical;
+        public float SnapStopDistance => snapStopDistance;
+        public float OnBeatDamageMultiplier => onBeatDamageMultiplier;
+        public float OnBeatHitStopMultiplier => onBeatHitStopMultiplier;
+        public float OnBeatKnockbackMultiplier => onBeatKnockbackMultiplier;
+        public float OnBeatShakeMultiplier => onBeatShakeMultiplier;
+        public float HitFlashDuration => hitFlashDuration;
+        public float SlowMoScale => slowMoScale;
+    }
+}

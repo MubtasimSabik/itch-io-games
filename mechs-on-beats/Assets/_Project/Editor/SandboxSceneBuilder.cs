@@ -1,4 +1,6 @@
+using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Core;
+using NeonRhythmBrawl.Enemies;
 using NeonRhythmBrawl.FX;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -77,6 +79,9 @@ namespace NeonRhythmBrawl.Editor
             BuildLight();
             BuildBeatClock();
             BuildPlayer(spawn.transform.position, camera);
+            BuildServices();
+            BuildDummy("Dummy_Right", new Vector3(4f, 0f, 0f));
+            BuildDummy("Dummy_Left", new Vector3(-6f, 0f, 0f));
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = BuilderUtils.Hex("#2A2650");
@@ -105,6 +110,7 @@ namespace NeonRhythmBrawl.Editor
                 "UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime");
             if (urpData != null) go.AddComponent(urpData);
             go.AddComponent<CameraFollow>();
+            go.AddComponent<ScreenShake>();
             return cam;
         }
 
@@ -115,6 +121,47 @@ namespace NeonRhythmBrawl.Editor
             var player = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             player.transform.position = position;
             BuilderUtils.SetRef(camera.GetComponent<CameraFollow>(), "target", player.transform);
+        }
+
+        /// <summary>Global services: hit-stop (sole owner of timeScale) and the hit feedback listener.</summary>
+        private static void BuildServices()
+        {
+            var go = new GameObject("Services");
+            var hitStop = go.AddComponent<HitStop>();
+            BuilderUtils.SetRef(hitStop, "feel", AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath));
+            go.AddComponent<HitFeedback>();
+        }
+
+        private static void BuildDummy(string name, Vector3 position)
+        {
+            var mat = BuilderUtils.GetOrCreateMaterial("M_Dummy", BuilderUtils.Hex("#2A0E2A"), Magenta * 0.5f);
+            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = name;
+            go.layer = LayerMask.NameToLayer("Enemy");
+            go.transform.position = position;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            Object.DestroyImmediate(go.GetComponent<MeshFilter>());
+            Object.DestroyImmediate(go.GetComponent<MeshRenderer>());
+
+            // Pivot at the feet like the player; mesh is a child so the root stays the physics body.
+            var capsule = go.AddComponent<CapsuleCollider>();
+            capsule.height = 1.8f;
+            capsule.radius = 0.4f;
+            capsule.center = new Vector3(0f, 0.9f, 0f);
+            go.AddComponent<Rigidbody>().mass = 1f;
+            go.AddComponent<Hurtbox>();
+            go.AddComponent<TrainingDummy>();
+            var flash = go.AddComponent<HitFlash>();
+            BuilderUtils.SetRef(flash, "feel", AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath));
+            go.AddComponent<FsmDebugLabel>();
+
+            var mesh = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            mesh.name = "Mesh";
+            Object.DestroyImmediate(mesh.GetComponent<Collider>());
+            mesh.transform.SetParent(go.transform, false);
+            mesh.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            mesh.transform.localScale = new Vector3(0.8f, 0.9f, 0.8f);
+            mesh.GetComponent<Renderer>().sharedMaterial = mat;
         }
 
         private static void BuildBeatClock()

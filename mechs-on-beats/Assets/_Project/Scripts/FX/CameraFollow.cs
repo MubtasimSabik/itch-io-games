@@ -33,17 +33,22 @@ namespace NeonRhythmBrawl.FX
         private float currentLookAhead;
         private float lookAheadVelocity;
         private Vector3 followVelocity;
+        // Smoothed position kept separately so shake never feeds back into the follow smoothing.
+        private Vector3 followPosition;
+        private Quaternion baseRotation;
 
         public void SetTarget(Transform newTarget)
         {
             target = newTarget;
             targetBody = target != null ? target.GetComponent<Rigidbody>() : null;
-            if (target != null) transform.position = Desired();
+            if (target != null) followPosition = transform.position = Desired();
         }
 
         private void Awake()
         {
             cam = GetComponent<Camera>();
+            baseRotation = transform.rotation;
+            followPosition = transform.position;
             SetTarget(target);
         }
 
@@ -56,11 +61,22 @@ namespace NeonRhythmBrawl.FX
             currentLookAhead = Mathf.SmoothDamp(currentLookAhead, wanted, ref lookAheadVelocity, lookAheadSmoothTime);
 
             Vector3 desired = Desired();
-            Vector3 pos = transform.position;
+            Vector3 pos = followPosition;
             pos.x = Mathf.SmoothDamp(pos.x, desired.x, ref followVelocity.x, smoothTimeX);
             pos.y = Mathf.SmoothDamp(pos.y, desired.y, ref followVelocity.y, smoothTimeY);
             pos.z = desired.z;
-            transform.position = pos;
+            followPosition = pos;
+
+            var shake = ScreenShake.Instance;
+            if (shake != null)
+            {
+                transform.position = pos + shake.Offset;
+                transform.rotation = baseRotation * Quaternion.Euler(0f, 0f, shake.Roll);
+            }
+            else
+            {
+                transform.position = pos;
+            }
         }
 
         private Vector3 Desired()

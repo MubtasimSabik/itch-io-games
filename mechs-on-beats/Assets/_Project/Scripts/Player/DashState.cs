@@ -30,6 +30,12 @@ namespace NeonRhythmBrawl.Player
                 Machine.ChangeState(Owner.Jump);
                 return;
             }
+            // Dash-cancel into the combo: the classic gap-closer.
+            if (Owner.IsGrounded && Owner.WantsAttack)
+            {
+                Owner.StartCombo();
+                return;
+            }
             if (Machine.TimeInState < Owner.Tuning.DashDuration) return;
             Machine.ChangeState(Owner.IsGrounded ? Owner.GroundedState : Owner.Fall);
         }

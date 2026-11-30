@@ -25,9 +25,16 @@ stateDiagram-v2
     Dash --> Idle: done, grounded
     Dash --> Run: done, grounded + moving
     Dash --> Fall: done, airborne
+    Idle --> Attack: attack (buffered 0.15 s)
+    Run --> Attack: attack
+    Dash --> Attack: attack (dash-cancel)
+    Attack --> Attack: next step (combo window + buffered press)
+    Attack --> Idle: done
+    Attack --> Run: done, moving
+    Attack --> Fall: done, airborne
 ```
 
-Attack, AirAttack and Hitstun join on Day 2–3.
+`Attack` is one state for all three combo steps (shown as Attack1/2/3); re-entering it starts the next step. AirAttack and Hitstun join on Day 3.
 
 ## Enemy
 

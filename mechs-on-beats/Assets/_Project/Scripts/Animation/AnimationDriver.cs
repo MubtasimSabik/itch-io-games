@@ -14,8 +14,9 @@ namespace NeonRhythmBrawl.Animation
         [Tooltip("Default blend time between states, seconds.")]
         [SerializeField] private float crossFade = 0.08f;
 
-        // Hashing once per state object keeps transitions allocation-free after the first visit.
-        private readonly Dictionary<IState, int> hashes = new Dictionary<IState, int>();
+        // Keyed by name, not state object: one state can show several names (Attack1..3).
+        // State names are cached strings, so lookups stay allocation-free after the first visit.
+        private readonly Dictionary<string, int> hashes = new Dictionary<string, int>();
         private readonly HashSet<int> missingWarned = new HashSet<int>();
 
         public Animator Animator => animator;
@@ -34,10 +35,11 @@ namespace NeonRhythmBrawl.Animation
 
         public void HandleStateChanged(IState from, IState to)
         {
-            if (!hashes.TryGetValue(to, out int hash))
+            string stateName = to.Name;
+            if (!hashes.TryGetValue(stateName, out int hash))
             {
-                hash = Animator.StringToHash(to.Name);
-                hashes[to] = hash;
+                hash = Animator.StringToHash(stateName);
+                hashes[stateName] = hash;
             }
             Play(hash, crossFade);
         }
