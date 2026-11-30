@@ -47,7 +47,9 @@ namespace NeonRhythmBrawl.Player
         public override void FixedTick(float dt)
         {
             Owner.ApplyHorizontal(dt, airborne: true);
-            bool hanging = hang && Machine.TimeInState < data.ActiveEndSeconds;
+            // Hang only once falling. Applied while still rising it stretched the jump: an air attack
+            // right after takeoff nearly doubled jump height (BUGLOG 2026-11-30).
+            bool hanging = hang && Machine.TimeInState < data.ActiveEndSeconds && Owner.Body.linearVelocity.y <= 0f;
             Owner.ApplyGravity(hanging ? dt * Owner.Feel.AirAttackGravityScale : dt);
         }
     }

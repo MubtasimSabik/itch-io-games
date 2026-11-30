@@ -13,6 +13,9 @@ namespace NeonRhythmBrawl.Player
     /// </summary>
     public class DiveStompState : State<PlayerController>
     {
+        private static readonly int LandHash = Animator.StringToHash("Land");
+        private const float LandBlend = 0.05f;
+
         private readonly Action<DamageInfo> onHit;
         private AttackData data;
         private bool hitboxOn;
@@ -51,6 +54,8 @@ namespace NeonRhythmBrawl.Player
                 landed = true;
                 landedAt = t;
                 Owner.Hitbox.Deactivate();
+                // Show the impact right away; holding the fall pose through the landing lag looked frozen.
+                if (Owner.Animation != null) Owner.Animation.Play(LandHash, LandBlend);
             }
 
             if (landed && t - landedAt >= FrameTime.ToSeconds(data.RecoveryFrames))
