@@ -228,7 +228,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02011ce3cd432c14e865dceaaba5c5dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Health
-  max: 100
+  max: 7
 --- !u!114 &435142535878867893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -389,6 +389,10 @@ MonoBehaviour:
   stanceBlendSpeed: 12
   maxHipRaise: 0.35
   upperLayerBlendSpeed: 20
+  guardForward: 0.3
+  guardDrop: 0.1
+  guardSpread: 0.1
+  guardBlendSpeed: 14
 --- !u!114 &3050264347105098865
 MonoBehaviour:
   m_ObjectHideFlags: 0

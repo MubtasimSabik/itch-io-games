@@ -29,6 +29,7 @@ namespace NeonRhythmBrawl.Enemies
         private Transform target;
 
         public EnemyTuning Tuning => tuning;
+        public string DisplayName => tuning.DisplayName;
         public Rigidbody Body { get; private set; }
         public AnimationDriver Animation => animationDriver;
         public Hitbox Hitbox => hitbox;

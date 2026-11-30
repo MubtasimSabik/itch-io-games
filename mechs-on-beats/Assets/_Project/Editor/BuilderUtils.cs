@@ -81,6 +81,7 @@ namespace NeonRhythmBrawl.Editor
             AnimatorBuilder.Build();
             PlayerPrefabBuilder.Build();
             EnemyPrefabBuilder.Build();
+            HUDBuilder.Build();
             SandboxSceneBuilder.Build();
         }
 

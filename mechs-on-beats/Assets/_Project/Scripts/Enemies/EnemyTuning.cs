@@ -7,6 +7,8 @@ namespace NeonRhythmBrawl.Enemies
     public class EnemyTuning : ScriptableObject
     {
         [Header("Stats")]
+        [Tooltip("Shown on the enemy health bar.")]
+        [SerializeField] private string displayName = "GRUNT";
         [SerializeField] private float maxHealth = 60f;
 
         [Header("Movement")]
@@ -46,6 +48,7 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private float getUpTime = 0.8f;
         [SerializeField] private float deathLinger = 1.5f;
 
+        public string DisplayName => displayName;
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
         public float Acceleration => acceleration;

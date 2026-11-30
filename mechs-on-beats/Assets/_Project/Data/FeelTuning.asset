@@ -17,7 +17,7 @@ MonoBehaviour:
   snapRange: 4.5
   snapMaxVertical: 1.5
   snapStopDistance: 1
-  onBeatDamageMultiplier: 1.5
+  onBeatDamageMultiplier: 1
   onBeatHitStopMultiplier: 1.6
   onBeatKnockbackMultiplier: 1.25
   onBeatShakeMultiplier: 1.6
@@ -37,5 +37,6 @@ MonoBehaviour:
   parryClipStart: 0
   parryClipEnd: 1
   parryDuration: 0.43
+  fullComboBonusDamage: 1
   hitFlashDuration: 0.08
   slowMoScale: 0.25

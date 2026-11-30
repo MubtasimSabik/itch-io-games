@@ -72,12 +72,14 @@ namespace NeonRhythmBrawl.Core
             EnsureStyles();
 
             const float w = 320f;
-            var box = new Rect(10, 10, w, 210);
+            // Sits below the player health bar (HUD top-left).
+            const float top = 110f;
+            var box = new Rect(10, top, w, 210);
             GUI.color = new Color(0f, 0f, 0f, 0.7f);
             GUI.DrawTexture(box, white);
             GUI.color = Color.white;
 
-            float y = 16;
+            float y = top + 6f;
             Line(ref y, $"<b>BEAT CLOCK</b>   {beatClock.Bpm:0} bpm   {(beatClock.IsPlaying ? "playing" : "waiting")}");
             Line(ref y, $"Bar {beatClock.CurrentBar}   Beat {beatClock.CurrentBeat}   ({beatClock.CurrentBeat % beatClock.BeatsPerBar + 1}/{beatClock.BeatsPerBar})");
             Line(ref y, $"Song {beatClock.SongTime:0.000}s   Next {beatClock.TimeToNextBeat * 1000f:0} ms");

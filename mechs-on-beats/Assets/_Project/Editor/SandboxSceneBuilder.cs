@@ -83,6 +83,7 @@ namespace NeonRhythmBrawl.Editor
             // One punching bag up on a platform for tuning air attacks; grunts own the floor.
             BuildDummy("Dummy_Platform", new Vector3(9f, 2.65f, 0f));
             BuildGrunts();
+            BuildHUD();
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = BuilderUtils.Hex("#2A2650");
@@ -136,6 +137,13 @@ namespace NeonRhythmBrawl.Editor
             var feedback = go.AddComponent<HitFeedback>();
             BuilderUtils.SetRef(feedback, "feel", AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath));
             go.AddComponent<AttackTokenManager>();
+        }
+
+        private static void BuildHUD()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HUDBuilder.PrefabPath);
+            if (prefab == null) prefab = HUDBuilder.Build();
+            PrefabUtility.InstantiatePrefab(prefab);
         }
 
         private static void BuildGrunts()
