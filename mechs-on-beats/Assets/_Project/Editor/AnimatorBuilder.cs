@@ -47,8 +47,9 @@ namespace NeonRhythmBrawl.Editor
             ("AirKick", Cyber, "Kick_Right_Air"),
             // EXPERIMENTAL dive stomp: timed in code, this is just the pose.
             ("DiveStomp", UAL1, "Jump_Loop"),
-            // Guard opens on the parry pose, then settles into a boxer's block (hands by the face).
-            ("Parry", UAL2, "Sword_Block"),
+            // Parry swing: Attack 3 / Attack 2 clips cut short (state speed from FeelTuning, see ApplyParrySpeeds).
+            ("ParryA", UAL2, "Sword_Regular_A"),
+            ("ParryB", UAL2, "Sword_Regular_B"),
             // Block: idle breathing underneath (subtle motion); the fists come from IK guard hands.
             ("Block", UAL1, "Idle_Loop"),
             ("Hitstun", UAL1, "Hit_Chest"),
@@ -88,6 +89,8 @@ namespace NeonRhythmBrawl.Editor
                 stretch: s => !upperStateNames.Contains(s), defaultState: "Idle");
             int builtUpper = FillLayer(controller.layers[1].stateMachine, UpperStates, clipCache, attacksByState,
                 stretch: s => true, defaultState: null);
+
+            BuilderUtils.ApplyParrySpeeds(controller.layers[0].stateMachine);
 
             // Upper layer needs an idle state to sit in while its weight is 0.
             var upperMachine = controller.layers[1].stateMachine;

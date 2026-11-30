@@ -69,6 +69,9 @@ namespace NeonRhythmBrawl.Editor
             visual.SetParent(root.transform, false);
             var model = BuildModel(visual, controller);
             var driver = model.AddComponent<AnimationDriver>();
+            // Parry swings reuse player attack clips, which carry HitboxOn/Off events. The relay gives them a
+            // receiver (it finds none on the enemy, so they're ignored) instead of "no receiver" errors.
+            model.AddComponent<AnimationEventRelay>();
             BuilderUtils.SetRef(driver, "animator", model.GetComponent<Animator>());
 
             var telegraph = BuildTelegraph(root.transform);

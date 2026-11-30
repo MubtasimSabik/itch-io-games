@@ -136,6 +136,7 @@ namespace NeonRhythmBrawl.Animation
             float drop = standingHipHeight - hipHeight;
             if (drop <= 0f) return;
             float raise = Mathf.Min(drop * stance, maxHipRaise);
+            if (raise < 0.01f) return; // tiny corrections flickered the legs between IK and FK
 
             Quaternion leftRot = animator.GetIKRotation(AvatarIKGoal.LeftFoot);
             Quaternion rightRot = animator.GetIKRotation(AvatarIKGoal.RightFoot);
