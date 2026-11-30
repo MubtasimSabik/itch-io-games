@@ -46,6 +46,26 @@ stateDiagram-v2
 
 `Attack` is one state for every ground attack: the three combo steps (shown as Attack1/2/3, re-entering starts the next step) and the standalone Kick (doesn't chain yet). `AirAttack` covers air punch, air uppercut (Up) and flying kick. `DiveStomp` is experimental. Hitstun joins with enemies.
 
-## Enemy
+## Enemy (grunt)
 
-Day 3: Approach → Telegraph → Attack, plus Stagger, KnockedDown, Dead.
+```mermaid
+stateDiagram-v2
+    [*] --> Approach
+    Approach --> Telegraph: in range + off cooldown + got attack token
+    Telegraph --> Attack: target beat reached (beat clock)
+    Attack --> Approach: recovery done (token released)
+    Approach --> Stagger: hit
+    Telegraph --> Stagger: hit (interrupts wind-up)
+    Attack --> Stagger: hit
+    Stagger --> Approach: stagger time over
+    Approach --> KnockedDown: launched (knockback.y >= threshold) or hit airborne
+    Stagger --> KnockedDown: launched
+    KnockedDown --> KnockedDown: juggled
+    KnockedDown --> Approach: landed + get-up time
+    Approach --> Dead: health 0
+    Stagger --> Dead: health 0
+    KnockedDown --> Dead: health 0
+    Dead --> [*]: deactivated (respawner/pool reuses it)
+```
+
+Player side: any enemy hit → `Hitstun` (knockback, no control), then i-frames.

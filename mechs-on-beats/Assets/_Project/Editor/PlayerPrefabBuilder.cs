@@ -1,6 +1,7 @@
 using NeonRhythmBrawl.Animation;
 using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Core;
+using NeonRhythmBrawl.FX;
 using NeonRhythmBrawl.Player;
 using UnityEditor;
 using UnityEngine;
@@ -54,6 +55,8 @@ namespace NeonRhythmBrawl.Editor
             var controller = root.AddComponent<PlayerController>();
             root.AddComponent<FsmDebugLabel>();
             var hitbox = root.AddComponent<Hitbox>();
+            var hurtbox = root.AddComponent<Hurtbox>();
+            var health = root.AddComponent<Health>();
 
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
@@ -93,6 +96,8 @@ namespace NeonRhythmBrawl.Editor
             var feel = AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath);
             BuilderUtils.SetRef(controller, "feel", feel);
             BuilderUtils.SetRef(controller, "hitbox", hitbox);
+            BuilderUtils.SetRef(controller, "hurtbox", hurtbox);
+            BuilderUtils.SetRef(controller, "health", health);
             BuilderUtils.SetLayerMask(controller, "enemyMask", "Enemy");
             BuilderUtils.SetRefArray(controller, "combo", CombatDataBuilder.LoadCombo());
             BuilderUtils.SetRef(controller, "kick", AssetDatabase.LoadAssetAtPath<AttackData>(CombatDataBuilder.KickPath));
@@ -102,6 +107,13 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(controller, "diveStomp", AssetDatabase.LoadAssetAtPath<AttackData>(CombatDataBuilder.DiveStompPath));
             BuilderUtils.SetRef(hitbox, "feel", feel);
             BuilderUtils.SetLayerMask(hitbox, "targetMask", "Enemy");
+
+            // HitFlash caches renderers in Awake; added last so the model is already there.
+            var flash = root.AddComponent<HitFlash>();
+            BuilderUtils.SetRef(flash, "feel", feel);
+            var flashSo = new SerializedObject(flash);
+            flashSo.FindProperty("flashColor").colorValue = BuilderUtils.Hex("#00F0FF");
+            flashSo.ApplyModifiedPropertiesWithoutUndo();
 
             BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);

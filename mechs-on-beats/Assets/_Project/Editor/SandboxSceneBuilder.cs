@@ -80,8 +80,9 @@ namespace NeonRhythmBrawl.Editor
             BuildBeatClock();
             BuildPlayer(spawn.transform.position, camera);
             BuildServices();
-            BuildDummy("Dummy_Right", new Vector3(4f, 0f, 0f));
-            BuildDummy("Dummy_Left", new Vector3(-6f, 0f, 0f));
+            // One punching bag up on a platform for tuning air attacks; grunts own the floor.
+            BuildDummy("Dummy_Platform", new Vector3(9f, 2.65f, 0f));
+            BuildGrunts();
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = BuilderUtils.Hex("#2A2650");
@@ -130,6 +131,36 @@ namespace NeonRhythmBrawl.Editor
             var hitStop = go.AddComponent<HitStop>();
             BuilderUtils.SetRef(hitStop, "feel", AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath));
             go.AddComponent<HitFeedback>();
+            go.AddComponent<AttackTokenManager>();
+        }
+
+        private static void BuildGrunts()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabBuilder.PrefabPath);
+            if (prefab == null) prefab = EnemyPrefabBuilder.Build();
+
+            var group = new GameObject("Enemies").transform;
+            var positions = new[] { new Vector3(6f, 0f, 0f), new Vector3(10f, 0f, 0f), new Vector3(-8f, 0f, 0f) };
+            var enemies = new EnemyController[positions.Length];
+            for (int i = 0; i < positions.Length; i++)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                go.name = "Grunt_" + (i + 1);
+                go.transform.position = positions[i];
+                enemies[i] = go.GetComponent<EnemyController>();
+            }
+
+            var points = new Transform[2];
+            for (int i = 0; i < points.Length; i++)
+            {
+                points[i] = new GameObject("EnemySpawn_" + (i + 1)).transform;
+                points[i].SetParent(group);
+                points[i].position = new Vector3(i == 0 ? -16f : 16f, 0.2f, 0f);
+            }
+
+            var respawner = group.gameObject.AddComponent<EnemyRespawner>();
+            BuilderUtils.SetRefArray(respawner, "enemies", enemies);
+            BuilderUtils.SetRefArray(respawner, "spawnPoints", points);
         }
 
         private static void BuildDummy(string name, Vector3 position)

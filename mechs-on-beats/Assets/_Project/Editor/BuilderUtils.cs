@@ -80,6 +80,7 @@ namespace NeonRhythmBrawl.Editor
             AttackEventSync.Sync();
             AnimatorBuilder.Build();
             PlayerPrefabBuilder.Build();
+            EnemyPrefabBuilder.Build();
             SandboxSceneBuilder.Build();
         }
 

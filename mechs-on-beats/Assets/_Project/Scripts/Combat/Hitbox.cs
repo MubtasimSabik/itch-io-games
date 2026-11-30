@@ -16,6 +16,8 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private FeelTuning feel;
         [Tooltip("Depth of the box along Z; generous so the 2.5D plane never misses.")]
         [SerializeField] private float depth = 3f;
+        [Tooltip("Player attacks get the on-beat bonus. Enemy strikes are scheduled on the beat, so they'd always get it: off.")]
+        [SerializeField] private bool applyBeatBonus = true;
 
         private readonly Collider[] results = new Collider[16];
         private readonly HashSet<Hurtbox> alreadyHit = new HashSet<Hurtbox>();
@@ -60,7 +62,7 @@ namespace NeonRhythmBrawl.Combat
             for (int i = 0; i < count; i++)
             {
                 if (!results[i].TryGetComponent(out Hurtbox target)) continue;
-                if (target.Owner == transform) continue;
+                if (target.Owner == transform || target.Invulnerable) continue;
                 if (!alreadyHit.Add(target)) continue;
                 Deliver(target, center);
                 // A hit reaction (e.g. the dive stomp's bounce) can end the attack mid-loop.
@@ -70,7 +72,7 @@ namespace NeonRhythmBrawl.Combat
 
         private void Deliver(Hurtbox target, Vector3 boxCenter)
         {
-            var clock = BeatClock.Instance;
+            var clock = applyBeatBonus ? BeatClock.Instance : null;
             float accuracy = clock != null ? clock.BeatAccuracy() : 0f;
             bool onBeat = clock != null && clock.IsOnBeat();
 

@@ -121,6 +121,28 @@ namespace NeonRhythmBrawl.Animation
             }
         }
 
+        /// <summary>Sets a float parameter if the controller has it (mech controllers use "WindupSpeed").</summary>
+        public void SetFloat(int parameterHash, float value)
+        {
+            if (animator == null) return;
+            for (int i = 0; i < animator.parameterCount; i++)
+            {
+                if (animator.GetParameter(i).nameHash != parameterHash) continue;
+                animator.SetFloat(parameterHash, value);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Starts a state part-way through (normalized 0..1), e.g. an enemy punch resuming from its wind-up
+        /// pose. The blend here is a fraction of the state's length, as Animator.CrossFade expects.
+        /// </summary>
+        public void PlayAt(int stateHash, float normalizedBlend, float normalizedTime)
+        {
+            if (animator == null || !animator.HasState(0, stateHash)) return;
+            animator.CrossFade(stateHash, normalizedBlend, 0, normalizedTime);
+        }
+
         /// <summary>For states that pick a clip themselves (e.g. combo steps).</summary>
         public void Play(int stateHash, float blend)
         {

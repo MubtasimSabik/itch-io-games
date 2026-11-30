@@ -17,6 +17,9 @@ namespace NeonRhythmBrawl.Combat
         /// <summary>Root of the character this hurtbox belongs to, used to stop self-hits.</summary>
         public Transform Owner => transform;
 
+        /// <summary>Set during i-frames, death and get-up. Hitboxes skip it entirely (no damage, no hit-stop).</summary>
+        public bool Invulnerable { get; set; }
+
         private void Awake()
         {
             receiver = GetComponent<IHitReceiver>();

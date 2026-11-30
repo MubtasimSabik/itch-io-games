@@ -11,7 +11,7 @@ namespace NeonRhythmBrawl.Player
     /// Input is sampled in Update (via <see cref="PlayerInputReader"/>), physics runs in FixedUpdate.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider), typeof(PlayerInputReader))]
-    public class PlayerController : MonoBehaviour, IDebugStateSource, IAttackEventReceiver
+    public class PlayerController : MonoBehaviour, IDebugStateSource, IAttackEventReceiver, IHitReceiver
     {
         [SerializeField] private MovementTuning tuning;
         [Tooltip("Child that holds the meshes. Rotated to face movement; never moved by physics code.")]
@@ -33,6 +33,8 @@ namespace NeonRhythmBrawl.Player
         [Tooltip("EXPERIMENTAL. Leave empty to disable the dive stomp.")]
         [SerializeField] private AttackData diveStomp;
         [SerializeField] private Hitbox hitbox;
+        [SerializeField] private Hurtbox hurtbox;
+        [SerializeField] private Health health;
         [Tooltip("Layers holding enemy hurtboxes, for free-flow targeting.")]
         [SerializeField] private LayerMask enemyMask;
 
@@ -46,12 +48,16 @@ namespace NeonRhythmBrawl.Player
         private CapsuleCollider capsule;
         private float lastDashEnd = float.NegativeInfinity;
         private float dropThroughUntil = float.NegativeInfinity;
+        private float invulnerableUntil = float.NegativeInfinity;
+        private Vector3 spawnPosition;
 
         public MovementTuning Tuning => tuning;
         public FeelTuning Feel => feel;
         public AttackData[] Combo => combo;
         public Hitbox Hitbox => hitbox;
         public AttackData DiveStompData => diveStomp;
+        public Health Health => health;
+        public Vector2 LastKnockback { get; private set; }
         public PlayerInputReader Input { get; private set; }
         public Rigidbody Body { get; private set; }
         public AnimationDriver Animation => animationDriver;
@@ -74,6 +80,7 @@ namespace NeonRhythmBrawl.Player
         public AttackState Attack { get; private set; }
         public AirAttackState AirAttack { get; private set; }
         public DiveStompState DiveStomp { get; private set; }
+        public HitstunState Hitstun { get; private set; }
 
         public string DebugStateName => Machine != null ? Machine.CurrentStateName : "-";
         public bool HasMoveInput => Mathf.Abs(Input.MoveX) > InputThreshold;
@@ -99,17 +106,20 @@ namespace NeonRhythmBrawl.Player
             Attack = new AttackState(this, Machine);
             AirAttack = new AirAttackState(this, Machine);
             DiveStomp = new DiveStompState(this, Machine);
+            Hitstun = new HitstunState(this, Machine);
 
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
         }
 
         private void Start()
         {
+            spawnPosition = Body.position;
             Machine.ChangeState(Idle);
         }
 
         private void Update()
         {
+            if (hurtbox != null && hurtbox.Invulnerable && Time.time >= invulnerableUntil) hurtbox.Invulnerable = false;
             Machine.Tick(Time.deltaTime);
             UpdateVisualFacing();
         }
@@ -267,6 +277,28 @@ namespace NeonRhythmBrawl.Player
             if (index < 0) return false;
             targetPosition = snapPositions[index];
             return true;
+        }
+
+        // ---------- Getting hit ----------
+
+        public void ReceiveHit(in DamageInfo info)
+        {
+            LastKnockback = info.Knockback;
+            if (health != null) health.Damage(info.Damage);
+            if (hurtbox != null) hurtbox.Invulnerable = true;
+            invulnerableUntil = Time.time + feel.PlayerInvulnerability;
+
+            if (health != null && health.IsDead)
+            {
+                // No game-over flow yet: report it and respawn so testing can continue.
+                GameEvents.RaisePlayerDied();
+                health.Refill();
+                Body.position = spawnPosition;
+                Body.linearVelocity = Vector3.zero;
+                Machine.ChangeState(Idle);
+                return;
+            }
+            Machine.ChangeState(Hitstun);
         }
 
         // ---------- Animation events ----------
