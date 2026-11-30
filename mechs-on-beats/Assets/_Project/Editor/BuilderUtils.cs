@@ -84,21 +84,93 @@ namespace NeonRhythmBrawl.Editor
             SandboxSceneBuilder.Build();
         }
 
+        public const string ParryArmsLayer = "ParryArms";
+        private const string ArmsMaskPath = "Assets/_Project/Art/Characters/Animators/ArmsOnly.mask";
+        private const string UAL1Path = "Assets/_Project/Art/Characters/Animations/UAL1_Standard.fbx";
+        private const string UAL2Path = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
+        // Parry variant → attack clip (A = Attack 3 uppercut, B = Attack 2 backhand).
+        private static readonly (string state, string clip)[] ParryClips =
+            { ("ParryA", "Sword_Regular_A"), ("ParryB", "Sword_Regular_B") };
+
         /// <summary>
-        /// Parry states play the ParryClipStart..ParryClipEnd slice of their attack clip over ParryAnimDuration
-        /// (the state starts at ParryClipStart and leaves when the duration is up).
+        /// Parry swings play on an arms-only overlay layer (head + arms, no hips or legs) over idle legs on the
+        /// base layer, so the attack clips' crouch never reaches the legs. Each variant plays its FeelTuning
+        /// slice over ParryAnimDuration (start offset in code, speed here). Base-layer states ParryA/ParryB
+        /// must exist too (idle) so the FSM has somewhere to cross-fade.
         /// </summary>
-        public static void ApplyParrySpeeds(UnityEditor.Animations.AnimatorStateMachine machine)
+        public static void AddParryArmsLayer(UnityEditor.Animations.AnimatorController controller)
         {
-            var feel = AssetDatabase.LoadAssetAtPath<NeonRhythmBrawl.Combat.FeelTuning>(CombatDataBuilder.FeelPath);
-            if (feel == null) return;
-            foreach (var child in machine.states)
+            var layers = controller.layers;
+            int index = System.Array.FindIndex(layers, l => l.name == ParryArmsLayer);
+            if (index < 0)
             {
-                var state = child.state;
-                if (!state.name.StartsWith("Parry") || !(state.motion is AnimationClip clip)) continue;
-                float portion = Mathf.Max(0.05f, feel.ParryClipEnd - feel.ParryClipStart);
-                state.speed = clip.length * portion / Mathf.Max(0.05f, feel.ParryAnimDuration);
+                controller.AddLayer(ParryArmsLayer);
+                layers = controller.layers;
+                index = layers.Length - 1;
             }
+            layers[index].avatarMask = GetOrCreateArmsMask();
+            layers[index].blendingMode = UnityEditor.Animations.AnimatorLayerBlendingMode.Override;
+            layers[index].defaultWeight = 0f;
+            controller.layers = layers;
+
+            var machine = controller.layers[index].stateMachine;
+            foreach (var child in machine.states) machine.RemoveState(child.state);
+            machine.defaultState = machine.AddState("Empty", new Vector3(300, -20, 0));
+
+            var feel = AssetDatabase.LoadAssetAtPath<NeonRhythmBrawl.Combat.FeelTuning>(CombatDataBuilder.FeelPath);
+            for (int i = 0; i < ParryClips.Length; i++)
+            {
+                var clip = FindClip(UAL2Path, ParryClips[i].clip);
+                if (clip == null) continue;
+                var state = machine.AddState(ParryClips[i].state, new Vector3(300 + i * 220, 60, 0));
+                state.motion = clip;
+                state.writeDefaultValues = true;
+                if (feel != null)
+                {
+                    feel.GetParrySlice(i, out float start, out float end);
+                    state.speed = clip.length * Mathf.Max(0.05f, end - start) / Mathf.Max(0.05f, feel.ParryAnimDuration);
+                }
+            }
+        }
+
+        /// <summary>Base-layer parry states: plain idle, so the legs never bend during a parry.</summary>
+        public static void AddParryBaseStates(UnityEditor.Animations.AnimatorStateMachine machine)
+        {
+            var idle = FindClip(UAL1Path, "Idle_Loop");
+            for (int i = 0; i < ParryClips.Length; i++)
+            {
+                var state = machine.AddState(ParryClips[i].state, new Vector3(300 + i * 220, 600, 0));
+                state.motion = idle;
+                state.writeDefaultValues = true;
+            }
+        }
+
+        private static AvatarMask GetOrCreateArmsMask()
+        {
+            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(ArmsMaskPath);
+            if (mask == null)
+            {
+                mask = new AvatarMask();
+                AssetDatabase.CreateAsset(mask, ArmsMaskPath);
+            }
+            for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
+            {
+                var part = (AvatarMaskBodyPart)i;
+                bool arms = part == AvatarMaskBodyPart.Head
+                            || part == AvatarMaskBodyPart.LeftArm || part == AvatarMaskBodyPart.RightArm
+                            || part == AvatarMaskBodyPart.LeftFingers || part == AvatarMaskBodyPart.RightFingers
+                            || part == AvatarMaskBodyPart.LeftHandIK || part == AvatarMaskBodyPart.RightHandIK;
+                mask.SetHumanoidBodyPartActive(part, arms);
+            }
+            EditorUtility.SetDirty(mask);
+            return mask;
+        }
+
+        private static AnimationClip FindClip(string fbx, string name)
+        {
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(fbx))
+                if (asset is AnimationClip c && c.name == name) return c;
+            return null;
         }
 
         public static Color Hex(string hex)

@@ -27,8 +27,6 @@ namespace NeonRhythmBrawl.Editor
             ("KnockedDown", null, "HitRecieve_2"),
             ("Dead", null, "Death"),
             // Humanoid mechs borrow the player's guard (no block clip in the mech pack).
-            ("ParryA", UAL2, "Sword_Regular_A"),
-            ("ParryB", UAL2, "Sword_Regular_B"),
             ("Block", UAL1, "Idle_Loop"),
         };
 
@@ -86,7 +84,12 @@ namespace NeonRhythmBrawl.Editor
                 if (stateName == "Idle") machine.defaultState = state;
             }
 
-            BuilderUtils.ApplyParrySpeeds(machine);
+            if (humanoid)
+            {
+                // Parry: idle legs on the base layer, the swing on an arms-only layer (same as the player).
+                BuilderUtils.AddParryBaseStates(machine);
+                BuilderUtils.AddParryArmsLayer(controller);
+            }
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
             Debug.Log($"[NRB] Built {controllerPath} from {System.IO.Path.GetFileName(mechFbxPath)} ({moves.Count} moves).");

@@ -53,10 +53,12 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("Hip height while guarding (parry and block), player and enemies: 0 = the clip's crouch, " +
                  "1 = full standing height. Feet stay planted.")]
         [SerializeField, Range(0f, 1f)] private float guardStanceStraighten = 1f;
-        [Tooltip("Parry swing: slice of the Attack 2 / Attack 3 clip it plays, as normalized start..end. " +
-                 "Skipping the start avoids the crouched wind-up. Rebuild animators after changing.")]
-        [SerializeField, Range(0f, 1f)] private float parryClipStart = 0.3f;
-        [SerializeField, Range(0f, 1f)] private float parryClipEnd = 0.7f;
+        [Tooltip("Parry A (Attack 3 / uppercut clip, arms only): normalized slice start..end. Rebuild animators after changing.")]
+        [SerializeField, Range(0f, 1f)] private float parryAStart = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float parryAEnd = 1f;
+        [Tooltip("Parry B (Attack 2 / backhand clip, arms only): normalized slice start..end. Rebuild animators after changing.")]
+        [SerializeField, Range(0f, 1f)] private float parryBStart = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float parryBEnd = 0.8f;
         [Tooltip("Parry swing length on screen, seconds. A tap always plays the whole swing. Rebuild animators after changing.")]
         [SerializeField] private float parryAnimDuration = 0.3f;
 
@@ -85,8 +87,12 @@ namespace NeonRhythmBrawl.Combat
         public float OnBeatParryStunMultiplier => onBeatParryStunMultiplier;
         public float ParryHitStop => parryHitStop;
         public float ParryShake => parryShake;
-        public float ParryClipStart => parryClipStart;
-        public float ParryClipEnd => parryClipEnd;
+        /// <summary>Normalized clip slice for parry variant 0 (A) or 1 (B).</summary>
+        public void GetParrySlice(int variant, out float start, out float end)
+        {
+            start = variant == 0 ? parryAStart : parryBStart;
+            end = variant == 0 ? parryAEnd : parryBEnd;
+        }
         public float ParryAnimDuration => parryAnimDuration;
         public float GuardStanceStraighten => guardStanceStraighten;
         public float HitFlashDuration => hitFlashDuration;

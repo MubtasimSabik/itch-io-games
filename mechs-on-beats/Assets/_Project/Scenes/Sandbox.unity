@@ -1334,6 +1334,10 @@ PrefabInstance:
       propertyPath: guardForward
       value: 1.82
       objectReference: {fileID: 0}
+    - target: {fileID: 2236307897718025790, guid: 0ef9c067db0c00246a1c5adcd1d6fbab, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7172865493382116400, guid: 0ef9c067db0c00246a1c5adcd1d6fbab, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
