@@ -27,11 +27,7 @@ namespace NeonRhythmBrawl.Enemies
         {
             startedAt = Time.time;
             Owner.FaceTarget();
-            if (Owner.Animation != null)
-            {
-                Owner.Animation.PlayAt(VariantHashes[variant], 0.05f, Owner.ParryClipStart);
-                Owner.Animation.SetStanceStraighten(Owner.GuardStanceStraighten);
-            }
+            if (Owner.Animation != null) Owner.Animation.PlayAt(VariantHashes[variant], 0.05f, Owner.ParryClipStart(variant));
         }
 
         public override void Tick(float dt)
@@ -48,7 +44,6 @@ namespace NeonRhythmBrawl.Enemies
         public override void Exit()
         {
             variant = Random.Range(0, Variants.Length);
-            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(0f);
         }
     }
 }

@@ -48,7 +48,12 @@ namespace NeonRhythmBrawl.Enemies
         public float ParryWindow => feel != null ? feel.ParryWindow : 0.15f;
         public float GuardStanceStraighten => feel != null ? feel.GuardStanceStraighten : 1f;
         public float ParryAnimDuration => feel != null ? feel.ParryAnimDuration : 0.3f;
-        public float ParryClipStart => feel != null ? feel.ParryClipStart : 0.3f;
+        public float ParryClipStart(int variant)
+        {
+            if (feel == null) return 0.5f;
+            feel.GetParrySlice(variant, out float start, out _);
+            return start;
+        }
 
         /// <summary>How long the current Stagger lasts (normal hit or being parried).</summary>
         public float StunDuration { get; private set; }

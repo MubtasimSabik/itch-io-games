@@ -4,7 +4,8 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Player
 {
     /// <summary>
-    /// Parry button (tap). Plays a slice of the Attack 2 or Attack 3 swing (random) and deflects any frontal
+    /// Parry button (tap). Plays a slice of the Attack 2 or Attack 3 swing (random) on the arms-only layer
+    /// over idle legs, and deflects any frontal
     /// hit in its first ParryWindow, stunning the attacker. Mistimed, it's a commitment: hits land in full.
     /// </summary>
     public class ParryState : State<PlayerController>
@@ -30,9 +31,9 @@ namespace NeonRhythmBrawl.Player
             Owner.SetFacing(Owner.HasMoveInput ? (Owner.Input.MoveX > 0f ? 1 : -1) : Owner.Facing);
             if (Owner.Animation != null)
             {
-                // Start mid-swing instead of from the crouched wind-up; straighten what crouch is left.
-                Owner.Animation.PlayAt(VariantHashes[variant], 0.05f, Owner.Feel.ParryClipStart);
-                Owner.Animation.SetStanceStraighten(Owner.Feel.GuardStanceStraighten);
+                // Start the arms mid-swing (each variant has its own slice); legs stay on idle.
+                Owner.Feel.GetParrySlice(variant, out float start, out _);
+                Owner.Animation.PlayAt(VariantHashes[variant], 0.05f, start);
             }
         }
 
@@ -53,7 +54,6 @@ namespace NeonRhythmBrawl.Player
         public override void Exit()
         {
             variant = Random.Range(0, Variants.Length);
-            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(0f);
         }
     }
 }

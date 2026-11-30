@@ -20,7 +20,7 @@ namespace NeonRhythmBrawl.Animation
         [SerializeField] private float stanceBlendSpeed = 12f;
         [Tooltip("Hips are never raised more than this, metres, so the legs can always still reach the feet.")]
         [SerializeField] private float maxHipRaise = 0.35f;
-        [Tooltip("How fast the upper-body layer fades in/out, weight per second.")]
+        [Tooltip("How fast overlay layers (upper body, parry arms) fade in/out, weight per second.")]
         [SerializeField] private float upperLayerBlendSpeed = 20f;
 
         [Header("Guard hands (block)")]
@@ -38,8 +38,8 @@ namespace NeonRhythmBrawl.Animation
         private Vector3 headInBody;
         private bool hasHead;
 
-        private const int UpperLayer = 1;
-        private float upperWeightTarget;
+        // Target weight per overlay layer (index 0 = base, always 1). Sized on Awake.
+        private float[] layerTargets = new float[0];
 
         // Keyed by name, not state object: one state can show several names (Attack1..3).
         // State names are cached strings, so lookups stay allocation-free after the first visit.
@@ -64,6 +64,7 @@ namespace NeonRhythmBrawl.Animation
             if (animator == null) animator = GetComponent<Animator>();
             // Physics owns position; clips are in-place.
             animator.applyRootMotion = false;
+            layerTargets = new float[animator.layerCount];
         }
 
         /// <summary>0 = clip as authored, 1 = hips back at idle standing height (feet stay planted).</summary>
@@ -77,11 +78,11 @@ namespace NeonRhythmBrawl.Animation
             stance = Mathf.MoveTowards(stance, stanceTarget, stanceBlendSpeed * Time.deltaTime);
             guard = Mathf.MoveTowards(guard, guardTarget, guardBlendSpeed * Time.deltaTime);
 
-            if (animator.layerCount > UpperLayer)
+            for (int layer = 1; layer < layerTargets.Length; layer++)
             {
-                float w = animator.GetLayerWeight(UpperLayer);
-                if (!Mathf.Approximately(w, upperWeightTarget))
-                    animator.SetLayerWeight(UpperLayer, Mathf.MoveTowards(w, upperWeightTarget, upperLayerBlendSpeed * Time.deltaTime));
+                float w = animator.GetLayerWeight(layer);
+                if (!Mathf.Approximately(w, layerTargets[layer]))
+                    animator.SetLayerWeight(layer, Mathf.MoveTowards(w, layerTargets[layer], upperLayerBlendSpeed * Time.deltaTime));
             }
         }
 
@@ -164,17 +165,20 @@ namespace NeonRhythmBrawl.Animation
             }
             Play(hash, crossFade);
 
-            // A state that also exists on the upper-body layer plays its arms from there (air punches over
-            // a tucked-legs pose). Everything else fades the layer out.
-            if (animator.layerCount > UpperLayer && animator.HasState(UpperLayer, hash))
+            // A state that also exists on an overlay layer plays that body part from there: air punches over
+            // a tucked-legs pose (UpperBody), parry swings over idle legs (ParryArms). Other layers fade out.
+            for (int layer = 1; layer < layerTargets.Length; layer++)
             {
-                animator.CrossFadeInFixedTime(hash, crossFade * 0.5f, UpperLayer, 0f);
-                animator.SetLayerWeight(UpperLayer, 1f); // snap in so the punch starts on its first frame
-                upperWeightTarget = 1f;
-            }
-            else
-            {
-                upperWeightTarget = 0f;
+                if (animator.HasState(layer, hash))
+                {
+                    animator.CrossFadeInFixedTime(hash, crossFade * 0.5f, layer, 0f);
+                    animator.SetLayerWeight(layer, 1f); // snap in so the move starts on its first frame
+                    layerTargets[layer] = 1f;
+                }
+                else
+                {
+                    layerTargets[layer] = 0f;
+                }
             }
         }
 
@@ -196,8 +200,11 @@ namespace NeonRhythmBrawl.Animation
         /// </summary>
         public void PlayAt(int stateHash, float normalizedBlend, float normalizedTime)
         {
-            if (animator == null || !animator.HasState(0, stateHash)) return;
-            animator.CrossFade(stateHash, normalizedBlend, 0, normalizedTime);
+            if (animator == null) return;
+            // On every layer that has the state (e.g. a parry's arms start mid-swing on the overlay layer).
+            for (int layer = 0; layer < animator.layerCount; layer++)
+                if (animator.HasState(layer, stateHash))
+                    animator.CrossFade(stateHash, normalizedBlend, layer, normalizedTime);
         }
 
         /// <summary>For states that pick a clip themselves (e.g. combo steps).</summary>
