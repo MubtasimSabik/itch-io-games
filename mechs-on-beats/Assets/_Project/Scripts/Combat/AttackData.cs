@@ -33,6 +33,11 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float hitStop = 0.06f;
         [SerializeField, Range(0f, 1f)] private float shakeTrauma = 0.25f;
 
+        [Header("Pose")]
+        [Tooltip("Lifts the hips back toward standing height during this attack (feet stay planted). " +
+                 "0 = clip as authored, 1 = full standing height. For clips that crouch too deep.")]
+        [SerializeField, Range(0f, 1f)] private float stanceStraighten = 0f;
+
         [Header("Movement")]
         [Tooltip("Forward lunge during startup when no target is in snap range.")]
         [SerializeField] private float lungeDistance = 0.8f;
@@ -58,6 +63,7 @@ namespace NeonRhythmBrawl.Combat
         public float HitStop => hitStop;
         public float ShakeTrauma => shakeTrauma;
         public float LungeDistance => lungeDistance;
+        public float StanceStraighten => stanceStraighten;
 
 #if UNITY_EDITOR
         /// <summary>Editor-only setter used by the data builder to seed new assets.</summary>
