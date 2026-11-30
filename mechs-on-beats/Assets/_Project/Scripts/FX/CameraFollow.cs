@@ -12,7 +12,7 @@ namespace NeonRhythmBrawl.FX
     {
         [SerializeField] private Transform target;
         [Tooltip("Camera position relative to the target (z is the distance from the play plane).")]
-        [SerializeField] private Vector3 offset = new Vector3(0f, 3f, -20f);
+        [SerializeField] private Vector3 offset = new Vector3(0f, 3f, -18f);
         [SerializeField] private float smoothTimeX = 0.12f;
         [SerializeField] private float smoothTimeY = 0.25f;
 

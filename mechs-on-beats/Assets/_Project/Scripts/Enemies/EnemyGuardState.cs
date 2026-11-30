@@ -34,7 +34,11 @@ namespace NeonRhythmBrawl.Enemies
             if (!blocking && GuardAge > Owner.ParryWindow)
             {
                 blocking = true;
-                if (Owner.Animation != null) Owner.Animation.Play(BlockHash, 0.1f);
+                if (Owner.Animation != null)
+                {
+                    Owner.Animation.Play(BlockHash, 0.1f);
+                    Owner.Animation.SetGuardHands(true);
+                }
             }
             if (Machine.TimeInState >= Owner.Tuning.GuardDuration) Machine.ChangeState(Owner.Approach);
         }
@@ -48,7 +52,11 @@ namespace NeonRhythmBrawl.Enemies
         public override void Exit()
         {
             blocking = false;
-            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(0f);
+            if (Owner.Animation != null)
+            {
+                Owner.Animation.SetStanceStraighten(0f);
+                Owner.Animation.SetGuardHands(false);
+            }
         }
     }
 }

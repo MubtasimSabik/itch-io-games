@@ -7,9 +7,9 @@ namespace NeonRhythmBrawl.Animation
     /// <summary>
     /// "FSM drives, Animator displays." Cross-fades to the Animator state named like the FSM state
     /// whenever the FSM changes. The Animator controller has no transitions or parameters of its own.
-    /// Also owns "stance straighten": an IK pass that raises the hips back toward standing height while
-    /// pinning the feet where the clip put them, so deep-lunge clips crouch less without touching the
-    /// upper-body swing.
+    /// Also owns two IK helpers: "stance straighten" raises the hips back toward standing height while
+    /// pinning the feet where the clip put them (deep-lunge clips crouch less), and "guard hands" places
+    /// both fists in front of the face for the block, since no clip holds a proper two-handed guard.
     /// </summary>
     public class AnimationDriver : MonoBehaviour
     {
@@ -22,6 +22,21 @@ namespace NeonRhythmBrawl.Animation
         [SerializeField] private float maxHipRaise = 0.35f;
         [Tooltip("How fast the upper-body layer fades in/out, weight per second.")]
         [SerializeField] private float upperLayerBlendSpeed = 20f;
+
+        [Header("Guard hands (block)")]
+        [Tooltip("Fists sit this far in front of the face, metres.")]
+        [SerializeField] private float guardForward = 0.25f;
+        [Tooltip("...this far below the head bone.")]
+        [SerializeField] private float guardDrop = 0.1f;
+        [Tooltip("...and this far either side of centre.")]
+        [SerializeField] private float guardSpread = 0.1f;
+        [SerializeField] private float guardBlendSpeed = 14f;
+
+        private float guardTarget;
+        private float guard;
+        // Head position in body space, refreshed every frame so guard targets follow the rig and scale.
+        private Vector3 headInBody;
+        private bool hasHead;
 
         private const int UpperLayer = 1;
         private float upperWeightTarget;
@@ -54,9 +69,13 @@ namespace NeonRhythmBrawl.Animation
         /// <summary>0 = clip as authored, 1 = hips back at idle standing height (feet stay planted).</summary>
         public void SetStanceStraighten(float amount) => stanceTarget = Mathf.Clamp01(amount);
 
+        /// <summary>Raise both fists in front of the face (block), blended in/out.</summary>
+        public void SetGuardHands(bool on) => guardTarget = on ? 1f : 0f;
+
         private void Update()
         {
             stance = Mathf.MoveTowards(stance, stanceTarget, stanceBlendSpeed * Time.deltaTime);
+            guard = Mathf.MoveTowards(guard, guardTarget, guardBlendSpeed * Time.deltaTime);
 
             if (animator.layerCount > UpperLayer)
             {
@@ -66,8 +85,45 @@ namespace NeonRhythmBrawl.Animation
             }
         }
 
-        // Requires IK Pass on the base layer (AnimatorBuilder turns it on).
+        private void LateUpdate()
+        {
+            if (!animator.isHuman) return;
+            var head = animator.GetBoneTransform(HumanBodyBones.Head);
+            if (head == null) return;
+            headInBody = Quaternion.Inverse(animator.bodyRotation) * (head.position - animator.bodyPosition);
+            hasHead = true;
+        }
+
+        // Requires IK Pass on the base layer (AnimatorBuilder / MechAnimatorBuilder turn it on).
         private void OnAnimatorIK(int layerIndex)
+        {
+            ApplyStance();
+            ApplyGuardHands();
+        }
+
+        private void ApplyGuardHands()
+        {
+            if (guard <= 0.001f || !hasHead) return;
+            Quaternion body = animator.bodyRotation;
+            Vector3 face = animator.bodyPosition + body * headInBody;
+            Vector3 forward = body * Vector3.forward;
+            Vector3 right = body * Vector3.right;
+            Vector3 centre = face + forward * guardForward - Vector3.up * guardDrop;
+
+            SetHand(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, centre - right * guardSpread, -right, forward);
+            SetHand(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, centre + right * guardSpread, right, forward);
+        }
+
+        private void SetHand(AvatarIKGoal goal, AvatarIKHint elbow, Vector3 position, Vector3 outward, Vector3 forward)
+        {
+            animator.SetIKPositionWeight(goal, guard);
+            animator.SetIKPosition(goal, position);
+            // Elbows down and slightly out, tucked like a boxer's.
+            animator.SetIKHintPositionWeight(elbow, guard);
+            animator.SetIKHintPosition(elbow, position - Vector3.up * 0.35f + outward * 0.12f - forward * 0.1f);
+        }
+
+        private void ApplyStance()
         {
             Vector3 left = animator.GetIKPosition(AvatarIKGoal.LeftFoot);
             Vector3 right = animator.GetIKPosition(AvatarIKGoal.RightFoot);
