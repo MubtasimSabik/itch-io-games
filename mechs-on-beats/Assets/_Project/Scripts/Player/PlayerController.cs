@@ -224,10 +224,26 @@ namespace NeonRhythmBrawl.Player
                 oneWayMask, QueryTriggerInteraction.Ignore);
 
             bool dropping = Time.time < dropThroughUntil;
+            bool rising = Body.linearVelocity.y > 0.1f;
             for (int i = 0; i < count; i++)
             {
                 var platform = nearbyPlatforms[i];
-                bool ignore = dropping || pos.y < platform.bounds.max.y - 0.05f;
+                var bounds = platform.bounds;
+                float top = bounds.max.y;
+
+                // Ledge assist. Without it, a dash or jump apex that ends with the feet a few cm below the
+                // top leaves the player inside the platform, where collision is off, so they fall through.
+                if (!dropping && !rising && pos.y < top && pos.y >= top - tuning.PlatformSnapUpHeight
+                    && pos.x >= bounds.min.x && pos.x <= bounds.max.x)
+                {
+                    pos.y = top;
+                    Body.position = pos;
+                    var v = Body.linearVelocity;
+                    if (v.y < 0f) v.y = 0f;
+                    Body.linearVelocity = v;
+                }
+
+                bool ignore = dropping || pos.y < top - 0.05f;
                 Physics.IgnoreCollision(capsule, platform, ignore);
             }
         }
