@@ -39,3 +39,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** `DiveStompState` stays active through its recovery frames after touching down, but nothing changed the animation on landing, so the Animator kept playing the dive's fall-pose state.
 - **Fix:** On touchdown the state cross-fades to the `Land` animator state (UAL1 `Jump_Land`) immediately; idle follows when recovery ends.
 - **Verified by:** Playtest (developer): stomp into the floor shows the landing crouch at impact, then idle.
+
+### 2026-12-01 — WebGL build: screen goes blank after the first punch (OPEN)
+- **Symptom:** First Web build (Sandbox scene, built locally). The game runs until the first punch lands, then the canvas goes blank. Music keeps playing, so the page and the audio thread are alive; rendering and/or the main loop stops.
+- **Cause:** Not investigated yet. Suspects: an exception on the first hit (hit-stop setting `Time.timeScale` to ~0, HitFlash material/property work, screen shake, `GameEvents.OnHit` → `EnemyHealthHUD`), a shader or post-processing variant missing from the Web build, or code stripping removing something used on hit.
+- **Fix:** TODO. Next step: make a **Development Build** with exceptions set to *Full With Stacktrace*, reproduce, and read the browser console (F12).
+- **Verified by:** —
