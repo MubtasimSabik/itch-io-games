@@ -26,4 +26,4 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Symptom:** Importing the Cyberpunk Game Kit character as Humanoid failed; the avatar was valid but not human.
 - **Cause:** In that rig the feet are IK control bones parented to `Root`, not children of the shins. Humanoid requires Foot under LowerLeg, so auto-mapping can't find feet.
 - **Fix:** Explicit bone map for `Cyber_*` models in the postprocessor, mapping the shin end bones (`LowerLeg.L_end`/`.R_end`) as feet. New `FootFollower` component moves the real (skinned) foot bones to the shin ends after the Animator runs, keeping their bind rotation relative to the body so feet stay flat.
-- **Verified by:** Avatar reports human; Run clip from UAL1 sampled onto the character in the editor shows the retargeted pose. Foot tracking in Play mode: pending playtest.
+- **Verified by:** Avatar reports human; Run clip from UAL1 sampled onto the character in the editor shows the retargeted pose. Playtest in Play mode: feet track the legs while running and jumping, character faces movement (confirmed by developer).
