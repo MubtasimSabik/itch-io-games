@@ -25,7 +25,7 @@ namespace NeonRhythmBrawl.Animation
 
         [Header("Guard hands (block)")]
         [Tooltip("Fists sit this far in front of the face, metres.")]
-        [SerializeField] private float guardForward = 0.25f;
+        [SerializeField] private float guardForward = 0.3f;
         [Tooltip("...this far below the head bone.")]
         [SerializeField] private float guardDrop = 0.1f;
         [Tooltip("...and this far either side of centre.")]

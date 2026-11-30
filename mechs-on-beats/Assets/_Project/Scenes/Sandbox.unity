@@ -264,7 +264,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 200
-  field of view: 40
+  field of view: 20.5
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
@@ -1332,7 +1332,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 309080134539825022, guid: 0ef9c067db0c00246a1c5adcd1d6fbab, type: 3}
       propertyPath: guardForward
-      value: 1.82
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 2236307897718025790, guid: 0ef9c067db0c00246a1c5adcd1d6fbab, type: 3}
       propertyPath: m_IsActive

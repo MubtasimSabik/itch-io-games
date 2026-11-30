@@ -95,7 +95,7 @@ namespace NeonRhythmBrawl.Editor
         /// <summary>
         /// Parry swings play on an arms-only overlay layer (head + arms, no hips or legs) over idle legs on the
         /// base layer, so the attack clips' crouch never reaches the legs. Each variant plays its FeelTuning
-        /// slice over ParryAnimDuration (start offset in code, speed here). Base-layer states ParryA/ParryB
+        /// slice over its own duration (start offset in code, speed here). Base-layer states ParryA/ParryB
         /// must exist too (idle) so the FSM has somewhere to cross-fade.
         /// </summary>
         public static void AddParryArmsLayer(UnityEditor.Animations.AnimatorController controller)
@@ -128,7 +128,7 @@ namespace NeonRhythmBrawl.Editor
                 if (feel != null)
                 {
                     feel.GetParrySlice(i, out float start, out float end);
-                    state.speed = clip.length * Mathf.Max(0.05f, end - start) / Mathf.Max(0.05f, feel.ParryAnimDuration);
+                    state.speed = clip.length * Mathf.Max(0.05f, end - start) / Mathf.Max(0.05f, feel.GetParryDuration(i));
                 }
             }
         }

@@ -32,7 +32,7 @@ namespace NeonRhythmBrawl.Enemies
 
         public override void Tick(float dt)
         {
-            if (Machine.TimeInState >= Owner.ParryAnimDuration) Machine.ChangeState(Owner.Approach);
+            if (Machine.TimeInState >= Owner.ParryDuration(variant)) Machine.ChangeState(Owner.Approach);
         }
 
         public override void FixedTick(float dt)

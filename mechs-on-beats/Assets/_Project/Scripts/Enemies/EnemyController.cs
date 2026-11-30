@@ -47,7 +47,7 @@ namespace NeonRhythmBrawl.Enemies
 
         public float ParryWindow => feel != null ? feel.ParryWindow : 0.15f;
         public float GuardStanceStraighten => feel != null ? feel.GuardStanceStraighten : 1f;
-        public float ParryAnimDuration => feel != null ? feel.ParryAnimDuration : 0.3f;
+        public float ParryDuration(int variant) => feel != null ? feel.GetParryDuration(variant) : 0.3f;
         public float ParryClipStart(int variant)
         {
             if (feel == null) return 0.5f;
@@ -127,7 +127,7 @@ namespace NeonRhythmBrawl.Enemies
         // ---------- Guard ----------
 
         /// <summary>Starts a parry if free to (not mid-attack, stunned or down). For the AI to call.</summary>
-        public bool TryParry() => TryGuard(Parry, feel != null ? feel.ParryAnimDuration : 0.3f);
+        public bool TryParry() => TryGuard(Parry, Mathf.Max(ParryDuration(0), ParryDuration(1)));
 
         /// <summary>Raises a block if free to. For the AI to call.</summary>
         public bool TryBlock() => TryGuard(Block, tuning.BlockDuration);

@@ -39,7 +39,7 @@ namespace NeonRhythmBrawl.Player
 
         public override void Tick(float dt)
         {
-            if (Machine.TimeInState >= Owner.Feel.ParryAnimDuration)
+            if (Machine.TimeInState >= Owner.Feel.GetParryDuration(variant))
                 Machine.ChangeState(Owner.IsGrounded ? Owner.GroundedState : Owner.Fall);
         }
 

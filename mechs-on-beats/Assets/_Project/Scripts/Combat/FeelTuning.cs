@@ -59,8 +59,10 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("Parry B (Attack 2 / backhand clip, arms only): normalized slice start..end. Rebuild animators after changing.")]
         [SerializeField, Range(0f, 1f)] private float parryBStart = 0.35f;
         [SerializeField, Range(0f, 1f)] private float parryBEnd = 0.8f;
-        [Tooltip("Parry swing length on screen, seconds. A tap always plays the whole swing. Rebuild animators after changing.")]
-        [SerializeField] private float parryAnimDuration = 0.3f;
+        [Tooltip("Parry A swing length on screen, seconds (its slice is stretched/squeezed to fit). Rebuild animators after changing.")]
+        [SerializeField] private float parryADuration = 0.3f;
+        [Tooltip("Parry B swing length on screen, seconds. 0.43 = 70% of the speed A's 0.3 s timing gave it.")]
+        [SerializeField] private float parryBDuration = 0.43f;
 
         [Header("Juice")]
         [SerializeField] private float hitFlashDuration = 0.08f;
@@ -93,7 +95,8 @@ namespace NeonRhythmBrawl.Combat
             start = variant == 0 ? parryAStart : parryBStart;
             end = variant == 0 ? parryAEnd : parryBEnd;
         }
-        public float ParryAnimDuration => parryAnimDuration;
+        /// <summary>On-screen length of parry variant 0 (A) or 1 (B).</summary>
+        public float GetParryDuration(int variant) => variant == 0 ? parryADuration : parryBDuration;
         public float GuardStanceStraighten => guardStanceStraighten;
         public float HitFlashDuration => hitFlashDuration;
         public float SlowMoScale => slowMoScale;
