@@ -118,6 +118,7 @@ namespace NeonRhythmBrawl.Editor
             var clock = go.AddComponent<BeatClock>();
             var starter = go.AddComponent<SongStarter>();
             var hud = go.AddComponent<BeatDebugHUD>();
+            go.AddComponent<VolumeControl>();
             SetRef(starter, "beatClock", clock);
             SetRef(hud, "beatClock", clock);
         }
