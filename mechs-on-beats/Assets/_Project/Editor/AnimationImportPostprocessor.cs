@@ -21,7 +21,7 @@ namespace NeonRhythmBrawl.Editor
         public const string ReferenceModelPath = ModelsFolder + "Superhero_Male_FullBody.fbx";
 
         // Bump when the rules change so Unity reimports affected assets.
-        public override uint GetVersion() => 7;
+        public override uint GetVersion() => 8;
 
         private void OnPreprocessModel()
         {
@@ -93,6 +93,7 @@ namespace NeonRhythmBrawl.Editor
                 clip.keepOriginalPositionXZ = true;
                 clip.rotationOffset = yawOffset;
             }
+            clips = AddAliases(clips);
             importer.clipAnimations = clips;
             Debug.Log($"[NRB Import] {assetPath}: {clips.Length} clips, {looped} looping, root motion baked into pose.");
         }
@@ -144,6 +145,49 @@ namespace NeonRhythmBrawl.Editor
             description.human = human;
             importer.humanDescription = description;
             log.Append(" boneMap=cyber(feet->shin ends)");
+        }
+
+        /// <summary>
+        /// Duplicate clips cut from the same take under a new name. Lets one animation serve two attacks
+        /// (e.g. ground and air uppercut) with different frame data, since events live on the clip.
+        /// </summary>
+        private static readonly (string file, string source, string alias)[] ClipAliases =
+        {
+            ("UAL2_Standard.fbx", "Sword_Regular_A", "Sword_Regular_A_Air"),
+            ("Cyber_Character.fbx", "Kick_Right", "Kick_Right_Air"),
+        };
+
+        private ModelImporterClipAnimation[] AddAliases(ModelImporterClipAnimation[] clips)
+        {
+            string file = System.IO.Path.GetFileName(assetPath);
+            var list = new System.Collections.Generic.List<ModelImporterClipAnimation>(clips);
+            foreach (var (aliasFile, source, alias) in ClipAliases)
+            {
+                if (aliasFile != file || list.Exists(c => c.name == alias)) continue;
+                var src = list.Find(c => c.name == source);
+                if (src == null) continue;
+                list.Add(new ModelImporterClipAnimation
+                {
+                    name = alias,
+                    takeName = src.takeName,
+                    firstFrame = src.firstFrame,
+                    lastFrame = src.lastFrame,
+                    loopTime = src.loopTime,
+                    loopPose = src.loopPose,
+                    lockRootRotation = src.lockRootRotation,
+                    lockRootHeightY = src.lockRootHeightY,
+                    lockRootPositionXZ = src.lockRootPositionXZ,
+                    keepOriginalOrientation = src.keepOriginalOrientation,
+                    keepOriginalPositionY = src.keepOriginalPositionY,
+                    keepOriginalPositionXZ = src.keepOriginalPositionXZ,
+                    heightFromFeet = src.heightFromFeet,
+                    rotationOffset = src.rotationOffset,
+                    heightOffset = src.heightOffset,
+                    mirror = src.mirror,
+                });
+                Debug.Log($"[NRB Import] {file}: alias clip {alias} ← {source}");
+            }
+            return list.ToArray();
         }
 
         public static string CleanName(string name)

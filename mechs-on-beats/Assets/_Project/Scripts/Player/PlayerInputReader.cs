@@ -16,6 +16,7 @@ namespace NeonRhythmBrawl.Player
 
         private InputAction move;
         private InputAction down;
+        private InputAction up;
         private InputAction jump;
         private InputAction dash;
         private InputAction attack;
@@ -23,6 +24,7 @@ namespace NeonRhythmBrawl.Player
 
         public float MoveX { get; private set; }
         public bool DownHeld { get; private set; }
+        public bool UpHeld { get; private set; }
         public bool JumpHeld { get; private set; }
 
         public TimeWindow JumpPressed { get; } = new TimeWindow();
@@ -44,10 +46,15 @@ namespace NeonRhythmBrawl.Player
             down.AddBinding("<Gamepad>/leftStick/down");
             down.AddBinding("<Gamepad>/dpad/down");
 
+            // Up is aim (air uppercut), so jump lives on Space / A only.
+            up = new InputAction("Up", InputActionType.Button);
+            up.AddBinding("<Keyboard>/w");
+            up.AddBinding("<Keyboard>/upArrow");
+            up.AddBinding("<Gamepad>/leftStick/up");
+            up.AddBinding("<Gamepad>/dpad/up");
+
             jump = new InputAction("Jump", InputActionType.Button);
             jump.AddBinding("<Keyboard>/space");
-            jump.AddBinding("<Keyboard>/w");
-            jump.AddBinding("<Keyboard>/upArrow");
             jump.AddBinding("<Gamepad>/buttonSouth");
 
             dash = new InputAction("Dash", InputActionType.Button);
@@ -71,6 +78,7 @@ namespace NeonRhythmBrawl.Player
         {
             move.Enable();
             down.Enable();
+            up.Enable();
             jump.Enable();
             dash.Enable();
             attack.Enable();
@@ -81,6 +89,7 @@ namespace NeonRhythmBrawl.Player
         {
             move.Disable();
             down.Disable();
+            up.Disable();
             jump.Disable();
             dash.Disable();
             attack.Disable();
@@ -91,6 +100,7 @@ namespace NeonRhythmBrawl.Player
         {
             move.Dispose();
             down.Dispose();
+            up.Dispose();
             jump.Dispose();
             dash.Dispose();
             attack.Dispose();
@@ -102,6 +112,7 @@ namespace NeonRhythmBrawl.Player
             float x = move.ReadValue<float>();
             MoveX = Mathf.Abs(x) < stickDeadzone ? 0f : Mathf.Clamp(x, -1f, 1f);
             DownHeld = down.IsPressed();
+            UpHeld = up.IsPressed();
             JumpHeld = jump.IsPressed();
 
             float now = Time.time;

@@ -20,6 +20,11 @@ namespace NeonRhythmBrawl.Animation
         [SerializeField] private float stanceBlendSpeed = 12f;
         [Tooltip("Hips are never raised more than this, metres, so the legs can always still reach the feet.")]
         [SerializeField] private float maxHipRaise = 0.35f;
+        [Tooltip("How fast the upper-body layer fades in/out, weight per second.")]
+        [SerializeField] private float upperLayerBlendSpeed = 20f;
+
+        private const int UpperLayer = 1;
+        private float upperWeightTarget;
 
         // Keyed by name, not state object: one state can show several names (Attack1..3).
         // State names are cached strings, so lookups stay allocation-free after the first visit.
@@ -52,6 +57,13 @@ namespace NeonRhythmBrawl.Animation
         private void Update()
         {
             stance = Mathf.MoveTowards(stance, stanceTarget, stanceBlendSpeed * Time.deltaTime);
+
+            if (animator.layerCount > UpperLayer)
+            {
+                float w = animator.GetLayerWeight(UpperLayer);
+                if (!Mathf.Approximately(w, upperWeightTarget))
+                    animator.SetLayerWeight(UpperLayer, Mathf.MoveTowards(w, upperWeightTarget, upperLayerBlendSpeed * Time.deltaTime));
+            }
         }
 
         // Requires IK Pass on the base layer (AnimatorBuilder turns it on).
@@ -94,6 +106,19 @@ namespace NeonRhythmBrawl.Animation
                 hashes[stateName] = hash;
             }
             Play(hash, crossFade);
+
+            // A state that also exists on the upper-body layer plays its arms from there (air punches over
+            // a tucked-legs pose). Everything else fades the layer out.
+            if (animator.layerCount > UpperLayer && animator.HasState(UpperLayer, hash))
+            {
+                animator.CrossFadeInFixedTime(hash, crossFade * 0.5f, UpperLayer, 0f);
+                animator.SetLayerWeight(UpperLayer, 1f); // snap in so the punch starts on its first frame
+                upperWeightTarget = 1f;
+            }
+            else
+            {
+                upperWeightTarget = 0f;
+            }
         }
 
         /// <summary>For states that pick a clip themselves (e.g. combo steps).</summary>

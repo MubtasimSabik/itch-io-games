@@ -26,6 +26,12 @@ namespace NeonRhythmBrawl.Player
         [SerializeField] private AttackData[] combo;
         [Tooltip("Standalone heavy attack on its own button. Will cost more stamina once that exists.")]
         [SerializeField] private AttackData kick;
+        [Header("Air attacks")]
+        [SerializeField] private AttackData airPunch;
+        [SerializeField] private AttackData airUppercut;
+        [SerializeField] private AttackData airKick;
+        [Tooltip("EXPERIMENTAL. Leave empty to disable the dive stomp.")]
+        [SerializeField] private AttackData diveStomp;
         [SerializeField] private Hitbox hitbox;
         [Tooltip("Layers holding enemy hurtboxes, for free-flow targeting.")]
         [SerializeField] private LayerMask enemyMask;
@@ -45,6 +51,7 @@ namespace NeonRhythmBrawl.Player
         public FeelTuning Feel => feel;
         public AttackData[] Combo => combo;
         public Hitbox Hitbox => hitbox;
+        public AttackData DiveStompData => diveStomp;
         public PlayerInputReader Input { get; private set; }
         public Rigidbody Body { get; private set; }
         public AnimationDriver Animation => animationDriver;
@@ -53,6 +60,8 @@ namespace NeonRhythmBrawl.Player
         public bool IsGrounded { get; private set; }
         public bool IsOnOneWayPlatform { get; private set; }
         public bool AirDashAvailable { get; set; } = true;
+        /// <summary>The first air attack per airtime gets reduced gravity; refreshed on landing or bounce.</summary>
+        public bool AirHangAvailable { get; set; } = true;
         /// <summary>+1 right, -1 left.</summary>
         public int Facing { get; private set; } = 1;
         public TimeWindow Coyote { get; } = new TimeWindow();
@@ -63,6 +72,8 @@ namespace NeonRhythmBrawl.Player
         public FallState Fall { get; private set; }
         public DashState Dash { get; private set; }
         public AttackState Attack { get; private set; }
+        public AirAttackState AirAttack { get; private set; }
+        public DiveStompState DiveStomp { get; private set; }
 
         public string DebugStateName => Machine != null ? Machine.CurrentStateName : "-";
         public bool HasMoveInput => Mathf.Abs(Input.MoveX) > InputThreshold;
@@ -86,6 +97,8 @@ namespace NeonRhythmBrawl.Player
             Fall = new FallState(this, Machine);
             Dash = new DashState(this, Machine);
             Attack = new AttackState(this, Machine);
+            AirAttack = new AirAttackState(this, Machine);
+            DiveStomp = new DiveStompState(this, Machine);
 
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
         }
@@ -135,6 +148,42 @@ namespace NeonRhythmBrawl.Player
             Input.KickPressed.Clear();
             Attack.PrepareSingle(kick);
             Machine.ChangeState(Attack);
+        }
+
+        /// <summary>Air attack picked by the held direction: down = dive stomp, up = uppercut, else punch.</summary>
+        public void StartAirAttack()
+        {
+            Input.AttackPressed.Clear();
+            if (Input.DownHeld && diveStomp != null)
+            {
+                Machine.ChangeState(DiveStomp);
+                return;
+            }
+            var attack = Input.UpHeld && airUppercut != null ? airUppercut : airPunch;
+            if (attack == null) return;
+            AirAttack.Prepare(attack);
+            Machine.ChangeState(AirAttack);
+        }
+
+        /// <summary>Flying kick: forward only.</summary>
+        public void StartAirKick()
+        {
+            Input.KickPressed.Clear();
+            if (airKick == null) return;
+            AirAttack.Prepare(airKick);
+            Machine.ChangeState(AirAttack);
+        }
+
+        /// <summary>Launch upward off an enemy: refreshes the air dash and the air-attack hang.</summary>
+        public void Bounce(float upwardSpeed)
+        {
+            var v = Body.linearVelocity;
+            v.y = upwardSpeed;
+            Body.linearVelocity = v;
+            AirDashAvailable = true;
+            AirHangAvailable = true;
+            Coyote.Clear();
+            IsGrounded = false;
         }
 
         public bool WantsDropThrough => IsOnOneWayPlatform && Input.DownHeld && WantsJump;
@@ -224,17 +273,17 @@ namespace NeonRhythmBrawl.Player
 
         public void OnHitboxOn()
         {
-            if (Machine.CurrentState == Attack) Attack.HandleHitboxOn();
+            if (Machine.CurrentState is AttackStateBase attack) attack.HandleHitboxOn();
         }
 
         public void OnHitboxOff()
         {
-            if (Machine.CurrentState == Attack) Attack.HandleHitboxOff();
+            if (Machine.CurrentState is AttackStateBase attack) attack.HandleHitboxOff();
         }
 
         public void OnComboWindowOpen()
         {
-            if (Machine.CurrentState == Attack) Attack.HandleComboWindowOpen();
+            if (Machine.CurrentState is AttackStateBase attack) attack.HandleComboWindowOpen();
         }
 
         // ---------- Sensing ----------
@@ -279,6 +328,7 @@ namespace NeonRhythmBrawl.Player
             {
                 Coyote.Mark(Time.time);
                 AirDashAvailable = true;
+                AirHangAvailable = true;
             }
         }
 

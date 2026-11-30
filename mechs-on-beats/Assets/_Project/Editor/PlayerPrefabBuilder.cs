@@ -96,6 +96,10 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetLayerMask(controller, "enemyMask", "Enemy");
             BuilderUtils.SetRefArray(controller, "combo", CombatDataBuilder.LoadCombo());
             BuilderUtils.SetRef(controller, "kick", AssetDatabase.LoadAssetAtPath<AttackData>(CombatDataBuilder.KickPath));
+            BuilderUtils.SetRef(controller, "airPunch", AssetDatabase.LoadAssetAtPath<AttackData>(CombatDataBuilder.AirPunchPath));
+            BuilderUtils.SetRef(controller, "airUppercut", AssetDatabase.LoadAssetAtPath<AttackData>(CombatDataBuilder.AirUppercutPath));
+            BuilderUtils.SetRef(controller, "airKick", AssetDatabase.LoadAssetAtPath<AttackData>(CombatDataBuilder.AirKickPath));
+            BuilderUtils.SetRef(controller, "diveStomp", AssetDatabase.LoadAssetAtPath<AttackData>(CombatDataBuilder.DiveStompPath));
             BuilderUtils.SetRef(hitbox, "feel", feel);
             BuilderUtils.SetLayerMask(hitbox, "targetMask", "Enemy");
 
