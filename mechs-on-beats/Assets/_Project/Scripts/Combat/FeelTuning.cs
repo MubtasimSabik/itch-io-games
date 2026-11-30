@@ -24,6 +24,14 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float onBeatKnockbackMultiplier = 1.25f;
         [SerializeField] private float onBeatShakeMultiplier = 1.6f;
 
+        [Header("Air attacks")]
+        [Tooltip("Gravity multiplier through the active frames of the first air attack per airtime (hang time).")]
+        [SerializeField, Range(0f, 1f)] private float airAttackGravityScale = 0.3f;
+        [Tooltip("EXPERIMENTAL dive stomp: downward speed.")]
+        [SerializeField] private float diveSpeed = 24f;
+        [Tooltip("EXPERIMENTAL dive stomp: upward speed after connecting.")]
+        [SerializeField] private float diveBounceVelocity = 14f;
+
         [Header("Juice")]
         [SerializeField] private float hitFlashDuration = 0.08f;
         [SerializeField] private float slowMoScale = 0.25f;
@@ -37,6 +45,9 @@ namespace NeonRhythmBrawl.Combat
         public float OnBeatHitStopMultiplier => onBeatHitStopMultiplier;
         public float OnBeatKnockbackMultiplier => onBeatKnockbackMultiplier;
         public float OnBeatShakeMultiplier => onBeatShakeMultiplier;
+        public float AirAttackGravityScale => airAttackGravityScale;
+        public float DiveSpeed => diveSpeed;
+        public float DiveBounceVelocity => diveBounceVelocity;
         public float HitFlashDuration => hitFlashDuration;
         public float SlowMoScale => slowMoScale;
     }

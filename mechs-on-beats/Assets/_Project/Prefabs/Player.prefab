@@ -160,6 +160,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bb0fd91c3a33f6d4d8f5ce9fb4c312cd, type: 2}
   - {fileID: 11400000, guid: 6932572dad332fe4b9abef01d35dc310, type: 2}
   kick: {fileID: 11400000, guid: 26ce5209dc3634f43ae2db66b21be651, type: 2}
+  airPunch: {fileID: 11400000, guid: f5f3f5ad8298f9b47a367db8157a3c16, type: 2}
+  airUppercut: {fileID: 11400000, guid: ea3885317085c2e43b8757274b39f26c, type: 2}
+  airKick: {fileID: 11400000, guid: 445630a3a94bbb143a5483f51c4350b5, type: 2}
+  diveStomp: {fileID: 11400000, guid: 5c5d1a3e9facbf140b3ed7a19d0670f9, type: 2}
   hitbox: {fileID: 1685850445218659987}
   enemyMask:
     serializedVersion: 2
@@ -335,6 +339,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Animation.AnimationDriver
   animator: {fileID: 8128206842860596282}
   crossFade: 0.08
+  stanceBlendSpeed: 12
+  maxHipRaise: 0.35
+  upperLayerBlendSpeed: 20
 --- !u!114 &3050264347105098865
 MonoBehaviour:
   m_ObjectHideFlags: 0

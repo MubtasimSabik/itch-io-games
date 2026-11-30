@@ -21,6 +21,10 @@ namespace NeonRhythmBrawl.Editor
         };
 
         public const string KickPath = AttackFolder + "/Attack_Kick.asset";
+        public const string AirPunchPath = AttackFolder + "/Air_Punch.asset";
+        public const string AirUppercutPath = AttackFolder + "/Air_Uppercut.asset";
+        public const string AirKickPath = AttackFolder + "/Air_Kick.asset";
+        public const string DiveStompPath = AttackFolder + "/Air_DiveStomp.asset";
 
         [MenuItem("NRB/Build Combat Data")]
         public static void Build()
@@ -42,6 +46,21 @@ namespace NeonRhythmBrawl.Editor
             // Kick (cyber Kick_Right): peaks mid-clip. Heavier than a punch; will cost more stamina later.
             Seed(KickPath, a => a.EditorInit("Kick", 15, 5, 16, -1,
                 new Vector2(1.0f, 1.1f), new Vector2(1.5f, 0.9f), 18f, new Vector2(6f, 2.5f), 0.10f, 0.35f, 0f));
+
+            // Air: punch (Punch_Cross arms), uppercut (alias of the ground uppercut), flying kick (alias).
+            Seed(AirPunchPath, a => a.EditorInit("AirPunch", 6, 4, 10, -1,
+                new Vector2(0.9f, 1.2f), new Vector2(1.3f, 1.0f), 9f, new Vector2(3f, 2f), 0.05f, 0.2f, 0f));
+            Seed(AirUppercutPath, a => a.EditorInit("AirUppercut", 12, 4, 10, -1,
+                new Vector2(0.7f, 1.7f), new Vector2(1.3f, 1.8f), 12f, new Vector2(1.5f, 10f), 0.08f, 0.3f, 0f));
+            Seed(AirKickPath, a => a.EditorInit("AirKick", 12, 6, 12, -1,
+                new Vector2(1.0f, 1.0f), new Vector2(1.5f, 1.0f), 14f, new Vector2(6f, 3f), 0.08f, 0.3f, 0f));
+            // EXPERIMENTAL dive stomp: startup = hover frames, recovery = landing lag on a miss.
+            Seed(DiveStompPath, a =>
+            {
+                a.EditorInit("DiveStomp", 6, 1, 12, -1,
+                    new Vector2(0f, 0.3f), new Vector2(1.2f, 0.9f), 14f, new Vector2(3f, 4f), 0.08f, 0.35f, 0f);
+                a.EditorSetUseAnimationEvents(false);
+            });
 
             AssetDatabase.SaveAssets();
             Debug.Log("[NRB] Combat data ready (existing assets untouched).");

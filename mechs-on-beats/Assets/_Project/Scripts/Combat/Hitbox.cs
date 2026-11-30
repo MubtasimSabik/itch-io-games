@@ -63,6 +63,8 @@ namespace NeonRhythmBrawl.Combat
                 if (target.Owner == transform) continue;
                 if (!alreadyHit.Add(target)) continue;
                 Deliver(target, center);
+                // A hit reaction (e.g. the dive stomp's bounce) can end the attack mid-loop.
+                if (!IsActive) break;
             }
         }
 

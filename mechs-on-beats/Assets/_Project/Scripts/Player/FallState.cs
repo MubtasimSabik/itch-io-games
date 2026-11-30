@@ -20,6 +20,16 @@ namespace NeonRhythmBrawl.Player
                 Machine.ChangeState(Owner.Jump);
                 return;
             }
+            if (Owner.WantsAttack)
+            {
+                Owner.StartAirAttack();
+                return;
+            }
+            if (Owner.WantsKick)
+            {
+                Owner.StartAirKick();
+                return;
+            }
             if (Owner.WantsDash && Owner.CanDash) Machine.ChangeState(Owner.Dash);
         }
 

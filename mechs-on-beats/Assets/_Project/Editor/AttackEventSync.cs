@@ -30,6 +30,7 @@ namespace NeonRhythmBrawl.Editor
             foreach (var guid in AssetDatabase.FindAssets("t:AttackData"))
             {
                 var attack = AssetDatabase.LoadAssetAtPath<AttackData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (!attack.UseAnimationEvents) continue; // timed in code (dive stomp)
                 if (!AnimatorBuilder.TryGetSource(attack.AnimatorState, out var fbx, out var clip))
                 {
                     Debug.LogError($"[NRB] {attack.name}: animator state '{attack.AnimatorState}' isn't in AnimatorBuilder's table.", attack);

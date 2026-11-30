@@ -14,6 +14,9 @@ namespace NeonRhythmBrawl.Combat
 
         [Tooltip("Animator state that plays this attack (see AnimatorBuilder).")]
         [SerializeField] private string animatorState = "Attack1";
+        [Tooltip("Off for attacks timed in code (e.g. the dive stomp, which lasts until it lands). " +
+                 "Sync Attack Events and the animator state speed then ignore this attack.")]
+        [SerializeField] private bool useAnimationEvents = true;
 
         [Header("Frame data (60 fps)")]
         [SerializeField, Min(0)] private int startupFrames = 5;
@@ -43,6 +46,7 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float lungeDistance = 0.8f;
 
         public string AnimatorState => animatorState;
+        public bool UseAnimationEvents => useAnimationEvents;
         public int StartupFrames => startupFrames;
         public int ActiveFrames => activeFrames;
         public int RecoveryFrames => recoveryFrames;
@@ -83,6 +87,8 @@ namespace NeonRhythmBrawl.Combat
             shakeTrauma = trauma;
             lungeDistance = lunge;
         }
+
+        public void EditorSetUseAnimationEvents(bool value) => useAnimationEvents = value;
 #endif
     }
 }

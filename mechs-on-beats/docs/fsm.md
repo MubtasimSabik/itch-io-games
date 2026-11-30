@@ -17,6 +17,14 @@ stateDiagram-v2
     Run --> Fall: left ground / down+jump on one-way
     Jump --> Fall: vertical speed <= 0
     Jump --> Dash: air dash (1 per airtime)
+    Jump --> AirAttack: attack / kick
+    Fall --> AirAttack: attack / kick
+    Jump --> DiveStomp: down + attack
+    Fall --> DiveStomp: down + attack
+    AirAttack --> Fall: done
+    AirAttack --> Idle: landed
+    DiveStomp --> Fall: hit (bounce)
+    DiveStomp --> Idle: landed + recovery
     Fall --> Jump: jump within coyote time
     Fall --> Dash: air dash (1 per airtime)
     Fall --> Idle: landed, no input
@@ -36,7 +44,7 @@ stateDiagram-v2
     Attack --> Fall: done, airborne
 ```
 
-`Attack` is one state for every ground attack: the three combo steps (shown as Attack1/2/3, re-entering starts the next step) and the standalone Kick (doesn't chain yet). AirAttack and Hitstun join on Day 3.
+`Attack` is one state for every ground attack: the three combo steps (shown as Attack1/2/3, re-entering starts the next step) and the standalone Kick (doesn't chain yet). `AirAttack` covers air punch, air uppercut (Up) and flying kick. `DiveStomp` is experimental. Hitstun joins with enemies.
 
 ## Enemy
 
