@@ -97,7 +97,7 @@ namespace NeonRhythmBrawl.Editor
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             // Side-on with a slight downward tilt so platform tops read clearly.
-            go.transform.SetPositionAndRotation(new Vector3(0f, 5f, -20f), Quaternion.Euler(8f, 0f, 0f));
+            go.transform.SetPositionAndRotation(new Vector3(0f, 4f, -18f), Quaternion.Euler(8f, 0f, 0f));
             var cam = go.AddComponent<Camera>();
             cam.fieldOfView = 40f;
             cam.clearFlags = CameraClearFlags.SolidColor;
@@ -110,7 +110,10 @@ namespace NeonRhythmBrawl.Editor
             var urpData = System.Type.GetType(
                 "UnityEngine.Rendering.Universal.UniversalAdditionalCameraData, Unity.RenderPipelines.Universal.Runtime");
             if (urpData != null) go.AddComponent(urpData);
-            go.AddComponent<CameraFollow>();
+            var follow = go.AddComponent<CameraFollow>();
+            var followSo = new SerializedObject(follow);
+            followSo.FindProperty("offset").vector3Value = new Vector3(0f, 3f, -18f);
+            followSo.ApplyModifiedPropertiesWithoutUndo();
             go.AddComponent<ScreenShake>();
             return cam;
         }
@@ -141,7 +144,8 @@ namespace NeonRhythmBrawl.Editor
             if (prefab == null) prefab = EnemyPrefabBuilder.Build();
 
             var group = new GameObject("Enemies").transform;
-            var positions = new[] { new Vector3(6f, 0f, 0f), new Vector3(10f, 0f, 0f), new Vector3(-8f, 0f, 0f) };
+            // One grunt while its moveset and guard are being tuned; add positions here for crowds.
+            var positions = new[] { new Vector3(6f, 0f, 0f) };
             var enemies = new EnemyController[positions.Length];
             for (int i = 0; i < positions.Length; i++)
             {
