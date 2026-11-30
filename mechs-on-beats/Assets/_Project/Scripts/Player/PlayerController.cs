@@ -1,3 +1,4 @@
+using NeonRhythmBrawl.Animation;
 using NeonRhythmBrawl.Core;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace NeonRhythmBrawl.Player
         [SerializeField] private MovementTuning tuning;
         [Tooltip("Child that holds the meshes. Rotated to face movement; never moved by physics code.")]
         [SerializeField] private Transform visual;
+        [SerializeField] private AnimationDriver animationDriver;
         [SerializeField] private LayerMask groundMask;
         [SerializeField] private LayerMask oneWayMask;
 
@@ -29,6 +31,7 @@ namespace NeonRhythmBrawl.Player
         public MovementTuning Tuning => tuning;
         public PlayerInputReader Input { get; private set; }
         public Rigidbody Body { get; private set; }
+        public AnimationDriver Animation => animationDriver;
         public StateMachine<PlayerController> Machine { get; private set; }
 
         public bool IsGrounded { get; private set; }
@@ -65,6 +68,8 @@ namespace NeonRhythmBrawl.Player
             Jump = new JumpState(this, Machine);
             Fall = new FallState(this, Machine);
             Dash = new DashState(this, Machine);
+
+            if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
         }
 
         private void Start()
