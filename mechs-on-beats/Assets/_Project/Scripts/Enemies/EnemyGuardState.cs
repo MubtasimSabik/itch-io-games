@@ -10,12 +10,15 @@ namespace NeonRhythmBrawl.Enemies
     /// </summary>
     public class EnemyGuardState : State<EnemyController>
     {
+        private static readonly int BlockHash = Animator.StringToHash("Block");
+
         private float startedAt;
+        private bool blocking;
 
         public EnemyGuardState(EnemyController owner, StateMachine<EnemyController> machine) : base(owner, machine) { }
 
-        // Must match the animator state name.
-        public override string Name => "Block";
+        // Must match the animator state name: opens as "Parry", settles into "Block".
+        public override string Name => blocking ? "Block" : "Parry";
 
         public float GuardAge => Time.time - startedAt;
 
@@ -23,10 +26,16 @@ namespace NeonRhythmBrawl.Enemies
         {
             startedAt = Time.time;
             Owner.FaceTarget();
+            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(1f);
         }
 
         public override void Tick(float dt)
         {
+            if (!blocking && GuardAge > Owner.ParryWindow)
+            {
+                blocking = true;
+                if (Owner.Animation != null) Owner.Animation.Play(BlockHash, 0.1f);
+            }
             if (Machine.TimeInState >= Owner.Tuning.GuardDuration) Machine.ChangeState(Owner.Approach);
         }
 
@@ -34,6 +43,12 @@ namespace NeonRhythmBrawl.Enemies
         {
             Owner.MoveHorizontal(0f, dt);
             Owner.ApplyGravity(dt);
+        }
+
+        public override void Exit()
+        {
+            blocking = false;
+            if (Owner.Animation != null) Owner.Animation.SetStanceStraighten(0f);
         }
     }
 }

@@ -16,6 +16,7 @@ namespace NeonRhythmBrawl.Editor
         public const string WindupSpeedParam = "WindupSpeed";
 
         private const string UAL2 = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
+        private const string Cyber = "Assets/_Project/Art/Characters/BaseCharacters/Models/Cyber_Character.fbx";
 
         // (FSM/animator state, source FBX or null for the mech's own, clip)
         private static readonly (string state, string fbx, string clip)[] CommonStates =
@@ -26,7 +27,8 @@ namespace NeonRhythmBrawl.Editor
             ("KnockedDown", null, "HitRecieve_2"),
             ("Dead", null, "Death"),
             // Humanoid mechs borrow the player's guard (no block clip in the mech pack).
-            ("Block", UAL2, "Sword_Block"),
+            ("Parry", UAL2, "Sword_Block"),
+            ("Block", Cyber, "Guard_Hold"),
         };
 
         /// <param name="moves">(move name, clip) pairs, e.g. ("Punch", "Punch"), ("Kick", "Kick").</param>
@@ -41,6 +43,11 @@ namespace NeonRhythmBrawl.Editor
             if (!hasParam)
                 controller.AddParameter(new AnimatorControllerParameter
                     { name = WindupSpeedParam, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+
+            // IK pass so AnimationDriver's stance straighten can lift a crouched guard.
+            var layers = controller.layers;
+            layers[0].iKPass = true;
+            controller.layers = layers;
 
             var machine = controller.layers[0].stateMachine;
             foreach (var child in machine.states) machine.RemoveState(child.state);
