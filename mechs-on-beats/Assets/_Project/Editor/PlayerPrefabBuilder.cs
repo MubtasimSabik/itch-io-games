@@ -16,11 +16,12 @@ namespace NeonRhythmBrawl.Editor
         private const string TuningPath = "Assets/_Project/Data/MovementTuning.asset";
         private const string PhysicsMaterialPath = "Assets/_Project/Data/PM_Frictionless.asset";
 
-        // Cyberpunk Game Kit character (Quaternius, CC0). It faces +Z already and is 1.39 m tall,
-        // so it's scaled up to fill the 1.85 m capsule the movement was tuned around.
+        // Cyberpunk Game Kit character (Quaternius, CC0), 1.39 m tall, scaled up to fill the 1.85 m capsule
+        // the movement was tuned around. Yaw verified in Play mode: under Humanoid playback it faces -Z,
+        // even though its bind-pose arms suggest +Z, so it needs the same 180° turn as the Superhero model.
         private const string ModelPath = "Assets/_Project/Art/Characters/BaseCharacters/Models/Cyber_Character.fbx";
         private const float ModelScale = 1.3f;
-        private const float ModelYaw = 0f;
+        private const float ModelYaw = 180f;
 
         private const float Height = 1.85f;
         private const float Radius = 0.35f;
