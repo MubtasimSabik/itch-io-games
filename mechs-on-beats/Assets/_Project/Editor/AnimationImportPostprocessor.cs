@@ -27,7 +27,7 @@ namespace NeonRhythmBrawl.Editor
         public const string ReferenceModelPath = ModelsFolder + "Superhero_Male_FullBody.fbx";
 
         // Bump when the rules change so Unity reimports affected assets.
-        public override uint GetVersion() => 10;
+        public override uint GetVersion() => 11;
 
         private void OnPreprocessModel()
         {
@@ -96,9 +96,9 @@ namespace NeonRhythmBrawl.Editor
             var clips = importer.clipAnimations;
             if (clips == null || clips.Length == 0) clips = importer.defaultClipAnimations;
 
-            // The cyber kit's clips were authored facing the opposite way to the UAL packs, so they'd play
-            // back turned around on the same character. Rotate their baked root to match.
-            float yawOffset = IsCyber(assetPath) ? 180f : 0f;
+            // The cyber kit's and the humanoid mechs' own clips were authored facing the opposite way to the UAL
+            // packs, so they'd play back turned around on the same character. Rotate their baked root to match.
+            float yawOffset = IsCyber(assetPath) || IsHumanoidMech(assetPath) ? 180f : 0f;
 
             int looped = 0;
             foreach (var clip in clips)

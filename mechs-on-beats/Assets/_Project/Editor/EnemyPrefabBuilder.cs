@@ -32,7 +32,9 @@ namespace NeonRhythmBrawl.Editor
         // Same visual height as the player (cyber model 1.39 m × 1.3 ≈ 1.8 m). Taller grunts swung over the
         // player's head while still connecting, which read as wrong.
         private const float TargetHeight = 1.8f;
-        private const float ModelYaw = 0f; // mechs face +Z (pole targets in front, left arm at -X)
+        // Humanoid mechs play every clip facing -Z (UAL clips natively, their own via the import's 180° offset),
+        // so they get the same 180° turn as the player model.
+        private const float ModelYaw = 180f;
         // Collider matches the player's capsule so both sides trade hits at the same heights.
         private const float Height = 1.85f;
         private const float Radius = 0.4f;
@@ -103,19 +105,24 @@ namespace NeonRhythmBrawl.Editor
             model.transform.SetParent(visual, false);
             model.transform.localRotation = Quaternion.Euler(0f, ModelYaw, 0f);
 
-            // Raw mechs are 5-7 m tall; measure the idle pose and scale to the target height, feet on y = 0.
-            var idle = MechAnimatorBuilder.FindClip(MechPath, "Idle");
-            idle.SampleAnimation(model, 0f);
+            var animator = model.GetComponent<Animator>();
+            if (animator == null) animator = model.AddComponent<Animator>();
+            animator.avatar = AssetDatabase.LoadAssetAtPath<Avatar>(MechPath);
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+            // Raw mechs are 5-7 m tall; pose the idle through the Animator (humanoid clips can't be sampled
+            // directly), measure, and scale to the target height with the feet on y = 0.
+            animator.Rebind();
+            animator.Play("Idle", 0, 0f);
+            animator.Update(0f);
             var bounds = MeasureBounds(model);
             float scale = TargetHeight / bounds.size.y;
             model.transform.localScale = Vector3.one * scale;
             model.transform.localPosition = new Vector3(0f, -bounds.min.y * scale, 0f);
 
-            var animator = model.GetComponent<Animator>();
-            if (animator == null) animator = model.AddComponent<Animator>();
-            animator.runtimeAnimatorController = controller;
-            animator.applyRootMotion = false;
-            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            PlayerPrefabBuilder.AddFootFollower(model);
             return model;
         }
 
