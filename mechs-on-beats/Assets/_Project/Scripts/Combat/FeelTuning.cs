@@ -32,6 +32,11 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("EXPERIMENTAL dive stomp: upward speed after connecting.")]
         [SerializeField] private float diveBounceVelocity = 14f;
 
+        [Header("Player getting hit")]
+        [SerializeField] private float playerHitstun = 0.35f;
+        [Tooltip("Invulnerable this long after being hit, so a crowd can't chain-stun you.")]
+        [SerializeField] private float playerInvulnerability = 0.9f;
+
         [Header("Juice")]
         [SerializeField] private float hitFlashDuration = 0.08f;
         [SerializeField] private float slowMoScale = 0.25f;
@@ -48,6 +53,8 @@ namespace NeonRhythmBrawl.Combat
         public float AirAttackGravityScale => airAttackGravityScale;
         public float DiveSpeed => diveSpeed;
         public float DiveBounceVelocity => diveBounceVelocity;
+        public float PlayerHitstun => playerHitstun;
+        public float PlayerInvulnerability => playerInvulnerability;
         public float HitFlashDuration => hitFlashDuration;
         public float SlowMoScale => slowMoScale;
     }

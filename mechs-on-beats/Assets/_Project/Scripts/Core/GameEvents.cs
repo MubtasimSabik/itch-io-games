@@ -7,7 +7,12 @@ namespace NeonRhythmBrawl.Core
     public static class GameEvents
     {
         public static event Action<DamageInfo> OnHit;
+        /// <summary>The defeated enemy's GameObject (spawners recycle it).</summary>
+        public static event Action<UnityEngine.GameObject> OnEnemyKilled;
+        public static event Action OnPlayerDied;
 
         public static void RaiseHit(in DamageInfo info) => OnHit?.Invoke(info);
+        public static void RaiseEnemyKilled(UnityEngine.GameObject enemy) => OnEnemyKilled?.Invoke(enemy);
+        public static void RaisePlayerDied() => OnPlayerDied?.Invoke();
     }
 }

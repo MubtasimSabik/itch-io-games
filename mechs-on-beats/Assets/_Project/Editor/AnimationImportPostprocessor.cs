@@ -18,10 +18,16 @@ namespace NeonRhythmBrawl.Editor
         private const string CharactersRoot = "Assets/_Project/Art/Characters/";
         private const string ModelsFolder = CharactersRoot + "BaseCharacters/Models/";
         private const string AnimationsFolder = CharactersRoot + "Animations/";
+        public const string MechsFolder = CharactersRoot + "Mechs/";
+
+        // Mech clips don't use the _Loop suffix, so their looping clips are listed by name.
+        private static readonly System.Collections.Generic.HashSet<string> MechLoops =
+            new System.Collections.Generic.HashSet<string>
+            { "Idle", "Walk", "Run", "Walk_Tall", "Run_Tall", "Walk_Holding", "Run_Holding", "Dance" };
         public const string ReferenceModelPath = ModelsFolder + "Superhero_Male_FullBody.fbx";
 
         // Bump when the rules change so Unity reimports affected assets.
-        public override uint GetVersion() => 8;
+        public override uint GetVersion() => 9;
 
         private void OnPreprocessModel()
         {
@@ -57,6 +63,16 @@ namespace NeonRhythmBrawl.Editor
                 Set(log, "compression", importer.animationCompression, ModelImporterAnimationCompression.Optimal,
                     v => importer.animationCompression = v);
             }
+            else if (assetPath.StartsWith(MechsFolder))
+            {
+                // Enemies (Animated Mech Pack): non-humanoid rigs that play their own authored clips,
+                // so Generic with an avatar from the model; no retargeting involved.
+                Set(log, "rig", importer.animationType, ModelImporterAnimationType.Generic, v => importer.animationType = v);
+                Set(log, "avatar", importer.avatarSetup, ModelImporterAvatarSetup.CreateFromThisModel, v => importer.avatarSetup = v);
+                Set(log, "importAnimation", importer.importAnimation, true, v => importer.importAnimation = v);
+                Set(log, "compression", importer.animationCompression, ModelImporterAnimationCompression.Optimal,
+                    v => importer.animationCompression = v);
+            }
             else
             {
                 return; // Hair and anything else: untouched.
@@ -67,7 +83,8 @@ namespace NeonRhythmBrawl.Editor
 
         private void OnPreprocessAnimation()
         {
-            if (!assetPath.StartsWith(AnimationsFolder) && !IsCyber(assetPath)) return;
+            bool mech = assetPath.StartsWith(MechsFolder);
+            if (!assetPath.StartsWith(AnimationsFolder) && !IsCyber(assetPath) && !mech) return;
             var importer = (ModelImporter)assetImporter;
 
             var clips = importer.clipAnimations;
@@ -81,7 +98,7 @@ namespace NeonRhythmBrawl.Editor
             foreach (var clip in clips)
             {
                 clip.name = CleanName(clip.name);
-                clip.loopTime = clip.name.EndsWith("_Loop");
+                clip.loopTime = clip.name.EndsWith("_Loop") || (mech && MechLoops.Contains(clip.name));
                 if (clip.loopTime) looped++;
 
                 // Physics owns movement: bake every root channel into the pose so clips play in place.

@@ -47,6 +47,9 @@ GameObject:
   - component: {fileID: 704072304411307148}
   - component: {fileID: 5442739688861491725}
   - component: {fileID: 1685850445218659987}
+  - component: {fileID: 2663777404672259622}
+  - component: {fileID: 8142591266651949983}
+  - component: {fileID: 435142535878867893}
   m_Layer: 10
   m_Name: Player
   m_TagString: Untagged
@@ -165,6 +168,8 @@ MonoBehaviour:
   airKick: {fileID: 11400000, guid: 445630a3a94bbb143a5483f51c4350b5, type: 2}
   diveStomp: {fileID: 11400000, guid: 5c5d1a3e9facbf140b3ed7a19d0670f9, type: 2}
   hitbox: {fileID: 1685850445218659987}
+  hurtbox: {fileID: 2663777404672259622}
+  health: {fileID: 8142591266651949983}
   enemyMask:
     serializedVersion: 2
     m_Bits: 2048
@@ -198,6 +203,48 @@ MonoBehaviour:
     m_Bits: 2048
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
+  applyBeatBonus: 1
+--- !u!114 &2663777404672259622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8131245560466502036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fee7466cf94bc264797b4fca91d0b16d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hurtbox
+--- !u!114 &8142591266651949983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8131245560466502036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02011ce3cd432c14e865dceaaba5c5dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Health
+  max: 100
+--- !u!114 &435142535878867893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8131245560466502036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfd1b95f3470e6a4380e44824f49ffea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.FX.HitFlash
+  feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
+  flashColor: {r: 0, g: 0.9411765, b: 1, a: 1}
+  onBeatColor: {r: 1, g: 1, b: 1, a: 1}
+  intensity: 4
 --- !u!1001 &2425087961568268715
 PrefabInstance:
   m_ObjectHideFlags: 0

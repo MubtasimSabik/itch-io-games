@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5386c4d981a91d649aea2799be427473, type: 3}
+  m_Name: Grunt_Punch
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.AttackData
+  animatorState: Attack
+  useAnimationEvents: 0
+  startupFrames: 0
+  activeFrames: 6
+  recoveryFrames: 24
+  comboWindowFrame: -1
+  hitboxOffset: {x: 1, y: 1.2}
+  hitboxSize: {x: 1.3, y: 0.9}
+  damage: 10
+  knockback: {x: 5, y: 3}
+  hitStop: 0.05
+  shakeTrauma: 0.3
+  stanceStraighten: 0
+  lungeDistance: 0
