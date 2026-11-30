@@ -31,7 +31,12 @@ namespace NeonRhythmBrawl.Player
                 Owner.StartKick();
                 return true;
             }
-            if (Owner.WantsGuard)
+            if (Owner.WantsParry)
+            {
+                Machine.ChangeState(Owner.Parry);
+                return true;
+            }
+            if (Owner.WantsBlock)
             {
                 Machine.ChangeState(Owner.Block);
                 return true;

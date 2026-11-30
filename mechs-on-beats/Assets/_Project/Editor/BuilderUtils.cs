@@ -85,8 +85,8 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// Parry states play only the first ParryClipPortion of their attack clip, over ParryAnimDuration.
-        /// The guard state leaves them at that point, so the follow-through never shows.
+        /// Parry states play the ParryClipStart..ParryClipEnd slice of their attack clip over ParryAnimDuration
+        /// (the state starts at ParryClipStart and leaves when the duration is up).
         /// </summary>
         public static void ApplyParrySpeeds(UnityEditor.Animations.AnimatorStateMachine machine)
         {
@@ -96,7 +96,8 @@ namespace NeonRhythmBrawl.Editor
             {
                 var state = child.state;
                 if (!state.name.StartsWith("Parry") || !(state.motion is AnimationClip clip)) continue;
-                state.speed = clip.length * feel.ParryClipPortion / Mathf.Max(0.05f, feel.ParryAnimDuration);
+                float portion = Mathf.Max(0.05f, feel.ParryClipEnd - feel.ParryClipStart);
+                state.speed = clip.length * portion / Mathf.Max(0.05f, feel.ParryAnimDuration);
             }
         }
 

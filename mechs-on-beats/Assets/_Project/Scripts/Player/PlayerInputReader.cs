@@ -18,7 +18,8 @@ namespace NeonRhythmBrawl.Player
         private InputAction down;
         private InputAction up;
         private InputAction jump;
-        private InputAction guard;
+        private InputAction parry;
+        private InputAction block;
         private InputAction attack;
         private InputAction kick;
 
@@ -28,9 +29,10 @@ namespace NeonRhythmBrawl.Player
         public bool JumpHeld { get; private set; }
 
         public TimeWindow JumpPressed { get; } = new TimeWindow();
-        /// <summary>Block (hold) / parry (timed tap) button: the old dash button.</summary>
-        public TimeWindow GuardPressed { get; } = new TimeWindow();
-        public bool GuardHeld { get; private set; }
+        /// <summary>Parry: timed tap.</summary>
+        public TimeWindow ParryPressed { get; } = new TimeWindow();
+        /// <summary>Block: hold.</summary>
+        public bool BlockHeld { get; private set; }
         /// <summary>True after a double-tap until that direction is released.</summary>
         public bool Running => run.Running;
         /// <summary>Set by the controller from MovementTuning so it stays live-tunable.</summary>
@@ -65,11 +67,14 @@ namespace NeonRhythmBrawl.Player
             jump.AddBinding("<Keyboard>/space");
             jump.AddBinding("<Gamepad>/buttonSouth");
 
-            guard = new InputAction("Guard", InputActionType.Button);
-            guard.AddBinding("<Keyboard>/leftShift");
-            guard.AddBinding("<Keyboard>/k");
-            guard.AddBinding("<Gamepad>/buttonEast");
-            guard.AddBinding("<Gamepad>/rightTrigger");
+            // Developer mapping: punch J, parry Shift, block K, kick L. Gamepad parry is still to be mapped.
+            parry = new InputAction("Parry", InputActionType.Button);
+            parry.AddBinding("<Keyboard>/leftShift");
+
+            block = new InputAction("Block", InputActionType.Button);
+            block.AddBinding("<Keyboard>/k");
+            block.AddBinding("<Gamepad>/buttonEast");
+            block.AddBinding("<Gamepad>/rightTrigger");
 
             attack = new InputAction("Attack", InputActionType.Button);
             attack.AddBinding("<Keyboard>/j");
@@ -88,7 +93,8 @@ namespace NeonRhythmBrawl.Player
             down.Enable();
             up.Enable();
             jump.Enable();
-            guard.Enable();
+            parry.Enable();
+            block.Enable();
             attack.Enable();
             kick.Enable();
         }
@@ -99,7 +105,8 @@ namespace NeonRhythmBrawl.Player
             down.Disable();
             up.Disable();
             jump.Disable();
-            guard.Disable();
+            parry.Disable();
+            block.Disable();
             attack.Disable();
             kick.Disable();
         }
@@ -110,7 +117,8 @@ namespace NeonRhythmBrawl.Player
             down.Dispose();
             up.Dispose();
             jump.Dispose();
-            guard.Dispose();
+            parry.Dispose();
+            block.Dispose();
             attack.Dispose();
             kick.Dispose();
         }
@@ -122,12 +130,12 @@ namespace NeonRhythmBrawl.Player
             DownHeld = down.IsPressed();
             UpHeld = up.IsPressed();
             JumpHeld = jump.IsPressed();
-            GuardHeld = guard.IsPressed();
+            BlockHeld = block.IsPressed();
 
             float now = Time.time;
             run.Update(MoveX, 0.1f, RunTapWindow, now);
             if (jump.WasPressedThisFrame()) JumpPressed.Mark(now);
-            if (guard.WasPressedThisFrame()) GuardPressed.Mark(now);
+            if (parry.WasPressedThisFrame()) ParryPressed.Mark(now);
             if (attack.WasPressedThisFrame()) AttackPressed.Mark(now);
             if (kick.WasPressedThisFrame()) KickPressed.Mark(now);
         }
