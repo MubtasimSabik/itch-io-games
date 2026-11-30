@@ -56,11 +56,31 @@ namespace NeonRhythmBrawl.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetRefArray(Object target, string field, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field);
+            prop.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SetLayerMask(Object target, string field, params string[] layers)
         {
             var so = new SerializedObject(target);
             so.FindProperty(field).intValue = LayerMask.GetMask(layers);
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        [MenuItem("NRB/Rebuild Everything", priority = 0)]
+        public static void RebuildEverything()
+        {
+            // Order matters: data → events in clips → state speeds → prefab → scene.
+            CombatDataBuilder.Build();
+            AttackEventSync.Sync();
+            AnimatorBuilder.Build();
+            PlayerPrefabBuilder.Build();
+            SandboxSceneBuilder.Build();
         }
 
         public static Color Hex(string hex)

@@ -52,6 +52,7 @@ namespace NeonRhythmBrawl.Editor
             foreach (var child in machine.states) machine.RemoveState(child.state);
 
             var clipCache = new Dictionary<string, AnimationClip[]>();
+            var attacksByState = LoadAttacksByState();
             int built = 0;
             for (int i = 0; i < States.Length; i++)
             {
@@ -67,6 +68,11 @@ namespace NeonRhythmBrawl.Editor
                 var state = machine.AddState(stateName, new Vector3(300 + (i % 4) * 220, 60 + (i / 4) * 70, 0));
                 state.motion = clip;
                 state.writeDefaultValues = true;
+
+                // Attack clips are stretched/squeezed to span exactly their frame data, which is what lets
+                // AttackEventSync place events at normalized times.
+                if (attacksByState.TryGetValue(stateName, out var attack) && attack.TotalSeconds > 0f)
+                    state.speed = clip.length / attack.TotalSeconds;
                 if (stateName == "Idle") machine.defaultState = state;
                 built++;
             }
@@ -75,6 +81,30 @@ namespace NeonRhythmBrawl.Editor
             AssetDatabase.SaveAssets();
             Debug.Log($"[NRB] Built {ControllerPath}: {built}/{States.Length} states.");
             return controller;
+        }
+
+        public static bool TryGetSource(string stateName, out string fbx, out string clip)
+        {
+            foreach (var entry in States)
+            {
+                if (entry.state != stateName) continue;
+                fbx = entry.fbx;
+                clip = entry.clip;
+                return true;
+            }
+            fbx = clip = null;
+            return false;
+        }
+
+        private static Dictionary<string, NeonRhythmBrawl.Combat.AttackData> LoadAttacksByState()
+        {
+            var map = new Dictionary<string, NeonRhythmBrawl.Combat.AttackData>();
+            foreach (var guid in AssetDatabase.FindAssets("t:AttackData"))
+            {
+                var attack = AssetDatabase.LoadAssetAtPath<NeonRhythmBrawl.Combat.AttackData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (attack != null) map[attack.AnimatorState] = attack;
+            }
+            return map;
         }
 
         public static RuntimeAnimatorController LoadOrBuild()

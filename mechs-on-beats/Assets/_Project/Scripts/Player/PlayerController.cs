@@ -1,4 +1,5 @@
 using NeonRhythmBrawl.Animation;
+using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Core;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace NeonRhythmBrawl.Player
     /// Input is sampled in Update (via <see cref="PlayerInputReader"/>), physics runs in FixedUpdate.
     /// </summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider), typeof(PlayerInputReader))]
-    public class PlayerController : MonoBehaviour, IDebugStateSource
+    public class PlayerController : MonoBehaviour, IDebugStateSource, IAttackEventReceiver
     {
         [SerializeField] private MovementTuning tuning;
         [Tooltip("Child that holds the meshes. Rotated to face movement; never moved by physics code.")]
@@ -19,16 +20,29 @@ namespace NeonRhythmBrawl.Player
         [SerializeField] private LayerMask groundMask;
         [SerializeField] private LayerMask oneWayMask;
 
+        [Header("Combat")]
+        [SerializeField] private FeelTuning feel;
+        [Tooltip("Ground combo steps in order.")]
+        [SerializeField] private AttackData[] combo;
+        [SerializeField] private Hitbox hitbox;
+        [Tooltip("Layers holding enemy hurtboxes, for free-flow targeting.")]
+        [SerializeField] private LayerMask enemyMask;
+
         private const float InputThreshold = 0.1f;
 
         private readonly RaycastHit[] groundHits = new RaycastHit[8];
         private readonly Collider[] nearbyPlatforms = new Collider[8];
+        private readonly Collider[] snapHits = new Collider[16];
+        private readonly Vector2[] snapPositions = new Vector2[16];
 
         private CapsuleCollider capsule;
         private float lastDashEnd = float.NegativeInfinity;
         private float dropThroughUntil = float.NegativeInfinity;
 
         public MovementTuning Tuning => tuning;
+        public FeelTuning Feel => feel;
+        public AttackData[] Combo => combo;
+        public Hitbox Hitbox => hitbox;
         public PlayerInputReader Input { get; private set; }
         public Rigidbody Body { get; private set; }
         public AnimationDriver Animation => animationDriver;
@@ -46,6 +60,7 @@ namespace NeonRhythmBrawl.Player
         public JumpState Jump { get; private set; }
         public FallState Fall { get; private set; }
         public DashState Dash { get; private set; }
+        public AttackState Attack { get; private set; }
 
         public string DebugStateName => Machine != null ? Machine.CurrentStateName : "-";
         public bool HasMoveInput => Mathf.Abs(Input.MoveX) > InputThreshold;
@@ -68,6 +83,7 @@ namespace NeonRhythmBrawl.Player
             Jump = new JumpState(this, Machine);
             Fall = new FallState(this, Machine);
             Dash = new DashState(this, Machine);
+            Attack = new AttackState(this, Machine);
 
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
         }
@@ -99,6 +115,16 @@ namespace NeonRhythmBrawl.Player
         public bool CanDash => IsGrounded
             ? Time.time >= lastDashEnd + tuning.DashCooldown
             : AirDashAvailable;
+
+        public bool WantsAttack => combo != null && combo.Length > 0
+                                   && Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime);
+
+        /// <summary>Starts the ground combo from its first step.</summary>
+        public void StartCombo()
+        {
+            Attack.Prepare(0);
+            Machine.ChangeState(Attack);
+        }
 
         public bool WantsDropThrough => IsOnOneWayPlatform && Input.DownHeld && WantsJump;
 
@@ -166,6 +192,38 @@ namespace NeonRhythmBrawl.Player
             if (v.y < 0f) g *= tuning.FallGravityMultiplier;
             v.y = Mathf.Max(v.y - g * dt, -tuning.MaxFallSpeed);
             Body.linearVelocity = v;
+        }
+
+        /// <summary>Nearest enemy on the <paramref name="direction"/> side within snap range (free-flow targeting).</summary>
+        public bool TryFindSnapTarget(int direction, out Vector2 targetPosition)
+        {
+            targetPosition = default;
+            Vector2 origin = Body.position;
+            int count = Physics.OverlapSphereNonAlloc(Body.position, feel.SnapRange, snapHits, enemyMask,
+                QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++) snapPositions[i] = snapHits[i].transform.position;
+
+            int index = TargetSelection.PickIndex(origin, direction, snapPositions, count, feel.SnapRange, feel.SnapMaxVertical);
+            if (index < 0) return false;
+            targetPosition = snapPositions[index];
+            return true;
+        }
+
+        // ---------- Animation events ----------
+
+        public void OnHitboxOn()
+        {
+            if (Machine.CurrentState == Attack) Attack.HandleHitboxOn();
+        }
+
+        public void OnHitboxOff()
+        {
+            if (Machine.CurrentState == Attack) Attack.HandleHitboxOff();
+        }
+
+        public void OnComboWindowOpen()
+        {
+            if (Machine.CurrentState == Attack) Attack.HandleComboWindowOpen();
         }
 
         // ---------- Sensing ----------

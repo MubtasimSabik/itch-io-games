@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 8407626542773392191}
   - component: {fileID: 704072304411307148}
   - component: {fileID: 5442739688861491725}
+  - component: {fileID: 1685850445218659987}
   m_Layer: 10
   m_Name: Player
   m_TagString: Untagged
@@ -153,6 +154,15 @@ MonoBehaviour:
   oneWayMask:
     serializedVersion: 2
     m_Bits: 512
+  feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
+  combo:
+  - {fileID: 11400000, guid: ae3ec32025b01ca45b257f4a1236e8f8, type: 2}
+  - {fileID: 11400000, guid: bb0fd91c3a33f6d4d8f5ce9fb4c312cd, type: 2}
+  - {fileID: 11400000, guid: 6932572dad332fe4b9abef01d35dc310, type: 2}
+  hitbox: {fileID: 1685850445218659987}
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 2048
 --- !u!114 &5442739688861491725
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -166,6 +176,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.FsmDebugLabel
   worldOffset: {x: 0, y: 2.3, z: 0}
+--- !u!114 &1685850445218659987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8131245560466502036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 644f027d49734dc49bf86f9f952839e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
+  targetMask:
+    serializedVersion: 2
+    m_Bits: 2048
+  feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
+  depth: 3
 --- !u!1001 &2425087961568268715
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -272,6 +299,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5013a134f6d37c1419ec296da1aaec41, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3050264347105098865}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5013a134f6d37c1419ec296da1aaec41, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1319725924106714057}
   m_SourcePrefab: {fileID: 100100000, guid: 5013a134f6d37c1419ec296da1aaec41, type: 3}
 --- !u!4 &714592900658610359 stripped
 Transform:
@@ -330,6 +360,18 @@ MonoBehaviour:
   - shinEnd: {fileID: 3369879945996598250}
     foot: {fileID: 860275435406042595}
   rotationReference: {fileID: 3211576827738033812}
+--- !u!114 &1319725924106714057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3271528089885568250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a3bc67fb21a97a44bc7e95b21450d70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Animation.AnimationEventRelay
 --- !u!4 &3369879945996598250 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1108891921688603201, guid: 5013a134f6d37c1419ec296da1aaec41, type: 3}

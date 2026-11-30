@@ -1,4 +1,5 @@
 using NeonRhythmBrawl.Animation;
+using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Core;
 using NeonRhythmBrawl.Player;
 using UnityEditor;
@@ -29,6 +30,7 @@ namespace NeonRhythmBrawl.Editor
         [MenuItem("NRB/Build Player Prefab")]
         public static GameObject Build()
         {
+            CombatDataBuilder.Build();
             var tuning = BuilderUtils.GetOrCreateAsset<MovementTuning>(TuningPath);
             var frictionless = GetOrCreateFrictionless();
 
@@ -51,6 +53,7 @@ namespace NeonRhythmBrawl.Editor
             root.AddComponent<PlayerInputReader>();
             var controller = root.AddComponent<PlayerController>();
             root.AddComponent<FsmDebugLabel>();
+            var hitbox = root.AddComponent<Hitbox>();
 
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
@@ -79,11 +82,21 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(driver, "animator", animator);
             BuilderUtils.SetRef(controller, "animationDriver", driver);
             AddFootFollower(model);
+            // Animation events fire on the Animator's GameObject; the relay hands them to the controller.
+            model.AddComponent<AnimationEventRelay>();
 
             BuilderUtils.SetRef(controller, "tuning", tuning);
             BuilderUtils.SetRef(controller, "visual", visual);
             BuilderUtils.SetLayerMask(controller, "groundMask", "Ground");
             BuilderUtils.SetLayerMask(controller, "oneWayMask", "OneWay");
+
+            var feel = AssetDatabase.LoadAssetAtPath<FeelTuning>(CombatDataBuilder.FeelPath);
+            BuilderUtils.SetRef(controller, "feel", feel);
+            BuilderUtils.SetRef(controller, "hitbox", hitbox);
+            BuilderUtils.SetLayerMask(controller, "enemyMask", "Enemy");
+            BuilderUtils.SetRefArray(controller, "combo", CombatDataBuilder.LoadCombo());
+            BuilderUtils.SetRef(hitbox, "feel", feel);
+            BuilderUtils.SetLayerMask(hitbox, "targetMask", "Enemy");
 
             BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);

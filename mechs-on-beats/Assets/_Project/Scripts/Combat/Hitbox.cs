@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using NeonRhythmBrawl.Core;
+using UnityEngine;
+
+namespace NeonRhythmBrawl.Combat
+{
+    /// <summary>
+    /// The attacker's damage volume. Switched on/off by animation events (via the attack state). While on,
+    /// it overlap-checks every physics step and hits each hurtbox at most once per activation.
+    /// Allocation-free: fixed result buffer and a reused HashSet.
+    /// </summary>
+    public class Hitbox : MonoBehaviour
+    {
+        [SerializeField] private LayerMask targetMask;
+        [SerializeField] private FeelTuning feel;
+        [Tooltip("Depth of the box along Z; generous so the 2.5D plane never misses.")]
+        [SerializeField] private float depth = 3f;
+
+        private readonly Collider[] results = new Collider[16];
+        private readonly HashSet<Hurtbox> alreadyHit = new HashSet<Hurtbox>();
+
+        private AttackData current;
+        private int facing = 1;
+
+        public bool IsActive { get; private set; }
+
+        /// <summary>Raised for this attacker only (e.g. air-attack bounce). Global listeners use GameEvents.OnHit.</summary>
+        public event Action<DamageInfo> HitLanded;
+
+        public void Activate(AttackData attack, int direction)
+        {
+            current = attack;
+            facing = direction >= 0 ? 1 : -1;
+            alreadyHit.Clear();
+            IsActive = true;
+            // Check immediately so a hit on the very first active frame isn't delayed to the next physics step.
+            Check();
+        }
+
+        public void Deactivate()
+        {
+            IsActive = false;
+            current = null;
+        }
+
+        private void FixedUpdate()
+        {
+            if (IsActive) Check();
+        }
+
+        private void Check()
+        {
+            if (current == null) return;
+
+            GetBox(out var center, out var halfExtents);
+            int count = Physics.OverlapBoxNonAlloc(center, halfExtents, results, Quaternion.identity, targetMask,
+                QueryTriggerInteraction.Collide);
+
+            for (int i = 0; i < count; i++)
+            {
+                if (!results[i].TryGetComponent(out Hurtbox target)) continue;
+                if (target.Owner == transform) continue;
+                if (!alreadyHit.Add(target)) continue;
+                Deliver(target, center);
+            }
+        }
+
+        private void Deliver(Hurtbox target, Vector3 boxCenter)
+        {
+            var clock = BeatClock.Instance;
+            float accuracy = clock != null ? clock.BeatAccuracy() : 0f;
+            bool onBeat = clock != null && clock.IsOnBeat();
+
+            var info = new DamageInfo
+            {
+                Attacker = transform,
+                Target = target,
+                Attack = current,
+                Damage = current.Damage * BeatBonus.Scale(feel.OnBeatDamageMultiplier, accuracy),
+                Knockback = new Vector2(current.Knockback.x * facing, current.Knockback.y)
+                            * BeatBonus.Scale(feel.OnBeatKnockbackMultiplier, accuracy),
+                HitStop = current.HitStop * BeatBonus.Scale(feel.OnBeatHitStopMultiplier, accuracy),
+                ShakeTrauma = current.ShakeTrauma * BeatBonus.Scale(feel.OnBeatShakeMultiplier, accuracy),
+                OnBeat = onBeat,
+                BeatAccuracy = accuracy,
+                Point = (boxCenter + target.transform.position + Vector3.up) * 0.5f,
+            };
+
+            target.Receive(info);
+            HitLanded?.Invoke(info);
+            GameEvents.RaiseHit(info);
+        }
+
+        private void GetBox(out Vector3 center, out Vector3 halfExtents)
+        {
+            var offset = current.HitboxOffset;
+            center = transform.position + new Vector3(offset.x * facing, offset.y, 0f);
+            halfExtents = new Vector3(current.HitboxSize.x * 0.5f, current.HitboxSize.y * 0.5f, depth * 0.5f);
+        }
+
+        private void OnDrawGizmos()
+        {
+            if (!IsActive || current == null) return;
+            GetBox(out var center, out var half);
+            Gizmos.color = new Color(1f, 0.2f, 0.3f, 0.6f);
+            Gizmos.DrawWireCube(center, half * 2f);
+        }
+    }
+}
