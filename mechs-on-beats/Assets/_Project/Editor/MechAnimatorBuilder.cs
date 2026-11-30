@@ -84,13 +84,26 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// Finds where in an attack clip (0..1) a limb reaches furthest forward from the body, i.e. the impact
-        /// frame. Pass the hands' bones for punches and the feet's for kicks. The mech faces +Z.
+        /// frame. Pass the hands' bones for punches and the feet's for kicks. Humanoid clips are posed through an
+        /// Animator (they can't be sampled directly) and "forward" comes from the hips; Generic ones use +Z.
         /// </summary>
         public static float DetectImpactNormalized(string mechFbxPath, AnimationClip clip, params string[] limbBones)
         {
             var instance = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(mechFbxPath));
             try
             {
+                var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(mechFbxPath);
+                Animator animator = null;
+                if (avatar != null && avatar.isHuman)
+                {
+                    animator = instance.GetComponent<Animator>();
+                    if (animator == null) animator = instance.AddComponent<Animator>();
+                    animator.avatar = avatar;
+                    animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    animator.applyRootMotion = false;
+                    animator.runtimeAnimatorController = SingleClipController(clip);
+                }
+
                 Transform body = null;
                 var limbs = new List<Transform>();
                 foreach (var t in instance.GetComponentsInChildren<Transform>())
@@ -105,10 +118,23 @@ namespace NeonRhythmBrawl.Editor
                 for (int i = 0; i <= samples; i++)
                 {
                     float n = i / (float)samples;
-                    clip.SampleAnimation(instance, n * clip.length);
+                    Vector3 forward = Vector3.forward;
+                    if (animator != null)
+                    {
+                        animator.Rebind();
+                        animator.Play("Clip", 0, n);
+                        animator.Update(0f);
+                        var l = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+                        var r = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+                        forward = Vector3.Cross((r.position - l.position).normalized, Vector3.up);
+                    }
+                    else
+                    {
+                        clip.SampleAnimation(instance, n * clip.length);
+                    }
                     foreach (var limb in limbs)
                     {
-                        float reach = limb.position.z - body.position.z;
+                        float reach = Vector3.Dot(limb.position - body.position, forward);
                         if (reach <= best) continue;
                         best = reach;
                         bestT = n;
@@ -120,6 +146,16 @@ namespace NeonRhythmBrawl.Editor
             {
                 Object.DestroyImmediate(instance);
             }
+        }
+
+        // Throwaway in-memory controller with one state, used only to pose a clip for measuring.
+        private static RuntimeAnimatorController SingleClipController(AnimationClip clip)
+        {
+            var controller = new AnimatorController();
+            controller.AddLayer("Base");
+            var state = controller.layers[0].stateMachine.AddState("Clip");
+            state.motion = clip;
+            return controller;
         }
     }
 }

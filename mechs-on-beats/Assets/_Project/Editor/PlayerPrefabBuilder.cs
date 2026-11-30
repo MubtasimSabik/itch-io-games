@@ -123,8 +123,8 @@ namespace NeonRhythmBrawl.Editor
             return prefab;
         }
 
-        /// <summary>The cyber rig's feet sit outside the leg chain; see FootFollower.</summary>
-        private static void AddFootFollower(GameObject model)
+        /// <summary>The cyber/mech rigs' feet sit outside the leg chain; see FootFollower.</summary>
+        internal static void AddFootFollower(GameObject model)
         {
             var leftEnd = FindDeep(model.transform, "LowerLeg.L_end");
             var rightEnd = FindDeep(model.transform, "LowerLeg.R_end");
@@ -145,7 +145,7 @@ namespace NeonRhythmBrawl.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Transform FindDeep(Transform root, string name)
+        internal static Transform FindDeep(Transform root, string name)
         {
             if (root.name == name) return root;
             foreach (Transform child in root)
