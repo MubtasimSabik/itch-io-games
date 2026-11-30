@@ -988,7 +988,7 @@ MonoBehaviour:
   stanceBlendSpeed: 12
   maxHipRaise: 0.35
   upperLayerBlendSpeed: 20
-  guardForward: 0.25
+  guardForward: 0.3
   guardDrop: 0.1
   guardSpread: 0.1
   guardBlendSpeed: 14
