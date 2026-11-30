@@ -21,6 +21,9 @@ namespace NeonRhythmBrawl.Editor
         public const string ControllerPath = "Assets/_Project/Art/Characters/Animators/Humanoid.controller";
         private const string UpperMaskPath = "Assets/_Project/Art/Characters/Animators/UpperBody.mask";
         public const string UpperLayerName = "UpperBody";
+        // Air punches: false = arms + head only (jump pose untouched, flatter swing); true = also spine/hips
+        // for torso twist (but the ground clips' hip dip leaks into the jump pose). Rebuild animators after.
+        private const bool AirPunchIncludesTorso = false;
         private const string UAL1 = "Assets/_Project/Art/Characters/Animations/UAL1_Standard.fbx";
         private const string UAL2 = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
         private const string Cyber = "Assets/_Project/Art/Characters/BaseCharacters/Models/Cyber_Character.fbx";
@@ -166,7 +169,7 @@ namespace NeonRhythmBrawl.Editor
             for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
             {
                 var part = (AvatarMaskBodyPart)i;
-                bool upper = part == AvatarMaskBodyPart.Body || part == AvatarMaskBodyPart.Head
+                bool upper = (part == AvatarMaskBodyPart.Body && AirPunchIncludesTorso) || part == AvatarMaskBodyPart.Head
                              || part == AvatarMaskBodyPart.LeftArm || part == AvatarMaskBodyPart.RightArm
                              || part == AvatarMaskBodyPart.LeftFingers || part == AvatarMaskBodyPart.RightFingers
                              || part == AvatarMaskBodyPart.LeftHandIK || part == AvatarMaskBodyPart.RightHandIK;
