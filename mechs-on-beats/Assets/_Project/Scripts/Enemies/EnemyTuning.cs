@@ -50,6 +50,16 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private bool knockdownInvulnerable;
         [SerializeField] private float deathLinger = 1.5f;
 
+        [Header("Shove (player walking into it)")]
+        [Tooltip("The player can push this enemy by walking/running into it for this long before it shoves back.")]
+        [SerializeField] private float pushTolerance = 1f;
+        [Tooltip("Counts as being pushed when the player is this close (horizontal) and moving toward it.")]
+        [SerializeField] private float pushContactDistance = 1.3f;
+        [Tooltip("Velocity given to the player by the shove (x away from the enemy, y up).")]
+        [SerializeField] private Vector2 shoveVelocity = new Vector2(9f, 3f);
+        [Tooltip("How long the shoved player loses control (no damage).")]
+        [SerializeField] private float shoveStun = 0.35f;
+
         public string DisplayName => displayName;
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
@@ -71,6 +81,10 @@ namespace NeonRhythmBrawl.Enemies
         public float GetUpTime => getUpTime;
         public bool KnockdownInvulnerable => knockdownInvulnerable;
         public float DeathLinger => deathLinger;
+        public float PushTolerance => pushTolerance;
+        public float PushContactDistance => pushContactDistance;
+        public Vector2 ShoveVelocity => shoveVelocity;
+        public float ShoveStun => shoveStun;
 
 #if UNITY_EDITOR
         public void EditorSetAttacks(EnemyAttackOption[] options) => attacks = options;
