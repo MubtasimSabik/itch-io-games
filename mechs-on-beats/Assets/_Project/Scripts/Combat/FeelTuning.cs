@@ -10,6 +10,11 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("An attack pressed this long before the combo window opens still chains.")]
         [SerializeField] private float attackBufferTime = 0.15f;
 
+        [Header("Combo")]
+        [Tooltip("Knockback multiplier when the kick is used as a combo step (Attack1 → Kick → Attack3). The " +
+                 "standalone kick sends enemies too far for the uppercut to reach.")]
+        [SerializeField] private float comboKickKnockbackScale = 0.5f;
+
         [Header("Free-flow targeting")]
         [Tooltip("Off: attacks only turn you toward the nearest enemy. On: they also lunge to close the gap.")]
         [SerializeField] private bool snapClosesGap = false;
@@ -64,6 +69,7 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float slowMoScale = 0.25f;
 
         public float AttackBufferTime => attackBufferTime;
+        public float ComboKickKnockbackScale => comboKickKnockbackScale;
         public bool SnapClosesGap => snapClosesGap;
         public float SnapRange => snapRange;
         public float SnapMaxVertical => snapMaxVertical;

@@ -23,6 +23,7 @@ namespace NeonRhythmBrawl.Combat
         private readonly HashSet<Hurtbox> alreadyHit = new HashSet<Hurtbox>();
 
         private AttackData current;
+        private float knockbackScale = 1f;
         private int facing = 1;
 
         public bool IsActive { get; private set; }
@@ -30,9 +31,11 @@ namespace NeonRhythmBrawl.Combat
         /// <summary>Raised for this attacker only (e.g. air-attack bounce). Global listeners use GameEvents.OnHit.</summary>
         public event Action<DamageInfo> HitLanded;
 
-        public void Activate(AttackData attack, int direction)
+        /// <param name="knockbackScale">Situational knockback multiplier (e.g. the kick used as a combo step).</param>
+        public void Activate(AttackData attack, int direction, float knockbackScale = 1f)
         {
             current = attack;
+            this.knockbackScale = knockbackScale;
             facing = direction >= 0 ? 1 : -1;
             alreadyHit.Clear();
             IsActive = true;
@@ -83,7 +86,7 @@ namespace NeonRhythmBrawl.Combat
                 Attack = current,
                 Damage = current.Damage * BeatBonus.Scale(feel.OnBeatDamageMultiplier, accuracy),
                 Knockback = new Vector2(current.Knockback.x * facing, current.Knockback.y)
-                            * BeatBonus.Scale(feel.OnBeatKnockbackMultiplier, accuracy),
+                            * (knockbackScale * BeatBonus.Scale(feel.OnBeatKnockbackMultiplier, accuracy)),
                 HitStop = current.HitStop * BeatBonus.Scale(feel.OnBeatHitStopMultiplier, accuracy),
                 ShakeTrauma = current.ShakeTrauma * BeatBonus.Scale(feel.OnBeatShakeMultiplier, accuracy),
                 OnBeat = onBeat,

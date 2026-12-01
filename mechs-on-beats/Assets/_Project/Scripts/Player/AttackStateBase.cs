@@ -17,6 +17,8 @@ namespace NeonRhythmBrawl.Player
         protected AttackData pending;
         protected int direction;
         protected bool comboWindowOpen;
+        /// <summary>Set by the subclass before Enter; passed to the hitbox (1 = the attack's own knockback).</summary>
+        protected float knockbackScale = 1f;
         private bool hitboxEventSeen;
         private bool usingFallback;
 
@@ -59,7 +61,7 @@ namespace NeonRhythmBrawl.Player
         public void HandleHitboxOn()
         {
             hitboxEventSeen = true;
-            Owner.Hitbox.Activate(data, direction);
+            Owner.Hitbox.Activate(data, direction, knockbackScale);
         }
 
         public void HandleHitboxOff() => Owner.Hitbox.Deactivate();
@@ -82,7 +84,7 @@ namespace NeonRhythmBrawl.Player
                     warnedMissingEvents = true;
                     Debug.LogWarning($"[AttackState] No HitboxOn event from '{data.AnimatorState}'. Using frame-data timing. Run NRB/Sync Attack Events.");
                 }
-                Owner.Hitbox.Activate(data, direction);
+                Owner.Hitbox.Activate(data, direction, knockbackScale);
             }
             if (usingFallback)
             {

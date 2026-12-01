@@ -2546,7 +2546,7 @@ MonoBehaviour:
   staggerCount: 1
   onBeatCount: 5
   sideSpeed: {x: 1.8, y: 5}
-  upSpeed: {x: 5, y: 8}
+  upSpeed: {x: 4, y: 8}
   depthSpeed: 1
   spinSpeed: 540
   gravity: 22
@@ -2555,7 +2555,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 768
   restTime: 0.8
-  fadeTime: 1.2
+  fadeTime: 1.3
 --- !u!4 &1719710471
 Transform:
   m_ObjectHideFlags: 0
