@@ -47,6 +47,11 @@ namespace NeonRhythmBrawl.Player
         /// </summary>
         public float LastStrikeBeatOffset { get; private set; } = float.NaN;
 
+        /// <summary>Controls that respond (the tutorial unlocks them lesson by lesson). Locked ones read as idle.</summary>
+        public PlayerControls Allowed { get; set; } = PlayerControls.All;
+
+        private bool Can(PlayerControls control) => (Allowed & control) != 0;
+
         private void Awake()
         {
             move = new InputAction("Move", InputActionType.Value, expectedControlType: "Axis");
@@ -130,22 +135,23 @@ namespace NeonRhythmBrawl.Player
 
         private void Update()
         {
-            float x = move.ReadValue<float>();
+            float x = Can(PlayerControls.Move) ? move.ReadValue<float>() : 0f;
             MoveX = Mathf.Abs(x) < stickDeadzone ? 0f : Mathf.Clamp(x, -1f, 1f);
             DownHeld = down.IsPressed();
             UpHeld = up.IsPressed();
-            JumpHeld = jump.IsPressed();
-            BlockHeld = block.IsPressed();
+            JumpHeld = Can(PlayerControls.Jump) && jump.IsPressed();
+            BlockHeld = Can(PlayerControls.Block) && block.IsPressed();
 
             // Presses during the pause menu must not fire attacks/jumps on resume (Time.time is frozen, so a
             // buffered press would still look fresh).
             if (GamePause.IsPaused) return;
 
             float now = Time.time;
-            run.Update(MoveX, 0.1f, RunTapWindow, now);
-            if (jump.WasPressedThisFrame()) JumpPressed.Mark(now);
-            if (parry.WasPressedThisFrame()) ParryPressed.Mark(now);
-            bool attackNow = attack.WasPressedThisFrame(), kickNow = kick.WasPressedThisFrame();
+            run.Update(Can(PlayerControls.Run) ? MoveX : 0f, 0.1f, RunTapWindow, now);
+            if (Can(PlayerControls.Jump) && jump.WasPressedThisFrame()) JumpPressed.Mark(now);
+            if (Can(PlayerControls.Parry) && parry.WasPressedThisFrame()) ParryPressed.Mark(now);
+            bool attackNow = Can(PlayerControls.Punch) && attack.WasPressedThisFrame();
+            bool kickNow = Can(PlayerControls.Kick) && kick.WasPressedThisFrame();
             if (attackNow) AttackPressed.Mark(now);
             if (kickNow) KickPressed.Mark(now);
             if (attackNow || kickNow)

@@ -4468,6 +4468,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9051dcdfca56d8d42b9d67e55d3b1523, type: 3}
   m_PrefabInstance: {fileID: 1266277796}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1281329283 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8596408947185412872, guid: dbb29b77eae383346979552b930fda6d, type: 3}
+  m_PrefabInstance: {fileID: 367087852}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1297171944
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4548,6 +4553,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6e773f3e0b8432945bdea644dbaa8197, type: 3}
   m_PrefabInstance: {fileID: 1297171944}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1315283948 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1829859602239832499, guid: dbb29b77eae383346979552b930fda6d, type: 3}
+  m_PrefabInstance: {fileID: 367087852}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1346523023
 GameObject:
@@ -7417,11 +7427,23 @@ MonoBehaviour:
   after: {fileID: 1583488422}
   prompt: {fileID: 2114097433}
   bag: {fileID: 1803638518}
+  healthBar: {fileID: 1281329283}
+  beatHud: {fileID: 1315283948}
+  beatHudFadeTime: 0.6
   movePrompt: <color=#00F0FF>A</color>  <color=#00F0FF>D</color>  to move around
   bagReach: 2.4
   atTheBag: {fileID: 11400000, guid: 341334b6620f3c94393b10d7466d5793, type: 2}
   attackPrompt: Press <color=#00F0FF>J</color> to punch, <color=#00F0FF>K</color>
     to kick
+  feelsWeak: {fileID: 11400000, guid: 9df38199704b4e2448755f02cde35d91, type: 2}
+  syncAbove: {fileID: 11400000, guid: fda8cb19b8213d8419b63ec727306209, type: 2}
+  onBeatPrompt: Hit the bag <color=#7FD8FF>on the beat</color>
+  firstOnBeat: {fileID: 11400000, guid: eb5f5de66814f6d4e91d89e64797bcaf, type: 2}
+  comboJJJPrompt: <color=#00F0FF>J</color> - <color=#00F0FF>J</color> - <color=#00F0FF>J</color>
+  tryJKJ: {fileID: 11400000, guid: 834e8b301e1592249bc00c1317949b00, type: 2}
+  comboJKJPrompt: <color=#00F0FF>J</color> - <color=#00F0FF>K</color> - <color=#00F0FF>J</color>
+  healthPacks: {fileID: 667493412}
+  afterBreakPause: 1.2
 --- !u!4 &2033926412
 Transform:
   m_ObjectHideFlags: 0

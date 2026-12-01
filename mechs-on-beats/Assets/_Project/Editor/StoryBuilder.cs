@@ -1,3 +1,4 @@
+using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Friends;
 using NeonRhythmBrawl.Player;
 using NeonRhythmBrawl.Story;
@@ -60,6 +61,20 @@ namespace NeonRhythmBrawl.Editor
                     (flying, "Master, you can take out all of your anger on this bag. It WONT break!"),
                     (chez, "Punches! Kicks!"),
                 }),
+                feelsWeak = Sequence("Tutorial_2_FeelsWeak", new[]
+                {
+                    (player, "Hmm.. doesn't feel right.."),
+                    (player, "I could do more damage"),
+                    (flying, "Try to sync your attacks with these chill beats"),
+                }),
+                syncAbove = Sequence("Tutorial_3_SyncAbove", new[] { (flying, "The sync above might be of help") }),
+                firstOnBeat = Sequence("Tutorial_4_Wowie", new[]
+                {
+                    (chez, "Wowie!"),
+                    (flying, "Master, try these combos"),
+                    (flying, "J-J-J"),
+                }),
+                tryJKJ = Sequence("Tutorial_5_TryJKJ", new[] { (flying, "J-K-J") }),
             };
 
             if (AssetDatabase.LoadAssetAtPath<GameObject>(DialogueBoxPrefabPath) == null) BuildDialogueBoxPrefab();
@@ -73,6 +88,7 @@ namespace NeonRhythmBrawl.Editor
         private struct IntroLines
         {
             public DialogueSequence wakeUp, conversation, chezCheer, zeThought, atTheBag;
+            public DialogueSequence feelsWeak, syncAbove, firstOnBeat, tryJKJ;
         }
 
         // ---------- Data ----------
@@ -363,6 +379,19 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(director, "prompt", prompt);
             BuilderUtils.SetRef(director, "bag", bag);
             BuilderUtils.SetRef(director, "atTheBag", lines.atTheBag);
+            BuilderUtils.SetRef(director, "feelsWeak", lines.feelsWeak);
+            BuilderUtils.SetRef(director, "syncAbove", lines.syncAbove);
+            BuilderUtils.SetRef(director, "firstOnBeat", lines.firstOnBeat);
+            BuilderUtils.SetRef(director, "tryJKJ", lines.tryJKJ);
+            BuilderUtils.SetRef(director, "healthPacks", Object.FindAnyObjectByType<HealthPackSpawner>());
+            var hud = Object.FindAnyObjectByType<PlayerHealthHUD>();
+            if (hud != null)
+            {
+                var health = hud.transform.Find("PlayerHealth");
+                var beat = hud.transform.Find("BeatRing");
+                BuilderUtils.SetRef(director, "healthBar", health != null ? health.gameObject : null);
+                BuilderUtils.SetRef(director, "beatHud", beat != null ? beat.gameObject : null);
+            }
 
             // Seat the player on the developer's chair (x only; the play plane stays at z = 0).
             var chair = GameObject.Find("Chair");

@@ -53,7 +53,8 @@ namespace NeonRhythmBrawl.Combat
             Spawn(target.position + Vector3.up * 1.2f, info.Attacker != null ? Mathf.Sign(target.position.x - info.Attacker.position.x) : 0f);
         }
 
-        private void Spawn(Vector3 position, float away)
+        /// <summary>Pops a pack out at <paramref name="position"/>, thrown sideways towards <paramref name="away"/> (-1..1).</summary>
+        public void Spawn(Vector3 position, float away)
         {
             foreach (var pack in pool)
             {
