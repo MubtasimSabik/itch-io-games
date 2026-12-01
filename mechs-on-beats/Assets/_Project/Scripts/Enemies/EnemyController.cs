@@ -246,7 +246,10 @@ namespace NeonRhythmBrawl.Enemies
             float dx = Mathf.Abs(TargetDx), dy = Mathf.Abs(TargetDy);
             if (!Aware)
             {
-                if (Machine.CurrentState == Patrol && dx <= tuning.SightRange && dy <= tuning.SightHeight) BecomeAware();
+                // Looks the way it's facing: far in front, only very close behind (it hears you).
+                bool inFront = TargetDx * Facing >= 0f;
+                float range = inFront ? tuning.SightRange : tuning.RearSightRange;
+                if (Machine.CurrentState == Patrol && dx <= range && dy <= tuning.SightHeight) BecomeAware();
                 return;
             }
             // Only give up while just chasing; mid-attack or reeling it stays engaged.

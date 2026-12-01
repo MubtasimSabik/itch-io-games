@@ -19,8 +19,10 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private bool dropsHealthPack = true;
 
         [Header("Awareness / patrol")]
-        [Tooltip("Spots the player within this horizontal distance (and Sight Height vertically) while patrolling.")]
+        [Tooltip("Spots the player in FRONT of it within this horizontal distance (and Sight Height vertically) while patrolling.")]
         [SerializeField] private float sightRange = 9f;
+        [Tooltip("Spots the player BEHIND it only this close (it hears them). Hitting it always alerts it.")]
+        [SerializeField] private float rearSightRange = 2f;
         [SerializeField] private float sightHeight = 3f;
         [Tooltip("Loses the player when they're further than this (or above Lose Height) for Lose Time seconds.")]
         [SerializeField] private float loseRange = 13f;
@@ -90,6 +92,7 @@ namespace NeonRhythmBrawl.Enemies
         public bool ShowStatusIcon => showStatusIcon;
         public bool DropsHealthPack => dropsHealthPack;
         public float SightRange => sightRange;
+        public float RearSightRange => rearSightRange;
         public float SightHeight => sightHeight;
         public float LoseRange => loseRange;
         public float LoseHeight => loseHeight;
