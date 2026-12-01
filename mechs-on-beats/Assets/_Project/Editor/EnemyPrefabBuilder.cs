@@ -109,7 +109,9 @@ namespace NeonRhythmBrawl.Editor
             new Spec
             {
                 Name = "Boss_Stan", RigFbx = AnimationImportPostprocessor.MechsFolder + "Mech_Stan.fbx",
-                // Same flat red look as the grunt, just bigger (developer pick): no textured reskin.
+                // The one-eyed flat model (developer pick) wearing the pack's crimson variant (Stan_4); the flat export
+                // shares the textured UV layout.
+                TexturePath = GruntTextureFolder + "Stan_4_Texture.png",
                 DisplayName = "STAN", HudColor = BuilderUtils.Hex("#FF4A3D"), MaxHealth = 250f, MoveSpeed = 3.2f, GuardChance = 0.35f, FixedScale = 0.32f,
                 Moves = new[]
                 {
