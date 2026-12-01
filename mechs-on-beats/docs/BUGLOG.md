@@ -40,8 +40,8 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Fix:** On touchdown the state cross-fades to the `Land` animator state (UAL1 `Jump_Land`) immediately; idle follows when recovery ends.
 - **Verified by:** Playtest (developer): stomp into the floor shows the landing crouch at impact, then idle.
 
-### 2026-12-01 — WebGL build: screen goes blank after the first punch (OPEN)
-- **Symptom:** First Web build (Sandbox scene, built locally). The game runs until the first punch lands, then the canvas goes blank. Music keeps playing, so the page and the audio thread are alive; rendering and/or the main loop stops.
-- **Cause:** Not investigated yet. Suspects: an exception on the first hit (hit-stop setting `Time.timeScale` to ~0, HitFlash material/property work, screen shake, `GameEvents.OnHit` → `EnemyHealthHUD`), a shader or post-processing variant missing from the Web build, or code stripping removing something used on hit.
-- **Fix:** TODO. Next step: make a **Development Build** with exceptions set to *Full With Stacktrace*, reproduce, and read the browser console (F12).
-- **Verified by:** —
+### 2026-12-01 — WebGL build: screen goes blank after the first punch
+- **Symptom:** First Web build (Sandbox scene). The game ran until the first punch landed, then the canvas went blank while the music kept playing. Fine in the editor.
+- **Cause:** On the web the browser decodes audio asynchronously, so in `BeatClock.Awake` the clip still reported 0 samples. `clipLength` became 0 and the loop maths (`elapsed / clipLength`) turned the whole beat clock into NaN. Nothing used the beat for damage until the first hit: on-beat accuracy was NaN, so damage, knockback and hit-stop came out NaN and corrupted the hit enemy's physics and the frame. The dev build console showed the trail: `transform.localScale ... is { NaN, NaN, NaN }` from `TelegraphIndicator` (which scales by `BeatPhase`). Separately, `AnimationDriver.LateUpdate` read `Animator.bodyPosition/bodyRotation` outside the IK pass, which the web build warned about every frame.
+- **Fix:** `BeatClock` reads the clip length through `RefreshClipInfo()`, retried every frame until the clip reports samples, and skips loop wrapping while the length is unknown. `HitStop.Request` rejects NaN durations. `AnimationDriver` caches body position/rotation inside `OnAnimatorIK` and uses those in `LateUpdate`.
+- **Verified by:** EditMode tests 63/63, console clean. Web build re-test pending.
