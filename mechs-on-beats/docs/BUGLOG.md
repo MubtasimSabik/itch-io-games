@@ -63,3 +63,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** The mech feet are IK bones outside the leg chain, so the humanoid map uses the shin end bones (`LowerLeg.L_end`) as feet. The textured FBX was exported without leaf `*_end` bones (46 transforms vs 61), so there was nothing to map the feet to.
 - **Fix:** Keep the flat export as the animated humanoid rig and put the textured mesh on it: `EnemyPrefabBuilder.Reskin` assigns the textured `sharedMesh` to the rig's SkinnedMeshRenderer and rebinds its bone array by name (same 43 skinned bones). The textured Stan/Mike FBX stay Generic mesh sources. George and Leela are Generic anyway and use the textured FBX directly.
 - **Verified by:** Rendered all bosses posed in Idle: textured, correctly skinned, facing the same way as the grunt; Boss George in Play mode has all animator states and staggers on hit.
+
+### 2026-12-02 — Enemy status icon turns back into the old chevron when the enemy is hit
+- **Symptom:** In combat a grunt shows the anger icon, but every hit swapped it for the old pink warning chevron.
+- **Cause:** The status icon shares one material (`M_Telegraph`, chevron texture) and gets its icon + tint through a MaterialPropertyBlock. `HitFlash` flashes *every* renderer under the enemy with its own property block and clears them with `SetPropertyBlock(null)` when the flash ends, wiping the icon's block, so the quad fell back to the material's chevron. The indicator only re-applied its block when the icon changed, so it stayed wrong.
+- **Fix:** `HitFlash` skips renderers under a `TelegraphIndicator` (it only flashes the body), and `TelegraphIndicator.SetIcon` re-applies its block whenever the renderer has none.
+- **Verified by:** Play mode: aware Stan's Grunt 1 shows the anger icon before, during and after a hit flash.
