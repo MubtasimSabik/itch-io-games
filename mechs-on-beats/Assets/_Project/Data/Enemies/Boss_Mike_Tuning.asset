@@ -16,6 +16,7 @@ MonoBehaviour:
   hudColor: {r: 0.36862746, g: 0.76862746, b: 1, a: 1}
   maxHealth: 300
   showStatusIcon: 0
+  dropsHealthPack: 0
   sightRange: 9
   sightHeight: 3
   loseRange: 13
@@ -25,6 +26,8 @@ MonoBehaviour:
   patrolSpeedScale: 0.45
   patrolPause: {x: 0.8, y: 2}
   moveSpeed: 2.7
+  chaseSpeedMultiplier: 1
+  runWhenChasing: 0
   acceleration: 30
   gravity: 40
   holdDistance: 4

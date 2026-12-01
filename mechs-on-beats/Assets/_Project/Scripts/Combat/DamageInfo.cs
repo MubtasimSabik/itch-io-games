@@ -20,5 +20,7 @@ namespace NeonRhythmBrawl.Combat
         public bool Blocked;
         /// <summary>A chained combo hit (second step onward). On-beat + combo kills send the enemy flying.</summary>
         public bool InCombo;
+        /// <summary>The last hit of a combo (the uppercut, either route). On beat + killing = health drop.</summary>
+        public bool Finisher;
     }
 }

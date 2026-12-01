@@ -29,6 +29,7 @@ namespace NeonRhythmBrawl.Player
             knockbackScale = 1f;
             beatKnockback = IsFinisherStep(step);
             inCombo = step >= 1;
+            finisher = IsFinisherStep(step);
         }
 
         // Only the last combo step may push harder on beat; earlier steps must keep the enemy in reach.
@@ -42,6 +43,7 @@ namespace NeonRhythmBrawl.Player
             knockbackScale = Owner.Feel.ComboKickKnockbackScale;
             beatKnockback = IsFinisherStep(step);
             inCombo = true;
+            finisher = IsFinisherStep(step);
         }
 
         public void PrepareSingle(AttackData attack)
@@ -51,6 +53,7 @@ namespace NeonRhythmBrawl.Player
             knockbackScale = 1f;
             beatKnockback = true;
             inCombo = false;
+            finisher = false;
         }
 
         public override void Enter()
