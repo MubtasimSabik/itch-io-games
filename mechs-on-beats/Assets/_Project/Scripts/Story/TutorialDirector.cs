@@ -156,7 +156,7 @@ namespace NeonRhythmBrawl.Story
             if (bag == null) return;
             Vector3 at = bag.transform.position + Vector3.up * 0.8f;
             float away = Mathf.Sign(at.x - player.transform.position.x);
-            bag.Break();
+            bag.Break(away);
             if (healthPacks != null) healthPacks.Spawn(at, away);
         }
 

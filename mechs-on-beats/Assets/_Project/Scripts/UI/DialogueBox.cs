@@ -21,6 +21,10 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private Text leftNameText;
         [SerializeField] private Text rightNameText;
         [SerializeField] private Graphic continueArrow;
+        [Tooltip("Key shown where the continue arrow sits, as a small key cap (any advance key still works). " +
+                 "Empty = the original diamond arrow.")]
+        [SerializeField] private string continueKey = "J";
+        [SerializeField] private float continueKeySize = 40f;
         [Tooltip("Characters typed per second.")]
         [SerializeField] private float typeSpeed = 45f;
         [Tooltip("Portrait height in reference pixels (1920x1080). How much hides behind the box is the portrait's Y position.")]
@@ -33,7 +37,56 @@ namespace NeonRhythmBrawl.UI
         public bool IsTyping => typed < fullText.Length;
         public bool Visible => root.activeSelf;
 
-        private void Awake() => root.SetActive(false);
+        private float continueBaseY;
+
+        private void Awake()
+        {
+            BuildContinueKey();
+            if (continueArrow != null) continueBaseY = continueArrow.rectTransform.anchoredPosition.y;
+            root.SetActive(false);
+        }
+
+        /// <summary>
+        /// Swaps the diamond arrow for a key cap showing <see cref="continueKey"/> at the same spot, so players see
+        /// which key advances. Built here rather than in the prefab so the hand-made box layout stays untouched.
+        /// </summary>
+        private void BuildContinueKey()
+        {
+            if (string.IsNullOrEmpty(continueKey) || continueArrow == null) return;
+            var arrow = continueArrow.rectTransform;
+            var cap = new GameObject("ContinueKey", typeof(RectTransform), typeof(Image), typeof(Outline));
+            var rt = (RectTransform)cap.transform;
+            rt.SetParent(arrow.parent, false);
+            rt.anchorMin = arrow.anchorMin;
+            rt.anchorMax = arrow.anchorMax;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = Vector2.one * continueKeySize;
+            rt.anchoredPosition = arrow.anchoredPosition;
+            var plate = cap.GetComponent<Image>();
+            plate.color = new Color(0.06f, 0.05f, 0.14f, 1f); // opaque: the outline draws behind it
+            plate.raycastTarget = false;
+            var outline = cap.GetComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var label = new GameObject("Key", typeof(RectTransform), typeof(Text));
+            var lrt = (RectTransform)label.transform;
+            lrt.SetParent(rt, false);
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = lrt.offsetMax = Vector2.zero;
+            var text = label.GetComponent<Text>();
+            text.font = body.font;
+            text.fontSize = Mathf.RoundToInt(continueKeySize * 0.62f);
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.raycastTarget = false;
+            text.text = continueKey;
+
+            arrow.gameObject.SetActive(false);
+            continueArrow = plate;
+        }
 
         public void Show(DialogueSequence.Line line)
         {
@@ -94,7 +147,7 @@ namespace NeonRhythmBrawl.UI
                 // Gentle bob so it reads as "press to continue".
                 var rt = continueArrow.rectTransform;
                 var p = rt.anchoredPosition;
-                p.y = 40f + Mathf.Sin(Time.unscaledTime * 6f) * 5f;
+                p.y = continueBaseY + Mathf.Sin(Time.unscaledTime * 6f) * 5f;
                 rt.anchoredPosition = p;
             }
         }

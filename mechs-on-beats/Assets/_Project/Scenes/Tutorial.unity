@@ -6620,6 +6620,26 @@ MonoBehaviour:
   swingDamping: 3
   liftHeight: 2.2
   liftSpeed: 3
+  debrisGround:
+    serializedVersion: 2
+    m_Bits: 0
+  chunkCount: 8
+  chunkSize: {x: 0.22, y: 0.4}
+  bitCount: 18
+  bitSize: {x: 0.06, y: 0.13}
+  burstSpeed: {x: 2.5, y: 8}
+  burstLift: {x: 3, y: 9}
+  debrisGravity: 22
+  debrisBounce: 0.35
+  debrisRestTime: 1.6
+  debrisShrinkTime: 0.6
+  chainKick: 260
+  breakHitStop: 0.14
+  breakShake: 0.65
+  breakSounds:
+  - {fileID: 8300000, guid: 687767ec8e6c64541956f457e9551e0c, type: 3}
+  - {fileID: 8300000, guid: 4fa240fcbe3d6f94abfa52882ca6dee0, type: 3}
+  breakVolume: 0.9
 --- !u!114 &1803638519
 MonoBehaviour:
   m_ObjectHideFlags: 0
