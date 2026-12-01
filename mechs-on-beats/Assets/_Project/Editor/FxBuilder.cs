@@ -11,7 +11,7 @@ namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
     /// The neon look and hit feel, built from code:
-    /// - NeonLit materials for imported characters (dark base, neon rim, glowing accents), see <see cref="ApplyNeonMaterials"/>.
+    /// - Prefabs/Scrap_Board / Scrap_Gear + ScrapSpawner: scrap knocked out of robots on staggers and on-beat hits.
     /// - Prefabs/HitSparks.prefab: three world-space particle systems driven by HitSparks.Emit (flash, debris, ring).
     /// - Art/PostFX/NeonPost.asset: Bloom, Vignette, Neutral tonemapping, Chromatic Aberration (pulsed on beat).
     /// - Scene services: HitAudio (Kenney SFX), BeatPulse, the global post Volume, camera post-processing on.
@@ -20,76 +20,11 @@ namespace NeonRhythmBrawl.Editor
     public static class FxBuilder
     {
         public const string SparksPrefabPath = "Assets/_Project/Prefabs/HitSparks.prefab";
-        private const string NeonMaterialFolder = "Assets/_Project/Art/Materials/Neon";
         private const string VfxMaterialFolder = "Assets/_Project/Art/Materials/VFX";
         private const string PostFolder = "Assets/_Project/Art/PostFX";
         private const string PostProfilePath = PostFolder + "/NeonPost.asset";
         private const string Sfx = "Assets/_Project/Audio/SFX/Impact/";
         private const string Vfx = "Assets/_Project/Art/VFX/";
-
-        public static readonly Color PlayerNeon = BuilderUtils.Hex("#00F0FF");
-        public static readonly Color GruntNeon = BuilderUtils.Hex("#FF2BD6");
-        private static readonly Color Navy = BuilderUtils.Hex("#0B0A1F");
-
-        // ---------- Characters ----------
-
-        /// <summary>
-        /// Swaps every material on the model's renderers for a NeonLit copy (one asset per source material, named
-        /// prefix_source): source colour darkened toward navy, rim in <paramref name="neon"/>, and materials whose
-        /// name contains one of <paramref name="glowNames"/> glow in the neon colour.
-        /// </summary>
-        public static void ApplyNeonMaterials(GameObject model, string prefix, Color neon, params string[] glowNames)
-        {
-            BuilderUtils.EnsureFolder(NeonMaterialFolder);
-            var shader = Shader.Find("NeonRhythmBrawl/NeonLit");
-            var made = new Dictionary<Material, Material>();
-
-            foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
-            {
-                var mats = renderer.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    var src = mats[i];
-                    if (src == null) continue;
-                    if (src.shader == shader) continue; // already neon (rebuild on an existing prefab)
-                    if (!made.TryGetValue(src, out var neonMat))
-                    {
-                        neonMat = GetOrCreateNeon(prefix + "_" + src.name, src, neon, IsGlow(src.name, glowNames));
-                        made[src] = neonMat;
-                    }
-                    mats[i] = neonMat;
-                }
-                renderer.sharedMaterials = mats;
-            }
-        }
-
-        private static bool IsGlow(string name, string[] glowNames)
-        {
-            foreach (var g in glowNames)
-                if (name.IndexOf(g, System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
-            return false;
-        }
-
-        private static Material GetOrCreateNeon(string name, Material src, Color neon, bool glow)
-        {
-            string path = NeonMaterialFolder + "/" + name + ".mat";
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat == null)
-            {
-                mat = new Material(Shader.Find("NeonRhythmBrawl/NeonLit"));
-                AssetDatabase.CreateAsset(mat, path);
-                // Only seeded on creation: after that the material is the developer's to tune.
-                Color baseCol = src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.color;
-                mat.SetColor("_BaseColor", Color.Lerp(baseCol * 0.35f, Navy, 0.25f));
-                mat.SetColor("_RimColor", neon);
-                mat.SetFloat("_RimPower", 3f);
-                mat.SetFloat("_RimIntensity", 1.8f);
-                mat.SetColor("_EmissionColor", glow ? neon * 1.2f : Color.black);
-                mat.SetFloat("_Pulse", glow ? 1f : 0.6f);
-                EditorUtility.SetDirty(mat);
-            }
-            return mat;
-        }
 
         // ---------- Hit sparks ----------
 
@@ -207,6 +142,96 @@ namespace NeonRhythmBrawl.Editor
             return mat;
         }
 
+        // ---------- Scrap (boards and gears knocked out of robots) ----------
+
+        private const string ScrapModelFolder = "Assets/_Project/Art/Props/Debris/";
+        private const string ScrapMaterialFolder = "Assets/_Project/Art/Materials/Scrap";
+        private static readonly string[] ScrapModels = { "Collectible_Board", "Collectible_Gear" };
+
+        /// <summary>
+        /// Prefabs/Scrap_*.prefab from the Cyberpunk Game Kit collectibles: model centred on the root, a
+        /// ScrapPiece with its lying-flat rotation, and a transparent copy of each material for the fade-out.
+        /// </summary>
+        [MenuItem("NRB/Build Scrap Prefabs")]
+        public static ScrapPiece[] BuildScrapPrefabs()
+        {
+            BuilderUtils.EnsureFolder(ScrapMaterialFolder);
+            var result = new List<ScrapPiece>();
+            foreach (var name in ScrapModels)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ScrapModelFolder + name + ".fbx");
+                if (asset == null)
+                {
+                    Debug.LogError("[NRB] Missing scrap model " + name);
+                    continue;
+                }
+
+                var root = new GameObject("Scrap_" + name.Replace("Collectible_", ""));
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+                model.transform.SetParent(root.transform, false);
+                var renderers = model.GetComponentsInChildren<Renderer>();
+                var bounds = renderers[0].bounds;
+                foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+                model.transform.localPosition = -bounds.center;
+
+                // Lie flat: turn the thinnest axis to point up.
+                Vector3 size = bounds.size;
+                Vector3 rest = size.z <= size.x && size.z <= size.y ? new Vector3(90f, 0f, 0f)
+                             : size.x <= size.y ? new Vector3(0f, 0f, 90f) : Vector3.zero;
+                float thickness = Mathf.Min(size.x, Mathf.Min(size.y, size.z));
+
+                var fades = new List<Object>();
+                foreach (var r in renderers)
+                {
+                    r.shadowCastingMode = ShadowCastingMode.On;
+                    foreach (var m in r.sharedMaterials) fades.Add(GetOrCreateFadeMaterial(m));
+                }
+
+                var piece = root.AddComponent<ScrapPiece>();
+                BuilderUtils.SetRefArray(piece, "renderers", renderers);
+                BuilderUtils.SetRefArray(piece, "fadeMaterials", fades.ToArray());
+                var so = new SerializedObject(piece);
+                so.FindProperty("restEuler").vector3Value = rest;
+                so.FindProperty("restHalfHeight").floatValue = thickness * 0.5f;
+                so.ApplyModifiedPropertiesWithoutUndo();
+
+                string path = "Assets/_Project/Prefabs/" + root.name + ".prefab";
+                var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+                Object.DestroyImmediate(root);
+                result.Add(prefab.GetComponent<ScrapPiece>());
+                Debug.Log("[NRB] Built " + path);
+            }
+            return result.ToArray();
+        }
+
+        /// <summary>URP Lit, transparent alpha-blended copy of an opaque material (no shadows) for fading.</summary>
+        private static Material GetOrCreateFadeMaterial(Material src)
+        {
+            string path = ScrapMaterialFolder + "/M_Scrap_" + src.name + "_Fade.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(src);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = Shader.Find("Universal Render Pipeline/Lit");
+            mat.SetColor("_BaseColor", src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.color);
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            mat.SetShaderPassEnabled("ShadowCaster", false);
+            mat.SetShaderPassEnabled("DepthOnly", false);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         // ---------- Post-processing ----------
 
         public static VolumeProfile GetOrCreatePostProfile()
@@ -267,6 +292,14 @@ namespace NeonRhythmBrawl.Editor
                 BuilderUtils.SetRefArray(audio, "blocked", Clips("impactMetal_medium"));
                 BuilderUtils.SetRefArray(audio, "parried", Clips("impactBell_heavy"));
                 BuilderUtils.SetRefArray(audio, "onBeatLayer", Clips("impactPlate_light"));
+            }
+
+            if (Object.FindAnyObjectByType<ScrapSpawner>() == null)
+            {
+                var go = new GameObject("ScrapSpawner");
+                var spawner = go.AddComponent<ScrapSpawner>();
+                BuilderUtils.SetRefArray(spawner, "prefabs", BuildScrapPrefabs());
+                BuilderUtils.SetLayerMask(spawner, "ground", "Ground", "OneWay");
             }
 
             if (Object.FindAnyObjectByType<BeatPulse>() == null) new GameObject("BeatPulse").AddComponent<BeatPulse>();

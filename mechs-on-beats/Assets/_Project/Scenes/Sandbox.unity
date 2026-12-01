@@ -2510,6 +2510,67 @@ Transform:
   - {fileID: 663771367}
   m_Father: {fileID: 1999852164}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1719710469
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1719710471}
+  - component: {fileID: 1719710470}
+  m_Layer: 0
+  m_Name: ScrapSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1719710470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1719710469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d4eec8c615dd9d4981ba951b9c3ddd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.FX.ScrapSpawner
+  prefabs:
+  - {fileID: 2472008393042613531, guid: 1a17d5bf1eeb9e94294be29fccfcd808, type: 3}
+  - {fileID: 6674723979650364051, guid: ca27c28c0b6aeb4468349d24bde3d406, type: 3}
+  poolSize: 40
+  staggerCount: 1
+  onBeatCount: 5
+  sideSpeed: {x: 1.5, y: 4.5}
+  upSpeed: {x: 4, y: 8}
+  depthSpeed: 1
+  spinSpeed: 540
+  gravity: 22
+  scale: {x: 0.9, y: 1.3}
+  ground:
+    serializedVersion: 2
+    m_Bits: 768
+  restTime: 1
+  fadeTime: 1.5
+--- !u!4 &1719710471
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1719710469}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1859027066
 GameObject:
   m_ObjectHideFlags: 0
@@ -2831,3 +2892,4 @@ SceneRoots:
   - {fileID: 207954128}
   - {fileID: 187128477}
   - {fileID: 1874677488}
+  - {fileID: 1719710471}

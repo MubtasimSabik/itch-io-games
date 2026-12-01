@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1748307693182689379
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2764836782375203301}
+  - component: {fileID: 2472008393042613531}
+  m_Layer: 0
+  m_Name: Scrap_Board
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2764836782375203301
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748307693182689379}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3053788666553936763}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2472008393042613531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748307693182689379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3f71631e7edafa4e9ce038500bedb17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.FX.ScrapPiece
+  renderers:
+  - {fileID: 4191180272383840276}
+  fadeMaterials:
+  - {fileID: 2100000, guid: b9aa6042b5cbd4241baac925576ad889, type: 2}
+  - {fileID: 2100000, guid: f3c351306c09dbe4fb9feb641d17a21a, type: 2}
+  - {fileID: 2100000, guid: dbfa5165879963942a3cf80b4a0e4781, type: 2}
+  - {fileID: 2100000, guid: d9074efe801294b43a5223425d33f00f, type: 2}
+  restEuler: {x: 90, y: 0, z: 0}
+  restHalfHeight: 0.023389572
+--- !u!1001 &3308885555595627664
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2764836782375203301}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.012481064
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.026512235
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.000000009313226
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071067
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+      propertyPath: m_Name
+      value: Collectible_Board
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+--- !u!4 &3053788666553936763 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+  m_PrefabInstance: {fileID: 3308885555595627664}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &4191180272383840276 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: db049dc53bfba914a9969c6b0ad824a3, type: 3}
+  m_PrefabInstance: {fileID: 3308885555595627664}
+  m_PrefabAsset: {fileID: 0}
