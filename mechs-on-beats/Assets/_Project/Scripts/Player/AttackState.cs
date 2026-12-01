@@ -27,7 +27,11 @@ namespace NeonRhythmBrawl.Player
             step = Mathf.Clamp(comboStep, 0, Owner.Combo.Length - 1);
             pending = Owner.Combo[step];
             knockbackScale = 1f;
+            beatKnockback = IsFinisherStep(step);
         }
+
+        // Only the last combo step may push harder on beat; earlier steps must keep the enemy in reach.
+        private bool IsFinisherStep(int comboStep) => comboStep >= Owner.Combo.Length - 1;
 
         /// <summary>The kick in place of combo step <paramref name="comboStep"/>; chains on like that step.</summary>
         public void PrepareComboKick(int comboStep)
@@ -35,6 +39,7 @@ namespace NeonRhythmBrawl.Player
             step = Mathf.Clamp(comboStep, 0, Owner.Combo.Length - 1);
             pending = Owner.Kick;
             knockbackScale = Owner.Feel.ComboKickKnockbackScale;
+            beatKnockback = IsFinisherStep(step);
         }
 
         public void PrepareSingle(AttackData attack)
@@ -42,6 +47,7 @@ namespace NeonRhythmBrawl.Player
             step = -1;
             pending = attack;
             knockbackScale = 1f;
+            beatKnockback = true;
         }
 
         public override void Enter()
