@@ -37,6 +37,13 @@ namespace NeonRhythmBrawl.Combat
             if (IsDead) Died?.Invoke();
         }
 
+        public void Heal(float amount)
+        {
+            if (IsDead || amount <= 0f) return;
+            Current = Mathf.Min(max, Current + amount);
+            Changed?.Invoke(Current, max);
+        }
+
         public void Refill()
         {
             Current = max;

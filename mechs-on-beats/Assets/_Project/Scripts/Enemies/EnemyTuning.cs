@@ -15,6 +15,8 @@ namespace NeonRhythmBrawl.Enemies
 
         [Tooltip("Show the state icon over the head (!, ?, anger, gear). Off for bosses.")]
         [SerializeField] private bool showStatusIcon = true;
+        [Tooltip("Drops a health pack when killed by an on-beat finisher. Off for bosses.")]
+        [SerializeField] private bool dropsHealthPack = true;
 
         [Header("Awareness / patrol")]
         [Tooltip("Spots the player within this horizontal distance (and Sight Height vertically) while patrolling.")]
@@ -86,6 +88,7 @@ namespace NeonRhythmBrawl.Enemies
 
         public string DisplayName => displayName;
         public bool ShowStatusIcon => showStatusIcon;
+        public bool DropsHealthPack => dropsHealthPack;
         public float SightRange => sightRange;
         public float SightHeight => sightHeight;
         public float LoseRange => loseRange;

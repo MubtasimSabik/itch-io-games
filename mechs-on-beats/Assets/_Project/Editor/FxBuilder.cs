@@ -235,6 +235,42 @@ namespace NeonRhythmBrawl.Editor
             return mat;
         }
 
+        // ---------- Health pack ----------
+
+        public const string HealthPackPrefabPath = "Assets/_Project/Prefabs/HealthPack.prefab";
+        private const string HealthPackModel = "Assets/_Project/Art/Props/Pickups/Pickup_Health.fbx";
+
+        /// <summary>Prefabs/HealthPack.prefab: the Cyberpunk kit's Pickup_Health, ~0.55 m, with a pickup trigger.</summary>
+        [MenuItem("NRB/Build Health Pack Prefab")]
+        public static NeonRhythmBrawl.Combat.HealthPack BuildHealthPackPrefab()
+        {
+            var root = new GameObject("HealthPack");
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(root.transform, false);
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(HealthPackModel));
+            model.transform.SetParent(visual, false);
+            var renderers = model.GetComponentsInChildren<Renderer>();
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            // Multiply, don't replace: the kit's FBX root carries its own x100 import scale.
+            float scale = 0.55f / Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+            model.transform.localScale *= scale;
+            model.transform.localPosition = -(bounds.center - root.transform.position) * scale;
+            foreach (var r in renderers) r.shadowCastingMode = ShadowCastingMode.On;
+
+            var trigger = root.AddComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.6f;
+            var pack = root.AddComponent<NeonRhythmBrawl.Combat.HealthPack>();
+            BuilderUtils.SetRef(pack, "visual", visual);
+
+            BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, HealthPackPrefabPath);
+            Object.DestroyImmediate(root);
+            Debug.Log("[NRB] Built " + HealthPackPrefabPath);
+            return prefab.GetComponent<NeonRhythmBrawl.Combat.HealthPack>();
+        }
+
         // ---------- Post-processing ----------
 
         public static VolumeProfile GetOrCreatePostProfile()
@@ -289,6 +325,17 @@ namespace NeonRhythmBrawl.Editor
             {
                 var go = new GameObject("HitAudio");
                 ApplyHitSoundSet(go.AddComponent<HitAudio>());
+            }
+
+            if (Object.FindAnyObjectByType<NeonRhythmBrawl.Combat.HealthPackSpawner>() == null)
+            {
+                var go = new GameObject("HealthPackSpawner");
+                var spawner = go.AddComponent<NeonRhythmBrawl.Combat.HealthPackSpawner>();
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HealthPackPrefabPath);
+                BuilderUtils.SetRef(spawner, "prefab", prefab != null ? prefab.GetComponent<NeonRhythmBrawl.Combat.HealthPack>() : BuildHealthPackPrefab());
+                BuilderUtils.SetLayerMask(spawner, "ground", "Ground", "OneWay");
+                BuilderUtils.SetRef(spawner, "pickupSound",
+                    AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/Interface/confirmation_001.ogg"));
             }
 
             if (Object.FindAnyObjectByType<ScrapSpawner>() == null)

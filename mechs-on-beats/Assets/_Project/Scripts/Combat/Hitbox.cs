@@ -26,6 +26,7 @@ namespace NeonRhythmBrawl.Combat
         private float knockbackScale = 1f;
         private bool beatKnockback = true;
         private bool inCombo;
+        private bool finisher;
         private int facing = 1;
 
         public bool IsActive { get; private set; }
@@ -49,9 +50,10 @@ namespace NeonRhythmBrawl.Combat
         /// <param name="beatKnockback">False for mid-combo hits: on beat they still deal more damage, but don't push
         /// the target further, or the finisher whiffs.</param>
         public void Activate(AttackData attack, int direction, float knockbackScale = 1f, bool beatKnockback = true,
-            bool inCombo = false)
+            bool inCombo = false, bool finisher = false)
         {
             this.inCombo = inCombo;
+            this.finisher = finisher;
             current = attack;
             this.knockbackScale = knockbackScale;
             this.beatKnockback = beatKnockback;
@@ -115,6 +117,7 @@ namespace NeonRhythmBrawl.Combat
                 ShakeTrauma = current.ShakeTrauma * BeatBonus.Scale(feel.OnBeatShakeMultiplier, accuracy),
                 OnBeat = onBeat,
                 InCombo = inCombo,
+                Finisher = finisher,
                 BeatAccuracy = accuracy,
                 Point = (boxCenter + target.transform.position + Vector3.up) * 0.5f,
             };
