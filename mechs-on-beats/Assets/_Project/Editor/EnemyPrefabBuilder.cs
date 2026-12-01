@@ -60,6 +60,7 @@ namespace NeonRhythmBrawl.Editor
             public string ControllerPath;
             public string TuningPath;
             public string DisplayName;
+            public Color HudColor = new Color(1f, 0.17f, 0.84f);
             public float MaxHealth;
             public float MoveSpeed = 3f;
             public float GuardChance = 0.3f;
@@ -107,7 +108,7 @@ namespace NeonRhythmBrawl.Editor
             {
                 Name = "Boss_Stan", RigFbx = AnimationImportPostprocessor.MechsFolder + "Mech_Stan.fbx",
                 // Same flat red look as the grunt, just bigger (developer pick): no textured reskin.
-                DisplayName = "STAN", MaxHealth = 250f, MoveSpeed = 3.2f, GuardChance = 0.35f, FixedScale = 0.32f,
+                DisplayName = "STAN", HudColor = BuilderUtils.Hex("#FF4A3D"), MaxHealth = 250f, MoveSpeed = 3.2f, GuardChance = 0.35f, FixedScale = 0.32f,
                 Moves = new[]
                 {
                     new MoveSpec { Move = "Punch", Clip = "Punch", Weight = 0.6f, Range = 1.9f, Active = 6, Recovery = 22,
@@ -121,7 +122,7 @@ namespace NeonRhythmBrawl.Editor
             {
                 Name = "Boss_Mike", RigFbx = AnimationImportPostprocessor.MechsFolder + "Mech_Mike.fbx",
                 SkinFbx = BossFolder + "Boss_Mike.fbx", TexturePath = BossFolder + "Textures/Boss_Mike_Texture.png",
-                DisplayName = "MIKE", MaxHealth = 300f, MoveSpeed = 2.7f, GuardChance = 0.3f, FixedScale = 0.32f,
+                DisplayName = "MIKE", HudColor = BuilderUtils.Hex("#5EC4FF"), MaxHealth = 300f, MoveSpeed = 2.7f, GuardChance = 0.3f, FixedScale = 0.32f,
                 ShoveVelocity = new Vector2(12f, 3.5f),
                 Moves = new[]
                 {
@@ -137,7 +138,7 @@ namespace NeonRhythmBrawl.Editor
             {
                 Name = "Boss_George", RigFbx = BossFolder + "Boss_George.fbx",
                 TexturePath = BossFolder + "Textures/Boss_George_Texture.png",
-                DisplayName = "GEORGE", MaxHealth = 280f, MoveSpeed = 3f, GuardChance = 0f, FixedScale = 0.32f,
+                DisplayName = "GEORGE", HudColor = BuilderUtils.Hex("#6FD68E"), MaxHealth = 280f, MoveSpeed = 3f, GuardChance = 0f, FixedScale = 0.32f,
                 GenericParryClip = "Punch", ShoveVelocity = new Vector2(12f, 3.5f),
                 Moves = new[]
                 {
@@ -157,7 +158,7 @@ namespace NeonRhythmBrawl.Editor
             {
                 // Flat grey metal look (the flat-colour export), developer pick; no texture.
                 Name = "Boss_Leela", RigFbx = AnimationImportPostprocessor.MechsFolder + "Mech_Leela.fbx",
-                DisplayName = "LEELA", MaxHealth = 200f, MoveSpeed = 2.1f, GuardChance = 0f, FixedScale = 0.32f,
+                DisplayName = "LEELA", HudColor = BuilderUtils.Hex("#C9CFDA"), MaxHealth = 200f, MoveSpeed = 2.1f, GuardChance = 0f, FixedScale = 0.32f,
                 GenericParryClip = "Kick",
                 Moves = new[]
                 {
@@ -424,6 +425,7 @@ namespace NeonRhythmBrawl.Editor
             {
                 var so = new SerializedObject(tuning);
                 so.FindProperty("displayName").stringValue = spec.DisplayName;
+                so.FindProperty("hudColor").colorValue = spec.HudColor;
                 so.FindProperty("maxHealth").floatValue = spec.MaxHealth;
                 so.FindProperty("moveSpeed").floatValue = spec.MoveSpeed;
                 so.FindProperty("reactiveGuardChance").floatValue = spec.GuardChance;

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_Mike_Tuning
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: MIKE
+  hudColor: {r: 0.36862746, g: 0.76862746, b: 1, a: 1}
   maxHealth: 300
   moveSpeed: 2.7
   acceleration: 30
