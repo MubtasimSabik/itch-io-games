@@ -8,7 +8,8 @@ namespace NeonRhythmBrawl.Editor
     /// <summary>
     /// Builds the HUD's beat ring (one small soft-blue circle) and draws its sprites in code (white, tinted at
     /// runtime) into Art/UI/BeatBar/. "Swap In Beat Ring" replaces any older beat display (BeatIndicator, BeatBar,
-    /// BeatRing) inside the existing HUD prefab, leaving the rest of it untouched.
+    /// BeatRing) inside the existing HUD prefab, leaving the rest of it untouched; values tuned on an existing
+    /// BeatRing component (colours, timings) are carried over to the new one.
     /// </summary>
     public static class BeatRingBuilder
     {
@@ -16,6 +17,7 @@ namespace NeonRhythmBrawl.Editor
         private const string DiscPath = ArtFolder + "/beatbar_disc.png";
         private const string RingPath = ArtFolder + "/beatbar_ring.png";
         private const string GlowPath = ArtFolder + "/beatbar_glow.png";
+        private const string ThinRingPath = ArtFolder + "/beatbar_ring_thin.png";
 
         private const float RingSize = 44f; // HUD reference pixels (1920x1080)
 
@@ -27,12 +29,19 @@ namespace NeonRhythmBrawl.Editor
             var root = PrefabUtility.LoadPrefabContents(HUDBuilder.PrefabPath);
             try
             {
+                var old = root.GetComponentInChildren<BeatRing>(true);
+                string tuned = old != null ? EditorJsonUtility.ToJson(old) : null;
                 for (int i = root.transform.childCount - 1; i >= 0; i--)
                 {
                     var child = root.transform.GetChild(i);
                     if (System.Array.IndexOf(OldNames, child.name) >= 0) Object.DestroyImmediate(child.gameObject);
                 }
-                Build(root.transform);
+                var ring = Build(root.transform);
+                if (tuned != null)
+                {
+                    EditorJsonUtility.FromJsonOverwrite(tuned, ring);
+                    Wire(ring); // the copied references point at the deleted objects
+                }
                 PrefabUtility.SaveAsPrefabAsset(root, HUDBuilder.PrefabPath);
                 Debug.Log("[NRB] Beat ring swapped into " + HUDBuilder.PrefabPath);
             }
@@ -47,6 +56,7 @@ namespace NeonRhythmBrawl.Editor
             var disc = GetSprite(DiscPath, DrawDisc);
             var ringSprite = GetSprite(RingPath, DrawRing);
             var glow = GetSprite(GlowPath, DrawGlow);
+            var thinRing = GetSprite(ThinRingPath, DrawThinRing);
 
             var go = new GameObject("BeatRing", typeof(RectTransform));
             var rt = (RectTransform)go.transform;
@@ -59,14 +69,26 @@ namespace NeonRhythmBrawl.Editor
             var ring = Part("Ring", rt, ringSprite, Vector2.one * RingSize, Color.white);
             Part("Core", ring, disc, Vector2.one * RingSize * 0.62f, new Color(0.05f, 0.07f, 0.14f, 0.6f));
             var wave = Part("Shockwave", rt, ringSprite, Vector2.one * RingSize, Color.clear);
+            var approach = Part("Approach", rt, thinRing, Vector2.one * RingSize, Color.clear);
 
             var beatRing = go.AddComponent<BeatRing>();
+            Wire(beatRing);
+            return beatRing;
+        }
+
+        private static void Wire(BeatRing beatRing)
+        {
+            var t = beatRing.transform;
+            var ring = (RectTransform)t.Find("Ring");
+            var wave = (RectTransform)t.Find("Shockwave");
+            var approach = (RectTransform)t.Find("Approach");
             BuilderUtils.SetRef(beatRing, "ring", ring);
             BuilderUtils.SetRef(beatRing, "ringImage", ring.GetComponent<Image>());
-            BuilderUtils.SetRef(beatRing, "ringGlow", ringGlow.GetComponent<Image>());
+            BuilderUtils.SetRef(beatRing, "ringGlow", t.Find("Glow").GetComponent<Image>());
             BuilderUtils.SetRef(beatRing, "shockwave", wave);
             BuilderUtils.SetRef(beatRing, "shockwaveImage", wave.GetComponent<Image>());
-            return beatRing;
+            BuilderUtils.SetRef(beatRing, "approach", approach);
+            BuilderUtils.SetRef(beatRing, "approachImage", approach.GetComponent<Image>());
         }
 
         /// <summary>A centred child image.</summary>
@@ -95,6 +117,13 @@ namespace NeonRhythmBrawl.Editor
         {
             const float outer = 0.94f, inner = 0.70f;
             return Mathf.Clamp01((outer - r) * 40f) * Mathf.Clamp01((r - inner) * 40f);
+        }
+
+        // Drawn at ring size; it scales up to 2-3x, so a thin line here stays a fine line on screen.
+        private static float DrawThinRing(float r)
+        {
+            const float outer = 0.95f, inner = 0.86f;
+            return Mathf.Clamp01((outer - r) * 60f) * Mathf.Clamp01((r - inner) * 60f);
         }
 
         private static float DrawGlow(float r)

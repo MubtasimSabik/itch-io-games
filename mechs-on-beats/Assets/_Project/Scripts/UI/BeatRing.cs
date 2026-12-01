@@ -7,8 +7,8 @@ namespace NeonRhythmBrawl.UI
 {
     /// <summary>
     /// Top-centre beat ring (developer design 2026-12-02, replaced the orb-and-track beat bar for being too loud):
-    /// one small soft-blue circle. It brightens faintly as each beat approaches (so the player can anticipate it),
-    /// gives a gentle pulse on the beat, and flares (bright flash, pop, shockwave) only when the player lands an
+    /// one small soft-blue circle. A thin approach ring closes in on it over each beat and lands on it exactly on
+    /// the beat (the timing cue), the circle gives a gentle pulse on the beat, and flares (bright flash, pop, shockwave) only when the player lands an
     /// on-beat hit or parry. Reads BeatClock (audio time); reactions run on unscaled time so hit-stop can't freeze them.
     /// </summary>
     public class BeatRing : MonoBehaviour
@@ -19,15 +19,27 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private Image ringGlow;
         [SerializeField] private RectTransform shockwave;
         [SerializeField] private Image shockwaveImage;
+        [SerializeField] private RectTransform approach;
+        [SerializeField] private Image approachImage;
 
         [Header("Colours (soft neon blue)")]
         [SerializeField] private Color idleColor = new Color(0.30f, 0.62f, 0.85f, 0.45f);
         [SerializeField] private Color beatColor = new Color(0.50f, 0.85f, 1f, 0.9f);
         [SerializeField] private Color hitColor = new Color(0.88f, 0.97f, 1f, 1f);
 
+        [Header("Approach ring")]
+        [Tooltip("Approach ring size at the start of each beat, as a multiple of the ring.")]
+        [SerializeField] private float approachStartScale = 2.6f;
+        [Tooltip("Speed curve: 1 = constant shrink; above 1 it starts slow and closes in faster near the beat.")]
+        [SerializeField, Range(0.5f, 3f)] private float approachEase = 1f;
+        [Tooltip("Opacity when it lands on the ring.")]
+        [SerializeField, Range(0f, 1f)] private float approachAlpha = 0.7f;
+        [Tooltip("Fraction of the beat it takes to fade in after it appears.")]
+        [SerializeField, Range(0f, 0.9f)] private float approachFadeIn = 0.35f;
+
         [Header("Every beat")]
         [Tooltip("How far the ring brightens towards Beat Color as the next beat approaches (0 = no anticipation).")]
-        [SerializeField, Range(0f, 1f)] private float anticipation = 0.3f;
+        [SerializeField, Range(0f, 1f)] private float anticipation = 0.15f;
         [Tooltip("Fraction of the beat, before it lands, over which the anticipation builds.")]
         [SerializeField, Range(0.05f, 1f)] private float anticipationSpan = 0.3f;
         [Tooltip("How far the ring brightens towards Beat Color on the beat (0..1).")]
@@ -122,6 +134,8 @@ namespace NeonRhythmBrawl.UI
                 ringGlow.color = g;
             }
 
+            UpdateApproach(clock, playing);
+
             if (shockwave != null)
             {
                 bool show = wave < 1f;
@@ -134,6 +148,21 @@ namespace NeonRhythmBrawl.UI
                     shockwaveImage.color = w;
                 }
             }
+        }
+
+        private void UpdateApproach(BeatClock clock, bool playing)
+        {
+            if (approach == null) return;
+            approachImage.enabled = playing;
+            if (!playing) return;
+
+            // Phase 0 → 1 over the beat: the ring shrinks from its start size onto the circle as the beat lands.
+            float phase = clock.BeatPhase;
+            float t = Mathf.Pow(phase, approachEase);
+            approach.localScale = Vector3.one * Mathf.Lerp(approachStartScale, 1f, t);
+            var c = beatColor;
+            c.a = approachAlpha * (approachFadeIn > 0f ? Mathf.Clamp01(phase / approachFadeIn) : 1f);
+            approachImage.color = c;
         }
     }
 }
