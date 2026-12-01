@@ -41,7 +41,7 @@ namespace NeonRhythmBrawl.Combat
 
         public void Request(float seconds)
         {
-            if (seconds <= 0f) return;
+            if (!(seconds > 0f)) return; // also rejects NaN, which would wedge the stop timer
             stopUntilUnscaled = Mathf.Max(stopUntilUnscaled, Time.unscaledTime + seconds);
             Time.timeScale = stopScale;
         }

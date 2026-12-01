@@ -105,11 +105,23 @@ namespace NeonRhythmBrawl.Core
             {
                 // Preload so PlayScheduled starts on time instead of waiting on decompression.
                 source.clip.LoadAudioData();
-                clipLength = source.clip.samples / (double)source.clip.frequency;
-                // The loop must restart on a beat, so round to whole beats per loop to stop
-                // tiny length errors from drifting the grid every lap.
-                beatsPerLoop = Math.Round(clipLength / BeatMath.BeatDuration(bpm));
+                RefreshClipInfo();
             }
+        }
+
+        /// <summary>
+        /// Reads the clip length. On the web the browser decodes audio asynchronously, so in Awake the clip can
+        /// still report 0 samples; a 0 length made the loop maths divide by zero and the whole clock NaN.
+        /// Retried every frame until the length is known.
+        /// </summary>
+        private void RefreshClipInfo()
+        {
+            var clip = source.clip;
+            if (clip == null || clip.samples <= 0 || clip.frequency <= 0) return;
+            clipLength = clip.samples / (double)clip.frequency;
+            // The loop must restart on a beat, so round to whole beats per loop to stop
+            // tiny length errors from drifting the grid every lap.
+            beatsPerLoop = Math.Round(clipLength / BeatMath.BeatDuration(bpm));
         }
 
         private void OnDestroy()
@@ -144,6 +156,7 @@ namespace NeonRhythmBrawl.Core
         private void Update()
         {
             if (!IsPlaying) return;
+            if (clipLength <= 0) RefreshClipInfo();
 
             double raw = useSampleClock ? RawElapsedFromSamples() : AudioSettings.dspTime - dspStart;
 
@@ -161,14 +174,15 @@ namespace NeonRhythmBrawl.Core
         {
             int samples = source.timeSamples;
             // Loop wrap: position jumped backwards by more than half the clip.
-            if (samples < lastTimeSamples - source.clip.samples / 2) sampleLoops++;
+            if (clipLength > 0 && samples < lastTimeSamples - source.clip.samples / 2) sampleLoops++;
             lastTimeSamples = samples;
-            return sampleLoops * clipLength + samples / (double)source.clip.frequency;
+            int frequency = source.clip.frequency;
+            return frequency > 0 ? sampleLoops * clipLength + samples / (double)frequency : 0;
         }
 
         private void UpdateBeatPosition(double elapsed)
         {
-            if (elapsed < 0)
+            if (elapsed < 0 || clipLength <= 0)
             {
                 SongTime = elapsed;
                 BeatPosition = BeatMath.BeatPosition(elapsed, bpm, firstBeatOffset);

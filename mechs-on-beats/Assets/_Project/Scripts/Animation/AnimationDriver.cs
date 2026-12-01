@@ -37,6 +37,9 @@ namespace NeonRhythmBrawl.Animation
         // Head position in body space, refreshed every frame so guard targets follow the rig and scale.
         private Vector3 headInBody;
         private bool hasHead;
+        private Vector3 ikBodyPosition;
+        private Quaternion ikBodyRotation;
+        private bool hasIkBody;
 
         // Target weight per overlay layer (index 0 = base, always 1). Sized on Awake.
         private float[] layerTargets = new float[0];
@@ -91,7 +94,10 @@ namespace NeonRhythmBrawl.Animation
             if (!animator.isHuman) return;
             var head = animator.GetBoneTransform(HumanBodyBones.Head);
             if (head == null) return;
-            headInBody = Quaternion.Inverse(animator.bodyRotation) * (head.position - animator.bodyPosition);
+            if (!hasIkBody) return;
+            // Body position/rotation may only be read inside the IK pass (outside it the web build warns every
+            // frame and the values aren't reliable), so use the ones cached there this frame.
+            headInBody = Quaternion.Inverse(ikBodyRotation) * (head.position - ikBodyPosition);
             hasHead = true;
         }
 
@@ -100,6 +106,9 @@ namespace NeonRhythmBrawl.Animation
         {
             ApplyStance();
             ApplyGuardHands();
+            ikBodyPosition = animator.bodyPosition;
+            ikBodyRotation = animator.bodyRotation;
+            hasIkBody = true;
         }
 
         private void ApplyGuardHands()
