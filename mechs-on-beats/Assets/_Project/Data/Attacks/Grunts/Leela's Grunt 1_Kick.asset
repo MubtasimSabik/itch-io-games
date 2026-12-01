@@ -20,7 +20,7 @@ MonoBehaviour:
   comboWindowFrame: -1
   hitboxOffset: {x: 0.97370154, y: 0.7302761}
   hitboxSize: {x: 1.2982687, y: 0.81141794}
-  damage: 10
+  damage: 11
   knockback: {x: 5.9500003, y: 2.9750001}
   hitStop: 0.07
   shakeTrauma: 0.28

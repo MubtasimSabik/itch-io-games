@@ -318,6 +318,10 @@ namespace NeonRhythmBrawl.Editor
             Vector3? keptRootScale = existing != null ? existing.transform.localScale : (Vector3?)null;
             var existingModel = existing != null ? existing.transform.Find("Visual/Model") : null;
             float? keptModelScale = existingModel != null ? existingModel.localScale.x : (float?)null;
+            // ...and its look: the developer renumbers/re-skins grunts by hand, so the spec's texture for a name can
+            // differ from what that prefab wears. Keep the existing materials.
+            var existingRenderer = existingModel != null ? existingModel.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            Material[] keptMaterials = existingRenderer != null ? existingRenderer.sharedMaterials : null;
 
             var moves = new List<(string, string)>();
             foreach (var m in spec.Moves) moves.Add((m.Move, m.Clip));
@@ -334,6 +338,11 @@ namespace NeonRhythmBrawl.Editor
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
             var model = BuildModel(visual, controller, spec, humanoid, keptModelScale, out float height);
+            if (keptMaterials != null)
+            {
+                var renderer = model.GetComponentInChildren<SkinnedMeshRenderer>();
+                if (renderer != null && renderer.sharedMaterials.Length == keptMaterials.Length) renderer.sharedMaterials = keptMaterials;
+            }
             var driver = model.AddComponent<AnimationDriver>();
             // Parry swings reuse player attack clips, which carry HitboxOn/Off events. The relay gives them a
             // receiver (it finds none on the enemy, so they're ignored) instead of "no receiver" errors.
