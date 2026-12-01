@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Boss_Leela_Tuning
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: LEELA
+  hudColor: {r: 0.7882353, g: 0.8117647, b: 0.85490197, a: 1}
   maxHealth: 200
   moveSpeed: 2.1
   acceleration: 30

@@ -47,6 +47,10 @@ namespace NeonRhythmBrawl.UI
             {
                 Track(health);
                 nameLabel.text = enemy.DisplayName;
+                var color = enemy.HudColor;
+                nameLabel.color = color;
+                // Empty part of the bar: the same hue, very dark.
+                bar.SetColors(color, new Color(color.r * 0.15f, color.g * 0.15f, color.b * 0.15f, 0.9f));
                 bar.SetNormalized(health.Normalized, instant: true);
             }
             hideAt = Time.unscaledTime + (health.IsDead ? hideAfterDeath : hideAfter);

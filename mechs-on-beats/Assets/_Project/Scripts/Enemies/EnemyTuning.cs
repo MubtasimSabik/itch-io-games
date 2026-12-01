@@ -9,6 +9,8 @@ namespace NeonRhythmBrawl.Enemies
         [Header("Stats")]
         [Tooltip("Shown on the enemy health bar.")]
         [SerializeField] private string displayName = "GRUNT";
+        [Tooltip("Name and health bar colour on the HUD; match the body colour so the player knows who's who.")]
+        [SerializeField] private Color hudColor = new Color(1f, 0.17f, 0.84f);
         [SerializeField] private float maxHealth = 60f;
 
         [Header("Movement")]
@@ -61,6 +63,7 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private float shoveStun = 0.35f;
 
         public string DisplayName => displayName;
+        public Color HudColor => hudColor;
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
         public float Acceleration => acceleration;
