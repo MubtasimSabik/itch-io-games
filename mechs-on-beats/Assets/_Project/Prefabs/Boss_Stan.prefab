@@ -58,7 +58,7 @@ Transform:
   m_GameObject: {fileID: 4455353676743467993}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.60946, z: 0}
+  m_LocalPosition: {x: 0, y: 2.6094599, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -257,10 +257,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.45609948
-  m_Height: 2.10946
+  m_Radius: 0.45609942
+  m_Height: 2.1094599
   m_Direction: 1
-  m_Center: {x: 0, y: 1.05473, z: 0}
+  m_Center: {x: 0, y: 1.0547299, z: 0}
 --- !u!114 &897125509780761516
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -381,7 +381,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.0037223815
+      value: -0.003722534
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: m_LocalPosition.z
@@ -919,26 +919,6 @@ PrefabInstance:
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: -709495706351062436, guid: b2c2ffdba32ef4f4185ca8398170b95c, type: 3}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: m_AABB.m_Center.x
-      value: -0.0021660272
-      objectReference: {fileID: 0}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: m_AABB.m_Extent.x
-      value: 0.024972038
-      objectReference: {fileID: 0}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: m_Materials.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 82bb2208ac3aafa4395093fef2dffb07, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
