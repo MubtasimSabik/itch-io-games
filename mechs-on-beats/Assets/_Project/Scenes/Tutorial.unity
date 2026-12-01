@@ -2205,7 +2205,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6073908d0aa010946ac67b1501cbc6a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.BeatClock
-  bpm: 130
+  bpm: 156
   firstBeatOffset: 0
   beatsPerBar: 4
   fullWindow: 0.08
@@ -2225,7 +2225,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: bf84e0cafd963b4479e61ac0a9055df2, type: 3}
+  m_Resource: {fileID: 8300000, guid: 4fb440311e54aa849ab2eac592d81285, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
