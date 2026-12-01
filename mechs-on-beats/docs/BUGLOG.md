@@ -57,3 +57,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** Two rules combined. (1) A grounded stagger applied the hit's small upward knockback (0.8), and an enemy moving upward counts as not grounded, so the *next* combo hit took the "hit while airborne → launch" path into KnockedDown. (2) KnockedDown made the enemy invulnerable from landing until it got up (0.8 s), an anti-pinning rule, so follow-ups were swallowed.
 - **Fix:** Grounded staggers keep the feet on the floor (horizontal slide only). Knockdown invulnerability is now `EnemyTuning.knockdownInvulnerable`, off by default (developer call).
 - **Verified by:** Play mode: a jab-strength hit on a grounded grunt gives Stagger with velocity (1, 0, 0). Developer to re-test combos in play.
+
+### 2026-12-02 — Textured boss mechs import with no humanoid avatar and no clips
+- **Symptom:** The textured exports of Stan and Mike (for the bosses) imported with `Rig Error: Required human bone 'LeftFoot' not found`, an invalid avatar and zero animation clips, while the flat-colour versions of the same robots work.
+- **Cause:** The mech feet are IK bones outside the leg chain, so the humanoid map uses the shin end bones (`LowerLeg.L_end`) as feet. The textured FBX was exported without leaf `*_end` bones (46 transforms vs 61), so there was nothing to map the feet to.
+- **Fix:** Keep the flat export as the animated humanoid rig and put the textured mesh on it: `EnemyPrefabBuilder.Reskin` assigns the textured `sharedMesh` to the rig's SkinnedMeshRenderer and rebinds its bone array by name (same 43 skinned bones). The textured Stan/Mike FBX stay Generic mesh sources. George and Leela are Generic anyway and use the textured FBX directly.
+- **Verified by:** Rendered all bosses posed in Idle: textured, correctly skinned, facing the same way as the grunt; Boss George in Play mode has all animator states and staggers on hit.
