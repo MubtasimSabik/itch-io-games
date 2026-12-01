@@ -5,7 +5,7 @@ namespace NeonRhythmBrawl.Core
 {
     /// <summary>
     /// F1 overlay: beat readout plus tap calibration. Tap T on the beat; the HUD shows your average
-    /// offset and spread. C applies the average as calibration, R resets it.
+    /// offset and spread. C applies the average as calibration, R resets it to the platform default.
     /// Debug-only code, so IMGUI allocations are acceptable here.
     /// </summary>
     public class BeatDebugHUD : MonoBehaviour
@@ -61,7 +61,7 @@ namespace NeonRhythmBrawl.Core
             }
             if (kb.rKey.wasPressedThisFrame)
             {
-                beatClock.CalibrationMs = 0f;
+                beatClock.ResetCalibration();
                 taps.Clear();
             }
         }
