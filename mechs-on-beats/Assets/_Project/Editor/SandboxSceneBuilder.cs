@@ -86,6 +86,7 @@ namespace NeonRhythmBrawl.Editor
             BuildHUD();
             FxBuilder.AddSceneFx();
             MenuBuilder.AddPauseMenuToOpenScene();
+            SandboxEnemySwap.AddSwapButtons();
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = BuilderUtils.Hex("#2A2650");
