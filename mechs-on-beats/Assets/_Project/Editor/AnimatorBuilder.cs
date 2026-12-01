@@ -23,7 +23,7 @@ namespace NeonRhythmBrawl.Editor
         public const string UpperLayerName = "UpperBody";
         // Air punches: false = arms + head only (jump pose untouched, flatter swing); true = also spine/hips
         // for torso twist (but the ground clips' hip dip leaks into the jump pose). Rebuild animators after.
-        private const bool AirPunchIncludesTorso = false;
+        private const bool AirPunchIncludesTorso = true;
         private const string UAL1 = "Assets/_Project/Art/Characters/Animations/UAL1_Standard.fbx";
         private const string UAL2 = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
         private const string Cyber = "Assets/_Project/Art/Characters/BaseCharacters/Models/Cyber_Character.fbx";
