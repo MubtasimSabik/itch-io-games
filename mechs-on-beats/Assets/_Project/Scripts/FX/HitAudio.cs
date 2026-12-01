@@ -48,6 +48,22 @@ namespace NeonRhythmBrawl.FX
                 source.spatialBlend = 0f;
                 pool[i] = source;
             }
+
+            // The SFX import without "Preload Audio Data", so load them now: otherwise the first play of each clip
+            // waits on loading, and on the web (async decode) early hits can be silent.
+            Preload(lightHits);
+            Preload(heavyHits);
+            Preload(playerHurt);
+            Preload(blocked);
+            Preload(parried);
+            Preload(onBeatLayer);
+        }
+
+        private static void Preload(AudioClip[] clips)
+        {
+            if (clips == null) return;
+            foreach (var clip in clips)
+                if (clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
         }
 
         private void OnEnable()
