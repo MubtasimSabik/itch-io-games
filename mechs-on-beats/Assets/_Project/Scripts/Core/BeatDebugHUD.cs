@@ -4,8 +4,9 @@ using UnityEngine.InputSystem;
 namespace NeonRhythmBrawl.Core
 {
     /// <summary>
-    /// F1 overlay: beat readout plus tap calibration. Tap T on the beat; the HUD shows your average
-    /// offset and spread. C applies the average as calibration, R resets it to the platform default.
+    /// F1 overlay: beat readout plus per-song beat tuning. Tap T on the beat; the HUD shows your average offset and
+    /// spread. C adds the average to the song's BeatMap offset (in the editor it is saved into the asset, so it ships
+    /// with every build; in a dev build it only applies live and is logged). R clears the taps.
     /// Debug-only code, so IMGUI allocations are acceptable here.
     /// </summary>
     public class BeatDebugHUD : MonoBehaviour
@@ -23,7 +24,7 @@ namespace NeonRhythmBrawl.Core
         private void Awake()
         {
             // Developer tool only: release builds have no calibration and no debug overlays (players read the
-            // beat from the HUD's beat indicator).
+            // beat from the HUD's beat bar).
             if (!Debug.isDebugBuild)
             {
                 DebugOverlay.Visible = false;
@@ -66,15 +67,30 @@ namespace NeonRhythmBrawl.Core
             }
             if (kb.cKey.wasPressedThisFrame && taps.Count >= 4)
             {
-                // Offsets were measured with the current calibration, so the correction is additive.
-                beatClock.CalibrationMs += (float)(taps.Mean * 1000.0);
+                // Taps were measured with the current offset applied, so the correction is additive.
+                beatClock.SongOffsetMs = Mathf.Round(beatClock.SongOffsetMs + (float)(taps.Mean * 1000.0));
+                SaveSongOffset();
                 taps.Clear();
             }
-            if (kb.rKey.wasPressedThisFrame)
+            if (kb.rKey.wasPressedThisFrame) taps.Clear();
+        }
+
+        private void SaveSongOffset()
+        {
+            var map = beatClock.Map;
+            if (map == null)
             {
-                beatClock.ResetCalibration();
-                taps.Clear();
+                Debug.LogWarning("[BeatDebugHUD] No BeatMap on the BeatClock: the offset only applies until Play mode " +
+                                 "ends. Run NRB/Audio/Analyze Music Beats and assign the song's map.", beatClock);
+                return;
             }
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(map);
+            UnityEditor.AssetDatabase.SaveAssetIfDirty(map);
+            Debug.Log($"[BeatDebugHUD] Saved {map.name} offset = {map.OffsetMs:+0;-0} ms.", map);
+#else
+            Debug.Log($"[BeatDebugHUD] {map.name} offset now {map.OffsetMs:+0;-0} ms (live only; enter it in the asset).");
+#endif
         }
 
         private void OnGUI()
@@ -85,7 +101,7 @@ namespace NeonRhythmBrawl.Core
             const float w = 320f;
             // Sits below the player health bar (HUD top-left).
             const float top = 110f;
-            var box = new Rect(10, top, w, 210);
+            var box = new Rect(10, top, 420, 210);
             GUI.color = new Color(0f, 0f, 0f, 0.7f);
             GUI.DrawTexture(box, white);
             GUI.color = Color.white;
@@ -111,8 +127,9 @@ namespace NeonRhythmBrawl.Core
             string spreadColor = taps.Count < 4 ? "white" : spreadMs <= goodSpreadMs ? "#00F0FF" : "#FF2BD6";
             Line(ref y, $"Taps {taps.Count}/{taps.Capacity}   last {lastTapMs:+0;-0} ms");
             Line(ref y, $"Mean {meanMs:+0;-0} ms   Spread <color={spreadColor}>±{spreadMs:0} ms</color>");
-            Line(ref y, $"Calibration {beatClock.CalibrationMs:+0;-0} ms");
-            Line(ref y, "<size=11>T tap on beat · C apply · R reset · F1 hide</size>");
+            var map = beatClock.Map;
+            Line(ref y, $"Song offset {beatClock.SongOffsetMs:+0;-0} ms   {(map != null ? map.name : "<color=#FF2BD6>no beat map</color>")}   platform {beatClock.PlatformLatencyMs:+0;-0}");
+            Line(ref y, "<size=11>T tap on beat · C save to song · R clear taps · F1 hide</size>");
         }
 
         private void Line(ref float y, string text)

@@ -14,9 +14,10 @@ namespace NeonRhythmBrawl.Core
     {
         public static BeatClock Instance { get; private set; }
 
-        private const string CalibrationKey = "NRB.BeatCalibrationMs";
-
         [Header("Song")]
+        [Tooltip("The song's analysed beats (NRB/Audio/Analyze Music Beats). When set, the clock follows the song's " +
+                 "real beats and its per-song offset; bpm / first beat offset below are only the fallback grid.")]
+        [SerializeField] private BeatMap beatMap;
         [SerializeField] private float bpm = 130f;
         [Tooltip("Seconds from the start of the clip to the first downbeat.")]
         [SerializeField] private float firstBeatOffset = 0f;
@@ -36,9 +37,10 @@ namespace NeonRhythmBrawl.Core
         [Tooltip("If the smoothed clock drifts further than this from audio, snap instead of easing.")]
         [SerializeField] private float snapThreshold = 0.1f;
 
-        [Header("Calibration")]
-        [Tooltip("Starting calibration on the web when the player hasn't calibrated: browsers play audio later than " +
-                 "the sample clock reports (measured +61 ms mean in Chrome, 2026-12-02). Desktop starts at 0.")]
+        [Header("Platform latency")]
+        [Tooltip("Browsers play audio later than the sample clock reports (measured +61 ms mean in Chrome, " +
+                 "2026-12-02), so web builds shift every beat by this much. Desktop uses 0. Per-song timing lives " +
+                 "in each BeatMap's offset, not here.")]
 #pragma warning disable CS0414 // only read in web builds
         [SerializeField] private float webDefaultCalibrationMs = 60f;
 #pragma warning restore CS0414
@@ -47,9 +49,11 @@ namespace NeonRhythmBrawl.Core
         public event Action<int> OnBar;
 
         public bool IsPlaying { get; private set; }
-        public float Bpm => bpm;
+        /// <summary>Current tempo: the local beat length of the beat map, or the fixed grid's bpm.</summary>
+        public float Bpm => (float)CurrentBpm;
         public int BeatsPerBar => beatsPerBar;
-        public float BeatDuration => (float)BeatMath.BeatDuration(bpm);
+        public float BeatDuration => (float)(60.0 / CurrentBpm);
+        public BeatMap Map => UsesMap ? beatMap : null;
         public float FullWindow => fullWindow;
         public float EdgeWindow => edgeWindow;
 
@@ -60,21 +64,24 @@ namespace NeonRhythmBrawl.Core
         public int CurrentBeat { get; private set; } = -1;
         public int CurrentBar => CurrentBeat < 0 ? -1 : CurrentBeat / beatsPerBar;
         public float BeatPhase => IsPlaying ? BeatMath.Phase(BeatPosition) : 0f;
-        public float TimeToNextBeat => (float)BeatMath.TimeToNextBeat(BeatPosition, bpm);
+        public float TimeToNextBeat => (float)BeatMath.TimeToNextBeat(BeatPosition, CurrentBpm);
 
-        public float CalibrationMs
+        /// <summary>
+        /// The song's own timing correction in ms (+ = beats later). Reads/writes the BeatMap's offset (the F1 tap
+        /// tool saves it into the asset in the editor); without a map it moves the fallback grid's first beat.
+        /// </summary>
+        public float SongOffsetMs
         {
-            get => calibrationMs;
+            get => UsesMap ? beatMap.OffsetMs : firstBeatOffset * 1000f;
             set
             {
-                calibrationMs = value;
-                PlayerPrefs.SetFloat(CalibrationKey, value);
-                PlayerPrefs.Save();
+                if (UsesMap) beatMap.OffsetMs = value;
+                else firstBeatOffset = value * 0.001f;
             }
         }
 
-        /// <summary>Calibration before the player has tapped one in: web builds start late-shifted.</summary>
-        public float DefaultCalibrationMs
+        /// <summary>Fixed audio-output latency of this platform: web builds hear the beat late.</summary>
+        public float PlatformLatencyMs
         {
             get
             {
@@ -86,15 +93,11 @@ namespace NeonRhythmBrawl.Core
             }
         }
 
-        public void ResetCalibration()
-        {
-            PlayerPrefs.DeleteKey(CalibrationKey);
-            PlayerPrefs.Save();
-            calibrationMs = DefaultCalibrationMs;
-        }
-
         private AudioSource source;
-        private float calibrationMs;
+        private float platformLatencyMs;
+        private double currentBeatDuration = 0.5;
+        private bool UsesMap => beatMap != null && beatMap.IsValid;
+        private double CurrentBpm => UsesMap ? 60.0 / currentBeatDuration : bpm;
         private double clipLength;
         private double beatsPerLoop;
 
@@ -105,7 +108,7 @@ namespace NeonRhythmBrawl.Core
         private bool paused;
         private double pausedAtDsp;
 
-        public float OffsetFromNearestBeat() => (float)BeatMath.OffsetFromNearestBeat(BeatPosition, bpm);
+        public float OffsetFromNearestBeat() => (float)BeatMath.OffsetFromNearestBeat(BeatPosition, CurrentBpm);
         public bool IsOnBeat() => IsOnBeat(fullWindow);
         public bool IsOnBeat(float window) => IsPlaying && Mathf.Abs(OffsetFromNearestBeat()) <= window;
         public float BeatAccuracy() => BeatAccuracy(edgeWindow);
@@ -128,9 +131,12 @@ namespace NeonRhythmBrawl.Core
 #if UNITY_WEBGL && !UNITY_EDITOR
             useSampleClock = true;
 #endif
-            // Players never calibrate: release builds use the fixed platform offset. Taps saved through the F1
-            // tool only apply in the editor and development builds (for measuring that offset).
-            calibrationMs = Debug.isDebugBuild ? PlayerPrefs.GetFloat(CalibrationKey, DefaultCalibrationMs) : DefaultCalibrationMs;
+            // Players never calibrate: every build uses the fixed platform latency plus each song's BeatMap offset,
+            // which ships with the game (developer decision 2026-12-02: per-machine PlayerPrefs calibration removed).
+            platformLatencyMs = PlatformLatencyMs;
+            if (beatMap != null && beatMap.Clip != null && beatMap.Clip != source.clip)
+                Debug.LogWarning($"[BeatClock] BeatMap '{beatMap.name}' was made for '{beatMap.Clip.name}', not " +
+                                 $"'{(source.clip != null ? source.clip.name : "none")}'.", this);
             if (source.clip != null)
             {
                 // Preload so PlayScheduled starts on time instead of waiting on decompression.
@@ -151,7 +157,10 @@ namespace NeonRhythmBrawl.Core
             clipLength = clip.samples / (double)clip.frequency;
             // The loop must restart on a beat, so round to whole beats per loop to stop
             // tiny length errors from drifting the grid every lap.
-            beatsPerLoop = Math.Round(clipLength / BeatMath.BeatDuration(bpm));
+            if (UsesMap) currentBeatDuration = beatMap.BeatInterval(0);
+            beatsPerLoop = UsesMap
+                ? Math.Round(beatMap.BeatPosition(clipLength) - beatMap.BeatPosition(0))
+                : Math.Round(clipLength / BeatMath.BeatDuration(bpm));
         }
 
         private void OnDestroy()
@@ -195,7 +204,7 @@ namespace NeonRhythmBrawl.Core
             if (Math.Abs(error) > snapThreshold) smoothedElapsed = raw;
             else smoothedElapsed += error * smoothing;
 
-            double elapsed = smoothedElapsed - calibrationMs * 0.001;
+            double elapsed = smoothedElapsed - platformLatencyMs * 0.001;
             UpdateBeatPosition(elapsed);
             FireBeatEvents();
         }
@@ -232,17 +241,25 @@ namespace NeonRhythmBrawl.Core
 
         private void UpdateBeatPosition(double elapsed)
         {
-            if (elapsed < 0 || clipLength <= 0)
+            int loop = 0;
+            double local = elapsed;
+            if (elapsed >= 0 && clipLength > 0)
             {
-                SongTime = elapsed;
-                BeatPosition = BeatMath.BeatPosition(elapsed, bpm, firstBeatOffset);
-                return;
+                loop = (int)Math.Floor(elapsed / clipLength);
+                local = elapsed - loop * clipLength;
             }
-
-            int loop = (int)Math.Floor(elapsed / clipLength);
-            double local = elapsed - loop * clipLength;
             SongTime = local;
-            BeatPosition = loop * beatsPerLoop + BeatMath.BeatPosition(local, bpm, firstBeatOffset);
+
+            if (UsesMap)
+            {
+                double inSong = beatMap.BeatPosition(local);
+                currentBeatDuration = beatMap.BeatInterval(inSong);
+                BeatPosition = loop * beatsPerLoop + inSong;
+            }
+            else
+            {
+                BeatPosition = loop * beatsPerLoop + BeatMath.BeatPosition(local, bpm, firstBeatOffset);
+            }
         }
 
         private void FireBeatEvents()
