@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: FeelTuning
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.FeelTuning
   attackBufferTime: 0.15
+  comboKickKnockbackScale: 0.2
   snapClosesGap: 0
   snapRange: 4.5
   snapMaxVertical: 1.5
