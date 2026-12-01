@@ -30,6 +30,18 @@ namespace NeonRhythmBrawl.Combat
 
         public bool IsActive { get; private set; }
 
+        // ---- Debug view (HitboxDebugView, F2): live registry and the last swing's box. ----
+        public static readonly List<Hitbox> All = new List<Hitbox>();
+        public Vector3 LastCenter { get; private set; }
+        public Vector3 LastHalfExtents { get; private set; }
+        /// <summary>Unscaled time of the last overlap check (the box was live then).</summary>
+        public float LastActiveTime { get; private set; } = -10f;
+        /// <summary>Targets the current/last swing connected with (hit, blocked or parried).</summary>
+        public int LastSwingHits { get; private set; }
+
+        private void OnEnable() => All.Add(this);
+        private void OnDisable() => All.Remove(this);
+
         /// <summary>Raised for this attacker only (e.g. air-attack bounce). Global listeners use GameEvents.OnHit.</summary>
         public event Action<DamageInfo> HitLanded;
 
@@ -45,6 +57,7 @@ namespace NeonRhythmBrawl.Combat
             this.beatKnockback = beatKnockback;
             facing = direction >= 0 ? 1 : -1;
             alreadyHit.Clear();
+            LastSwingHits = 0;
             IsActive = true;
             // Check immediately so a hit on the very first active frame isn't delayed to the next physics step.
             Check();
@@ -66,6 +79,9 @@ namespace NeonRhythmBrawl.Combat
             if (current == null) return;
 
             GetBox(out var center, out var halfExtents);
+            LastCenter = center;
+            LastHalfExtents = halfExtents;
+            LastActiveTime = Time.unscaledTime;
             int count = Physics.OverlapBoxNonAlloc(center, halfExtents, results, Quaternion.identity, targetMask,
                 QueryTriggerInteraction.Collide);
 
@@ -74,6 +90,7 @@ namespace NeonRhythmBrawl.Combat
                 if (!results[i].TryGetComponent(out Hurtbox target)) continue;
                 if (target.Owner == transform || target.Invulnerable) continue;
                 if (!alreadyHit.Add(target)) continue;
+                LastSwingHits++;
                 Deliver(target, center);
                 // A hit reaction (e.g. the dive stomp's bounce) can end the attack mid-loop.
                 if (!IsActive) break;

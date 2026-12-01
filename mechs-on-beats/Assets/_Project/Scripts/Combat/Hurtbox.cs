@@ -12,6 +12,13 @@ namespace NeonRhythmBrawl.Combat
     {
         private IHitReceiver receiver;
 
+        /// <summary>Live hurtboxes, for the debug view.</summary>
+        public static readonly System.Collections.Generic.List<Hurtbox> All = new System.Collections.Generic.List<Hurtbox>();
+        public Collider Collider { get; private set; }
+
+        private void OnEnable() => All.Add(this);
+        private void OnDisable() => All.Remove(this);
+
         public event Action<DamageInfo> Hurt;
         /// <summary>Hit was blocked or parried (FX can show a guard spark instead of a damage flash).</summary>
         public event Action<DamageInfo, HitResult> Guarded;
@@ -25,6 +32,7 @@ namespace NeonRhythmBrawl.Combat
         private void Awake()
         {
             receiver = GetComponent<IHitReceiver>();
+            Collider = GetComponent<Collider>();
         }
 
         public HitResult Receive(in DamageInfo info)
