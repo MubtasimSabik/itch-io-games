@@ -44,7 +44,8 @@ namespace NeonRhythmBrawl.Editor
             Seed(ComboPaths[2], a => a.EditorInit("Attack3", 17, 4, 9, -1,
                 new Vector2(0.8f, 1.6f), new Vector2(1.3f, 1.8f), 20f, new Vector2(2.5f, 9f), 0.12f, 0.45f, 0f));
             // Kick (cyber Kick_Right): peaks mid-clip. Heavier than a punch; will cost more stamina later.
-            Seed(KickPath, a => a.EditorInit("Kick", 15, 5, 16, -1,
+            // Window at 20 (end of active): it can be combo step 2 (Attack1 → Kick → Attack3).
+            Seed(KickPath, a => a.EditorInit("Kick", 15, 5, 16, 20,
                 new Vector2(1.0f, 1.1f), new Vector2(1.5f, 0.9f), 18f, new Vector2(6f, 2.5f), 0.10f, 0.35f, 0f));
 
             // Air: punch (Punch_Cross arms), uppercut (alias of the ground uppercut), flying kick (alias).

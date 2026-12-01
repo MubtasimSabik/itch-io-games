@@ -17,7 +17,7 @@ MonoBehaviour:
   startupFrames: 15
   activeFrames: 5
   recoveryFrames: 16
-  comboWindowFrame: -1
+  comboWindowFrame: 20
   hitboxOffset: {x: 1, y: 1.1}
   hitboxSize: {x: 1.5, y: 0.9}
   damage: 18

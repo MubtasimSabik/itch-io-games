@@ -6,7 +6,8 @@ namespace NeonRhythmBrawl.Player
 {
     /// <summary>
     /// Every ground attack: combo steps (<see cref="PrepareCombo"/>, re-entering starts the next step) and
-    /// standalone moves like the kick (<see cref="PrepareSingle"/>). Plants the feet unless the feel tuning
+    /// standalone moves like the kick (<see cref="PrepareSingle"/>). The kick also branches the combo: pressed in
+    /// Attack1's window it plays as step 2 (<see cref="PrepareComboKick"/>), and a punch from there goes to Attack3. Plants the feet unless the feel tuning
     /// asks for a gap-closing lunge.
     /// </summary>
     public class AttackState : AttackStateBase
@@ -25,17 +26,28 @@ namespace NeonRhythmBrawl.Player
         {
             step = Mathf.Clamp(comboStep, 0, Owner.Combo.Length - 1);
             pending = Owner.Combo[step];
+            knockbackScale = 1f;
+        }
+
+        /// <summary>The kick in place of combo step <paramref name="comboStep"/>; chains on like that step.</summary>
+        public void PrepareComboKick(int comboStep)
+        {
+            step = Mathf.Clamp(comboStep, 0, Owner.Combo.Length - 1);
+            pending = Owner.Kick;
+            knockbackScale = Owner.Feel.ComboKickKnockbackScale;
         }
 
         public void PrepareSingle(AttackData attack)
         {
             step = -1;
             pending = attack;
+            knockbackScale = 1f;
         }
 
         public override void Enter()
         {
             Owner.Input.AttackPressed.Clear();
+            Owner.Input.KickPressed.Clear();
             float gap = BeginAttack();
 
             float distance = data.LungeDistance;
@@ -57,11 +69,20 @@ namespace NeonRhythmBrawl.Player
             float t = Machine.TimeInState;
             RunTimingFallback(t);
 
-            if (comboWindowOpen && step >= 0 && data.CanChain && step + 1 < Owner.Combo.Length && Owner.WantsAttack)
+            if (comboWindowOpen && step >= 0 && data.CanChain && step + 1 < Owner.Combo.Length)
             {
-                PrepareCombo(step + 1);
-                Machine.ChangeState(this);
-                return;
+                if (Owner.WantsAttack)
+                {
+                    PrepareCombo(step + 1);
+                    Machine.ChangeState(this);
+                    return;
+                }
+                if (step + 1 == Owner.KickComboStep && Owner.WantsKick)
+                {
+                    PrepareComboKick(step + 1);
+                    Machine.ChangeState(this);
+                    return;
+                }
             }
 
             if (t >= data.TotalSeconds)

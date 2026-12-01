@@ -26,6 +26,8 @@ namespace NeonRhythmBrawl.Player
         [SerializeField] private AttackData[] combo;
         [Tooltip("Standalone heavy attack on its own button. Will cost more stamina once that exists.")]
         [SerializeField] private AttackData kick;
+        [Tooltip("The kick can stand in for this combo step (index, 1 = Attack2): Attack1 → Kick → Attack3.")]
+        [SerializeField] private int kickComboStep = 1;
         [Header("Air attacks")]
         [SerializeField] private AttackData airPunch;
         [SerializeField] private AttackData airUppercut;
@@ -53,6 +55,8 @@ namespace NeonRhythmBrawl.Player
         public MovementTuning Tuning => tuning;
         public FeelTuning Feel => feel;
         public AttackData[] Combo => combo;
+        public AttackData Kick => kick;
+        public int KickComboStep => kickComboStep;
         public Hitbox Hitbox => hitbox;
         public AttackData DiveStompData => diveStomp;
         public Health Health => health;
