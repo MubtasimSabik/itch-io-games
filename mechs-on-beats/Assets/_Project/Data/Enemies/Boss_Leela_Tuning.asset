@@ -15,6 +15,15 @@ MonoBehaviour:
   displayName: LEELA
   hudColor: {r: 0.7882353, g: 0.8117647, b: 0.85490197, a: 1}
   maxHealth: 200
+  showStatusIcon: 0
+  sightRange: 9
+  sightHeight: 3
+  loseRange: 13
+  loseHeight: 5
+  loseTime: 2.5
+  patrolRadius: 3
+  patrolSpeedScale: 0.45
+  patrolPause: {x: 0.8, y: 2}
   moveSpeed: 2.1
   acceleration: 30
   gravity: 40

@@ -15,6 +15,15 @@ MonoBehaviour:
   displayName: STAN
   hudColor: {r: 1, g: 0.2901961, b: 0.23921569, a: 1}
   maxHealth: 250
+  showStatusIcon: 0
+  sightRange: 9
+  sightHeight: 3
+  loseRange: 13
+  loseHeight: 5
+  loseTime: 2.5
+  patrolRadius: 3
+  patrolSpeedScale: 0.45
+  patrolPause: {x: 0.8, y: 2}
   moveSpeed: 3
   acceleration: 30
   gravity: 40

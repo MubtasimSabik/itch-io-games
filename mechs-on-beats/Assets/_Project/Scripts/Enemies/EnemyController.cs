@@ -58,6 +58,16 @@ namespace NeonRhythmBrawl.Enemies
 
         public bool IsGrounded { get; private set; }
         public int Facing { get; private set; } = -1;
+        public void SetFacing(int direction) => Facing = direction >= 0 ? 1 : -1;
+
+        public EnemyPatrolState Patrol { get; private set; }
+        /// <summary>Has seen the player and is fighting them (false while patrolling).</summary>
+        public bool Aware { get; private set; }
+        /// <summary>Patrol centre: where it spawned.</summary>
+        public float HomeX { get; private set; }
+        private float spottedAt = -100f;
+        private float lostAt = -100f;
+        private float outOfSightFor;
         /// <summary>Earliest Time.time this enemy may start another attack.</summary>
         public float NextAttackTime { get; set; }
         public Vector2 LastKnockback { get; private set; }
@@ -89,6 +99,7 @@ namespace NeonRhythmBrawl.Enemies
 
             Machine = new StateMachine<EnemyController>(this);
             Approach = new EnemyApproachState(this, Machine);
+            Patrol = new EnemyPatrolState(this, Machine);
             TelegraphState = new EnemyTelegraphState(this, Machine);
             Attack = new EnemyAttackState(this, Machine);
             Stagger = new EnemyStaggerState(this, Machine);
@@ -128,7 +139,8 @@ namespace NeonRhythmBrawl.Enemies
             var player = FindAnyObjectByType<PlayerController>();
             targetPlayer = player;
             if (player != null) target = player.transform;
-            Machine.ChangeState(Approach);
+            HomeX = Body.position.x;
+            Machine.ChangeState(Patrol);
         }
 
         private void OnEnable() => GameEvents.OnPlayerAttackStarted += OnPlayerAttackStarted;
@@ -161,7 +173,7 @@ namespace NeonRhythmBrawl.Enemies
         // PLACEHOLDER reaction until the AI pass: sometimes guard when the player swings nearby.
         private void OnPlayerAttackStarted(Vector3 playerPosition)
         {
-            if (tuning.ReactiveGuardChance <= 0f) return;
+            if (!Aware || tuning.ReactiveGuardChance <= 0f) return;
             if (Mathf.Abs(playerPosition.x - Body.position.x) > tuning.GuardReactRange) return;
             if (Random.value >= tuning.ReactiveGuardChance) return;
             if (Random.value < tuning.ReactiveParryShare) TryParry();
@@ -179,8 +191,10 @@ namespace NeonRhythmBrawl.Enemies
         private void Update()
         {
             if (GamePause.IsPaused) return;
+            UpdateAwareness(Time.deltaTime);
             Machine.Tick(Time.deltaTime);
             UpdatePushBack(Time.deltaTime);
+            UpdateStatusIcon();
             if (visual != null) visual.localRotation = Quaternion.Euler(0f, Facing > 0 ? 90f : -90f, 0f);
         }
 
@@ -200,7 +214,68 @@ namespace NeonRhythmBrawl.Enemies
             health.Refill();
             hurtbox.Invulnerable = false;
             NextAttackTime = Time.time + tuning.AttackCooldown;
-            Machine.ChangeState(Approach);
+            HomeX = position.x;
+            Aware = false;
+            lostAt = -100f;
+            Machine.ChangeState(Patrol);
+        }
+
+        // ---------- Awareness ----------
+
+        /// <summary>Spots the player (seen, or hit by them): shows the ! and starts fighting.</summary>
+        public void BecomeAware()
+        {
+            if (Aware) return;
+            Aware = true;
+            spottedAt = Time.time;
+            outOfSightFor = 0f;
+            if (Machine.CurrentState == Patrol) Machine.ChangeState(Approach);
+        }
+
+        private void LoseTarget()
+        {
+            Aware = false;
+            lostAt = Time.time;
+            ReleaseToken();
+            Machine.ChangeState(Patrol);
+        }
+
+        private void UpdateAwareness(float dt)
+        {
+            if (targetPlayer == null || health.IsDead) return;
+            float dx = Mathf.Abs(TargetDx), dy = Mathf.Abs(TargetDy);
+            if (!Aware)
+            {
+                if (Machine.CurrentState == Patrol && dx <= tuning.SightRange && dy <= tuning.SightHeight) BecomeAware();
+                return;
+            }
+            // Only give up while just chasing; mid-attack or reeling it stays engaged.
+            bool gone = dx > tuning.LoseRange || dy > tuning.LoseHeight;
+            outOfSightFor = gone && Machine.CurrentState == Approach ? outOfSightFor + dt : 0f;
+            if (outOfSightFor >= tuning.LoseTime) LoseTarget();
+        }
+
+        /// <summary>! for a moment after spotting, then anger (gear when low), ? after losing them; none for bosses.</summary>
+        private void UpdateStatusIcon()
+        {
+            if (telegraph == null) return;
+            if (!tuning.ShowStatusIcon || feel == null || health.IsDead)
+            {
+                telegraph.Hide();
+                return;
+            }
+            Texture2D icon = null;
+            if (Aware)
+            {
+                if (Time.time - spottedAt < feel.SpottedIconTime) icon = feel.SpottedIcon;
+                else if (health.Normalized <= feel.LowHealthFraction) icon = feel.LowHealthIcon;
+                else icon = feel.FightingIcon;
+            }
+            else if (Time.time - lostAt < feel.LostIconTime)
+            {
+                icon = feel.LostIcon;
+            }
+            telegraph.SetIcon(icon, tuning.HudColor);
         }
 
         // ---------- Helpers for states ----------
@@ -243,6 +318,7 @@ namespace NeonRhythmBrawl.Enemies
         {
             var current = Machine.CurrentState;
             var mode = current == Parry ? GuardMode.Parry : current == Block ? GuardMode.Block : GuardMode.None;
+            BecomeAware(); // hit from behind or while patrolling: it knows now
             float attackerDx = info.Attacker.position.x - Body.position.x;
             float window = feel != null ? feel.ParryWindow : 0.15f;
             var result = GuardRules.Resolve(mode, Facing, attackerDx, mode == GuardMode.Parry ? Parry.Age : 0f, window);

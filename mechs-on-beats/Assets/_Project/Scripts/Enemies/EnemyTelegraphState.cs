@@ -61,7 +61,6 @@ namespace NeonRhythmBrawl.Enemies
             var move = Owner.NextAttack;
             float windupClipSeconds = move.ImpactNormalized * move.ClipLength;
             if (Owner.Animation != null) Owner.Animation.SetFloat(WindupSpeedHash, windupClipSeconds / Mathf.Max(windup, 0.05f));
-            if (Owner.Telegraph != null) Owner.Telegraph.Show();
         }
 
         public override void Tick(float dt)
@@ -99,7 +98,6 @@ namespace NeonRhythmBrawl.Enemies
         {
             // Landing (or being knocked out of the leap) makes the player solid again.
             if (leaped) Owner.SetIgnorePlayerCollision(false);
-            if (Owner.Telegraph != null) Owner.Telegraph.Hide();
         }
     }
 }

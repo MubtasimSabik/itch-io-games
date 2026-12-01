@@ -18,6 +18,18 @@ namespace NeonRhythmBrawl.Combat
                  "the window during the attack).")]
         [SerializeField] private float comboGraceTime = 0.3f;
 
+        [Header("Enemy status icons (shared by every enemy; tinted with its HUD colour)")]
+        [SerializeField] private Texture2D spottedIcon;
+        [SerializeField] private Texture2D lostIcon;
+        [SerializeField] private Texture2D fightingIcon;
+        [SerializeField] private Texture2D lowHealthIcon;
+        [Tooltip("How long the ! shows after an enemy spots the player, before the fighting icon.")]
+        [SerializeField] private float spottedIconTime = 1f;
+        [Tooltip("How long the ? shows after an enemy loses the player.")]
+        [SerializeField] private float lostIconTime = 1.5f;
+        [Tooltip("At or below this share of max health a fighting enemy shows the gear icon.")]
+        [SerializeField, Range(0f, 1f)] private float lowHealthFraction = 0.3f;
+
         [Header("Killing blows")]
         [Tooltip("Death launch (x away from the attacker, y up) when the kill is on beat OR part of a combo.")]
         [SerializeField] private Vector2 killLaunch = new Vector2(9f, 7f);
@@ -80,6 +92,13 @@ namespace NeonRhythmBrawl.Combat
         public float AttackBufferTime => attackBufferTime;
         public float ComboKickKnockbackScale => comboKickKnockbackScale;
         public float ComboGraceTime => comboGraceTime;
+        public Texture2D SpottedIcon => spottedIcon;
+        public Texture2D LostIcon => lostIcon;
+        public Texture2D FightingIcon => fightingIcon;
+        public Texture2D LowHealthIcon => lowHealthIcon;
+        public float SpottedIconTime => spottedIconTime;
+        public float LostIconTime => lostIconTime;
+        public float LowHealthFraction => lowHealthFraction;
         public Vector2 KillLaunch => killLaunch;
         public Vector2 SuperKillLaunch => superKillLaunch;
         public bool SnapClosesGap => snapClosesGap;

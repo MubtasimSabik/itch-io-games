@@ -13,6 +13,24 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private Color hudColor = new Color(1f, 0.17f, 0.84f);
         [SerializeField] private float maxHealth = 60f;
 
+        [Tooltip("Show the state icon over the head (!, ?, anger, gear). Off for bosses.")]
+        [SerializeField] private bool showStatusIcon = true;
+
+        [Header("Awareness / patrol")]
+        [Tooltip("Spots the player within this horizontal distance (and Sight Height vertically) while patrolling.")]
+        [SerializeField] private float sightRange = 9f;
+        [SerializeField] private float sightHeight = 3f;
+        [Tooltip("Loses the player when they're further than this (or above Lose Height) for Lose Time seconds.")]
+        [SerializeField] private float loseRange = 13f;
+        [SerializeField] private float loseHeight = 5f;
+        [SerializeField] private float loseTime = 2.5f;
+        [Tooltip("Patrols this far either side of where it spawned.")]
+        [SerializeField] private float patrolRadius = 3f;
+        [Tooltip("Patrol walk speed as a share of Move Speed.")]
+        [SerializeField, Range(0.1f, 1f)] private float patrolSpeedScale = 0.45f;
+        [Tooltip("Pause between patrol points, min..max seconds.")]
+        [SerializeField] private Vector2 patrolPause = new Vector2(0.8f, 2f);
+
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 3f;
         [SerializeField] private float acceleration = 30f;
@@ -63,6 +81,15 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private float shoveStun = 0.35f;
 
         public string DisplayName => displayName;
+        public bool ShowStatusIcon => showStatusIcon;
+        public float SightRange => sightRange;
+        public float SightHeight => sightHeight;
+        public float LoseRange => loseRange;
+        public float LoseHeight => loseHeight;
+        public float LoseTime => loseTime;
+        public float PatrolRadius => patrolRadius;
+        public float PatrolSpeedScale => patrolSpeedScale;
+        public Vector2 PatrolPause => patrolPause;
         public Color HudColor => hudColor;
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
