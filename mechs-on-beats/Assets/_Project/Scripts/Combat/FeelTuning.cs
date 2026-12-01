@@ -13,7 +13,7 @@ namespace NeonRhythmBrawl.Combat
         [Header("Combo")]
         [Tooltip("Knockback multiplier when the kick is used as a combo step (Attack1 → Kick → Attack3). The " +
                  "standalone kick sends enemies too far for the uppercut to reach.")]
-        [SerializeField] private float comboKickKnockbackScale = 0.5f;
+        [SerializeField] private float comboKickKnockbackScale = 0.2f;
 
         [Header("Free-flow targeting")]
         [Tooltip("Off: attacks only turn you toward the nearest enemy. On: they also lunge to close the gap.")]
