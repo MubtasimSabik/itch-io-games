@@ -192,6 +192,12 @@ namespace NeonRhythmBrawl.Editor
             string controllerPath = spec.ControllerPath ?? "Assets/_Project/Art/Characters/Animators/" + spec.Name + ".controller";
             spec.TuningPath ??= "Assets/_Project/Data/Enemies/" + spec.Name + "_Tuning.asset";
 
+            // Hand edits to an existing prefab's size survive rebuilds: keep its root and model scale.
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            Vector3? keptRootScale = existing != null ? existing.transform.localScale : (Vector3?)null;
+            var existingModel = existing != null ? existing.transform.Find("Visual/Model") : null;
+            float? keptModelScale = existingModel != null ? existingModel.localScale.x : (float?)null;
+
             var moves = new List<(string, string)>();
             foreach (var m in spec.Moves) moves.Add((m.Move, m.Clip));
             var controller = MechAnimatorBuilder.Build(spec.RigFbx, controllerPath, moves, spec.GenericParryClip);
@@ -206,7 +212,7 @@ namespace NeonRhythmBrawl.Editor
 
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
-            var model = BuildModel(visual, controller, spec, humanoid, out float height);
+            var model = BuildModel(visual, controller, spec, humanoid, keptModelScale, out float height);
             var driver = model.AddComponent<AnimationDriver>();
             // Parry swings reuse player attack clips, which carry HitboxOn/Off events. The relay gives them a
             // receiver (it finds none on the enemy, so they're ignored) instead of "no receiver" errors.
@@ -250,6 +256,7 @@ namespace NeonRhythmBrawl.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
 
             BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
+            if (keptRootScale.HasValue) root.transform.localScale = keptRootScale.Value;
             float builtHeight = capsule.height;
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             Object.DestroyImmediate(root);
@@ -259,7 +266,7 @@ namespace NeonRhythmBrawl.Editor
         }
 
         private static GameObject BuildModel(Transform visual, RuntimeAnimatorController controller, Spec spec, bool humanoid,
-            out float height)
+            float? keptScale, out float height)
         {
             var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(spec.RigFbx));
             model.name = "Model";
@@ -284,7 +291,7 @@ namespace NeonRhythmBrawl.Editor
             animator.Play("Idle", 0, 0f);
             animator.Update(0f);
             var bounds = MeasureBounds(model);
-            float scale = spec.FixedScale > 0f ? spec.FixedScale : spec.TargetHeight / bounds.size.y;
+            float scale = keptScale ?? (spec.FixedScale > 0f ? spec.FixedScale : spec.TargetHeight / bounds.size.y);
             model.transform.localScale = Vector3.one * scale;
             model.transform.localPosition = new Vector3(0f, -bounds.min.y * scale, 0f);
             height = bounds.size.y * scale;
