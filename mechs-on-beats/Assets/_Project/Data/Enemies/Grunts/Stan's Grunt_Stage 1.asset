@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
   m_Name: Stan's Grunt_Stage 1
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
-  displayName: STAN'S GRUNT 1
-  hudColor: {r: 0.55, g: 1, b: 0.8215309, a: 1}
-  maxHealth: 60
+  displayName: STAN'S GRUNT 2
+  hudColor: {r: 0.33160883, g: 1, b: 0.94653213, a: 1}
+  maxHealth: 80
   moveSpeed: 2.8799999
   acceleration: 30
   gravity: 40
@@ -23,7 +23,7 @@ MonoBehaviour:
   attacks:
   - name: Punch
     clip: Punch
-    attack: {fileID: 11400000, guid: d6f42fc914304c848b4439279961515a, type: 2}
+    attack: {fileID: 11400000, guid: 739837005d6bfb545b33fd27e16d48e4, type: 2}
     weight: 0.6
     range: 1.8956633
     impactNormalized: 0.6
@@ -32,7 +32,7 @@ MonoBehaviour:
     leapMaxDistance: 7
   - name: Kick
     clip: Kick
-    attack: {fileID: 11400000, guid: fbf1e7ab1f788b944b99e619a366a028, type: 2}
+    attack: {fileID: 11400000, guid: a24d681d331c65f4e9fcef5fee23cf19, type: 2}
     weight: 0.4
     range: 2.3945222
     impactNormalized: 0.6166667
@@ -43,7 +43,7 @@ MonoBehaviour:
   fallbackWindup: 0.6
   attackCooldown: 1.2
   blockDuration: 0.6
-  reactiveGuardChance: 0.1
+  reactiveGuardChance: 0.15
   reactiveParryShare: 0.5
   guardReactRange: 3
   guardCooldown: 1.5

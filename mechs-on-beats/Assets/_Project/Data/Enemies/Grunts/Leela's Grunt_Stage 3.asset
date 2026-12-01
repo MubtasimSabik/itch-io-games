@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
   m_Name: Leela's Grunt_Stage 3
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
-  displayName: LEELA'S GRUNT 3
-  hudColor: {r: 1, g: 0.43212086, b: 0.55533683, a: 1}
-  maxHealth: 100
+  displayName: LEELA'S GRUNT 4
+  hudColor: {r: 0.8, g: 0.82, b: 0.86, a: 1}
+  maxHealth: 120
   moveSpeed: 1.8899999
   acceleration: 30
   gravity: 40
@@ -23,7 +23,7 @@ MonoBehaviour:
   attacks:
   - name: Kick
     clip: Kick
-    attack: {fileID: 11400000, guid: cf8f4b614a72dd54db0ae72a071594f0, type: 2}
+    attack: {fileID: 11400000, guid: 7d769c07637ddcb4888a3bfa4b7f1fd5, type: 2}
     weight: 0.6
     range: 1.9474031
     impactNormalized: 0.6666667
@@ -32,7 +32,7 @@ MonoBehaviour:
     leapMaxDistance: 7
   - name: Stomp
     clip: Jump
-    attack: {fileID: 11400000, guid: dc3f371a61c70194da17528fc7445057, type: 2}
+    attack: {fileID: 11400000, guid: 183338e23cf90e14fa59637ca9e37da1, type: 2}
     weight: 0.2
     range: 4.8685074
     impactNormalized: 0.6333333

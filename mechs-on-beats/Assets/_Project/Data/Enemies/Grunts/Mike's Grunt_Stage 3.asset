@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
   m_Name: Mike's Grunt_Stage 3
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
-  displayName: MIKE'S GRUNT 3
-  hudColor: {r: 1, g: 0.6441529, b: 0.55, a: 1}
-  maxHealth: 100
+  displayName: MIKE'S GRUNT 4
+  hudColor: {r: 0.5608925, g: 0.7348877, b: 1, a: 1}
+  maxHealth: 120
   moveSpeed: 2.43
   acceleration: 30
   gravity: 40
@@ -23,7 +23,7 @@ MonoBehaviour:
   attacks:
   - name: Punch
     clip: Punch
-    attack: {fileID: 11400000, guid: abe16c8716acc3649981cce3e229d36c, type: 2}
+    attack: {fileID: 11400000, guid: 5f743bd45270e54458a68006f254a139, type: 2}
     weight: 0.85
     range: 1.6453823
     impactNormalized: 0.6333333
@@ -32,7 +32,7 @@ MonoBehaviour:
     leapMaxDistance: 7
   - name: Kick
     clip: Kick
-    attack: {fileID: 11400000, guid: 7e39475387aeea9499bd00e5b93cc55a, type: 2}
+    attack: {fileID: 11400000, guid: 27322cc368f7e6d4a938860eebef8226, type: 2}
     weight: 0.15
     range: 1.8921896
     impactNormalized: 0.28333333
@@ -43,7 +43,7 @@ MonoBehaviour:
   fallbackWindup: 0.6
   attackCooldown: 1.2
   blockDuration: 0.6
-  reactiveGuardChance: 0.2
+  reactiveGuardChance: 0.25
   reactiveParryShare: 0.5
   guardReactRange: 3
   guardCooldown: 1.5

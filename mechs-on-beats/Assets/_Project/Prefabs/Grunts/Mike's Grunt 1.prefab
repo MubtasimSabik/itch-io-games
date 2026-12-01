@@ -194,7 +194,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b574507c963423648b1e64d0af9451a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyController
-  tuning: {fileID: 11400000, guid: bfe64739b94459e49b696e82987e6796, type: 2}
+  tuning: {fileID: 11400000, guid: 4fc3e193d7bb13245b0c939186e7aed4, type: 2}
   visual: {fileID: 8947914862599471627}
   animationDriver: {fileID: 8103996313444574596}
   hitbox: {fileID: 7487226903235146146}

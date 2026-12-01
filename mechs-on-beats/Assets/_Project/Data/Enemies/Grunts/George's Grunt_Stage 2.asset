@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
   m_Name: George's Grunt_Stage 2
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
-  displayName: GEORGE'S GRUNT 2
-  hudColor: {r: 0.55, g: 0.73930043, b: 1, a: 1}
-  maxHealth: 80
+  displayName: GEORGE'S GRUNT
+  hudColor: {r: 0.5495566, g: 0.599735, b: 1, a: 1}
+  maxHealth: 100
   moveSpeed: 2.6999998
   acceleration: 30
   gravity: 40
@@ -23,7 +23,7 @@ MonoBehaviour:
   attacks:
   - name: Kick
     clip: Kick
-    attack: {fileID: 11400000, guid: 85ab2eefe35d7e44089b2ae89d629425, type: 2}
+    attack: {fileID: 11400000, guid: e517a5fa2a5e7bd4591811de832c8fb0, type: 2}
     weight: 0.6
     range: 2.5109172
     impactNormalized: 0.6666667
@@ -32,7 +32,7 @@ MonoBehaviour:
     leapMaxDistance: 7
   - name: Punch
     clip: Punch
-    attack: {fileID: 11400000, guid: d728041b0b0a5d14380d5b33aef0ee87, type: 2}
+    attack: {fileID: 11400000, guid: 6926751ed6252f74486ab68901ea7b85, type: 2}
     weight: 0.1
     range: 1.9082971
     impactNormalized: 0.6
@@ -41,7 +41,7 @@ MonoBehaviour:
     leapMaxDistance: 7
   - name: Stomp
     clip: Jump
-    attack: {fileID: 11400000, guid: 3e2a3e6cb55f1b247bb141151bcb0e67, type: 2}
+    attack: {fileID: 11400000, guid: 3df3cbeb123a7c746a406c2f83d60c82, type: 2}
     weight: 0.15
     range: 6.0262012
     impactNormalized: 0.6333333
