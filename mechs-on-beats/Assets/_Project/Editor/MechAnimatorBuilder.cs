@@ -14,6 +14,8 @@ namespace NeonRhythmBrawl.Editor
     public static class MechAnimatorBuilder
     {
         public const string WindupSpeedParam = "WindupSpeed";
+        // Scales the chase walk/run so faster chasers' feet keep up with their speed.
+        public const string LocomotionSpeedParam = "LocomotionSpeed";
 
         private const string UAL2 = "Assets/_Project/Art/Characters/Animations/UAL2_Standard.fbx";
         private const string UAL1 = "Assets/_Project/Art/Characters/Animations/UAL1_Standard.fbx";
@@ -24,6 +26,7 @@ namespace NeonRhythmBrawl.Editor
             ("Idle", null, "Idle"),
             ("Approach", null, "Walk"),
             ("Patrol", null, "Walk"),
+            ("Chase", null, "Run"),
             ("Stagger", null, "HitRecieve_1"),
             ("KnockedDown", null, "HitRecieve_2"),
             ("Dead", null, "Death"),
@@ -41,11 +44,14 @@ namespace NeonRhythmBrawl.Editor
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
             if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
 
-            bool hasParam = false;
-            foreach (var p in controller.parameters) hasParam |= p.name == WindupSpeedParam;
-            if (!hasParam)
-                controller.AddParameter(new AnimatorControllerParameter
-                    { name = WindupSpeedParam, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            foreach (var param in new[] { WindupSpeedParam, LocomotionSpeedParam })
+            {
+                bool hasParam = false;
+                foreach (var p in controller.parameters) hasParam |= p.name == param;
+                if (!hasParam)
+                    controller.AddParameter(new AnimatorControllerParameter
+                        { name = param, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            }
 
             // IK pass so AnimationDriver's stance straighten can lift a crouched guard.
             var layers = controller.layers;
@@ -84,6 +90,11 @@ namespace NeonRhythmBrawl.Editor
                 {
                     state.speedParameterActive = true;
                     state.speedParameter = WindupSpeedParam;
+                }
+                else if (stateName == "Approach" || stateName == "Chase")
+                {
+                    state.speedParameterActive = true;
+                    state.speedParameter = LocomotionSpeedParam;
                 }
                 if (stateName == "Idle") machine.defaultState = state;
             }

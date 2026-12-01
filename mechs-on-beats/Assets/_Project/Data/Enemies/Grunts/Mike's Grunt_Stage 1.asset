@@ -15,7 +15,18 @@ MonoBehaviour:
   displayName: MIKE'S GRUNT 2
   hudColor: {r: 0.70930636, g: 1, b: 0.6, a: 1}
   maxHealth: 80
+  showStatusIcon: 1
+  sightRange: 9
+  sightHeight: 3
+  loseRange: 13
+  loseHeight: 5
+  loseTime: 2.5
+  patrolRadius: 3
+  patrolSpeedScale: 0.45
+  patrolPause: {x: 0.8, y: 2}
   moveSpeed: 2.43
+  chaseSpeedMultiplier: 1.5
+  runWhenChasing: 0
   acceleration: 30
   gravity: 40
   holdDistance: 4

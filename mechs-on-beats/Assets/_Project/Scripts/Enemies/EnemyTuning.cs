@@ -33,6 +33,10 @@ namespace NeonRhythmBrawl.Enemies
 
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 3f;
+        [Tooltip("Speed multiplier while closing in on a spotted player (hovering and backing off stay at Move Speed).")]
+        [SerializeField, Min(0.1f)] private float chaseSpeedMultiplier = 1f;
+        [Tooltip("Chase with the Run animation instead of a sped-up walk.")]
+        [SerializeField] private bool runWhenChasing;
         [SerializeField] private float acceleration = 30f;
         [SerializeField] private float gravity = 40f;
         [Tooltip("Enemies without an attack token hover at about this distance.")]
@@ -93,6 +97,8 @@ namespace NeonRhythmBrawl.Enemies
         public Color HudColor => hudColor;
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
+        public float ChaseSpeedMultiplier => chaseSpeedMultiplier;
+        public bool RunWhenChasing => runWhenChasing;
         public float Acceleration => acceleration;
         public float Gravity => gravity;
         public float HoldDistance => holdDistance;
