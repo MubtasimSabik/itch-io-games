@@ -2205,6 +2205,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6073908d0aa010946ac67b1501cbc6a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.BeatClock
+  beatMap: {fileID: 11400000, guid: 3d40f23b241da2d46b54d816912d38c5, type: 2}
   bpm: 156
   firstBeatOffset: 0
   beatsPerBar: 4
