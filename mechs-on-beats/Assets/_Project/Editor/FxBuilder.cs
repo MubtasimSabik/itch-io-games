@@ -287,13 +287,7 @@ namespace NeonRhythmBrawl.Editor
             if (Object.FindAnyObjectByType<HitAudio>() == null)
             {
                 var go = new GameObject("HitAudio");
-                var audio = go.AddComponent<HitAudio>();
-                BuilderUtils.SetRefArray(audio, "lightHits", Clips("impactPunch_medium"));
-                BuilderUtils.SetRefArray(audio, "heavyHits", Clips("impactPunch_heavy"));
-                BuilderUtils.SetRefArray(audio, "playerHurt", Clips("impactSoft_heavy"));
-                BuilderUtils.SetRefArray(audio, "blocked", Clips("impactMetal_medium"));
-                BuilderUtils.SetRefArray(audio, "parried", Clips("impactBell_heavy"));
-                BuilderUtils.SetRefArray(audio, "onBeatLayer", Clips("impactPlate_light"));
+                ApplyHitSoundSet(go.AddComponent<HitAudio>());
             }
 
             if (Object.FindAnyObjectByType<ScrapSpawner>() == null)
@@ -333,12 +327,42 @@ namespace NeonRhythmBrawl.Editor
             }
         }
 
-        private static Object[] Clips(string prefix)
+        /// <summary>
+        /// The hit sound set (Kenney CC0). Robots, so hits are metal/plate impacts rather than flesh punches; the
+        /// player getting hit keeps a punchy thud so it reads differently; the on-beat layer is a sci-fi zap.
+        /// </summary>
+        public static void ApplyHitSoundSet(HitAudio audio)
+        {
+            BuilderUtils.SetRefArray(audio, "lightHits", Clips(Sfx, "impactPlate_medium"));
+            BuilderUtils.SetRefArray(audio, "heavyHits", Clips(Sfx, "impactMetal_heavy"));
+            BuilderUtils.SetRefArray(audio, "playerHurt", Clips(Sfx, "impactPunch_heavy"));
+            BuilderUtils.SetRefArray(audio, "blocked", Clips(Sfx, "impactMetal_light"));
+            BuilderUtils.SetRefArray(audio, "parried", Clips(SciFi, "forceField"));
+            BuilderUtils.SetRefArray(audio, "onBeatLayer", Clips(SciFi, "laserSmall"));
+            var so = new SerializedObject(audio);
+            so.FindProperty("onBeatPitch").floatValue = 1.2f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        [MenuItem("NRB/Apply Hit Sound Set")]
+        private static void ApplyHitSoundSetMenu()
+        {
+            var audio = Object.FindAnyObjectByType<HitAudio>();
+            if (audio == null) { Debug.LogWarning("[NRB] No HitAudio in the open scene."); return; }
+            ApplyHitSoundSet(audio);
+            EditorSceneManager.MarkSceneDirty(audio.gameObject.scene);
+            EditorSceneManager.SaveScene(audio.gameObject.scene);
+            Debug.Log("[NRB] Hit sound set applied.");
+        }
+
+        private const string SciFi = "Assets/_Project/Audio/SFX/SciFi/";
+
+        private static Object[] Clips(string folder, string prefix)
         {
             var list = new List<Object>();
             for (int i = 0; i < 10; i++)
             {
-                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Sfx + prefix + "_" + i.ToString("000") + ".ogg");
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(folder + prefix + "_" + i.ToString("000") + ".ogg");
                 if (clip != null) list.Add(clip);
             }
             if (list.Count == 0) Debug.LogWarning("[NRB] No SFX found for " + prefix);
