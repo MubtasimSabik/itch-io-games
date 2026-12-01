@@ -151,8 +151,8 @@ namespace NeonRhythmBrawl.Editor
             },
             new Spec
             {
-                Name = "Boss_Leela", RigFbx = BossFolder + "Boss_Leela.fbx",
-                TexturePath = BossFolder + "Textures/Boss_Leela_Texture.png",
+                // Flat grey metal look (the flat-colour export), developer pick; no texture.
+                Name = "Boss_Leela", RigFbx = AnimationImportPostprocessor.MechsFolder + "Mech_Leela.fbx",
                 DisplayName = "LEELA", MaxHealth = 200f, MoveSpeed = 2.1f, GuardChance = 0f, FixedScale = 0.32f,
                 GenericParryClip = "Kick",
                 Moves = new[]
