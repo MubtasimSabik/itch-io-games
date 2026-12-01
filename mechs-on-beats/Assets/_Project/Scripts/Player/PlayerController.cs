@@ -154,17 +154,37 @@ namespace NeonRhythmBrawl.Player
         public bool WantsParry => Input.ParryPressed.IsOpen(Time.time, feel.AttackBufferTime);
         public bool WantsBlock => Input.BlockHeld;
 
-        /// <summary>Starts the ground combo from its first step.</summary>
+        private int comboGraceStep = -1;
+        private float comboGraceUntil;
+
+        /// <summary>A combo step just finished: until the grace time runs out, the next attack continues the combo.</summary>
+        public void OpenComboGrace(int nextStep)
+        {
+            comboGraceStep = nextStep;
+            comboGraceUntil = Time.time + feel.ComboGraceTime;
+        }
+
+        private int TakeComboGrace()
+        {
+            int step = comboGraceStep >= 0 && Time.time <= comboGraceUntil ? comboGraceStep : -1;
+            comboGraceStep = -1;
+            return step;
+        }
+
+        /// <summary>Starts the ground combo: from its first step, or the next one if still inside the grace time.</summary>
         public void StartCombo()
         {
-            Attack.PrepareCombo(0);
+            int grace = TakeComboGrace();
+            Attack.PrepareCombo(grace > 0 ? grace : 0);
             Machine.ChangeState(Attack);
         }
 
         public void StartKick()
         {
             Input.KickPressed.Clear();
-            Attack.PrepareSingle(kick);
+            int grace = TakeComboGrace();
+            if (grace > 0 && grace == kickComboStep) Attack.PrepareComboKick(grace);
+            else Attack.PrepareSingle(kick);
             Machine.ChangeState(Attack);
         }
 
@@ -291,6 +311,7 @@ namespace NeonRhythmBrawl.Player
 
         public HitResult ReceiveHit(in DamageInfo info)
         {
+            comboGraceStep = -1; // getting hit breaks the combo
             var current = Machine.CurrentState;
             var mode = current == Parry ? GuardMode.Parry : current == Block ? GuardMode.Block : GuardMode.None;
             float dx = info.Attacker.position.x - Body.position.x;

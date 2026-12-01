@@ -18,5 +18,7 @@ namespace NeonRhythmBrawl.Combat
         public Vector3 Point;
         /// <summary>The target guarded (block): reduced damage, lighter feedback, a metallic clank.</summary>
         public bool Blocked;
+        /// <summary>A chained combo hit (second step onward). On-beat + combo kills send the enemy flying.</summary>
+        public bool InCombo;
     }
 }

@@ -28,6 +28,7 @@ namespace NeonRhythmBrawl.Player
             pending = Owner.Combo[step];
             knockbackScale = 1f;
             beatKnockback = IsFinisherStep(step);
+            inCombo = step >= 1;
         }
 
         // Only the last combo step may push harder on beat; earlier steps must keep the enemy in reach.
@@ -40,6 +41,7 @@ namespace NeonRhythmBrawl.Player
             pending = Owner.Kick;
             knockbackScale = Owner.Feel.ComboKickKnockbackScale;
             beatKnockback = IsFinisherStep(step);
+            inCombo = true;
         }
 
         public void PrepareSingle(AttackData attack)
@@ -48,6 +50,7 @@ namespace NeonRhythmBrawl.Player
             pending = attack;
             knockbackScale = 1f;
             beatKnockback = true;
+            inCombo = false;
         }
 
         public override void Enter()
@@ -93,6 +96,8 @@ namespace NeonRhythmBrawl.Player
 
             if (t >= data.TotalSeconds)
             {
+                // A late press shortly after this step still continues the combo (see PlayerController.StartCombo).
+                if (step >= 0 && data.CanChain && step + 1 < Owner.Combo.Length) Owner.OpenComboGrace(step + 1);
                 Machine.ChangeState(Owner.IsGrounded ? Owner.GroundedState : Owner.Fall);
             }
         }

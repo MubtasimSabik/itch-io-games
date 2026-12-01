@@ -21,6 +21,8 @@ namespace NeonRhythmBrawl.FX
         [SerializeField] private int staggerCount = 1;
         [Tooltip("Pieces per on-beat hit (scaled up to this by beat accuracy).")]
         [SerializeField] private int onBeatCount = 5;
+        [Tooltip("Pieces when the killing blow is on beat AND part of a combo.")]
+        [SerializeField] private int superKillCount = 16;
 
         [Header("Motion")]
         [SerializeField] private Vector2 sideSpeed = new Vector2(1.5f, 4.5f);
@@ -66,6 +68,9 @@ namespace NeonRhythmBrawl.FX
             if (info.Blocked || info.Target == null || info.Target.Owner == null) return;
             if (!info.Target.Owner.TryGetComponent(out EnemyController _)) return;
             int count = info.OnBeat ? Mathf.Max(staggerCount, Mathf.RoundToInt(onBeatCount * Mathf.Max(0.5f, info.BeatAccuracy))) : staggerCount;
+            bool superKill = info.OnBeat && info.InCombo
+                             && info.Target.Owner.TryGetComponent(out Health health) && health.IsDead;
+            if (superKill) count = superKillCount;
             float away = info.Attacker != null ? Mathf.Sign(info.Target.Owner.position.x - info.Attacker.position.x) : 0f;
             Burst(info.Target.Owner.position + Vector3.up * 1.2f, away, count);
         }

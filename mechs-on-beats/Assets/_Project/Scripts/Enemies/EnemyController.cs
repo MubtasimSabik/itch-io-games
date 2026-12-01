@@ -60,6 +60,8 @@ namespace NeonRhythmBrawl.Enemies
         /// <summary>Earliest Time.time this enemy may start another attack.</summary>
         public float NextAttackTime { get; set; }
         public Vector2 LastKnockback { get; private set; }
+        /// <summary>Velocity the body is thrown with on death (set before damage, since dying happens inside it).</summary>
+        public Vector2 DeathLaunch { get; private set; }
         /// <summary>The move this enemy will use next; chosen ahead so Approach knows how close to get.</summary>
         public EnemyAttackOption NextAttack { get; private set; }
         public bool HasTarget => target != null;
@@ -229,13 +231,15 @@ namespace NeonRhythmBrawl.Enemies
             if (result == HitResult.Parried) return result;
             if (result == HitResult.Blocked)
             {
+                DeathLaunch = new Vector2(-Facing * 3f, 2f);
                 health.Damage(info.Damage * (feel != null ? feel.BlockDamageMultiplier : 0.2f));
                 Body.linearVelocity = new Vector3(-Facing * (feel != null ? feel.BlockPushback : 3f), Body.linearVelocity.y, 0f);
                 return result;
             }
 
-            health.Damage(info.Damage);
             LastKnockback = info.Knockback;
+            DeathLaunch = KillLaunchFor(info);
+            health.Damage(info.Damage);
             StunDuration = tuning.StaggerTime;
             if (health.IsDead) return HitResult.Hit; // OnDied switched to Dead
 
@@ -246,6 +250,19 @@ namespace NeonRhythmBrawl.Enemies
             bool launch = info.Knockback.y >= tuning.LaunchThreshold || !IsGrounded;
             Machine.ChangeState(launch ? (IState)KnockedDown : Stagger);
             return HitResult.Hit;
+        }
+
+        /// <summary>
+        /// Killing blows: on beat OR in a combo, thrown back (killLaunch); on beat AND in a combo, sent flying
+        /// (superKillLaunch); otherwise the hit's own knockback.
+        /// </summary>
+        private Vector2 KillLaunchFor(in DamageInfo info)
+        {
+            if (feel == null || !(info.OnBeat || info.InCombo)) return info.Knockback;
+            float dir = Mathf.Abs(info.Knockback.x) > 0.01f ? Mathf.Sign(info.Knockback.x)
+                : Mathf.Sign(Body.position.x - info.Attacker.position.x);
+            var launch = info.OnBeat && info.InCombo ? feel.SuperKillLaunch : feel.KillLaunch;
+            return new Vector2(dir * launch.x, launch.y);
         }
 
         private void OnDied()
