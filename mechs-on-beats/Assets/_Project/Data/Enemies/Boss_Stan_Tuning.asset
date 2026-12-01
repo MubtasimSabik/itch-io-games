@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
   m_Name: Boss_Stan_Tuning
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
-  displayName: STAN
-  maxHealth: 250
-  moveSpeed: 3.2
+  displayName: GRUNT
+  maxHealth: 100
+  moveSpeed: 3
   acceleration: 30
   gravity: 40
   holdDistance: 4
@@ -22,27 +22,72 @@ MonoBehaviour:
   attacks:
   - name: Punch
     clip: Punch
-    attack: {fileID: 11400000, guid: aae706be9d040fa409986d49ba255799, type: 2}
+    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
     weight: 0.6
-    range: 2.1664722
+    range: 1.8
     impactNormalized: 0.6
     clipLength: 0.7083334
     leapAirTime: 0
     leapMaxDistance: 7
   - name: Kick
     clip: Kick
-    attack: {fileID: 11400000, guid: 3d1f3adb63a33584f9fe83aaa5ea0825, type: 2}
+    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
     weight: 0.4
-    range: 2.7365966
-    impactNormalized: 0.6166667
+    range: 2.3
+    impactNormalized: 0.6666667
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  minWindup: 0.45
-  fallbackWindup: 0.6
-  attackCooldown: 1.2
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+    weight: 0.6
+    range: 1.8
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+    leapAirTime: 0
+    leapMaxDistance: 7
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+    weight: 0.6
+    range: 1.8
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+    leapAirTime: 0
+    leapMaxDistance: 7
+  - name: Kick
+    clip: Kick
+    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
+    weight: 0.4
+    range: 2.3
+    impactNormalized: 0.6666667
+    clipLength: 0.75
+    leapAirTime: 0
+    leapMaxDistance: 7
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+    weight: 0.6
+    range: 1.8
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+    leapAirTime: 0
+    leapMaxDistance: 7
+  - name: Kick
+    clip: Kick
+    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
+    weight: 0.4
+    range: 2.3
+    impactNormalized: 0.6666667
+    clipLength: 0.75
+    leapAirTime: 0
+    leapMaxDistance: 7
+  minWindup: 0.1
+  fallbackWindup: 0.4
+  attackCooldown: 0.2
   blockDuration: 0.6
-  reactiveGuardChance: 0.35
+  reactiveGuardChance: 0.509
   reactiveParryShare: 0.5
   guardReactRange: 3
   guardCooldown: 1.5
@@ -52,6 +97,6 @@ MonoBehaviour:
   knockdownInvulnerable: 0
   deathLinger: 1.5
   pushTolerance: 1
-  pushContactDistance: 1.482323
+  pushContactDistance: 1.3
   shoveVelocity: {x: 9, y: 3}
   shoveStun: 0.35
