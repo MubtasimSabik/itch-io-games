@@ -129,7 +129,7 @@ namespace NeonRhythmBrawl.Editor
             for (int i = -4; i <= 4; i++) Decor(bg, new Vector2(i * 220f, -420f), 2f, 180f, Violet * 0.35f);
 
             var main = NewPanel("Main", canvas.transform, new Vector2(900f, 820f), transparent: true);
-            var title = Title(main, "NEON RHYTHM BRAWL", 96, new Vector2(0f, 300f));
+            var title = Title(main, "MECHS ON BEATS", 104, new Vector2(0f, 300f));
             title.rectTransform.sizeDelta = new Vector2(1400f, 130f);
             var sub = MakeText(main, "Subtitle", "HIT ON THE BEAT", 30, Magenta, new Vector2(0f, 215f), new Vector2(900f, 40f));
             sub.fontStyle = FontStyle.Bold;
@@ -137,8 +137,13 @@ namespace NeonRhythmBrawl.Editor
             var stack = ButtonStack(main, new Vector2(0f, -90f));
             var story = NeonButton(stack, "STORY");
             var gauntlet = NeonButton(stack, "GAUNTLET");
-            var lockNote = MakeText(gauntlet.transform, "LockNote", "LOCKED  -  FINISH STORY TO UNLOCK", 18,
-                new Color(1f, 1f, 1f, 0.55f), new Vector2(0f, -44f), new Vector2(520f, 26f));
+            // Highlighted hint under the greyed-out button: bright magenta with a dark drop so it pops.
+            var lockNote = MakeText(gauntlet.transform, "LockNote", "FINISH STORY ONCE TO UNLOCK", 20,
+                Magenta, new Vector2(0f, -46f), new Vector2(520f, 28f));
+            lockNote.fontStyle = FontStyle.Bold;
+            var noteShadow = lockNote.gameObject.AddComponent<Shadow>();
+            noteShadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            noteShadow.effectDistance = new Vector2(2f, -2f);
             var options = NeonButton(stack, "OPTIONS");
             var exit = NeonButton(stack, "EXIT");
 
