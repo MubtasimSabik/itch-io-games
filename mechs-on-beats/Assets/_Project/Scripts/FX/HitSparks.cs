@@ -1,6 +1,5 @@
 using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Core;
-using NeonRhythmBrawl.Player;
 using UnityEngine;
 
 namespace NeonRhythmBrawl.FX
@@ -8,7 +7,8 @@ namespace NeonRhythmBrawl.FX
     /// <summary>
     /// Hit VFX from GameEvents. Each effect is one world-space ParticleSystem that is never moved: hits call
     /// Emit() with a position and colour, so the particle system itself is the pool (no instantiation, no GC).
-    /// Flash = flipbook spark, debris = a burst of sparks thrown out, ring = shockwave on on-beat hits/parries.
+    /// Flash = flipbook spark, debris = a burst of hot metal sparks thrown out, ring = shockwave on on-beat
+    /// hits/parries. Warm metal colours (the robots are metal); on-beat hits burn brighter and bigger.
     /// </summary>
     public class HitSparks : MonoBehaviour
     {
@@ -17,10 +17,9 @@ namespace NeonRhythmBrawl.FX
         [SerializeField] private ParticleSystem ring;
 
         [Header("Colours (HDR via the material's intensity)")]
-        [SerializeField] private Color playerHitColor = new Color(0f, 0.94f, 1f);
-        [SerializeField] private Color enemyHitColor = new Color(1f, 0.17f, 0.84f);
-        [SerializeField] private Color onBeatColor = Color.white;
-        [SerializeField] private Color guardColor = new Color(0.6f, 0.65f, 0.8f);
+        [SerializeField] private Color hitColor = new Color(1f, 0.55f, 0.12f);
+        [SerializeField] private Color onBeatColor = new Color(1f, 0.92f, 0.6f);
+        [SerializeField] private Color guardColor = new Color(0.75f, 0.8f, 0.9f);
 
         [Header("Sizes")]
         [SerializeField] private float flashSize = 1.4f;
@@ -43,9 +42,7 @@ namespace NeonRhythmBrawl.FX
 
         private void OnHit(DamageInfo info)
         {
-            // Sparks take the attacker's colour: the player's cyan when you land a hit, magenta when you take one.
-            bool byPlayer = info.Attacker != null && info.Attacker.TryGetComponent(out PlayerController _);
-            Color color = info.Blocked ? guardColor : info.OnBeat ? onBeatColor : byPlayer ? playerHitColor : enemyHitColor;
+            Color color = info.Blocked ? guardColor : info.OnBeat ? onBeatColor : hitColor;
             float size = flashSize * (info.OnBeat ? onBeatSizeMultiplier : info.Blocked ? 0.7f : 1f);
 
             Emit(flash, info.Point, color, size, 1);

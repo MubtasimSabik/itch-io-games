@@ -74,8 +74,6 @@ namespace NeonRhythmBrawl.Editor
             // Melee brawler: the pack's sword mesh is skinned to a Weapon bone, so hiding it is enough.
             var sword = FindDeep(model.transform, "Sword");
             if (sword != null) sword.gameObject.SetActive(false);
-            // Neon look: dark body, cyan rim, the pack's orange accents glow cyan.
-            FxBuilder.ApplyNeonMaterials(model, "Player", FxBuilder.PlayerNeon, "Accent");
             // Explicit check: ?? skips Unity's fake-null for destroyed/missing components.
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();

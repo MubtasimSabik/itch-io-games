@@ -9722,10 +9722,9 @@ MonoBehaviour:
   flash: {fileID: 1697756696216764853}
   debris: {fileID: 6095196454519979012}
   ring: {fileID: 3319183100473592340}
-  playerHitColor: {r: 0, g: 0.94, b: 1, a: 1}
-  enemyHitColor: {r: 1, g: 0.17, b: 0.84, a: 1}
-  onBeatColor: {r: 1, g: 1, b: 1, a: 1}
-  guardColor: {r: 0.6, g: 0.65, b: 0.8, a: 1}
+  hitColor: {r: 1, g: 0.55, b: 0.12, a: 1}
+  onBeatColor: {r: 1, g: 0.92, b: 0.6, a: 1}
+  guardColor: {r: 0.75, g: 0.8, b: 0.9, a: 1}
   flashSize: 1.4
   onBeatSizeMultiplier: 1.5
   debrisCount: 8

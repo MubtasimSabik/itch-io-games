@@ -68,8 +68,6 @@ namespace NeonRhythmBrawl.Editor
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
             var model = BuildModel(visual, controller);
-            // Neon look: dark body, magenta rim, accents and eye glow magenta.
-            FxBuilder.ApplyNeonMaterials(model, "Stan", FxBuilder.GruntNeon, "Accent", "Eye");
             var driver = model.AddComponent<AnimationDriver>();
             // Parry swings reuse player attack clips, which carry HitboxOn/Off events. The relay gives them a
             // receiver (it finds none on the enemy, so they're ignored) instead of "no receiver" errors.

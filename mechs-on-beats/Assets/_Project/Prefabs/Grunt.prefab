@@ -919,30 +919,6 @@ PrefabInstance:
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 6612db309e9763242ba58ec3e730ed51, type: 2}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 08108c6e83b2f15409d3345aa7faa47f, type: 2}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: 'm_Materials.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2100000, guid: d1a6e562f52617f4aa140d1adb7ca346, type: 2}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: 'm_Materials.Array.data[3]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 27a90442f9b95464fb0938bb52ac4a3e, type: 2}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: 'm_Materials.Array.data[4]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 02c7615f8d9dc04499f3b7250202766b, type: 2}
-    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
-      propertyPath: 'm_Materials.Array.data[5]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 0ff25eacd35388c45afa8766af0628b1, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
