@@ -1,0 +1,84 @@
+using System.Collections;
+using NeonRhythmBrawl.Core;
+using NeonRhythmBrawl.Player;
+using NeonRhythmBrawl.UI;
+using UnityEngine;
+
+namespace NeonRhythmBrawl.Story
+{
+    /// <summary>
+    /// Base for scripted scenes. Subclasses write the scene as a coroutine (<see cref="Run"/>) using the helpers here:
+    /// say a dialogue sequence, wait, move characters, play poses. The player's controls are locked for the whole
+    /// scene (developer rule: dialogue = cutscene = no control) and handed back at the end.
+    /// </summary>
+    public abstract class Cutscene : MonoBehaviour
+    {
+        [SerializeField] protected PlayerController player;
+        [SerializeField] protected DialogueBox dialogue;
+        [Tooltip("Start automatically when the scene loads.")]
+        [SerializeField] private bool playOnStart = true;
+
+        public bool Playing { get; private set; }
+        public event System.Action Finished;
+
+        protected virtual void Start()
+        {
+            if (playOnStart) Play();
+        }
+
+        public void Play()
+        {
+            if (Playing) return;
+            StartCoroutine(PlayRoutine());
+        }
+
+        private IEnumerator PlayRoutine()
+        {
+            Playing = true;
+            if (player != null) player.EnterCutscene(StartPose);
+            yield return Run();
+            if (dialogue != null) dialogue.Hide();
+            if (player != null) player.ExitCutscene();
+            Playing = false;
+            Finished?.Invoke();
+        }
+
+        /// <summary>The player's pose when the scene begins.</summary>
+        protected virtual string StartPose => "Idle";
+
+        protected abstract IEnumerator Run();
+
+        // ---------- Helpers ----------
+
+        /// <summary>
+        /// Plays every line, waiting for the advance input between them (pressing while text types finishes the line).
+        /// <paramref name="onLine"/> runs as each line starts, e.g. to switch the player to a talking pose.
+        /// </summary>
+        protected IEnumerator Say(DialogueSequence sequence, System.Action<DialogueSequence.Line> onLine = null)
+        {
+            if (sequence == null || dialogue == null) yield break;
+            foreach (var line in sequence.Lines)
+            {
+                onLine?.Invoke(line);
+                dialogue.Show(line);
+                yield return null; // don't let the press that closed the last line skip this one
+                while (true)
+                {
+                    if (!GamePause.IsPaused && MenuInput.AdvancePressed())
+                    {
+                        if (dialogue.IsTyping) dialogue.Complete();
+                        else break;
+                    }
+                    yield return null;
+                }
+            }
+            dialogue.Hide();
+        }
+
+        protected static IEnumerator Wait(float seconds)
+        {
+            float until = Time.time + seconds;
+            while (Time.time < until) yield return null;
+        }
+    }
+}

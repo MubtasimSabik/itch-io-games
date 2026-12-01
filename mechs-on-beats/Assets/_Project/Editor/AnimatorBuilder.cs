@@ -58,6 +58,12 @@ namespace NeonRhythmBrawl.Editor
             ("GetUp", UAL2, "LayToIdle"),
             ("Dead", UAL1, "Death01"),
             ("Approach", UAL1, "Jog_Fwd_Loop"),
+            // Cutscene poses (played by PlayerCutsceneState): the game opens with the player seated in his chair.
+            ("SitDown", UAL1, "Sitting_Enter"),
+            ("Sit", UAL1, "Sitting_Idle_Loop"),
+            ("SitTalk", UAL1, "Sitting_Talking_Loop"),
+            ("StandUp", UAL1, "Sitting_Exit"),
+            ("Talk", UAL1, "Idle_Talking_Loop"),
             ("Telegraph", UAL2, "Idle_Shield_Break"),
         };
 

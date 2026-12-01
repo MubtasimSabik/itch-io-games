@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace NeonRhythmBrawl.Friends
@@ -25,6 +26,26 @@ namespace NeonRhythmBrawl.Friends
             facing = direction >= 0 ? 1 : -1;
             // The model's front is +Z; turn it to face along X like the other characters.
             if (visual != null) visual.localRotation = Quaternion.Euler(0f, facing > 0 ? 90f : -90f, 0f);
+        }
+
+        /// <summary>
+        /// Cutscene move: faces the target, plays <paramref name="moveState"/> and slides along X at
+        /// <paramref name="speed"/> until it arrives, then goes back to Idle. Yield it from a cutscene coroutine.
+        /// </summary>
+        public IEnumerator MoveTo(float x, float speed, string moveState = "Walk")
+        {
+            float dx = x - transform.position.x;
+            if (Mathf.Abs(dx) < 0.01f) yield break;
+            Face(dx > 0f ? 1 : -1);
+            Play(moveState);
+            while (Mathf.Abs(x - transform.position.x) > 0.01f)
+            {
+                var p = transform.position;
+                p.x = Mathf.MoveTowards(p.x, x, speed * Time.deltaTime);
+                transform.position = p;
+                yield return null;
+            }
+            Play("Idle");
         }
 
         /// <summary>Cross-fades to an animator state by name (e.g. "Idle", "Run").</summary>

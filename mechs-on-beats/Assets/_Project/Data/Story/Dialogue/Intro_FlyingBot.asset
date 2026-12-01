@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78ac0e605e6db37468103ea4f5e70e90, type: 3}
+  m_Name: Intro_FlyingBot
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSequence
+  lines:
+  - speaker: {fileID: 11400000, guid: ea5fa6af5846bda4a920e61d89fb69ce, type: 2}
+    text: Good morning, sir. You fell asleep in your chair again.
+  - speaker: {fileID: 11400000, guid: 410e48c06871bec409e82b08d93126f5, type: 2}
+    text: ...Mm. What time is it?
+  - speaker: {fileID: 11400000, guid: ea5fa6af5846bda4a920e61d89fb69ce, type: 2}
+    text: Training time, I'm afraid. The bag won't punch itself.
+  - speaker: {fileID: 11400000, guid: 410e48c06871bec409e82b08d93126f5, type: 2}
+    text: Alright, alright. I'm up.

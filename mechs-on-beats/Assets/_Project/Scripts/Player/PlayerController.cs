@@ -85,6 +85,8 @@ namespace NeonRhythmBrawl.Player
         public AirAttackState AirAttack { get; private set; }
         public DiveStompState DiveStomp { get; private set; }
         public HitstunState Hitstun { get; private set; }
+        public PlayerCutsceneState Cutscene { get; private set; }
+        public bool InCutscene => Machine.CurrentState == Cutscene;
         public BlockState Block { get; private set; }
         public ParryState Parry { get; private set; }
 
@@ -113,6 +115,7 @@ namespace NeonRhythmBrawl.Player
             AirAttack = new AirAttackState(this, Machine);
             DiveStomp = new DiveStompState(this, Machine);
             Hitstun = new HitstunState(this, Machine);
+            Cutscene = new PlayerCutsceneState(this, Machine);
             Block = new BlockState(this, Machine);
             Parry = new ParryState(this, Machine);
 
@@ -122,7 +125,8 @@ namespace NeonRhythmBrawl.Player
         private void Start()
         {
             spawnPosition = Body.position;
-            Machine.ChangeState(Idle);
+            // A cutscene may already have taken over (the intro seats the player before the first frame).
+            if (Machine.CurrentState == null) Machine.ChangeState(Idle);
         }
 
         private void Update()
@@ -339,6 +343,35 @@ namespace NeonRhythmBrawl.Player
             }
             Machine.ChangeState(Hitstun);
             return HitResult.Hit;
+        }
+
+        // ---------- Cutscenes ----------
+
+        /// <summary>Locks out all control and plays <paramref name="pose"/> (an animator state, e.g. "Sit").</summary>
+        public void EnterCutscene(string pose = "Idle")
+        {
+            comboGraceStep = -1;
+            if (hurtbox != null) hurtbox.Invulnerable = true;
+            if (InCutscene) { Cutscene.Play(pose, 0.2f); return; }
+            Cutscene.SetInitialPose(pose);
+            Machine.ChangeState(Cutscene);
+        }
+
+        public void PlayCutscenePose(string pose, float blend = 0.2f)
+        {
+            if (InCutscene) Cutscene.Play(pose, blend);
+        }
+
+        /// <summary>Hands control back (input pressed during the cutscene is discarded).</summary>
+        public void ExitCutscene()
+        {
+            if (!InCutscene) return;
+            if (hurtbox != null) hurtbox.Invulnerable = false;
+            Input.AttackPressed.Clear();
+            Input.KickPressed.Clear();
+            Input.JumpPressed.Clear();
+            Input.ParryPressed.Clear();
+            Machine.ChangeState(IsGrounded ? GroundedState : Fall);
         }
 
         /// <summary>Pushed away by an enemy (we were shoving it): no damage, no i-frames, brief loss of control.</summary>
