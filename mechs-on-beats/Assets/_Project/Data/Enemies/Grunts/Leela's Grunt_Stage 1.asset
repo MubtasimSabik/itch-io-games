@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Leela's Grunt_Stage 1
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: LEELA'S GRUNT 2
-  hudColor: {r: 0.8, g: 0.82, b: 0.86, a: 1}
+  hudColor: {r: 1, g: 0.67516565, b: 0.30585235, a: 1}
   maxHealth: 80
   moveSpeed: 1.8899999
   acceleration: 30
