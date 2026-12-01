@@ -14,6 +14,12 @@ namespace NeonRhythmBrawl.Core
 
         private GUIStyle style;
 
+        /// <summary>
+        /// Set by the main menu: the player already clicked/pressed something on this page (which unlocks browser
+        /// audio), so the song starts as soon as the level loads instead of asking for a key.
+        /// </summary>
+        public static bool GestureAlreadyHappened;
+
         private void Reset()
         {
             beatClock = GetComponent<BeatClock>();
@@ -21,8 +27,8 @@ namespace NeonRhythmBrawl.Core
 
         private void Update()
         {
-            if (beatClock == null || beatClock.IsPlaying) return;
-            if (AnyInputThisFrame()) beatClock.StartSong();
+            if (beatClock == null || beatClock.IsPlaying || GamePause.IsPaused) return;
+            if (GestureAlreadyHappened || AnyInputThisFrame()) beatClock.StartSong();
         }
 
         private static bool AnyInputThisFrame()
@@ -47,7 +53,7 @@ namespace NeonRhythmBrawl.Core
         // Temporary prompt until the real title UI exists.
         private void OnGUI()
         {
-            if (beatClock == null || beatClock.IsPlaying) return;
+            if (beatClock == null || beatClock.IsPlaying || GamePause.IsPaused || GestureAlreadyHappened) return;
             if (style == null)
             {
                 style = new GUIStyle(GUI.skin.label)

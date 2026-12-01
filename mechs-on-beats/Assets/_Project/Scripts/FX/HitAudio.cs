@@ -114,7 +114,7 @@ namespace NeonRhythmBrawl.FX
             var source = pool[next];
             next = (next + 1) % pool.Length;
             source.pitch = pitch * (1f + Random.Range(-pitchJitter, pitchJitter));
-            source.PlayOneShot(clip, volume);
+            source.PlayOneShot(clip, volume * GameSettings.FxVolume);
         }
     }
 }

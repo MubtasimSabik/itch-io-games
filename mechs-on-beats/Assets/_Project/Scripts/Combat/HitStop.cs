@@ -1,3 +1,4 @@
+using NeonRhythmBrawl.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -52,7 +53,7 @@ namespace NeonRhythmBrawl.Combat
             if (kb != null && Debug.isDebugBuild && kb.f3Key.wasPressedThisFrame) slowMo = !slowMo;
 
             float baseScale = slowMo && feel != null ? feel.SlowMoScale : 1f;
-            Time.timeScale = IsStopped ? stopScale : baseScale;
+            Time.timeScale = GamePause.IsPaused ? 0f : IsStopped ? stopScale : baseScale;
         }
     }
 }
