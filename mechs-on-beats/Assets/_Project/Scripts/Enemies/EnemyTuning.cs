@@ -46,6 +46,8 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Hits whose upward knockback is at least this launch the enemy into KnockedDown (juggle-able).")]
         [SerializeField] private float launchThreshold = 6f;
         [SerializeField] private float getUpTime = 0.8f;
+        [Tooltip("Invulnerable from landing until it's back up (stops pinning, but swallows follow-up hits).")]
+        [SerializeField] private bool knockdownInvulnerable;
         [SerializeField] private float deathLinger = 1.5f;
 
         public string DisplayName => displayName;
@@ -67,6 +69,7 @@ namespace NeonRhythmBrawl.Enemies
         public float StaggerTime => staggerTime;
         public float LaunchThreshold => launchThreshold;
         public float GetUpTime => getUpTime;
+        public bool KnockdownInvulnerable => knockdownInvulnerable;
         public float DeathLinger => deathLinger;
 
 #if UNITY_EDITOR
