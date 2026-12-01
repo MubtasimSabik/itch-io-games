@@ -146,7 +146,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b574507c963423648b1e64d0af9451a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyController
-  tuning: {fileID: 11400000, guid: 4f074df2557f72c44be7a904092b8c1d, type: 2}
+  tuning: {fileID: 11400000, guid: a2f933da1e5390e4b9063805078e4681, type: 2}
   visual: {fileID: 818181262510426488}
   animationDriver: {fileID: 5897463333151401204}
   hitbox: {fileID: 565985538975075543}
@@ -920,9 +920,29 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4f89215fba2591645a7b10d275a91b30, type: 2}
+    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: feec37a66b1893440b16bedb8fb9c400, type: 2}
+      objectReference: {fileID: 2100000, guid: 4f89215fba2591645a7b10d275a91b30, type: 2}
+    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4f89215fba2591645a7b10d275a91b30, type: 2}
+    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4f89215fba2591645a7b10d275a91b30, type: 2}
+    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4f89215fba2591645a7b10d275a91b30, type: 2}
+    - target: {fileID: 8522692803432121846, guid: f771617699ff108429f184520219b156, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4f89215fba2591645a7b10d275a91b30, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
