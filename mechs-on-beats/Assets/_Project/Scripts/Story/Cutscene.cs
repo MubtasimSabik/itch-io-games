@@ -35,16 +35,39 @@ namespace NeonRhythmBrawl.Story
         private IEnumerator PlayRoutine()
         {
             Playing = true;
-            if (player != null) player.EnterCutscene(StartPose);
+            if (LocksAtStart) LockPlayer(StartPose);
             yield return Run();
             if (dialogue != null) dialogue.Hide();
-            if (player != null) player.ExitCutscene();
+            if (locked) ReleasePlayer();
             Playing = false;
             Finished?.Invoke();
         }
 
+        private bool locked;
+
         /// <summary>The player's pose when the scene begins.</summary>
         protected virtual string StartPose => "Idle";
+
+        /// <summary>
+        /// False for scripts that mostly let the player play (e.g. a tutorial) and lock only around their dialogue
+        /// with <see cref="LockPlayer"/> / <see cref="ReleasePlayer"/>.
+        /// </summary>
+        protected virtual bool LocksAtStart => true;
+
+        /// <summary>Takes the controls away and holds the player in <paramref name="pose"/>.</summary>
+        protected void LockPlayer(string pose = "Idle")
+        {
+            locked = true;
+            if (player != null) player.EnterCutscene(pose);
+        }
+
+        /// <summary>Hands the controls back.</summary>
+        protected void ReleasePlayer()
+        {
+            locked = false;
+            if (dialogue != null) dialogue.Hide();
+            if (player != null) player.ExitCutscene();
+        }
 
         protected abstract IEnumerator Run();
 

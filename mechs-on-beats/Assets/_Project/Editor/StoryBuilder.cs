@@ -21,6 +21,7 @@ namespace NeonRhythmBrawl.Editor
         private const string DialogueFolder = "Assets/_Project/Data/Story/Dialogue";
         private const string PortraitFolder = "Assets/_Project/Art/UI/Portraits/";
         public const string DialogueBoxPrefabPath = "Assets/_Project/Prefabs/DialogueBox.prefab";
+        public const string PromptPrefabPath = "Assets/_Project/Prefabs/TutorialPrompt.prefab";
 
         private static Font Font => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         private static readonly Color Plate = new Color(0.06f, 0.05f, 0.14f, 1f);
@@ -30,26 +31,48 @@ namespace NeonRhythmBrawl.Editor
         {
             var player = Speaker("Player", "ZE", "Portrait_Player", true, "#00F0FF");
             var flying = Speaker("FlyingBot", "MACKIE", "Portrait_FlyingBot", false, "#FFB347");
-            Speaker("LeggedBot", "CHEZ", "Portrait_LeggedBot", false, "#FFD27A");
+            var chez = Speaker("LeggedBot", "CHEZ", "Portrait_LeggedBot", false, "#FFD27A");
             Speaker("Leela", "LEELA", "Portrait_Leela", false, "#C9CFDA");
             Speaker("George", "GEORGE", "Portrait_George", false, "#6FD68E");
             Speaker("Mike", "MIKE", "Portrait_Mike", false, "#5EC4FF");
             Speaker("Stan", "STAN", "Portrait_Stan", false, "#FF4A3D");
 
-            // PLACEHOLDER lines until the developer's script arrives (edit the asset; rebuilding won't overwrite).
-            var intro = Sequence("Intro_FlyingBot", new[]
+            // The developer's script (2026-12-02). Created once; edit the assets, rebuilding won't overwrite them.
+            var lines = new IntroLines
             {
-                (flying, "Good morning, sir. You fell asleep in your chair again."),
-                (player, "...Mm. What time is it?"),
-                (flying, "Training time, I'm afraid. The bag won't punch itself."),
-                (player, "Alright, alright. I'm up."),
-            });
+                wakeUp = Sequence("Intro_1_WakeUp", new[]
+                {
+                    (player, "*Sigh* Another day, another AI slop.."),
+                    (player, "Life is so dull.."),
+                }),
+                conversation = Sequence("Intro_2_Mackie", new[]
+                {
+                    (flying, "Master, there might be purpose to our existence.."),
+                    (flying, "Perhaps to show combat and game design skills?"),
+                    (chez, "Yes! Yes! fighting time!"),
+                    (player, "Maybe you're right.. let's throw some punches"),
+                    (flying, "Right this way. Your punching bag is already set up"),
+                }),
+                chezCheer = Sequence("Intro_3_Chez", new[] { (chez, "Yay! Punching bag time!") }),
+                zeThought = Sequence("Intro_4_ZeThought", new[] { (player, "(Why do I have a robot butler?)") }),
+                atTheBag = Sequence("Tutorial_1_AtTheBag", new[]
+                {
+                    (flying, "Master, you can take out all of your anger on this bag. It WONT break!"),
+                    (chez, "Punches! Kicks!"),
+                }),
+            };
 
             if (AssetDatabase.LoadAssetAtPath<GameObject>(DialogueBoxPrefabPath) == null) BuildDialogueBoxPrefab();
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PromptPrefabPath) == null) BuildPromptPrefab();
             AssetDatabase.SaveAssets();
 
-            if (SceneManager.GetActiveScene().path == TutorialSceneBuilder.ScenePath) AddIntroToOpenScene(intro);
+            if (SceneManager.GetActiveScene().path == TutorialSceneBuilder.ScenePath) AddIntroToOpenScene(lines);
             else Debug.Log("[NRB] Story assets built. Open the Tutorial scene and run again to add the intro cutscene.");
+        }
+
+        private struct IntroLines
+        {
+            public DialogueSequence wakeUp, conversation, chezCheer, zeThought, atTheBag;
         }
 
         // ---------- Data ----------
@@ -286,33 +309,64 @@ namespace NeonRhythmBrawl.Editor
 
         // ---------- Scene ----------
 
-        /// <summary>Adds the dialogue box and the intro cutscene to the open Tutorial scene and seats the player.</summary>
-        private static void AddIntroToOpenScene(DialogueSequence intro)
+        /// <summary>
+        /// Adds the dialogue box, the tutorial prompt, the intro cutscene and the tutorial director to the open Tutorial
+        /// scene and wires them. Safe to re-run: reuses what's there and doesn't move anything the developer placed
+        /// (bag marks are created once, the player is seated only when the intro is first added).
+        /// </summary>
+        private static void AddIntroToOpenScene(IntroLines lines)
         {
             var dialogue = Object.FindAnyObjectByType<DialogueBox>();
             if (dialogue == null)
                 dialogue = ((GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(DialogueBoxPrefabPath)))
                     .GetComponent<DialogueBox>();
-
-            var cutscene = Object.FindAnyObjectByType<IntroCutscene>();
-            if (cutscene == null) cutscene = new GameObject("IntroCutscene").AddComponent<IntroCutscene>();
+            var prompt = Object.FindAnyObjectByType<TutorialPrompt>();
+            if (prompt == null)
+                prompt = ((GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PromptPrefabPath)))
+                    .GetComponent<TutorialPrompt>();
 
             var player = Object.FindAnyObjectByType<PlayerController>();
+            var bag = Object.FindAnyObjectByType<NeonRhythmBrawl.Level.PunchingBag>();
             FriendBot flying = null, leggy = null;
             foreach (var bot in Object.FindObjectsByType<FriendBot>(FindObjectsSortMode.None))
             {
                 if (bot.name.Contains("Arms")) flying = bot;
                 else if (bot.name.Contains("Legs")) leggy = bot;
             }
+
+            var cutscene = Object.FindAnyObjectByType<IntroCutscene>();
+            bool newIntro = cutscene == null;
+            if (newIntro) cutscene = new GameObject("IntroCutscene").AddComponent<IntroCutscene>();
             BuilderUtils.SetRef(cutscene, "player", player);
             BuilderUtils.SetRef(cutscene, "dialogue", dialogue);
             BuilderUtils.SetRef(cutscene, "flyingBot", flying);
             BuilderUtils.SetRef(cutscene, "leggyBot", leggy);
-            BuilderUtils.SetRef(cutscene, "conversation", intro);
+            BuilderUtils.SetRef(cutscene, "wakeUp", lines.wakeUp);
+            BuilderUtils.SetRef(cutscene, "conversation", lines.conversation);
+            BuilderUtils.SetRef(cutscene, "chezCheer", lines.chezCheer);
+            BuilderUtils.SetRef(cutscene, "zeThought", lines.zeThought);
+
+            // Where the bots go at the bag: Mackie behind it (its right), Chez in front (its left). Created once,
+            // under Level/Cast/Marks, for the developer to drag (only X is used).
+            if (bag != null)
+            {
+                float bx = bag.transform.position.x;
+                BuilderUtils.SetRef(cutscene, "mackieBagMark", Mark("Mark_Mackie_AtBag", bx + 1.4f, flying));
+                BuilderUtils.SetRef(cutscene, "chezBagMark", Mark("Mark_Chez_AtBag", bx - 1.4f, leggy));
+            }
+
+            var director = Object.FindAnyObjectByType<TutorialDirector>();
+            if (director == null) director = new GameObject("TutorialDirector").AddComponent<TutorialDirector>();
+            BuilderUtils.SetRef(director, "player", player);
+            BuilderUtils.SetRef(director, "dialogue", dialogue);
+            BuilderUtils.SetRef(director, "after", cutscene);
+            BuilderUtils.SetRef(director, "prompt", prompt);
+            BuilderUtils.SetRef(director, "bag", bag);
+            BuilderUtils.SetRef(director, "atTheBag", lines.atTheBag);
 
             // Seat the player on the developer's chair (x only; the play plane stays at z = 0).
             var chair = GameObject.Find("Chair");
-            if (chair != null && player != null)
+            if (newIntro && chair != null && player != null)
             {
                 var p = player.transform.position;
                 player.transform.position = new Vector3(chair.transform.position.x, p.y, p.z);
@@ -321,7 +375,71 @@ namespace NeonRhythmBrawl.Editor
             var scene = SceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[NRB] Intro cutscene added to " + scene.path);
+            Debug.Log("[NRB] Intro cutscene + tutorial director wired in " + scene.path);
+        }
+
+        private static Transform Mark(string name, float x, FriendBot bot)
+        {
+            var cast = GameObject.Find("Level/Cast");
+            var marks = cast != null ? cast.transform.Find("Marks") : null;
+            if (marks == null)
+            {
+                marks = new GameObject("Marks").transform;
+                if (cast != null) marks.SetParent(cast.transform, false);
+            }
+            var mark = marks.Find(name);
+            if (mark != null) return mark;
+            mark = new GameObject(name).transform;
+            mark.SetParent(marks, false);
+            float y = bot != null ? bot.transform.position.y : 0f;
+            float z = bot != null ? bot.transform.position.z : 0f;
+            mark.position = new Vector3(x, y, z);
+            return mark;
+        }
+
+        // ---------- Tutorial prompt prefab ----------
+
+        /// <summary>Top-centre banner under the beat indicator: dark plate, cyan border, big white text.</summary>
+        [MenuItem("NRB/Story/Rebuild Tutorial Prompt")]
+        public static GameObject BuildPromptPrefab()
+        {
+            var canvasGo = new GameObject("TutorialPrompt", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 55; // above the HUD, below the dialogue box
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var plate = Rect("Plate", canvasGo.transform);
+            plate.anchorMin = plate.anchorMax = new Vector2(0.5f, 1f);
+            plate.pivot = new Vector2(0.5f, 1f);
+            plate.sizeDelta = new Vector2(900f, 84f);
+            plate.anchoredPosition = new Vector2(0f, -130f);
+            plate.gameObject.AddComponent<Image>().color = Plate;
+            var outline = plate.gameObject.AddComponent<Outline>();
+            outline.effectDistance = new Vector2(3f, 3f);
+            outline.effectColor = new Color(0f, 0.94f, 1f);
+            var group = plate.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+
+            var label = MakeText(plate, "Text", 40, Color.white, TextAnchor.MiddleCenter);
+            label.fontStyle = FontStyle.Bold;
+            label.supportRichText = true;
+            var lrt = label.rectTransform;
+            lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one; lrt.offsetMin = lrt.offsetMax = Vector2.zero;
+            label.text = "Prompt";
+
+            var prompt = canvasGo.AddComponent<TutorialPrompt>();
+            BuilderUtils.SetRef(prompt, "group", group);
+            BuilderUtils.SetRef(prompt, "label", label);
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(canvasGo, PromptPrefabPath);
+            Object.DestroyImmediate(canvasGo);
+            Debug.Log("[NRB] Built " + PromptPrefabPath);
+            return prefab;
         }
     }
 }

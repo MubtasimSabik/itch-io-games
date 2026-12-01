@@ -67,12 +67,12 @@ namespace NeonRhythmBrawl.Player
             jump.AddBinding("<Keyboard>/space");
             jump.AddBinding("<Gamepad>/buttonSouth");
 
-            // Developer mapping: punch J, parry Shift, block K, kick L. Gamepad parry is still to be mapped.
+            // Developer mapping (2026-12-02): punch J, kick K, block L, parry Shift. Gamepad parry is still to be mapped.
             parry = new InputAction("Parry", InputActionType.Button);
             parry.AddBinding("<Keyboard>/leftShift");
 
             block = new InputAction("Block", InputActionType.Button);
-            block.AddBinding("<Keyboard>/k");
+            block.AddBinding("<Keyboard>/l");
             block.AddBinding("<Gamepad>/buttonEast");
             block.AddBinding("<Gamepad>/rightTrigger");
 
@@ -82,7 +82,7 @@ namespace NeonRhythmBrawl.Player
             attack.AddBinding("<Gamepad>/buttonWest");
 
             kick = new InputAction("Kick", InputActionType.Button);
-            kick.AddBinding("<Keyboard>/l");
+            kick.AddBinding("<Keyboard>/k");
             kick.AddBinding("<Mouse>/rightButton");
             kick.AddBinding("<Gamepad>/buttonNorth");
         }
