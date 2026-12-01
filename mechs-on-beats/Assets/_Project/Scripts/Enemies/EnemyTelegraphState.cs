@@ -16,6 +16,10 @@ namespace NeonRhythmBrawl.Enemies
         private int targetBeat;
         private bool onBeatClock;
         private float strikeTime;
+        // Leap moves: jump this long before the strike so the landing is the strike.
+        private double leapBeat;
+        private float leapTime;
+        private bool leaped;
 
         // Must match the animator state name: TelegraphPunch, TelegraphKick… (read before Enter, so it comes
         // from the move already chosen in Approach).
@@ -29,19 +33,29 @@ namespace NeonRhythmBrawl.Enemies
             var t = Owner.Tuning;
             var clock = BeatClock.Instance;
             onBeatClock = clock != null && clock.IsPlaying;
+            var leapMove = Owner.NextAttack;
+            float airTime = leapMove != null ? leapMove.LeapAirTime : 0f;
+            // A leap needs its air time plus a short crouch before the landing beat.
+            float minWindup = Mathf.Max(t.MinWindup, airTime + 0.25f);
+            leaped = false;
 
             float windup;
             if (onBeatClock)
             {
-                double minBeats = t.MinWindup / clock.BeatDuration;
+                double minBeats = minWindup / clock.BeatDuration;
                 targetBeat = BeatWindup.TargetBeat(clock.BeatPosition, minBeats);
                 windup = (float)((targetBeat - clock.BeatPosition) * clock.BeatDuration);
             }
             else
             {
-                windup = t.FallbackWindup;
+                windup = Mathf.Max(t.FallbackWindup, minWindup);
             }
             strikeTime = Time.time + windup;
+            if (airTime > 0f)
+            {
+                leapTime = strikeTime - airTime;
+                if (onBeatClock) leapBeat = targetBeat - airTime / clock.BeatDuration;
+            }
 
             // Play the move's wind-up (clip start → impact) stretched over the telegraph.
             var move = Owner.NextAttack;
@@ -53,20 +67,38 @@ namespace NeonRhythmBrawl.Enemies
         public override void Tick(float dt)
         {
             var clock = BeatClock.Instance;
+            var move = Owner.NextAttack;
+            if (move != null && move.IsLeap && !leaped)
+            {
+                bool jump = onBeatClock && clock != null && clock.IsPlaying ? clock.BeatPosition >= leapBeat : Time.time >= leapTime;
+                if (jump) Leap(move);
+            }
             bool strike = onBeatClock && clock != null && clock.IsPlaying
                 ? clock.BeatPosition >= targetBeat
                 : Time.time >= strikeTime;
             if (strike) Machine.ChangeState(Owner.Attack);
         }
 
+        /// <summary>Ballistic jump at the player's current spot, timed to come down after exactly the air time.</summary>
+        private void Leap(EnemyAttackOption move)
+        {
+            leaped = true;
+            float dx = Mathf.Clamp(Owner.TargetX - Owner.Body.position.x, -move.LeapMaxDistance, move.LeapMaxDistance);
+            float t = move.LeapAirTime;
+            Owner.Body.linearVelocity = new Vector3(dx / t, Owner.Tuning.Gravity * t * 0.5f, 0f);
+            Owner.SetIgnorePlayerCollision(true);
+        }
+
         public override void FixedTick(float dt)
         {
-            Owner.MoveHorizontal(0f, dt);
+            if (!leaped) Owner.MoveHorizontal(0f, dt); // in the air the leap keeps its speed
             Owner.ApplyGravity(dt);
         }
 
         public override void Exit()
         {
+            // Landing (or being knocked out of the leap) makes the player solid again.
+            if (leaped) Owner.SetIgnorePlayerCollision(false);
             if (Owner.Telegraph != null) Owner.Telegraph.Hide();
         }
     }

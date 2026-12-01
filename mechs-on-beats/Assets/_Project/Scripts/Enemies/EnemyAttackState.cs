@@ -1,5 +1,6 @@
 using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Core;
+using NeonRhythmBrawl.FX;
 using UnityEngine;
 
 namespace NeonRhythmBrawl.Enemies
@@ -27,6 +28,7 @@ namespace NeonRhythmBrawl.Enemies
             if (Owner.Animation != null) Owner.Animation.PlayAt(move.AttackStateHash, 0.02f, move.ImpactNormalized);
             Owner.Hitbox.Activate(data, Owner.Facing);
             hitboxOn = true;
+            if (move.IsLeap && ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(data.ShakeTrauma);
         }
 
         public override void Tick(float dt)
@@ -49,6 +51,7 @@ namespace NeonRhythmBrawl.Enemies
 
         public override void Exit()
         {
+            Owner.SetIgnorePlayerCollision(false);
             Owner.Hitbox.Deactivate();
             Owner.ReleaseToken();
             Owner.NextAttackTime = Time.time + Owner.Tuning.AttackCooldown;

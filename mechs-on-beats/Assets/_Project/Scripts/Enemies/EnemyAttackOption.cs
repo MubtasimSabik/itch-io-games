@@ -24,6 +24,11 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField, Range(0.05f, 0.95f)] private float impactNormalized = 0.5f;
         [Tooltip("Set by the prefab builder from the clip.")]
         [SerializeField] private float clipLength = 1f;
+        [Tooltip("Leap attack (e.g. Leela's jump-stomp): seconds in the air. The enemy jumps at the player this " +
+                 "long before the beat and lands on it. 0 = a normal standing strike.")]
+        [SerializeField, Min(0f)] private float leapAirTime;
+        [Tooltip("Leap attacks: furthest the enemy will jump horizontally.")]
+        [SerializeField] private float leapMaxDistance = 7f;
 
         // Cached so the FSM can read state names and hashes every frame without allocating.
         [NonSerialized] private string telegraphState;
@@ -37,6 +42,9 @@ namespace NeonRhythmBrawl.Enemies
         public float Range => range;
         public float ImpactNormalized => impactNormalized;
         public float ClipLength => clipLength;
+        public float LeapAirTime => leapAirTime;
+        public float LeapMaxDistance => leapMaxDistance;
+        public bool IsLeap => leapAirTime > 0f;
 
         public string TelegraphStateName => telegraphState ??= "Telegraph" + name;
         public string AttackStateName => attackState ??= "Attack" + name;
@@ -56,6 +64,12 @@ namespace NeonRhythmBrawl.Enemies
         }
 
 #if UNITY_EDITOR
+        public void EditorSetLeap(float airTime, float maxDistance)
+        {
+            leapAirTime = airTime;
+            leapMaxDistance = maxDistance;
+        }
+
         public void EditorSetClipInfo(float length, float impact, bool overwriteImpact)
         {
             clipLength = length;

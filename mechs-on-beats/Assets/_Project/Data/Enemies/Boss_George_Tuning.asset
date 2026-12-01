@@ -27,6 +27,8 @@ MonoBehaviour:
     range: 2.8696198
     impactNormalized: 0.6666667
     clipLength: 0.6
+    leapAirTime: 0
+    leapMaxDistance: 7
   - name: Punch
     clip: Punch
     attack: {fileID: 11400000, guid: d416165371195d9459569618b7afebee, type: 2}
@@ -34,6 +36,8 @@ MonoBehaviour:
     range: 2.180911
     impactNormalized: 0.6
     clipLength: 0.5666667
+    leapAirTime: 0
+    leapMaxDistance: 7
   minWindup: 0.45
   fallbackWindup: 0.6
   attackCooldown: 1.2
