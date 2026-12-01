@@ -23,9 +23,10 @@ namespace NeonRhythmBrawl.UI
         private void Awake()
         {
             mainVolume.onValueChanged.AddListener(v => { GameSettings.SetMainVolume(v); Refresh(); });
-            musicVolume.onValueChanged.AddListener(v => { GameSettings.SetMusicVolume(v); Refresh(); });
-            fxVolume.onValueChanged.AddListener(v => { GameSettings.SetFxVolume(v); Refresh(); });
-            musicVolume.minValue = fxVolume.minValue = GameSettings.MinMixVolume;
+            // Music and FX bars span the full 0–100% track but stop at the 20% floor: dragging lower holds the
+            // handle there.
+            musicVolume.onValueChanged.AddListener(v => { GameSettings.SetMusicVolume(Floor(musicVolume, v)); Refresh(); });
+            fxVolume.onValueChanged.AddListener(v => { GameSettings.SetFxVolume(Floor(fxVolume, v)); Refresh(); });
             back.onClick.AddListener(Close);
         }
 
@@ -44,6 +45,13 @@ namespace NeonRhythmBrawl.UI
             GameSettings.Save();
             gameObject.SetActive(false);
             Closed?.Invoke();
+        }
+
+        private static float Floor(Slider slider, float value)
+        {
+            if (value >= GameSettings.MinMixVolume) return value;
+            slider.SetValueWithoutNotify(GameSettings.MinMixVolume);
+            return GameSettings.MinMixVolume;
         }
 
         private void Refresh()

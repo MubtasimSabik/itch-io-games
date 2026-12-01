@@ -186,7 +186,6 @@ namespace NeonRhythmBrawl.Editor
             var main = NeonSlider(panel, "MAIN VOLUME", new Vector2(0f, 95f), out var mainValue);
             var music = NeonSlider(panel, "MUSIC", new Vector2(0f, 10f), out var musicValue);
             var fx = NeonSlider(panel, "FX", new Vector2(0f, -75f), out var fxValue);
-            music.minValue = fx.minValue = NeonRhythmBrawl.Core.GameSettings.MinMixVolume;
 
             var backStack = ButtonStack(panel, new Vector2(0f, -205f));
             var back = NeonButton(backStack, "<  BACK");
