@@ -5,23 +5,45 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// The game's opening (developer design 2026-12-02): the player sits in his chair at home with the leggy bot
-    /// beside him (no lines yet). The flying bot flies in from the right and talks to him. When the conversation ends
-    /// the player stands up and the tutorial begins. The player talks with gestures on his own lines and sits idle
-    /// on everyone else's.
+    /// The game's opening (developer script 2026-12-02). Ze sits in his chair, bored, with Chez beside him. Mackie flies
+    /// in and talks him into training. Mackie flies off behind the punching bag (to its right), Chez runs to the
+    /// bag's left, Ze wonders why he has a robot butler and gets up. Then the tutorial takes over.
+    /// Ze gestures on his spoken lines and sits still on everyone else's and on thoughts (lines in brackets).
     /// </summary>
     public class IntroCutscene : Cutscene
     {
         [SerializeField] private FriendBot flyingBot;
         [SerializeField] private FriendBot leggyBot;
+
+        [Header("Lines")]
+        [Tooltip("Ze, alone and bored, before Mackie arrives.")]
+        [SerializeField] private DialogueSequence wakeUp;
+        [Tooltip("After Mackie arrives, until he leads the way to the bag.")]
         [SerializeField] private DialogueSequence conversation;
-        [Tooltip("Where the flying bot starts, relative to the player (off-screen).")]
+        [Tooltip("Chez, as Mackie heads for the bag.")]
+        [SerializeField] private DialogueSequence chezCheer;
+        [Tooltip("Ze, once both bots are off to the bag.")]
+        [SerializeField] private DialogueSequence zeThought;
+
+        [Header("Mackie flies in")]
+        [Tooltip("Where Mackie starts, in metres right of Ze (off-screen).")]
         [SerializeField] private float flyInFrom = 13f;
-        [Tooltip("Where it stops, relative to the player.")]
+        [Tooltip("Where he stops, in metres right of Ze.")]
         [SerializeField] private float flyInTo = 2.2f;
         [SerializeField] private float flySpeed = 4f;
         [SerializeField] private float startDelay = 1.2f;
-        [Tooltip("Length of the player's stand-up animation.")]
+
+        [Header("Off to the punching bag")]
+        [Tooltip("Mackie's spot behind the bag (only X is used).")]
+        [SerializeField] private Transform mackieBagMark;
+        [Tooltip("Chez's spot in front of the bag (only X is used).")]
+        [SerializeField] private Transform chezBagMark;
+        [Tooltip("Seconds after Mackie sets off before Chez speaks.")]
+        [SerializeField] private float chezCheerDelay = 0.6f;
+        [SerializeField] private float chezRunSpeed = 6f;
+        [Tooltip("Seconds after Chez sets off before Ze's thought.")]
+        [SerializeField] private float thoughtDelay = 0.8f;
+        [Tooltip("Length of Ze's stand-up animation.")]
         [SerializeField] private float standUpTime = 1f;
 
         protected override string StartPose => "Sit";
@@ -29,25 +51,38 @@ namespace NeonRhythmBrawl.Story
         protected override IEnumerator Run()
         {
             float px = player.transform.position.x;
-            if (leggyBot != null) leggyBot.Face(player.transform.position.x > leggyBot.transform.position.x ? 1 : -1);
-
+            if (leggyBot != null) leggyBot.Face(px > leggyBot.transform.position.x ? 1 : -1);
             if (flyingBot != null)
             {
                 var p = flyingBot.transform.position;
                 flyingBot.transform.position = new Vector3(px + flyInFrom, p.y, p.z);
             }
-            yield return Wait(startDelay);
-            if (flyingBot != null)
-            {
-                yield return flyingBot.MoveTo(px + flyInTo, flySpeed, "Walk");
-                flyingBot.Face(-1); // looking at the player
-            }
 
-            yield return Say(conversation, line =>
-                player.PlayCutscenePose(line.speaker != null && line.speaker.IsPlayer ? "SitTalk" : "Sit", 0.25f));
+            yield return Wait(startDelay);
+            yield return Say(wakeUp, ZePose);
+
+            if (flyingBot != null) yield return flyingBot.MoveTo(px + flyInTo, flySpeed, "Walk", -1);
+            yield return Say(conversation, ZePose);
+
+            // Mackie leads the way; Chez cheers and runs after him.
+            if (flyingBot != null && mackieBagMark != null)
+                StartCoroutine(flyingBot.MoveTo(mackieBagMark.position.x, flySpeed, "Walk", -1));
+            yield return Wait(chezCheerDelay);
+            yield return Say(chezCheer, ZePose);
+            if (leggyBot != null && chezBagMark != null)
+                StartCoroutine(leggyBot.MoveTo(chezBagMark.position.x, chezRunSpeed, "Run", -1));
+            yield return Wait(thoughtDelay);
+            yield return Say(zeThought, ZePose);
 
             player.PlayCutscenePose("StandUp", 0.15f);
             yield return Wait(standUpTime);
+        }
+
+        /// <summary>Talking gestures on Ze's spoken lines; still on others' lines and on his thoughts "(...)".</summary>
+        private void ZePose(DialogueSequence.Line line)
+        {
+            bool zeSpeaks = line.speaker != null && line.speaker.IsPlayer && !(line.text ?? "").TrimStart().StartsWith("(");
+            player.PlayCutscenePose(zeSpeaks ? "SitTalk" : "Sit", 0.25f);
         }
     }
 }

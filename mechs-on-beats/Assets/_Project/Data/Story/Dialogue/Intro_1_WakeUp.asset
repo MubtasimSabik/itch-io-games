@@ -10,14 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 78ac0e605e6db37468103ea4f5e70e90, type: 3}
-  m_Name: Intro_FlyingBot
+  m_Name: Intro_1_WakeUp
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSequence
   lines:
-  - speaker: {fileID: 11400000, guid: ea5fa6af5846bda4a920e61d89fb69ce, type: 2}
-    text: Good morning, sir. You fell asleep in your chair again.
   - speaker: {fileID: 11400000, guid: 410e48c06871bec409e82b08d93126f5, type: 2}
-    text: ...Mm. What time is it?
-  - speaker: {fileID: 11400000, guid: ea5fa6af5846bda4a920e61d89fb69ce, type: 2}
-    text: Training time, I'm afraid. The bag won't punch itself.
+    text: '*Sigh* Another day, another AI slop..'
   - speaker: {fileID: 11400000, guid: 410e48c06871bec409e82b08d93126f5, type: 2}
-    text: Alright, alright. I'm up.
+    text: Life is so dull..
