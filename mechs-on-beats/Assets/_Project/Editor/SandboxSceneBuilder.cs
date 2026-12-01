@@ -84,6 +84,7 @@ namespace NeonRhythmBrawl.Editor
             BuildDummy("Dummy_Platform", new Vector3(9f, 2.65f, 0f));
             BuildGrunts();
             BuildHUD();
+            FxBuilder.AddSceneFx();
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = BuilderUtils.Hex("#2A2650");

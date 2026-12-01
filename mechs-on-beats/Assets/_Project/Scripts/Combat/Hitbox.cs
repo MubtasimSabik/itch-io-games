@@ -101,6 +101,7 @@ namespace NeonRhythmBrawl.Combat
                     if (TryGetComponent(out IParryable attacker)) attacker.OnParried(parryOnBeat);
                     break;
                 case HitResult.Blocked:
+                    info.Blocked = true;
                     info.HitStop *= 0.5f;
                     info.ShakeTrauma *= 0.4f;
                     HitLanded?.Invoke(info);
