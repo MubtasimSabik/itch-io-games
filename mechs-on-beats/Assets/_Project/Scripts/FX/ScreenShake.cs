@@ -36,6 +36,7 @@ namespace NeonRhythmBrawl.FX
 
         public void AddTrauma(float amount)
         {
+            if (!(amount > 0f)) return; // NaN trauma would never decay and leave the camera at NaN for good
             trauma = Mathf.Clamp01(trauma + amount);
         }
 
