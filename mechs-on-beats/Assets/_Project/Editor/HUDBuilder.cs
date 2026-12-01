@@ -74,7 +74,7 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(enemyHud, "group", group);
             BuilderUtils.SetRef(enemyHud, "nameLabel", text);
 
-            BuildBeatIndicator(root.transform);
+            BeatBarBuilder.Build(root.transform);
 
             BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
@@ -112,39 +112,6 @@ namespace NeonRhythmBrawl.Editor
             so.FindProperty("emptyColor").colorValue = empty;
             so.ApplyModifiedPropertiesWithoutUndo();
             return bar;
-        }
-
-        /// <summary>Top-centre row of 4 cells, one per beat of the bar, inside a thin steel frame.</summary>
-        private static void BuildBeatIndicator(Transform parent)
-        {
-            const int beats = 4;
-            const float cellW = 46f, cellH = 14f, gap = 8f, pad = 6f;
-            var frame = new GameObject("BeatIndicator", typeof(RectTransform), typeof(Image));
-            var rt = (RectTransform)frame.transform;
-            rt.SetParent(parent, false);
-            Anchor(rt, new Vector2(0.5f, 1f), new Vector2(0f, -40f),
-                new Vector2(beats * cellW + (beats - 1) * gap + pad * 2f, cellH + pad * 2f));
-            frame.GetComponent<Image>().color = SteelInner;
-
-            var cells = new Image[beats];
-            for (int i = 0; i < beats; i++)
-            {
-                var cell = new GameObject("Beat" + (i + 1), typeof(RectTransform), typeof(Image));
-                var crt = (RectTransform)cell.transform;
-                crt.SetParent(rt, false);
-                crt.anchorMin = crt.anchorMax = new Vector2(0f, 0.5f);
-                crt.pivot = new Vector2(0.5f, 0.5f);
-                crt.sizeDelta = new Vector2(cellW, cellH);
-                crt.anchoredPosition = new Vector2(pad + cellW * 0.5f + i * (cellW + gap), 0f);
-                cells[i] = cell.GetComponent<Image>();
-            }
-
-            var indicator = frame.AddComponent<BeatIndicator>();
-            var so = new SerializedObject(indicator);
-            var arr = so.FindProperty("cells");
-            arr.arraySize = beats;
-            for (int i = 0; i < beats; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = cells[i];
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void Anchor(RectTransform rt, Vector2 corner, Vector2 position, Vector2 size)
