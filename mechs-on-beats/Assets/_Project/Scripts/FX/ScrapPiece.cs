@@ -18,6 +18,8 @@ namespace NeonRhythmBrawl.FX
         [SerializeField] private Vector3 restEuler;
         [Tooltip("Half the thickness when lying flat, so it rests on the floor rather than in it.")]
         [SerializeField] private float restHalfHeight = 0.03f;
+        [Tooltip("This piece's size relative to the spawner's Scale (balances boards vs gears).")]
+        [SerializeField] private float sizeMultiplier = 1f;
 
         private enum Phase { Idle, Flying, Resting, Fading }
 
@@ -63,7 +65,7 @@ namespace NeonRhythmBrawl.FX
         public void Launch(Vector3 position, Vector3 launchVelocity, Vector3 angularVelocity, float scale)
         {
             transform.SetPositionAndRotation(position, Random.rotation);
-            transform.localScale = Vector3.one * scale;
+            transform.localScale = Vector3.one * (scale * sizeMultiplier);
             velocity = launchVelocity;
             spin = angularVelocity;
             for (int r = 0; r < renderers.Length; r++) renderers[r].sharedMaterials = opaqueSets[r];

@@ -193,6 +193,8 @@ namespace NeonRhythmBrawl.Editor
                 var so = new SerializedObject(piece);
                 so.FindProperty("restEuler").vector3Value = rest;
                 so.FindProperty("restHalfHeight").floatValue = thickness * 0.5f;
+                // The gear is a chunky solid next to the flat board; start it smaller so they read as similar.
+                so.FindProperty("sizeMultiplier").floatValue = name.Contains("Gear") ? 0.6f : 1f;
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 string path = "Assets/_Project/Prefabs/" + root.name + ".prefab";

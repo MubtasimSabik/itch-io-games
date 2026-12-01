@@ -54,6 +54,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: d9074efe801294b43a5223425d33f00f, type: 2}
   restEuler: {x: 90, y: 0, z: 0}
   restHalfHeight: 0.023389572
+  sizeMultiplier: 1
 --- !u!1001 &3308885555595627664
 PrefabInstance:
   m_ObjectHideFlags: 0
