@@ -5,7 +5,8 @@ namespace NeonRhythmBrawl.Enemies
 {
     /// <summary>
     /// Launched (uppercut, or any hit while airborne): flies, can be juggled in the air (each hit re-enters
-    /// this state), then lies briefly and gets up. Invulnerable while getting up so it can't be pinned forever.
+    /// this state), then lies briefly and gets up. Can be hit while down unless EnemyTuning.knockdownInvulnerable
+    /// (anti-pinning) is on; the developer turned that off because it ate follow-up hits.
     /// </summary>
     public class EnemyKnockedDownState : State<EnemyController>
     {
@@ -32,7 +33,7 @@ namespace NeonRhythmBrawl.Enemies
             {
                 landed = true;
                 landedAt = t;
-                Owner.Hurtbox.Invulnerable = true;
+                Owner.Hurtbox.Invulnerable = Owner.Tuning.KnockdownInvulnerable;
             }
             if (landed && t - landedAt >= Owner.Tuning.GetUpTime) Machine.ChangeState(Owner.Approach);
         }

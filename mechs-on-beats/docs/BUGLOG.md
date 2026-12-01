@@ -51,3 +51,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** `EnemyController.ReceiveHit` applied damage first and stored `LastKnockback` after. `Health.Damage` raises `Died` synchronously, which switches to `EnemyDeadState`, and its `Enter` read `LastKnockback` before the new value was written.
 - **Fix:** Store the knockback and compute `DeathLaunch` before calling `health.Damage`; the dead state reads `DeathLaunch`. It also only damps horizontal speed on the ground now, so a launched body keeps flying.
 - **Verified by:** Play mode: a 999-damage on-beat combo hit leaves the enemy in Dead with velocity (22, 13) and 16 scrap pieces in flight.
+
+### 2026-12-02 — Combo hits stop registering after the enemy hops and lands
+- **Symptom:** Mid-combo the grunt popped up slightly, and once it landed the next hits passed through it for a moment (found with the new F2 hitbox view: white "whiff" boxes over a dimmed hurtbox).
+- **Cause:** Two rules combined. (1) A grounded stagger applied the hit's small upward knockback (0.8), and an enemy moving upward counts as not grounded, so the *next* combo hit took the "hit while airborne → launch" path into KnockedDown. (2) KnockedDown made the enemy invulnerable from landing until it got up (0.8 s), an anti-pinning rule, so follow-ups were swallowed.
+- **Fix:** Grounded staggers keep the feet on the floor (horizontal slide only). Knockdown invulnerability is now `EnemyTuning.knockdownInvulnerable`, off by default (developer call).
+- **Verified by:** Play mode: a jab-strength hit on a grounded grunt gives Stagger with velocity (1, 0, 0). Developer to re-test combos in play.

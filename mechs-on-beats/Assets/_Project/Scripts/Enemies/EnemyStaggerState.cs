@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace NeonRhythmBrawl.Enemies
 {
-    /// <summary>Flinch from a grounded hit: knocked back, can't act, gives its attack token back.</summary>
+    /// <summary>
+    /// Flinch from a grounded hit: slides back with its feet on the floor (no hop: a hop made it count as airborne,
+    /// so the next combo hit launched it into KnockedDown), can't act, gives its attack token back.
+    /// </summary>
     public class EnemyStaggerState : State<EnemyController>
     {
         // Must match the animator state name.
@@ -16,7 +19,7 @@ namespace NeonRhythmBrawl.Enemies
             Owner.ReleaseToken();
             Owner.Hitbox.Deactivate();
             var kb = Owner.LastKnockback;
-            Owner.Body.linearVelocity = new Vector3(kb.x, Mathf.Max(0f, kb.y), 0f);
+            Owner.Body.linearVelocity = new Vector3(kb.x, 0f, 0f);
         }
 
         public override void Tick(float dt)
