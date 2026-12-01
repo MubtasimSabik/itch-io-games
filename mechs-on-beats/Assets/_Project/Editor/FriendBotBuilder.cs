@@ -9,7 +9,7 @@ namespace NeonRhythmBrawl.Editor
     /// <summary>
     /// NRB/Build Friend Bots: Prefabs/Friends/FriendBot_Legs (Enemy_2Legs) and FriendBot_Arms (Enemy_Flying), the
     /// kidnapped friends. Generic rigs with their own clips in a generated controller (state = clip name, Idle default),
-    /// scaled to ~1.1 m, red enemy eyes swapped for glowing cyan. Existing prefabs keep their scale and materials.
+    /// scaled to ~1.1 m, the kit's own red eyes (developer pick). Existing prefabs keep their scale and materials.
     /// </summary>
     public static class FriendBotBuilder
     {
@@ -30,6 +30,11 @@ namespace NeonRhythmBrawl.Editor
         }
 
         private static void Build(string name, string display, string fbxPath, string eyeMaterial)
+        {
+            BuildPrefab(name, display, fbxPath);
+        }
+
+        private static void BuildPrefab(string name, string display, string fbxPath)
         {
             string prefabPath = PrefabFolder + "/" + name + ".prefab";
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
@@ -70,7 +75,6 @@ namespace NeonRhythmBrawl.Editor
                 float scale = TargetHeight / bounds.size.y;
                 model.transform.localScale *= scale;
                 model.transform.localPosition = new Vector3(0f, -(bounds.min.y - root.transform.position.y) * scale, 0f);
-                FriendlyEyes(model, name, eyeMaterial);
             }
 
             var bot = root.AddComponent<FriendBot>();
@@ -84,34 +88,6 @@ namespace NeonRhythmBrawl.Editor
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             Object.DestroyImmediate(root);
             Debug.Log("[NRB] Built " + prefabPath);
-        }
-
-        /// <summary>The kit made these as enemies with red eyes; friends get the player's glowing cyan.</summary>
-        private static void FriendlyEyes(GameObject model, string name, string eyeMaterial)
-        {
-            string folder = BuilderUtils.MaterialFolder + "/Friends";
-            BuilderUtils.EnsureFolder(folder);
-            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
-            {
-                var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    if (mats[i] == null || mats[i].name != eyeMaterial) continue;
-                    string path = folder + "/M_" + name + "_Eye.mat";
-                    var eye = AssetDatabase.LoadAssetAtPath<Material>(path);
-                    if (eye == null)
-                    {
-                        eye = new Material(mats[i]);
-                        var cyan = BuilderUtils.Hex("#00F0FF");
-                        eye.SetColor("_BaseColor", cyan);
-                        eye.SetColor("_EmissionColor", cyan * 2f);
-                        eye.EnableKeyword("_EMISSION");
-                        AssetDatabase.CreateAsset(eye, path);
-                    }
-                    mats[i] = eye;
-                }
-                r.sharedMaterials = mats;
-            }
         }
 
         /// <summary>One state per clip (state name = clip name), Idle as default. Regenerated output.</summary>
