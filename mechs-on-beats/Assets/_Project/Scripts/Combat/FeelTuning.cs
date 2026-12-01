@@ -14,6 +14,15 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("Knockback multiplier when the kick is used as a combo step (Attack1 → Kick → Attack3). The " +
                  "standalone kick sends enemies too far for the uppercut to reach.")]
         [SerializeField] private float comboKickKnockbackScale = 0.2f;
+        [Tooltip("After a combo step finishes, the next press still continues the combo for this long (on top of " +
+                 "the window during the attack).")]
+        [SerializeField] private float comboGraceTime = 0.3f;
+
+        [Header("Killing blows")]
+        [Tooltip("Death launch (x away from the attacker, y up) when the kill is on beat OR part of a combo.")]
+        [SerializeField] private Vector2 killLaunch = new Vector2(9f, 7f);
+        [Tooltip("Death launch when the kill is on beat AND part of a combo: sent flying.")]
+        [SerializeField] private Vector2 superKillLaunch = new Vector2(22f, 13f);
 
         [Header("Free-flow targeting")]
         [Tooltip("Off: attacks only turn you toward the nearest enemy. On: they also lunge to close the gap.")]
@@ -70,6 +79,9 @@ namespace NeonRhythmBrawl.Combat
 
         public float AttackBufferTime => attackBufferTime;
         public float ComboKickKnockbackScale => comboKickKnockbackScale;
+        public float ComboGraceTime => comboGraceTime;
+        public Vector2 KillLaunch => killLaunch;
+        public Vector2 SuperKillLaunch => superKillLaunch;
         public bool SnapClosesGap => snapClosesGap;
         public float SnapRange => snapRange;
         public float SnapMaxVertical => snapMaxVertical;

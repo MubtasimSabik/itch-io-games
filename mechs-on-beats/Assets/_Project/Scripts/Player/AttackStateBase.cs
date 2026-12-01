@@ -21,6 +21,8 @@ namespace NeonRhythmBrawl.Player
         protected float knockbackScale = 1f;
         /// <summary>Whether an on-beat hit pushes harder. Off for combo steps that lead into another hit.</summary>
         protected bool beatKnockback = true;
+        /// <summary>This hit is a chained combo step (second onward).</summary>
+        protected bool inCombo;
         private bool hitboxEventSeen;
         private bool usingFallback;
 
@@ -63,7 +65,7 @@ namespace NeonRhythmBrawl.Player
         public void HandleHitboxOn()
         {
             hitboxEventSeen = true;
-            Owner.Hitbox.Activate(data, direction, knockbackScale, beatKnockback);
+            Owner.Hitbox.Activate(data, direction, knockbackScale, beatKnockback, inCombo);
         }
 
         public void HandleHitboxOff() => Owner.Hitbox.Deactivate();
@@ -86,7 +88,7 @@ namespace NeonRhythmBrawl.Player
                     warnedMissingEvents = true;
                     Debug.LogWarning($"[AttackState] No HitboxOn event from '{data.AnimatorState}'. Using frame-data timing. Run NRB/Sync Attack Events.");
                 }
-                Owner.Hitbox.Activate(data, direction, knockbackScale, beatKnockback);
+                Owner.Hitbox.Activate(data, direction, knockbackScale, beatKnockback, inCombo);
             }
             if (usingFallback)
             {
