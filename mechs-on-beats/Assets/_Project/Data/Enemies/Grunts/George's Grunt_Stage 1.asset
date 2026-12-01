@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
+  m_Name: George's Grunt_Stage 1
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
+  displayName: GEORGE'S GRUNT 1
+  hudColor: {r: 1, g: 0.84408337, b: 0.5082246, a: 1}
+  maxHealth: 60
+  moveSpeed: 2.6999998
+  acceleration: 30
+  gravity: 40
+  holdDistance: 4
+  maxVerticalReach: 1.5
+  attacks:
+  - name: Kick
+    clip: Kick
+    attack: {fileID: 11400000, guid: 1f07f42d8605a6d4d9eb192e58d637ce, type: 2}
+    weight: 0.6
+    range: 2.5109172
+    impactNormalized: 0.6666667
+    clipLength: 0.6
+    leapAirTime: 0
+    leapMaxDistance: 7
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: 1611aa9366cda4e4c8724326729bcc44, type: 2}
+    weight: 0.1
+    range: 1.9082971
+    impactNormalized: 0.6
+    clipLength: 0.5666667
+    leapAirTime: 0
+    leapMaxDistance: 7
+  - name: Stomp
+    clip: Jump
+    attack: {fileID: 11400000, guid: a2e3ce83937cd43448f0b5fca6037499, type: 2}
+    weight: 0.15
+    range: 6.0262012
+    impactNormalized: 0.6333333
+    clipLength: 0.86666673
+    leapAirTime: 0.6
+    leapMaxDistance: 7
+  minWindup: 0.45
+  fallbackWindup: 0.6
+  attackCooldown: 1.2
+  blockDuration: 0.6
+  reactiveGuardChance: 0
+  reactiveParryShare: 0.5
+  guardReactRange: 3
+  guardCooldown: 1.5
+  staggerTime: 0.4
+  launchThreshold: 6
+  getUpTime: 0.8
+  knockdownInvulnerable: 0
+  deathLinger: 1.5
+  pushTolerance: 1
+  pushContactDistance: 1.3056769
+  shoveVelocity: {x: 9.6, y: 2.8}
+  shoveStun: 0.35

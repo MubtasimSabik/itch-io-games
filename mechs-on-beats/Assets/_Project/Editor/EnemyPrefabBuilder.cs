@@ -59,6 +59,8 @@ namespace NeonRhythmBrawl.Editor
             public string TexturePath;     // optional: material with this texture on the model
             public string ControllerPath;
             public string TuningPath;
+            public string AttackFolder = "Assets/_Project/Data/Attacks";
+            public bool AutoHudColor;      // pick the HUD colour from the texture's main accent
             public string DisplayName;
             public Color HudColor = new Color(1f, 0.17f, 0.84f);
             public float MaxHealth;
@@ -185,6 +187,119 @@ namespace NeonRhythmBrawl.Editor
             foreach (var spec in BossSpecs()) Build(spec);
         }
 
+        [MenuItem("NRB/Build Grunt Variants")]
+        public static void BuildGruntVariants()
+        {
+            foreach (var spec in GruntVariantSpecs()) Build(spec);
+        }
+
+        // ---------- Grunt variants ----------
+
+        public const string GruntVariantPrefabFolder = "Assets/_Project/Prefabs/Grunts";
+        private const string GruntTextureFolder = AnimationImportPostprocessor.MechsFolder + "Grunts/Textures/";
+
+        /// <summary>
+        /// Regular stage enemies (developer design 2026-12-02): every textured colour variant of each mech that its
+        /// boss doesn't wear. Stan and Leela bosses use the flat exports, so their grunts are the main texture plus
+        /// variants 1-4 (5 each); Mike and George bosses wear the main texture, so theirs are variants 1-4.
+        /// Named "{Mech}'s Grunt N" with tuning "{Mech}'s Grunt_Stage N": N is the intended stage, and the seeded
+        /// stats rise with it (starting points to tune). Grunt size (scale 0.28), the boss's moveset at lower damage.
+        /// </summary>
+        public static List<Spec> GruntVariantSpecs()
+        {
+            var bosses = new Dictionary<string, Spec>();
+            foreach (var b in BossSpecs()) bosses[b.Name.Replace("Boss_", "")] = b;
+
+            var list = new List<Spec>();
+            foreach (var mech in new[] { "Stan", "Leela", "Mike", "George" })
+            {
+                var textures = new List<string>();
+                if (mech == "Stan" || mech == "Leela") textures.Add(BossFolder + "Textures/Boss_" + mech + "_Texture.png");
+                for (int v = 1; v <= 4; v++) textures.Add(GruntTextureFolder + mech + "_" + v + "_Texture.png");
+
+                var boss = bosses[mech];
+                bool humanoid = mech == "Stan" || mech == "Mike";
+                for (int i = 0; i < textures.Count; i++)
+                {
+                    int stage = i + 1;
+                    float power = 0.6f + 0.1f * (stage - 1); // stage 1 = 60% of boss damage, +10% per stage
+                    var moves = new MoveSpec[boss.Moves.Length];
+                    for (int m = 0; m < moves.Length; m++)
+                    {
+                        var b = boss.Moves[m];
+                        moves[m] = new MoveSpec
+                        {
+                            Move = b.Move, Clip = b.Clip, IsKick = b.IsKick,
+                            // Leaps are rarer on grunts than on bosses.
+                            Weight = b.LeapAirTime > 0f ? b.Weight * 0.5f : b.Weight,
+                            Range = b.Range, Active = b.Active, Recovery = b.Recovery,
+                            Offset = b.Offset, Size = b.Size,
+                            Damage = Mathf.Round(b.Damage * power), Knockback = b.Knockback * 0.85f,
+                            HitStop = b.HitStop, Trauma = b.Trauma * 0.8f,
+                            LeapAirTime = b.LeapAirTime, LeapMaxDistance = b.LeapMaxDistance,
+                        };
+                    }
+
+                    string name = mech + "'s Grunt " + stage;
+                    list.Add(new Spec
+                    {
+                        Name = name,
+                        PrefabPath = GruntVariantPrefabFolder + "/" + name + ".prefab",
+                        // Humanoid Stan/Mike: the flat rig wearing the textured mesh; Generic George/Leela: the textured FBX.
+                        RigFbx = humanoid ? AnimationImportPostprocessor.MechsFolder + "Mech_" + mech + ".fbx" : BossFolder + "Boss_" + mech + ".fbx",
+                        SkinFbx = humanoid ? BossFolder + "Boss_" + mech + ".fbx" : null,
+                        TexturePath = textures[i],
+                        ControllerPath = "Assets/_Project/Art/Characters/Animators/Grunts_" + mech + ".controller",
+                        TuningPath = "Assets/_Project/Data/Enemies/Grunts/" + mech + "'s Grunt_Stage " + stage + ".asset",
+                        AttackFolder = "Assets/_Project/Data/Attacks/Grunts",
+                        DisplayName = (mech + "'s Grunt " + stage).ToUpperInvariant(),
+                        AutoHudColor = true,
+                        MaxHealth = 60f + 20f * (stage - 1),
+                        MoveSpeed = boss.MoveSpeed * 0.9f,
+                        GuardChance = humanoid ? 0.1f + 0.05f * (stage - 1) : 0f,
+                        ShoveVelocity = boss.ShoveVelocity * 0.8f,
+                        FixedScale = 0.28f,
+                        GenericParryClip = boss.GenericParryClip,
+                        Moves = moves,
+                    });
+                }
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// A readable HUD colour from a mech texture: the average of its saturated pixels (the paint, not the grey
+        /// metal), pushed to full brightness. Falls back to light grey for colourless textures.
+        /// </summary>
+        private static Color AccentColor(Texture2D texture)
+        {
+            if (texture == null) return new Color(0.8f, 0.82f, 0.86f);
+            var rt = RenderTexture.GetTemporary(64, 64, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(texture, rt);
+            var previous = RenderTexture.active;
+            RenderTexture.active = rt;
+            var small = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+            small.ReadPixels(new Rect(0, 0, 64, 64), 0, 0);
+            small.Apply();
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(rt);
+
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            foreach (var c in small.GetPixels())
+            {
+                Color.RGBToHSV(c, out _, out float sat, out float val);
+                if (sat < 0.3f || val < 0.2f) continue;
+                sum += new Vector3(c.r, c.g, c.b);
+                count++;
+            }
+            Object.DestroyImmediate(small);
+            if (count < 20) return new Color(0.8f, 0.82f, 0.86f);
+            var avg = sum / count;
+            Color.RGBToHSV(new Color(avg.x, avg.y, avg.z), out float h, out float s2, out _);
+            return Color.HSVToRGB(h, Mathf.Clamp(s2, 0.45f, 0.8f), 1f);
+        }
+
         // ---------- Build ----------
 
         public static GameObject Build(Spec spec)
@@ -256,7 +371,7 @@ namespace NeonRhythmBrawl.Editor
             so.FindProperty("worldOffset").vector3Value = new Vector3(0f, capsule.height + 0.9f, 0f);
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
+            BuilderUtils.EnsureFolder(prefabPath.Substring(0, prefabPath.LastIndexOf('/')));
             if (keptRootScale.HasValue) root.transform.localScale = keptRootScale.Value;
             float builtHeight = capsule.height;
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
@@ -406,7 +521,7 @@ namespace NeonRhythmBrawl.Editor
             attack.EditorInit("Enemy", 0, m.Active, m.Recovery, -1, m.Offset * size, m.Size * size, m.Damage, m.Knockback,
                 m.HitStop, m.Trauma, 0f);
             attack.EditorSetUseAnimationEvents(false);
-            BuilderUtils.EnsureFolder("Assets/_Project/Data/Attacks");
+            BuilderUtils.EnsureFolder(path.Substring(0, path.LastIndexOf('/')));
             AssetDatabase.CreateAsset(attack, path);
             return attack;
         }
@@ -419,13 +534,15 @@ namespace NeonRhythmBrawl.Editor
         private static EnemyTuning SeedTuning(Spec spec, float size)
         {
             bool created = AssetDatabase.LoadAssetAtPath<EnemyTuning>(spec.TuningPath) == null;
-            BuilderUtils.EnsureFolder("Assets/_Project/Data/Enemies");
+            BuilderUtils.EnsureFolder(spec.TuningPath.Substring(0, spec.TuningPath.LastIndexOf('/')));
             var tuning = BuilderUtils.GetOrCreateAsset<EnemyTuning>(spec.TuningPath);
             if (created)
             {
                 var so = new SerializedObject(tuning);
                 so.FindProperty("displayName").stringValue = spec.DisplayName;
-                so.FindProperty("hudColor").colorValue = spec.HudColor;
+                so.FindProperty("hudColor").colorValue = spec.AutoHudColor
+                    ? AccentColor(AssetDatabase.LoadAssetAtPath<Texture2D>(spec.TexturePath))
+                    : spec.HudColor;
                 so.FindProperty("maxHealth").floatValue = spec.MaxHealth;
                 so.FindProperty("moveSpeed").floatValue = spec.MoveSpeed;
                 so.FindProperty("reactiveGuardChance").floatValue = spec.GuardChance;
@@ -440,7 +557,7 @@ namespace NeonRhythmBrawl.Editor
             foreach (var m in spec.Moves)
             {
                 // The grunt keeps its original asset names (Grunt_Punch / Grunt_Kick).
-                var attack = SeedAttack("Assets/_Project/Data/Attacks/" + spec.Name + "_" + m.Move + ".asset", m, size);
+                var attack = SeedAttack(spec.AttackFolder + "/" + spec.Name + "_" + m.Move + ".asset", m, size);
                 var clip = MechAnimatorBuilder.FindClip(spec.RigFbx, m.Clip);
                 float impact = m.LeapAirTime > 0f
                     ? MechAnimatorBuilder.DetectLandingNormalized(spec.RigFbx, clip)

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
   m_Name: Boss_Stan_Tuning
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
-  displayName: GRUNT
+  displayName: STAN
   hudColor: {r: 1, g: 0.2901961, b: 0.23921569, a: 1}
-  maxHealth: 100
+  maxHealth: 250
   moveSpeed: 3
   acceleration: 30
   gravity: 40
