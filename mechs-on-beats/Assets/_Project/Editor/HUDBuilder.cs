@@ -74,7 +74,7 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(enemyHud, "group", group);
             BuilderUtils.SetRef(enemyHud, "nameLabel", text);
 
-            BeatBarBuilder.Build(root.transform);
+            BeatRingBuilder.Build(root.transform);
 
             BuilderUtils.EnsureFolder("Assets/_Project/Prefabs");
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);

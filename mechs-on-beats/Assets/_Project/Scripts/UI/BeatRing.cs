@@ -1,0 +1,139 @@
+using NeonRhythmBrawl.Combat;
+using NeonRhythmBrawl.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace NeonRhythmBrawl.UI
+{
+    /// <summary>
+    /// Top-centre beat ring (developer design 2026-12-02, replaced the orb-and-track beat bar for being too loud):
+    /// one small soft-blue circle. It brightens faintly as each beat approaches (so the player can anticipate it),
+    /// gives a gentle pulse on the beat, and flares (bright flash, pop, shockwave) only when the player lands an
+    /// on-beat hit or parry. Reads BeatClock (audio time); reactions run on unscaled time so hit-stop can't freeze them.
+    /// </summary>
+    public class BeatRing : MonoBehaviour
+    {
+        [Header("Parts")]
+        [SerializeField] private RectTransform ring;
+        [SerializeField] private Image ringImage;
+        [SerializeField] private Image ringGlow;
+        [SerializeField] private RectTransform shockwave;
+        [SerializeField] private Image shockwaveImage;
+
+        [Header("Colours (soft neon blue)")]
+        [SerializeField] private Color idleColor = new Color(0.30f, 0.62f, 0.85f, 0.45f);
+        [SerializeField] private Color beatColor = new Color(0.50f, 0.85f, 1f, 0.9f);
+        [SerializeField] private Color hitColor = new Color(0.88f, 0.97f, 1f, 1f);
+
+        [Header("Every beat")]
+        [Tooltip("How far the ring brightens towards Beat Color as the next beat approaches (0 = no anticipation).")]
+        [SerializeField, Range(0f, 1f)] private float anticipation = 0.3f;
+        [Tooltip("Fraction of the beat, before it lands, over which the anticipation builds.")]
+        [SerializeField, Range(0.05f, 1f)] private float anticipationSpan = 0.3f;
+        [Tooltip("How far the ring brightens towards Beat Color on the beat (0..1).")]
+        [SerializeField, Range(0f, 1f)] private float pulseStrength = 0.8f;
+        [Tooltip("Ring grows by this much on the beat.")]
+        [SerializeField] private float pulsePop = 0.1f;
+        [Tooltip("Seconds the beat pulse takes to fade.")]
+        [SerializeField] private float pulseFade = 0.3f;
+        [Tooltip("Glow opacity at the peak of a beat pulse.")]
+        [SerializeField, Range(0f, 1f)] private float pulseGlow = 0.25f;
+
+        [Header("On-beat hit / parry")]
+        [SerializeField] private float hitPop = 0.3f;
+        [SerializeField] private float hitFade = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float hitGlow = 0.8f;
+        [Tooltip("The shockwave grows to this multiple of the ring's size.")]
+        [SerializeField] private float shockwaveScale = 2.2f;
+        [SerializeField] private float shockwaveTime = 0.3f;
+
+        private float pulse;     // 1 on each beat, fades to 0
+        private float flare;     // 1 when the player matches a beat, fades to 0
+        private float wave = 1f; // shockwave progress, 1 = finished
+        private bool subscribed;
+
+        private void OnEnable()
+        {
+            GameEvents.OnHit += HandleHit;
+            GameEvents.OnParry += HandleParry;
+            TrySubscribeClock();
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnHit -= HandleHit;
+            GameEvents.OnParry -= HandleParry;
+            if (subscribed && BeatClock.Instance != null) BeatClock.Instance.OnBeat -= HandleBeat;
+            subscribed = false;
+        }
+
+        private void TrySubscribeClock()
+        {
+            if (subscribed || BeatClock.Instance == null) return;
+            BeatClock.Instance.OnBeat += HandleBeat;
+            subscribed = true;
+        }
+
+        private void HandleBeat(int beat) => pulse = 1f;
+
+        // Only the player's hitboxes apply the beat bonus, so OnBeat on a hit means the player matched the beat.
+        private void HandleHit(DamageInfo info)
+        {
+            if (info.OnBeat && !info.Blocked) Flare();
+        }
+
+        private void HandleParry(DamageInfo info, bool onBeat)
+        {
+            // Raised by the attacker's hitbox; it's the player's parry when the target is the player.
+            if (onBeat && info.Target != null && info.Target.GetComponentInParent<Player.PlayerController>() != null)
+                Flare();
+        }
+
+        private void Flare()
+        {
+            flare = 1f;
+            wave = 0f;
+        }
+
+        private void Update()
+        {
+            TrySubscribeClock();
+            float dt = Time.unscaledDeltaTime;
+            pulse = pulseFade > 0f ? Mathf.Max(0f, pulse - dt / pulseFade) : 0f;
+            flare = hitFade > 0f ? Mathf.Max(0f, flare - dt / hitFade) : 0f;
+            if (wave < 1f) wave = shockwaveTime > 0f ? Mathf.Min(1f, wave + dt / shockwaveTime) : 1f;
+
+            var clock = BeatClock.Instance;
+            bool playing = clock != null && clock.IsPlaying;
+            // 0 until the last part of the beat, rising to 1 as the next beat lands.
+            float ahead = playing ? Mathf.Clamp01((clock.BeatPhase - (1f - anticipationSpan)) / anticipationSpan) : 0f;
+
+            float p = pulse * pulse; // ease out
+            float f = flare * flare;
+            float lit = Mathf.Max(anticipation * ahead * ahead, pulseStrength * p);
+            Color c = Color.Lerp(idleColor, beatColor, lit);
+            ringImage.color = Color.Lerp(c, hitColor, f);
+            ring.localScale = Vector3.one * (1f + pulsePop * p + hitPop * f);
+
+            if (ringGlow != null)
+            {
+                var g = beatColor;
+                g.a = Mathf.Max(pulseGlow * p, hitGlow * f);
+                ringGlow.color = g;
+            }
+
+            if (shockwave != null)
+            {
+                bool show = wave < 1f;
+                shockwaveImage.enabled = show;
+                if (show)
+                {
+                    shockwave.localScale = Vector3.one * Mathf.Lerp(1f, shockwaveScale, 1f - (1f - wave) * (1f - wave));
+                    var w = hitColor;
+                    w.a = 1f - wave;
+                    shockwaveImage.color = w;
+                }
+            }
+        }
+    }
+}
