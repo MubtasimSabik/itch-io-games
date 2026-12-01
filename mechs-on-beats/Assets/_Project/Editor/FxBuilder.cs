@@ -339,7 +339,7 @@ namespace NeonRhythmBrawl.Editor
         public static void ApplyHitSoundSet(HitAudio audio)
         {
             BuilderUtils.SetRefArray(audio, "hits", Clips(Sfx, "impactMetal_heavy"));
-            BuilderUtils.SetRefArray(audio, "playerHurt", Clips(Sfx, "impactPunch_heavy"));
+            BuilderUtils.SetRefArray(audio, "playerHurt", Clips(Sfx, "impactMetal_heavy")); // same as landed hits (developer pick)
             BuilderUtils.SetRefArray(audio, "blocked", Clips(Sfx, "impactMetal_light"));
             BuilderUtils.SetRefArray(audio, "parried", new Object[] { Custom("parry") });
             BuilderUtils.SetRefArray(audio, "onBeatLayer", new Object[] { Custom("on_beat") });
