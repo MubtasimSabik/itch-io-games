@@ -23,6 +23,7 @@ namespace NeonRhythmBrawl.Editor
         {
             ("Idle", null, "Idle"),
             ("Approach", null, "Walk"),
+            ("Patrol", null, "Walk"),
             ("Stagger", null, "HitRecieve_1"),
             ("KnockedDown", null, "HitRecieve_2"),
             ("Dead", null, "Death"),

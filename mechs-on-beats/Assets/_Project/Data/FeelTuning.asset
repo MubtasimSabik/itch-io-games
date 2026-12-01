@@ -15,6 +15,13 @@ MonoBehaviour:
   attackBufferTime: 0.15
   comboKickKnockbackScale: 0.05
   comboGraceTime: 0.5
+  spottedIcon: {fileID: 2800000, guid: 5925b01ccc028344a9bc0470444eefa2, type: 3}
+  lostIcon: {fileID: 2800000, guid: c70c2601694abcd489c0540087b9cf72, type: 3}
+  fightingIcon: {fileID: 2800000, guid: 4504b193b786de649befbdc89c0bc018, type: 3}
+  lowHealthIcon: {fileID: 2800000, guid: 8d449b12df49bdc4c80eac7bbd5f43d9, type: 3}
+  spottedIconTime: 1
+  lostIconTime: 1.5
+  lowHealthFraction: 0.3
   killLaunch: {x: 9, y: 7}
   superKillLaunch: {x: 11, y: 6.5}
   snapClosesGap: 0

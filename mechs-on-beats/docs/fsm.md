@@ -54,7 +54,9 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Approach
+    [*] --> Patrol
+    Patrol --> Approach: player within sight range, or hit (shows !)
+    Approach --> Patrol: player out of sight for loseTime (shows ?)
     Approach --> Telegraph: in range + off cooldown + got attack token
     Telegraph --> Attack: target beat reached (beat clock)
     Attack --> Approach: recovery done (token released)
