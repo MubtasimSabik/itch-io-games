@@ -107,9 +107,13 @@ namespace NeonRhythmBrawl.Enemies
             NextAttack = index >= 0 ? options[index] : null;
         }
 
+        private PlayerController targetPlayer;
+        private float pushedFor;
+
         private void Start()
         {
             var player = FindAnyObjectByType<PlayerController>();
+            targetPlayer = player;
             if (player != null) target = player.transform;
             Machine.ChangeState(Approach);
         }
@@ -163,6 +167,7 @@ namespace NeonRhythmBrawl.Enemies
         {
             if (GamePause.IsPaused) return;
             Machine.Tick(Time.deltaTime);
+            UpdatePushBack(Time.deltaTime);
             if (visual != null) visual.localRotation = Quaternion.Euler(0f, Facing > 0 ? 90f : -90f, 0f);
         }
 
@@ -263,6 +268,34 @@ namespace NeonRhythmBrawl.Enemies
                 : Mathf.Sign(Body.position.x - info.Attacker.position.x);
             var launch = info.OnBeat && info.InCombo ? feel.SuperKillLaunch : feel.KillLaunch;
             return new Vector2(dir * launch.x, launch.y);
+        }
+
+        /// <summary>
+        /// The player can shoulder this enemy along by walking into it, but only for PushTolerance: then it swings
+        /// its parry and shoves the player back (no damage). Only while it's free (approaching / holding).
+        /// </summary>
+        private void UpdatePushBack(float dt)
+        {
+            if (targetPlayer == null || Machine.CurrentState != Approach || !IsGrounded)
+            {
+                pushedFor = 0f;
+                return;
+            }
+            float dx = Body.position.x - targetPlayer.Body.position.x; // + when the enemy is to the player's right
+            bool moving = targetPlayer.Machine.CurrentState == targetPlayer.Walk || targetPlayer.Machine.CurrentState == targetPlayer.Run;
+            bool pushing = moving && Mathf.Abs(dx) <= tuning.PushContactDistance
+                           && Mathf.Abs(Body.position.y - targetPlayer.Body.position.y) < 1f
+                           && targetPlayer.Input.MoveX * dx > 0f;
+            pushedFor = pushing ? pushedFor + dt : 0f;
+            if (pushedFor < tuning.PushTolerance) return;
+
+            pushedFor = 0f;
+            FaceTarget();
+            Machine.ChangeState(Parry); // the parry swing doubles as the shove animation
+            float away = dx > 0f ? -1f : 1f;
+            var shove = tuning.ShoveVelocity;
+            targetPlayer.Shove(new Vector2(away * shove.x, shove.y), tuning.ShoveStun);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(0.2f);
         }
 
         private void OnDied()

@@ -341,6 +341,15 @@ namespace NeonRhythmBrawl.Player
             return HitResult.Hit;
         }
 
+        /// <summary>Pushed away by an enemy (we were shoving it): no damage, no i-frames, brief loss of control.</summary>
+        public void Shove(Vector2 velocity, float stun)
+        {
+            comboGraceStep = -1;
+            LastKnockback = velocity;
+            StunDuration = stun;
+            Machine.ChangeState(Hitstun);
+        }
+
         /// <summary>An enemy parried our attack: we're the one left open.</summary>
         public void OnParried(bool onBeat)
         {
