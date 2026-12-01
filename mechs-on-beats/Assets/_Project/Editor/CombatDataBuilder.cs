@@ -40,9 +40,9 @@ namespace NeonRhythmBrawl.Editor
             Seed(ComboPaths[1], a => a.EditorInit("Attack2", 11, 4, 9, 15,
                 new Vector2(0.9f, 1.3f), new Vector2(1.6f, 1.0f), 12f, new Vector2(1.2f, 0.8f), 0.07f, 0.25f, 0f));
             // Uppercut (Sword_Regular_A): the arm connects ~57% through the clip, so startup is long and the
-            // knockback is mostly upward, a launcher.
+            // knockback is mostly upward, a launcher. Hitbox matches Attack2's (the tall box felt off).
             Seed(ComboPaths[2], a => a.EditorInit("Attack3", 17, 4, 9, -1,
-                new Vector2(0.8f, 1.6f), new Vector2(1.3f, 1.8f), 20f, new Vector2(2.5f, 9f), 0.12f, 0.45f, 0f));
+                new Vector2(0.9f, 1.3f), new Vector2(1.6f, 1.0f), 20f, new Vector2(2.5f, 9f), 0.12f, 0.45f, 0f));
             // Kick (cyber Kick_Right): peaks mid-clip. Heavier than a punch; will cost more stamina later.
             // Window at 20 (end of active): it can be combo step 2 (Attack1 → Kick → Attack3).
             Seed(KickPath, a => a.EditorInit("Kick", 15, 5, 16, 20,
