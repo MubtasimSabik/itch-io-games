@@ -80,4 +80,9 @@ MonoBehaviour:
   staggerTime: 0.4
   launchThreshold: 6
   getUpTime: 0.8
+  knockdownInvulnerable: 0
   deathLinger: 1.5
+  pushTolerance: 1
+  pushContactDistance: 1.3
+  shoveVelocity: {x: 9, y: 3}
+  shoveStun: 0.35

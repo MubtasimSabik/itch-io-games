@@ -151,6 +151,9 @@ namespace NeonRhythmBrawl.Editor
             ("RightUpperLeg", "UpperLeg.R"), ("RightLowerLeg", "LowerLeg.R"), ("RightFoot", "LowerLeg.R_end"),
         };
 
+        // Only the flat-colour exports: the textured ones (Mechs/Bosses/Boss_*.fbx) were exported without the
+        // *_end leaf bones the feet map to, so they stay Generic and only lend their textured mesh (see
+        // BossPrefabBuilder, which reskins the humanoid flat rig with it).
         private static readonly string[] HumanoidMechs = { "Mech_Stan.fbx", "Mech_Mike.fbx" };
 
         public static bool IsHumanoidMech(string path) =>
