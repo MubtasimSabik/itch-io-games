@@ -104,6 +104,7 @@ namespace NeonRhythmBrawl.Editor
             new Spec
             {
                 Name = "Boss_Stan", RigFbx = AnimationImportPostprocessor.MechsFolder + "Mech_Stan.fbx",
+                // Texture = the pack's red colour variant (Stan_4), developer pick.
                 SkinFbx = BossFolder + "Boss_Stan.fbx", TexturePath = BossFolder + "Textures/Boss_Stan_Texture.png",
                 DisplayName = "STAN", MaxHealth = 250f, MoveSpeed = 3.2f, GuardChance = 0.35f, FixedScale = 0.32f,
                 Moves = new[]
