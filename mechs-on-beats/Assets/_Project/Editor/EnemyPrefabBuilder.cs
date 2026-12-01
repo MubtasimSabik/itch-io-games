@@ -61,6 +61,9 @@ namespace NeonRhythmBrawl.Editor
             public string TuningPath;
             public string AttackFolder = "Assets/_Project/Data/Attacks";
             public bool AutoHudColor;      // pick the HUD colour from the texture's main accent
+            // Flat-colour mechs recoloured instead of textured: the flat model's "Main" paint takes the paint colour
+            // of this texture (Stan's grunts: the one-eyed flat Stan, like the boss, in each variant's colour).
+            public string FlatTintFromTexture;
             public string DisplayName;
             public Color HudColor = new Color(1f, 0.17f, 0.84f);
             public float MaxHealth;
@@ -241,14 +244,17 @@ namespace NeonRhythmBrawl.Editor
                     }
 
                     string name = mech + "'s Grunt " + stage;
+                    // Stan's grunts match Boss Stan's one-eyed flat model (developer pick), tinted to the variant colour;
+                    // Mike: the flat rig wearing the textured mesh; George/Leela: the textured Generic FBX.
+                    bool flatStan = mech == "Stan";
                     list.Add(new Spec
                     {
                         Name = name,
                         PrefabPath = GruntVariantPrefabFolder + "/" + name + ".prefab",
-                        // Humanoid Stan/Mike: the flat rig wearing the textured mesh; Generic George/Leela: the textured FBX.
                         RigFbx = humanoid ? AnimationImportPostprocessor.MechsFolder + "Mech_" + mech + ".fbx" : BossFolder + "Boss_" + mech + ".fbx",
-                        SkinFbx = humanoid ? BossFolder + "Boss_" + mech + ".fbx" : null,
-                        TexturePath = textures[i],
+                        SkinFbx = humanoid && !flatStan ? BossFolder + "Boss_" + mech + ".fbx" : null,
+                        TexturePath = flatStan ? null : textures[i],
+                        FlatTintFromTexture = flatStan ? textures[i] : null,
                         ControllerPath = "Assets/_Project/Art/Characters/Animators/Grunts_" + mech + ".controller",
                         TuningPath = "Assets/_Project/Data/Enemies/Grunts/" + mech + "'s Grunt_Stage " + stage + ".asset",
                         AttackFolder = "Assets/_Project/Data/Attacks/Grunts",
@@ -393,6 +399,7 @@ namespace NeonRhythmBrawl.Editor
 
             if (spec.SkinFbx != null) Reskin(model, spec.SkinFbx);
             if (spec.TexturePath != null) ApplyTexture(model, spec.Name, spec.TexturePath);
+            if (spec.FlatTintFromTexture != null) ApplyFlatTint(model, spec.Name, spec.FlatTintFromTexture);
 
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
@@ -460,6 +467,37 @@ namespace NeonRhythmBrawl.Editor
             {
                 var mats = new Material[r.sharedMaterials.Length];
                 for (int i = 0; i < mats.Length; i++) mats[i] = mat;
+                r.sharedMaterials = mats;
+            }
+        }
+
+        /// <summary>
+        /// Recolours a flat-colour mech: its "Main" paint material is replaced by a copy in the variant's colour (hue of
+        /// the texture's paint, at the flat palette's depth); accent, greys and eye stay as on the original.
+        /// </summary>
+        private static void ApplyFlatTint(GameObject model, string name, string colourTexture)
+        {
+            string folder = BuilderUtils.MaterialFolder + "/Mechs";
+            BuilderUtils.EnsureFolder(folder);
+            Color.RGBToHSV(AccentColor(AssetDatabase.LoadAssetAtPath<Texture2D>(colourTexture)), out float h, out _, out _);
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || mats[i].name != "Main") continue;
+                    string path = folder + "/M_" + name + "_Main.mat";
+                    var tinted = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (tinted == null)
+                    {
+                        tinted = new Material(mats[i]);
+                        AssetDatabase.CreateAsset(tinted, path);
+                    }
+                    // The flat Stan's red is fully saturated at ~53% value; keep that depth in the new hue.
+                    tinted.SetColor("_BaseColor", Color.HSVToRGB(h, 0.85f, 0.6f));
+                    EditorUtility.SetDirty(tinted);
+                    mats[i] = tinted;
+                }
                 r.sharedMaterials = mats;
             }
         }
