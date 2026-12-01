@@ -19,6 +19,9 @@ namespace NeonRhythmBrawl.Editor
         private const string ModelsFolder = CharactersRoot + "BaseCharacters/Models/";
         private const string AnimationsFolder = CharactersRoot + "Animations/";
         public const string MechsFolder = CharactersRoot + "Mechs/";
+        // Friendly robots (Cyberpunk Game Kit Enemy_2Legs / Enemy_Flying): Generic with their own clips, like the
+        // non-humanoid mechs.
+        public const string FriendsFolder = CharactersRoot + "Friends/";
 
         // Mech clips don't use the _Loop suffix, so their looping clips are listed by name.
         private static readonly System.Collections.Generic.HashSet<string> MechLoops =
@@ -63,7 +66,7 @@ namespace NeonRhythmBrawl.Editor
                 Set(log, "compression", importer.animationCompression, ModelImporterAnimationCompression.Optimal,
                     v => importer.animationCompression = v);
             }
-            else if (assetPath.StartsWith(MechsFolder))
+            else if (assetPath.StartsWith(MechsFolder) || assetPath.StartsWith(FriendsFolder))
             {
                 // Enemies (Animated Mech Pack). Stan and Mike share the cyber character's rig family, so they
                 // become Humanoid with an explicit bone map and can play every player clip (block, hit
@@ -89,7 +92,7 @@ namespace NeonRhythmBrawl.Editor
 
         private void OnPreprocessAnimation()
         {
-            bool mech = assetPath.StartsWith(MechsFolder);
+            bool mech = assetPath.StartsWith(MechsFolder) || assetPath.StartsWith(FriendsFolder);
             if (!assetPath.StartsWith(AnimationsFolder) && !IsCyber(assetPath) && !mech) return;
             var importer = (ModelImporter)assetImporter;
 
