@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 684f2bf7fc9794e448df1c7ae32f5e51, type: 3}
   m_Name: Speaker_LeggedBot
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSpeaker
-  displayName: LEGGY BOT
+  displayName: CHEZ
   portrait: {fileID: 21300000, guid: aa7faf05ac88ecb47875f9da3bc611b4, type: 3}
   isPlayer: 0
   color: {r: 1, g: 0.8235294, b: 0.47843137, a: 1}

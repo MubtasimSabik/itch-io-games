@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 684f2bf7fc9794e448df1c7ae32f5e51, type: 3}
   m_Name: Speaker_Player
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSpeaker
-  displayName: YOU
+  displayName: ZE
   portrait: {fileID: 21300000, guid: 4f9debd986d4505458a7efe6a47a1e69, type: 3}
   isPlayer: 1
   color: {r: 0, g: 0.9411765, b: 1, a: 1}
