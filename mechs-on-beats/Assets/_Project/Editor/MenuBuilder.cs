@@ -97,6 +97,11 @@ namespace NeonRhythmBrawl.Editor
             }
             EnsureEventSystem();
 
+            // The Music option drives the song's AudioSource.
+            var clock = Object.FindAnyObjectByType<NeonRhythmBrawl.Core.BeatClock>();
+            if (clock != null && clock.GetComponent<NeonRhythmBrawl.Core.MusicVolume>() == null)
+                clock.gameObject.AddComponent<NeonRhythmBrawl.Core.MusicVolume>();
+
             // The pause menu's options replaced the old IMGUI VolumeControl; its script is gone, so strip the
             // leftover "missing script" components.
             foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -174,32 +179,35 @@ namespace NeonRhythmBrawl.Editor
 
         private static OptionsPanel BuildOptionsPanel(Transform parent)
         {
-            var panel = NewPanel("Options", parent, new Vector2(760f, 520f));
-            Title(panel, "OPTIONS", 64, new Vector2(0f, 190f));
-            NeonLine(panel, new Vector2(0f, 135f), 420f, Magenta);
+            var panel = NewPanel("Options", parent, new Vector2(760f, 600f));
+            Title(panel, "OPTIONS", 64, new Vector2(0f, 230f));
+            NeonLine(panel, new Vector2(0f, 175f), 420f, Magenta);
 
-            var main = NeonSlider(panel, "MAIN VOLUME", new Vector2(0f, 50f), out var mainValue);
-            var fx = NeonSlider(panel, "FX", new Vector2(0f, -50f), out var fxValue);
+            var main = NeonSlider(panel, "MAIN VOLUME", new Vector2(0f, 95f), out var mainValue);
+            var music = NeonSlider(panel, "MUSIC", new Vector2(0f, 10f), out var musicValue);
+            var fx = NeonSlider(panel, "FX", new Vector2(0f, -75f), out var fxValue);
+            music.minValue = fx.minValue = NeonRhythmBrawl.Core.GameSettings.MinMixVolume;
 
-            var backStack = ButtonStack(panel, new Vector2(0f, -175f));
+            var backStack = ButtonStack(panel, new Vector2(0f, -205f));
             var back = NeonButton(backStack, "<  BACK");
 
             // Explicit navigation: up/down moves between the rows, left/right stays on the slider.
-            SetVerticalNav(main, fx, back);
+            SetVerticalNav(main, music, fx, back);
 
             var options = panel.gameObject.AddComponent<OptionsPanel>();
             BuilderUtils.SetRef(options, "mainVolume", main);
+            BuilderUtils.SetRef(options, "musicVolume", music);
             BuilderUtils.SetRef(options, "fxVolume", fx);
             BuilderUtils.SetRef(options, "mainValue", mainValue);
+            BuilderUtils.SetRef(options, "musicValue", musicValue);
             BuilderUtils.SetRef(options, "fxValue", fxValue);
             BuilderUtils.SetRef(options, "back", back);
             panel.gameObject.SetActive(false);
             return options;
         }
 
-        private static void SetVerticalNav(Selectable a, Selectable b, Selectable c)
+        private static void SetVerticalNav(params Selectable[] order)
         {
-            var order = new[] { a, b, c };
             for (int i = 0; i < order.Length; i++)
             {
                 var nav = order[i].navigation;
