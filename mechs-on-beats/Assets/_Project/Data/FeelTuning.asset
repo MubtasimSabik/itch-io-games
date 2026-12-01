@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FeelTuning
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.FeelTuning
   attackBufferTime: 0.15
-  comboKickKnockbackScale: 0.2
-  comboGraceTime: 0.3
+  comboKickKnockbackScale: 0.05
+  comboGraceTime: 0.5
   killLaunch: {x: 9, y: 7}
   superKillLaunch: {x: 11, y: 6.5}
   snapClosesGap: 0
@@ -31,10 +31,10 @@ MonoBehaviour:
   playerHitstun: 0.35
   playerInvulnerability: 0.9
   parryWindow: 0.25
-  blockDamageMultiplier: 0.2
-  blockPushback: 3
-  parryStun: 0.8
-  onBeatParryStunMultiplier: 1.75
+  blockDamageMultiplier: 0.3
+  blockPushback: 2.5
+  parryStun: 1.2
+  onBeatParryStunMultiplier: 1.5
   parryHitStop: 0.12
   parryShake: 0.35
   guardStanceStraighten: 1

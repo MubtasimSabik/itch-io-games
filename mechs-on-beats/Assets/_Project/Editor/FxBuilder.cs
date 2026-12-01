@@ -299,6 +299,9 @@ namespace NeonRhythmBrawl.Editor
                 BuilderUtils.SetLayerMask(spawner, "ground", "Ground", "OneWay");
             }
 
+            if (Object.FindAnyObjectByType<NeonRhythmBrawl.Combat.HitboxDebugView>() == null)
+                new GameObject("HitboxDebugView").AddComponent<NeonRhythmBrawl.Combat.HitboxDebugView>();
+
             if (Object.FindAnyObjectByType<BeatPulse>() == null) new GameObject("BeatPulse").AddComponent<BeatPulse>();
 
             if (Object.FindAnyObjectByType<HitSparks>() == null)
