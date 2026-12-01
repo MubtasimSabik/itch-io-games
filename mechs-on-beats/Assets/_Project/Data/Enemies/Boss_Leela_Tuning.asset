@@ -23,10 +23,21 @@ MonoBehaviour:
   - name: Kick
     clip: Kick
     attack: {fileID: 11400000, guid: ab96746bdef40c847ab4cfd9d3ffb4ec, type: 2}
-    weight: 1
+    weight: 0.6
     range: 2.2256036
     impactNormalized: 0.6666667
     clipLength: 0.75
+    leapAirTime: 0
+    leapMaxDistance: 7
+  - name: Stomp
+    clip: Jump
+    attack: {fileID: 11400000, guid: cfc04babccfdd364e85a71c9f7f249aa, type: 2}
+    weight: 0.4
+    range: 5.5640087
+    impactNormalized: 0.6333333
+    clipLength: 1.0833334
+    leapAirTime: 0.55
+    leapMaxDistance: 7
   minWindup: 0.45
   fallbackWindup: 0.6
   attackCooldown: 1.2

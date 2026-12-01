@@ -109,6 +109,18 @@ namespace NeonRhythmBrawl.Enemies
 
         private PlayerController targetPlayer;
         private float pushedFor;
+        private Collider ownCollider;
+        private Collider playerCollider;
+
+        /// <summary>Leaps pass over the player instead of landing on their head.</summary>
+        public void SetIgnorePlayerCollision(bool ignore)
+        {
+            if (ownCollider == null) ownCollider = GetComponent<Collider>();
+            if (playerCollider == null && targetPlayer != null) playerCollider = targetPlayer.GetComponent<Collider>();
+            if (ownCollider != null && playerCollider != null) Physics.IgnoreCollision(ownCollider, playerCollider, ignore);
+        }
+
+        public float TargetX => target != null ? target.position.x : Body.position.x;
 
         private void Start()
         {

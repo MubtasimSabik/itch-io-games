@@ -46,6 +46,8 @@ namespace NeonRhythmBrawl.Editor
             public Vector2 Knockback;
             public float HitStop = 0.06f;
             public float Trauma = 0.3f;
+            public float LeapAirTime;       // > 0: a leap attack (jump at the player, strike on landing)
+            public float LeapMaxDistance = 7f;
         }
 
         public class Spec
@@ -156,9 +158,13 @@ namespace NeonRhythmBrawl.Editor
                 Moves = new[]
                 {
                     // No arms: kicks only, and slower than the rest.
-                    new MoveSpec { Move = "Kick", Clip = "Kick", IsKick = true, Weight = 1f, Range = 2.4f, Active = 7, Recovery = 30,
+                    new MoveSpec { Move = "Kick", Clip = "Kick", IsKick = true, Weight = 0.6f, Range = 2.4f, Active = 7, Recovery = 30,
                         Offset = new Vector2(1.2f, 0.9f), Size = new Vector2(1.6f, 1.0f), Damage = 16f, Knockback = new Vector2(7f, 3.5f),
                         HitStop = 0.07f, Trauma = 0.35f },
+                    // Leggy bot: jumps at the player and stomps down on the beat; a wide slam around her feet.
+                    new MoveSpec { Move = "Stomp", Clip = "Jump", Weight = 0.4f, Range = 6f, Active = 6, Recovery = 34,
+                        Offset = new Vector2(0f, 0.4f), Size = new Vector2(2.8f, 0.9f), Damage = 20f, Knockback = new Vector2(6f, 6f),
+                        HitStop = 0.1f, Trauma = 0.6f, LeapAirTime = 0.55f, LeapMaxDistance = 7f },
                 },
             },
         };
@@ -423,12 +429,18 @@ namespace NeonRhythmBrawl.Editor
                 // The grunt keeps its original asset names (Grunt_Punch / Grunt_Kick).
                 var attack = SeedAttack("Assets/_Project/Data/Attacks/" + spec.Name + "_" + m.Move + ".asset", m, size);
                 var clip = MechAnimatorBuilder.FindClip(spec.RigFbx, m.Clip);
-                float impact = MechAnimatorBuilder.DetectImpactNormalized(spec.RigFbx, clip, m.IsKick ? FootBones : HandBones);
+                float impact = m.LeapAirTime > 0f
+                    ? MechAnimatorBuilder.DetectLandingNormalized(spec.RigFbx, clip)
+                    : MechAnimatorBuilder.DetectImpactNormalized(spec.RigFbx, clip, m.IsKick ? FootBones : HandBones);
                 Debug.Log($"[NRB] {spec.Name} {m.Move} impact detected at {impact:0.00} of {clip.length:0.00}s.");
 
                 var option = result.Find(o => o.Name == m.Move);
                 if (option == null)
-                    result.Add(new EnemyAttackOption(m.Move, m.Clip, attack, m.Weight, m.Range * size, impact, clip.length));
+                {
+                    option = new EnemyAttackOption(m.Move, m.Clip, attack, m.Weight, m.Range * size, impact, clip.length);
+                    if (m.LeapAirTime > 0f) option.EditorSetLeap(m.LeapAirTime, m.LeapMaxDistance);
+                    result.Add(option);
+                }
                 else
                     option.EditorSetClipInfo(clip.length, impact, overwriteImpact: false);
             }

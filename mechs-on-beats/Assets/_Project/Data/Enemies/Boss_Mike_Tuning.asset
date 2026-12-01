@@ -27,6 +27,8 @@ MonoBehaviour:
     range: 1.8804369
     impactNormalized: 0.6333333
     clipLength: 0.7083334
+    leapAirTime: 0
+    leapMaxDistance: 7
   - name: Kick
     clip: Kick
     attack: {fileID: 11400000, guid: 5ac78c8ac96a62e4185d7975a790506d, type: 2}
@@ -34,6 +36,8 @@ MonoBehaviour:
     range: 2.1625023
     impactNormalized: 0.28333333
     clipLength: 0.75
+    leapAirTime: 0
+    leapMaxDistance: 7
   minWindup: 0.45
   fallbackWindup: 0.6
   attackCooldown: 1.2

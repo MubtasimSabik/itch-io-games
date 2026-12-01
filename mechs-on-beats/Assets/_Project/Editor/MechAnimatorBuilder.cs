@@ -182,6 +182,39 @@ namespace NeonRhythmBrawl.Editor
             }
         }
 
+        /// <summary>
+        /// For jump clips (Generic mechs): where (0..1) the body comes back down after the peak of the jump,
+        /// i.e. the landing frame a leap attack should strike on.
+        /// </summary>
+        public static float DetectLandingNormalized(string mechFbxPath, AnimationClip clip)
+        {
+            var instance = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(mechFbxPath));
+            try
+            {
+                Transform body = null;
+                foreach (var t in instance.GetComponentsInChildren<Transform>()) if (t.name == "Body") body = t;
+                if (body == null) return 0.7f;
+                const int samples = 60;
+                var heights = new float[samples + 1];
+                int peak = 0;
+                for (int i = 0; i <= samples; i++)
+                {
+                    clip.SampleAnimation(instance, i / (float)samples * clip.length);
+                    heights[i] = body.position.y;
+                    if (heights[i] > heights[peak]) peak = i;
+                }
+                float ground = Mathf.Min(heights[0], heights[samples]);
+                float threshold = ground + (heights[peak] - ground) * 0.1f;
+                for (int i = peak; i <= samples; i++)
+                    if (heights[i] <= threshold) return Mathf.Clamp(i / (float)samples, 0.05f, 0.95f);
+                return 0.7f;
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
+        }
+
         // Throwaway in-memory controller with one state, used only to pose a clip for measuring.
         private static RuntimeAnimatorController SingleClipController(AnimationClip clip)
         {
