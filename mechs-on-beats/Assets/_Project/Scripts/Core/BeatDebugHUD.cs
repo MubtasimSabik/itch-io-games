@@ -20,6 +20,17 @@ namespace NeonRhythmBrawl.Core
         private GUIStyle label;
         private Texture2D white;
 
+        private void Awake()
+        {
+            // Developer tool only: release builds have no calibration and no debug overlays (players read the
+            // beat from the HUD's beat indicator).
+            if (!Debug.isDebugBuild)
+            {
+                DebugOverlay.Visible = false;
+                enabled = false;
+            }
+        }
+
         private void Reset()
         {
             beatClock = GetComponent<BeatClock>();

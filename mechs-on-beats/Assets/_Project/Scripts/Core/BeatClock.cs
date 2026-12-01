@@ -39,7 +39,9 @@ namespace NeonRhythmBrawl.Core
         [Header("Calibration")]
         [Tooltip("Starting calibration on the web when the player hasn't calibrated: browsers play audio later than " +
                  "the sample clock reports (measured +61 ms mean in Chrome, 2026-12-02). Desktop starts at 0.")]
+#pragma warning disable CS0414 // only read in web builds
         [SerializeField] private float webDefaultCalibrationMs = 60f;
+#pragma warning restore CS0414
 
         public event Action<int> OnBeat;
         public event Action<int> OnBar;
@@ -124,7 +126,9 @@ namespace NeonRhythmBrawl.Core
 #if UNITY_WEBGL && !UNITY_EDITOR
             useSampleClock = true;
 #endif
-            calibrationMs = PlayerPrefs.GetFloat(CalibrationKey, DefaultCalibrationMs);
+            // Players never calibrate: release builds use the fixed platform offset. Taps saved through the F1
+            // tool only apply in the editor and development builds (for measuring that offset).
+            calibrationMs = Debug.isDebugBuild ? PlayerPrefs.GetFloat(CalibrationKey, DefaultCalibrationMs) : DefaultCalibrationMs;
             if (source.clip != null)
             {
                 // Preload so PlayScheduled starts on time instead of waiting on decompression.
