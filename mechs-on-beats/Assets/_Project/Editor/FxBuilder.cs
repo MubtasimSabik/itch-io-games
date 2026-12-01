@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Core;
 using NeonRhythmBrawl.FX;
 using UnityEditor;
@@ -328,21 +329,27 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// The hit sound set (Kenney CC0). Robots, so hits are metal/plate impacts rather than flesh punches; the
-        /// player getting hit keeps a punchy thud so it reads differently; the on-beat layer is a sci-fi zap.
+        /// The hit sound set. Every landed hit: Kenney `impactMetal_heavy` (robots, so metal). The player getting hit
+        /// keeps a punchy thud so it reads differently. Developer-supplied sounds (Audio/SFX/Custom): on-beat layer,
+        /// parry, and "combo landed" on top when Attack3 (the end of both combo routes) connects.
         /// </summary>
         public static void ApplyHitSoundSet(HitAudio audio)
         {
-            BuilderUtils.SetRefArray(audio, "lightHits", Clips(Sfx, "impactPlate_medium"));
-            BuilderUtils.SetRefArray(audio, "heavyHits", Clips(Sfx, "impactMetal_heavy"));
+            BuilderUtils.SetRefArray(audio, "hits", Clips(Sfx, "impactMetal_heavy"));
             BuilderUtils.SetRefArray(audio, "playerHurt", Clips(Sfx, "impactPunch_heavy"));
             BuilderUtils.SetRefArray(audio, "blocked", Clips(Sfx, "impactMetal_light"));
-            BuilderUtils.SetRefArray(audio, "parried", Clips(SciFi, "forceField"));
-            BuilderUtils.SetRefArray(audio, "onBeatLayer", Clips(SciFi, "laserSmall"));
+            BuilderUtils.SetRefArray(audio, "parried", new Object[] { Custom("parry") });
+            BuilderUtils.SetRefArray(audio, "onBeatLayer", new Object[] { Custom("on_beat") });
+            BuilderUtils.SetRefArray(audio, "comboLanded", new Object[] { Custom("combo_landing") });
+            BuilderUtils.SetRefArray(audio, "finishers",
+                new Object[] { AssetDatabase.LoadAssetAtPath<AttackData>(CombatDataBuilder.ComboPaths[CombatDataBuilder.ComboPaths.Length - 1]) });
             var so = new SerializedObject(audio);
-            so.FindProperty("onBeatPitch").floatValue = 1.2f;
+            so.FindProperty("onBeatPitch").floatValue = 1f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        private static AudioClip Custom(string name) =>
+            AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/SFX/Custom/" + name + ".wav");
 
         [MenuItem("NRB/Apply Hit Sound Set")]
         private static void ApplyHitSoundSetMenu()
