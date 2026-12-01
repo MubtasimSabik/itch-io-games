@@ -98,9 +98,10 @@ namespace NeonRhythmBrawl.FX
             }
 
             Play(hits, hitVolume, 1f);
+            // A finisher gets one signature sound; stacking the on-beat layer on it was too busy (developer call).
             if (IsFinisher(info.Attack)) Play(comboLanded, comboVolume, 1f);
             // Louder the closer to the beat, so the layer itself teaches the timing.
-            if (info.OnBeat) Play(onBeatLayer, onBeatVolume * Mathf.Max(0.5f, info.BeatAccuracy), onBeatPitch);
+            else if (info.OnBeat) Play(onBeatLayer, onBeatVolume * Mathf.Max(0.5f, info.BeatAccuracy), onBeatPitch);
         }
 
         private bool IsFinisher(AttackData attack)
