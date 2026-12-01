@@ -2,33 +2,36 @@ using NeonRhythmBrawl.Combat;
 using NeonRhythmBrawl.Core;
 using NeonRhythmBrawl.Player;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace NeonRhythmBrawl.FX
 {
     /// <summary>
-    /// Hit sounds from GameEvents. Light/heavy punch bodies by damage, a separate thud when the player gets hit,
-    /// a metallic clank on block, a bell clang on parry, and a bright pitched-up layer on top of on-beat hits so
-    /// the player can hear when they nailed the rhythm. Plays through a small pool of 2D AudioSources
+    /// Hit sounds from GameEvents: one metal impact for every landed hit, a separate thud when the player gets hit,
+    /// a clink on block, a parry sound, a "combo landed" layer when a combo finisher connects, and an on-beat layer
+    /// on top of on-beat hits so the player can hear when they nailed the rhythm. Plays through a small pool of 2D AudioSources
     /// (round-robin, no allocations) so overlapping hits don't cut each other off.
     /// </summary>
     public class HitAudio : MonoBehaviour
     {
         [Header("Clips (random pick per hit)")]
-        [SerializeField] private AudioClip[] lightHits;
-        [SerializeField] private AudioClip[] heavyHits;
+        [FormerlySerializedAs("lightHits")]
+        [SerializeField] private AudioClip[] hits;
         [SerializeField] private AudioClip[] playerHurt;
         [SerializeField] private AudioClip[] blocked;
         [SerializeField] private AudioClip[] parried;
         [Tooltip("Layered on top of on-beat hits (and on-beat parries).")]
         [SerializeField] private AudioClip[] onBeatLayer;
+        [Tooltip("Layered on top when one of the finishers below lands (the end of a combo).")]
+        [SerializeField] private AudioClip[] comboLanded;
+        [SerializeField] private AttackData[] finishers;
 
         [Header("Mix")]
-        [Tooltip("Attacks with at least this much base damage use the heavy hit sounds.")]
-        [SerializeField] private float heavyDamage = 15f;
         [SerializeField, Range(0f, 1f)] private float hitVolume = 0.9f;
         [SerializeField, Range(0f, 1f)] private float hurtVolume = 0.8f;
         [SerializeField, Range(0f, 1f)] private float guardVolume = 0.7f;
         [SerializeField, Range(0f, 1f)] private float onBeatVolume = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float comboVolume = 0.8f;
         [Tooltip("Pitch of the on-beat layer; above 1 makes it brighter.")]
         [SerializeField] private float onBeatPitch = 1.5f;
         [Tooltip("Random ± pitch on every sound so repeats don't sound copy-pasted.")]
@@ -51,8 +54,8 @@ namespace NeonRhythmBrawl.FX
 
             // The SFX import without "Preload Audio Data", so load them now: otherwise the first play of each clip
             // waits on loading, and on the web (async decode) early hits can be silent.
-            Preload(lightHits);
-            Preload(heavyHits);
+            Preload(hits);
+            Preload(comboLanded);
             Preload(playerHurt);
             Preload(blocked);
             Preload(parried);
@@ -94,10 +97,18 @@ namespace NeonRhythmBrawl.FX
                 return;
             }
 
-            bool heavy = info.Attack != null && info.Attack.Damage >= heavyDamage;
-            Play(heavy ? heavyHits : lightHits, hitVolume, 1f);
+            Play(hits, hitVolume, 1f);
+            if (IsFinisher(info.Attack)) Play(comboLanded, comboVolume, 1f);
             // Louder the closer to the beat, so the layer itself teaches the timing.
             if (info.OnBeat) Play(onBeatLayer, onBeatVolume * Mathf.Max(0.5f, info.BeatAccuracy), onBeatPitch);
+        }
+
+        private bool IsFinisher(AttackData attack)
+        {
+            if (attack == null || finishers == null) return false;
+            for (int i = 0; i < finishers.Length; i++)
+                if (finishers[i] == attack) return true;
+            return false;
         }
 
         private void OnParry(DamageInfo info, bool onBeat)
