@@ -38,7 +38,8 @@ namespace NeonRhythmBrawl.FX
                 Hide();
                 return;
             }
-            if (texture != currentTexture || color != currentColor)
+            // Re-apply if anything else cleared the block (e.g. a flash on the whole character).
+            if (texture != currentTexture || color != currentColor || !icon.HasPropertyBlock())
             {
                 currentTexture = texture;
                 currentColor = color;

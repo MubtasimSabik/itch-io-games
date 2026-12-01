@@ -28,7 +28,13 @@ namespace NeonRhythmBrawl.FX
         private void Awake()
         {
             hurtbox = GetComponent<Hurtbox>();
-            renderers = GetComponentsInChildren<Renderer>();
+            // The body only: the status icon over the head has its own property block (texture + tint), and the
+            // flash clearing it made the icon fall back to the material's default chevron.
+            var all = GetComponentsInChildren<Renderer>();
+            var body = new System.Collections.Generic.List<Renderer>(all.Length);
+            foreach (var r in all)
+                if (r.GetComponentInParent<TelegraphIndicator>() == null) body.Add(r);
+            renderers = body.ToArray();
             block = new MaterialPropertyBlock();
         }
 
