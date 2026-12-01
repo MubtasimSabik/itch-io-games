@@ -104,7 +104,15 @@ namespace NeonRhythmBrawl.Editor
         /// and is slow (the easiest). Stan and Mike keep the humanoid flat rig (guard, hit reactions) wearing the
         /// textured mesh; George and Leela are Generic and use the textured FBX directly.
         /// </summary>
-        public static Spec[] BossSpecs() => new[]
+        public static Spec[] BossSpecs()
+        {
+            var specs = BossSpecList();
+            // The developer keeps boss attacks in their own folder.
+            foreach (var spec in specs) spec.AttackFolder = "Assets/_Project/Data/Attacks/Bosses";
+            return specs;
+        }
+
+        private static Spec[] BossSpecList() => new[]
         {
             new Spec
             {
