@@ -97,11 +97,11 @@ namespace NeonRhythmBrawl.FX
                 return;
             }
 
-            Play(hits, hitVolume, 1f);
-            // A finisher gets one signature sound; stacking the on-beat layer on it was too busy (developer call).
+            // A finisher replaces the regular hit with its own sound (developer design); other hits use the metal hit.
             if (IsFinisher(info.Attack)) Play(comboLanded, comboVolume, 1f);
+            else Play(hits, hitVolume, 1f);
             // Louder the closer to the beat, so the layer itself teaches the timing.
-            else if (info.OnBeat) Play(onBeatLayer, onBeatVolume * Mathf.Max(0.5f, info.BeatAccuracy), onBeatPitch);
+            if (info.OnBeat) Play(onBeatLayer, onBeatVolume * Mathf.Max(0.5f, info.BeatAccuracy), onBeatPitch);
         }
 
         private bool IsFinisher(AttackData attack)
