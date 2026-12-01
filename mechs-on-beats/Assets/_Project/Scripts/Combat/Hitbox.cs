@@ -24,6 +24,7 @@ namespace NeonRhythmBrawl.Combat
 
         private AttackData current;
         private float knockbackScale = 1f;
+        private bool beatKnockback = true;
         private int facing = 1;
 
         public bool IsActive { get; private set; }
@@ -32,10 +33,13 @@ namespace NeonRhythmBrawl.Combat
         public event Action<DamageInfo> HitLanded;
 
         /// <param name="knockbackScale">Situational knockback multiplier (e.g. the kick used as a combo step).</param>
-        public void Activate(AttackData attack, int direction, float knockbackScale = 1f)
+        /// <param name="beatKnockback">False for mid-combo hits: on beat they still deal more damage, but don't push
+        /// the target further, or the finisher whiffs.</param>
+        public void Activate(AttackData attack, int direction, float knockbackScale = 1f, bool beatKnockback = true)
         {
             current = attack;
             this.knockbackScale = knockbackScale;
+            this.beatKnockback = beatKnockback;
             facing = direction >= 0 ? 1 : -1;
             alreadyHit.Clear();
             IsActive = true;
@@ -86,7 +90,7 @@ namespace NeonRhythmBrawl.Combat
                 Attack = current,
                 Damage = current.Damage * BeatBonus.Scale(feel.OnBeatDamageMultiplier, accuracy),
                 Knockback = new Vector2(current.Knockback.x * facing, current.Knockback.y)
-                            * (knockbackScale * BeatBonus.Scale(feel.OnBeatKnockbackMultiplier, accuracy)),
+                            * (knockbackScale * (beatKnockback ? BeatBonus.Scale(feel.OnBeatKnockbackMultiplier, accuracy) : 1f)),
                 HitStop = current.HitStop * BeatBonus.Scale(feel.OnBeatHitStopMultiplier, accuracy),
                 ShakeTrauma = current.ShakeTrauma * BeatBonus.Scale(feel.OnBeatShakeMultiplier, accuracy),
                 OnBeat = onBeat,
