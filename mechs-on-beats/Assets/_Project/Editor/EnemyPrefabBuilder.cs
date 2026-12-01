@@ -142,11 +142,15 @@ namespace NeonRhythmBrawl.Editor
                 Moves = new[]
                 {
                     // Opposite of Mike: mostly heavy kicks, rare weaker punches.
-                    new MoveSpec { Move = "Kick", Clip = "Kick", IsKick = true, Weight = 0.85f, Range = 2.5f, Active = 7, Recovery = 28,
+                    new MoveSpec { Move = "Kick", Clip = "Kick", IsKick = true, Weight = 0.6f, Range = 2.5f, Active = 7, Recovery = 28,
                         Offset = new Vector2(1.3f, 0.9f), Size = new Vector2(1.7f, 1.0f), Damage = 22f, Knockback = new Vector2(9f, 4f),
                         HitStop = 0.09f, Trauma = 0.45f },
-                    new MoveSpec { Move = "Punch", Clip = "Punch", Weight = 0.15f, Range = 1.9f, Active = 6, Recovery = 22,
+                    new MoveSpec { Move = "Punch", Clip = "Punch", Weight = 0.1f, Range = 1.9f, Active = 6, Recovery = 22,
                         Offset = new Vector2(1.0f, 1.2f), Size = new Vector2(1.3f, 0.9f), Damage = 10f, Knockback = new Vector2(5f, 2.5f) },
+                    // Thick legs: a heavier jump-stomp than Leela's (slower to come down, wider slam, more damage).
+                    new MoveSpec { Move = "Stomp", Clip = "Jump", Weight = 0.3f, Range = 6f, Active = 6, Recovery = 36,
+                        Offset = new Vector2(0f, 0.4f), Size = new Vector2(3.2f, 1.0f), Damage = 24f, Knockback = new Vector2(7f, 7f),
+                        HitStop = 0.12f, Trauma = 0.7f, LeapAirTime = 0.6f, LeapMaxDistance = 7f },
                 },
             },
             new Spec
