@@ -77,7 +77,7 @@ namespace NeonRhythmBrawl.Editor
 
             var camera = BuildCamera();
             BuildLight();
-            BuildBeatClock();
+            BuildBeatClock(MusicPath);
             BuildPlayer(spawn.transform.position, camera);
             BuildServices();
             // One punching bag up on a platform for tuning air attacks; grunts own the floor.
@@ -97,7 +97,7 @@ namespace NeonRhythmBrawl.Editor
             Debug.Log("[NRB] Built " + ScenePath);
         }
 
-        private static Camera BuildCamera()
+        internal static Camera BuildCamera()
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             // Side-on with a slight downward tilt so platform tops read clearly.
@@ -122,7 +122,7 @@ namespace NeonRhythmBrawl.Editor
             return cam;
         }
 
-        private static void BuildPlayer(Vector3 position, Camera camera)
+        internal static void BuildPlayer(Vector3 position, Camera camera)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabBuilder.PrefabPath);
             if (prefab == null) prefab = PlayerPrefabBuilder.Build();
@@ -132,7 +132,7 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>Global services: hit-stop (sole owner of timeScale) and the hit feedback listener.</summary>
-        private static void BuildServices()
+        internal static void BuildServices()
         {
             var go = new GameObject("Services");
             var hitStop = go.AddComponent<HitStop>();
@@ -142,7 +142,7 @@ namespace NeonRhythmBrawl.Editor
             go.AddComponent<AttackTokenManager>();
         }
 
-        private static void BuildHUD()
+        internal static void BuildHUD()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HUDBuilder.PrefabPath);
             if (prefab == null) prefab = HUDBuilder.Build();
@@ -211,12 +211,12 @@ namespace NeonRhythmBrawl.Editor
             mesh.GetComponent<Renderer>().sharedMaterial = mat;
         }
 
-        private static void BuildBeatClock()
+        internal static BeatClock BuildBeatClock(string musicPath)
         {
             var go = new GameObject("BeatClock");
             var source = go.AddComponent<AudioSource>();
-            source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicPath);
-            if (source.clip == null) Debug.LogError("[NRB] Music clip not found at " + MusicPath);
+            source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(musicPath);
+            if (source.clip == null) Debug.LogError("[NRB] Music clip not found at " + musicPath);
             source.playOnAwake = false;
             source.loop = true;
             source.spatialBlend = 0f;
@@ -226,9 +226,11 @@ namespace NeonRhythmBrawl.Editor
             var hud = go.AddComponent<BeatDebugHUD>();
             BuilderUtils.SetRef(starter, "beatClock", clock);
             BuilderUtils.SetRef(hud, "beatClock", clock);
+            go.AddComponent<MusicVolume>();
+            return clock;
         }
 
-        private static void BuildLight()
+        internal static void BuildLight()
         {
             var go = new GameObject("Directional Light");
             go.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
@@ -239,7 +241,7 @@ namespace NeonRhythmBrawl.Editor
             light.shadows = LightShadows.Soft;
         }
 
-        private static GameObject Block(string name, Transform parent, Vector3 pos, Vector3 size, Material mat, int layer)
+        internal static GameObject Block(string name, Transform parent, Vector3 pos, Vector3 size, Material mat, int layer)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -252,14 +254,15 @@ namespace NeonRhythmBrawl.Editor
             return go;
         }
 
-        private static void Decor(string name, Transform parent, Vector3 pos, Vector3 size, Material mat)
+        internal static GameObject Decor(string name, Transform parent, Vector3 pos, Vector3 size, Material mat)
         {
             var go = Block(name, parent, pos, size, mat, 0);
             Object.DestroyImmediate(go.GetComponent<Collider>());
             go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            return go;
         }
 
-        private static void AddToBuildSettings(string path)
+        internal static void AddToBuildSettings(string path)
         {
             var scenes = EditorBuildSettings.scenes;
             foreach (var s in scenes)
