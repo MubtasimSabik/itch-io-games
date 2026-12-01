@@ -100,7 +100,7 @@ namespace NeonRhythmBrawl.Editor
             // Side-on with a slight downward tilt so platform tops read clearly.
             go.transform.SetPositionAndRotation(new Vector3(0f, 4f, -18f), Quaternion.Euler(8f, 0f, 0f));
             var cam = go.AddComponent<Camera>();
-            cam.fieldOfView = 40f;
+            cam.fieldOfView = 20f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Background;
             cam.nearClipPlane = 0.3f;
