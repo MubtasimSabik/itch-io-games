@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
+  m_Name: Stan's Grunt_Stage 5
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
+  displayName: STAN'S GRUNT 5
+  hudColor: {r: 1, g: 0.5176508, b: 0.5281989, a: 1}
+  maxHealth: 140
+  moveSpeed: 2.8799999
+  acceleration: 30
+  gravity: 40
+  holdDistance: 4
+  maxVerticalReach: 1.5
+  attacks:
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: 342e74fcdb6343643982e801eded80a2, type: 2}
+    weight: 0.6
+    range: 1.8956633
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+    leapAirTime: 0
+    leapMaxDistance: 7
+  - name: Kick
+    clip: Kick
+    attack: {fileID: 11400000, guid: c305f4c48f8fa0746ab41011ba8b28eb, type: 2}
+    weight: 0.4
+    range: 2.3945222
+    impactNormalized: 0.6166667
+    clipLength: 0.75
+    leapAirTime: 0
+    leapMaxDistance: 7
+  minWindup: 0.45
+  fallbackWindup: 0.6
+  attackCooldown: 1.2
+  blockDuration: 0.6
+  reactiveGuardChance: 0.3
+  reactiveParryShare: 0.5
+  guardReactRange: 3
+  guardCooldown: 1.5
+  staggerTime: 0.4
+  launchThreshold: 6
+  getUpTime: 0.8
+  knockdownInvulnerable: 0
+  deathLinger: 1.5
+  pushTolerance: 1
+  pushContactDistance: 1.2970327
+  shoveVelocity: {x: 7.2000003, y: 2.4}
+  shoveStun: 0.35

@@ -41,15 +41,17 @@ namespace NeonRhythmBrawl.Enemies
                 selected.normal.textColor = selected.hover.textColor = new Color(1f, 0.17f, 0.84f);
             }
 
-            const float w = 92f, h = 26f, gap = 6f;
-            float total = prefabs.Length * w + (prefabs.Length - 1) * gap;
-            float x = (Screen.width - total) * 0.5f;
-            float y = 62f; // under the beat indicator
+            // Rows of up to 9, centred, starting under the beat indicator (bosses first, then the grunt variants).
+            const float w = 104f, h = 24f, gap = 5f;
+            const int perRow = 9;
             for (int i = 0; i < prefabs.Length; i++)
             {
+                int row = i / perRow, col = i % perRow;
+                int inRow = Mathf.Min(perRow, prefabs.Length - row * perRow);
+                float x = (Screen.width - (inRow * w + (inRow - 1) * gap)) * 0.5f + col * (w + gap);
+                float y = 62f + row * (h + gap);
                 string text = labels != null && i < labels.Length ? labels[i] : prefabs[i].name;
-                if (GUI.Button(new Rect(x + i * (w + gap), y, w, h), text, i == currentIndex ? selected : button))
-                    Swap(i);
+                if (GUI.Button(new Rect(x, y, w, h), text, i == currentIndex ? selected : button)) Swap(i);
             }
         }
 

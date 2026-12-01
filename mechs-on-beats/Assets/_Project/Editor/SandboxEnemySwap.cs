@@ -54,6 +54,14 @@ namespace NeonRhythmBrawl.Editor
                 prefabs.Add(go.GetComponent<EnemyController>());
                 labels.Add(label);
             }
+            // Then every grunt variant, labelled e.g. "STAN G3".
+            foreach (var spec in EnemyPrefabBuilder.GruntVariantSpecs())
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(spec.PrefabPath);
+                if (go == null) continue;
+                prefabs.Add(go.GetComponent<EnemyController>());
+                labels.Add(spec.Name.Replace("'s Grunt ", " G").ToUpperInvariant());
+            }
             BuilderUtils.SetRefArray(swapper, "prefabs", prefabs.ToArray());
             var so = new SerializedObject(swapper);
             var arr = so.FindProperty("labels");
