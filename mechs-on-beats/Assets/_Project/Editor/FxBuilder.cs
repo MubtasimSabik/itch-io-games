@@ -342,7 +342,11 @@ namespace NeonRhythmBrawl.Editor
             {
                 var go = new GameObject("ScrapSpawner");
                 var spawner = go.AddComponent<ScrapSpawner>();
-                BuilderUtils.SetRefArray(spawner, "prefabs", BuildScrapPrefabs());
+                // Reuse existing scrap prefabs (they may be hand-tuned); only build them if missing.
+                var board = AssetDatabase.LoadAssetAtPath<ScrapPiece>("Assets/_Project/Prefabs/Scrap_Board.prefab");
+                var gear = AssetDatabase.LoadAssetAtPath<ScrapPiece>("Assets/_Project/Prefabs/Scrap_Gear.prefab");
+                Object[] pieces = board != null && gear != null ? new Object[] { board, gear } : BuildScrapPrefabs();
+                BuilderUtils.SetRefArray(spawner, "prefabs", pieces);
                 BuilderUtils.SetLayerMask(spawner, "ground", "Ground", "OneWay");
             }
 

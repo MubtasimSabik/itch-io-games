@@ -2292,7 +2292,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 104
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -3852,7 +3852,7 @@ MonoBehaviour:
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 64
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4654,7 +4654,7 @@ MonoBehaviour:
   gauntletLockNote: {fileID: 430457997}
   optionsButton: {fileID: 1915388805}
   exit: {fileID: 646193107}
-  storyScene: Sandbox
+  storyScene: Tutorial
   gauntletScene: Sandbox
 --- !u!114 &1894523042
 MonoBehaviour:
