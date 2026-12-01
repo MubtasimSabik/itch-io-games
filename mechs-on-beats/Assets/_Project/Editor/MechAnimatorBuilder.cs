@@ -31,7 +31,10 @@ namespace NeonRhythmBrawl.Editor
         };
 
         /// <param name="moves">(move name, clip) pairs, e.g. ("Punch", "Punch"), ("Kick", "Kick").</param>
-        public static AnimatorController Build(string mechFbxPath, string controllerPath, IList<(string move, string clip)> moves)
+        /// <param name="genericParryClip">Generic mechs can't borrow the player's parry swing; this own clip plays as
+        /// "Parry" instead (used by the shove), e.g. Leela's kick.</param>
+        public static AnimatorController Build(string mechFbxPath, string controllerPath, IList<(string move, string clip)> moves,
+            string genericParryClip = null)
         {
             BuilderUtils.EnsureFolder(controllerPath.Substring(0, controllerPath.LastIndexOf('/')));
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
@@ -89,6 +92,16 @@ namespace NeonRhythmBrawl.Editor
                 // Parry: idle legs on the base layer, the swing on an arms-only layer (same as the player).
                 BuilderUtils.AddParryBaseStates(machine);
                 BuilderUtils.AddParryArmsLayer(controller);
+            }
+            else if (genericParryClip != null)
+            {
+                var clip = FindClip(mechFbxPath, genericParryClip);
+                if (clip != null)
+                {
+                    var parry = machine.AddState("Parry", new Vector3(300, 600, 0));
+                    parry.motion = clip;
+                    parry.writeDefaultValues = true;
+                }
             }
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
