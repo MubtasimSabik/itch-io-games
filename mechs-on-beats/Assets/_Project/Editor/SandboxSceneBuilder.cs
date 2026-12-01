@@ -222,7 +222,6 @@ namespace NeonRhythmBrawl.Editor
             var starter = go.AddComponent<SongStarter>();
             var hud = go.AddComponent<BeatDebugHUD>();
             go.AddComponent<VolumeControl>();
-            go.AddComponent<FullscreenToggle>();
             BuilderUtils.SetRef(starter, "beatClock", clock);
             BuilderUtils.SetRef(hud, "beatClock", clock);
         }
