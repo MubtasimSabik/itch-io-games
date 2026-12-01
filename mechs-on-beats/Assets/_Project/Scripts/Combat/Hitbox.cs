@@ -108,7 +108,7 @@ namespace NeonRhythmBrawl.Combat
             var clock = applyBeatBonus ? BeatClock.Instance : null;
             float accuracy = 0f;
             bool onBeat = false;
-            if (clock != null && clock.IsPlaying)
+            if (clock != null && clock.IsPlaying && BeatBonus.Enabled)
             {
                 float offset = float.IsNaN(judgedBeatOffset) ? clock.OffsetFromNearestBeat() : judgedBeatOffset;
                 accuracy = BeatMath.Accuracy(offset, feel.OnBeatFullWindow, feel.OnBeatEdgeWindow);
