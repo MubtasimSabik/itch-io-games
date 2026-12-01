@@ -159,6 +159,7 @@ namespace NeonRhythmBrawl.Enemies
 
         private void Update()
         {
+            if (GamePause.IsPaused) return;
             Machine.Tick(Time.deltaTime);
             if (visual != null) visual.localRotation = Quaternion.Euler(0f, Facing > 0 ? 90f : -90f, 0f);
         }

@@ -132,6 +132,10 @@ namespace NeonRhythmBrawl.Player
             JumpHeld = jump.IsPressed();
             BlockHeld = block.IsPressed();
 
+            // Presses during the pause menu must not fire attacks/jumps on resume (Time.time is frozen, so a
+            // buffered press would still look fresh).
+            if (GamePause.IsPaused) return;
+
             float now = Time.time;
             run.Update(MoveX, 0.1f, RunTapWindow, now);
             if (jump.WasPressedThisFrame()) JumpPressed.Mark(now);

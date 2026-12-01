@@ -102,6 +102,8 @@ namespace NeonRhythmBrawl.Core
         private double smoothedElapsed;
         private int sampleLoops;
         private int lastTimeSamples;
+        private bool paused;
+        private double pausedAtDsp;
 
         public float OffsetFromNearestBeat() => (float)BeatMath.OffsetFromNearestBeat(BeatPosition, bpm);
         public bool IsOnBeat() => IsOnBeat(fullWindow);
@@ -183,7 +185,7 @@ namespace NeonRhythmBrawl.Core
 
         private void Update()
         {
-            if (!IsPlaying) return;
+            if (!IsPlaying || paused) return;
             if (clipLength <= 0) RefreshClipInfo();
 
             double raw = useSampleClock ? RawElapsedFromSamples() : AudioSettings.dspTime - dspStart;
@@ -196,6 +198,26 @@ namespace NeonRhythmBrawl.Core
             double elapsed = smoothedElapsed - calibrationMs * 0.001;
             UpdateBeatPosition(elapsed);
             FireBeatEvents();
+        }
+
+        /// <summary>
+        /// Pause menu: stops the song and freezes the clock with it. On resume the dsp start is pushed back by the
+        /// paused time (the sample clock simply continues from where the song stopped), so beats stay on the music.
+        /// </summary>
+        public void SetPaused(bool value)
+        {
+            if (paused == value || !IsPlaying) { paused = value && IsPlaying; return; }
+            paused = value;
+            if (paused)
+            {
+                pausedAtDsp = AudioSettings.dspTime;
+                source.Pause();
+            }
+            else
+            {
+                if (!useSampleClock) dspStart += AudioSettings.dspTime - pausedAtDsp;
+                source.UnPause();
+            }
         }
 
         private double RawElapsedFromSamples()

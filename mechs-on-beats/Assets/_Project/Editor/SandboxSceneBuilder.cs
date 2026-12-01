@@ -85,6 +85,7 @@ namespace NeonRhythmBrawl.Editor
             BuildGrunts();
             BuildHUD();
             FxBuilder.AddSceneFx();
+            MenuBuilder.AddPauseMenuToOpenScene();
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = BuilderUtils.Hex("#2A2650");
@@ -222,7 +223,6 @@ namespace NeonRhythmBrawl.Editor
             var clock = go.AddComponent<BeatClock>();
             var starter = go.AddComponent<SongStarter>();
             var hud = go.AddComponent<BeatDebugHUD>();
-            go.AddComponent<VolumeControl>();
             BuilderUtils.SetRef(starter, "beatClock", clock);
             BuilderUtils.SetRef(hud, "beatClock", clock);
         }

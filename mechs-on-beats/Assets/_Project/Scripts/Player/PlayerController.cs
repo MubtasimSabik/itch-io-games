@@ -127,6 +127,7 @@ namespace NeonRhythmBrawl.Player
 
         private void Update()
         {
+            if (GamePause.IsPaused) return;
             Input.RunTapWindow = tuning.DoubleTapWindow;
             if (hurtbox != null && hurtbox.Invulnerable && Time.time >= invulnerableUntil) hurtbox.Invulnerable = false;
             Machine.Tick(Time.deltaTime);
