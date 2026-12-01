@@ -16,5 +16,7 @@ namespace NeonRhythmBrawl.Combat
         public bool OnBeat;
         public float BeatAccuracy;
         public Vector3 Point;
+        /// <summary>The target guarded (block): reduced damage, lighter feedback, a metallic clank.</summary>
+        public bool Blocked;
     }
 }

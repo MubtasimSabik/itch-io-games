@@ -2,7 +2,9 @@
     "name": "NeonRhythmBrawl.Editor",
     "rootNamespace": "NeonRhythmBrawl.Editor",
     "references": [
-        "NeonRhythmBrawl"
+        "NeonRhythmBrawl",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

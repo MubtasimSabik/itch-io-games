@@ -234,6 +234,109 @@ Transform:
   m_Children: []
   m_Father: {fileID: 23773935}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &187128477
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3742629594473818146, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_Name
+      value: HitSparks
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6161170053202783411, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c83afe19fc6df8547a117e827c031412, type: 3}
+--- !u!1 &207954126
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 207954128}
+  - component: {fileID: 207954127}
+  m_Layer: 0
+  m_Name: BeatPulse
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &207954127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 207954126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c31df9f63d4698242bb13beb9c634b07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.FX.BeatPulse
+  sharpness: 3
+  downbeatBoost: 1.5
+--- !u!4 &207954128
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 207954126}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &231178273
 GameObject:
   m_ObjectHideFlags: 0
@@ -300,6 +403,94 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 231178273}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &349487080
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 349487082}
+  - component: {fileID: 349487081}
+  m_Layer: 0
+  m_Name: HitAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &349487081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349487080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3adcf0c9b1f40d499af30cb3edee049, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.FX.HitAudio
+  lightHits:
+  - {fileID: 8300000, guid: c705e4d8ffd708345b226ddf2c45581e, type: 3}
+  - {fileID: 8300000, guid: bd2851c3dd923a04ca5bb15137377d0d, type: 3}
+  - {fileID: 8300000, guid: ddb364ceab4410a46b696ac38b9ea908, type: 3}
+  - {fileID: 8300000, guid: 3234dd96d53b2b447820c9218012b1cc, type: 3}
+  - {fileID: 8300000, guid: cc8405c8862716e42a6d0d8c8f81cc70, type: 3}
+  heavyHits:
+  - {fileID: 8300000, guid: 0399a44ca416d9e4cb4aa8c9dd8a5b16, type: 3}
+  - {fileID: 8300000, guid: 225d40e47c1127c458b5854d9665d12c, type: 3}
+  - {fileID: 8300000, guid: d11e7b3bf70b58f4d88b22a8ffec65e2, type: 3}
+  - {fileID: 8300000, guid: cd77bec1090f92c4b97196594e3f8d86, type: 3}
+  - {fileID: 8300000, guid: fb8043c9bc0d6784586ae85c97597915, type: 3}
+  playerHurt:
+  - {fileID: 8300000, guid: 4fa240fcbe3d6f94abfa52882ca6dee0, type: 3}
+  - {fileID: 8300000, guid: 860a08ceca8939141900194c4045f8d2, type: 3}
+  - {fileID: 8300000, guid: 2dcd1ec9be6538a45abd880c651c2db7, type: 3}
+  - {fileID: 8300000, guid: b86dd712c4860164495c949621e07675, type: 3}
+  - {fileID: 8300000, guid: f9411a69eb063f44eab8b1fb8fe791ee, type: 3}
+  blocked:
+  - {fileID: 8300000, guid: 871a7bcab3c43eb42b5e0c3033739175, type: 3}
+  - {fileID: 8300000, guid: dbea2bff3a50aba4eb9e7ad8802243cf, type: 3}
+  - {fileID: 8300000, guid: 5cfdf796b1b84db4f88f1998614bd7e0, type: 3}
+  - {fileID: 8300000, guid: 3210840c553880744bbf1fdec1d6b608, type: 3}
+  - {fileID: 8300000, guid: db05d4c9218b13f46ade55c4bbd7ce09, type: 3}
+  parried:
+  - {fileID: 8300000, guid: 9efc1059e6b70fc4fa321a9a2d1f5bcd, type: 3}
+  - {fileID: 8300000, guid: 8fe8ba313ecdfbc4bb4ff6db359f31e7, type: 3}
+  - {fileID: 8300000, guid: 55127b04eaaa56d4eac3fb94a3186e43, type: 3}
+  - {fileID: 8300000, guid: ba02cf0f7f9810b4b8ac2135a16ff137, type: 3}
+  - {fileID: 8300000, guid: a448fe4b88dc3ba4182f5ec7fb52e4e8, type: 3}
+  onBeatLayer:
+  - {fileID: 8300000, guid: f086e46080150974799436d320b9eb55, type: 3}
+  - {fileID: 8300000, guid: 27d3b9bf98385134f88fab2994bd1bd1, type: 3}
+  - {fileID: 8300000, guid: 44a9563c06f946a468143ab7321e3582, type: 3}
+  - {fileID: 8300000, guid: a4759f0f35143ec4987f64a47043297e, type: 3}
+  - {fileID: 8300000, guid: 6b311761a85ba6c49b0d39d804994518, type: 3}
+  heavyDamage: 15
+  hitVolume: 0.9
+  hurtVolume: 0.8
+  guardVolume: 0.7
+  onBeatVolume: 0.6
+  onBeatPitch: 1.5
+  pitchJitter: 0.06
+  voices: 8
+--- !u!4 &349487082
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349487080}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1292,7 +1483,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -1354,7 +1545,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 200
-  field of view: 24
+  field of view: 30
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
@@ -1470,6 +1661,7 @@ MonoBehaviour:
   useSampleClock: 0
   smoothing: 0.1
   snapThreshold: 0.1
+  webDefaultCalibrationMs: 60
 --- !u!82 &902362694
 AudioSource:
   m_ObjectHideFlags: 0
@@ -2430,6 +2622,71 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1859027066}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1874677485
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1874677488}
+  - component: {fileID: 1874677487}
+  - component: {fileID: 1874677486}
+  m_Layer: 0
+  m_Name: PostFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1874677486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874677485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97b0ae186fd33ce48b0c9be9c9d8f77b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.FX.OnBeatPostFX
+  onBeatChroma: 0.8
+  parryChroma: 1
+  decay: 4
+--- !u!114 &1874677487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874677485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: b0d03b8162da148448d114e40ff28a1e, type: 2}
+--- !u!4 &1874677488
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874677485}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1999852163
 GameObject:
   m_ObjectHideFlags: 0
@@ -2570,3 +2827,7 @@ SceneRoots:
   - {fileID: 360890547}
   - {fileID: 23773935}
   - {fileID: 1679681172}
+  - {fileID: 349487082}
+  - {fileID: 207954128}
+  - {fileID: 187128477}
+  - {fileID: 1874677488}
