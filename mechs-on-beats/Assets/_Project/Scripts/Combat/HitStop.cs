@@ -49,7 +49,7 @@ namespace NeonRhythmBrawl.Combat
         private void Update()
         {
             var kb = Keyboard.current;
-            if (kb != null && kb.f3Key.wasPressedThisFrame) slowMo = !slowMo;
+            if (kb != null && Debug.isDebugBuild && kb.f3Key.wasPressedThisFrame) slowMo = !slowMo;
 
             float baseScale = slowMo && feel != null ? feel.SlowMoScale : 1f;
             Time.timeScale = IsStopped ? stopScale : baseScale;
