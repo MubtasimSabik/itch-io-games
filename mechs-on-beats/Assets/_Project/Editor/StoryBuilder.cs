@@ -28,9 +28,9 @@ namespace NeonRhythmBrawl.Editor
         [MenuItem("NRB/Build Story Assets")]
         public static void BuildAll()
         {
-            var player = Speaker("Player", "YOU", "Portrait_Player", true, "#00F0FF");
-            var flying = Speaker("FlyingBot", "FLYING BOT", "Portrait_FlyingBot", false, "#FFB347");
-            Speaker("LeggedBot", "LEGGY BOT", "Portrait_LeggedBot", false, "#FFD27A");
+            var player = Speaker("Player", "ZE", "Portrait_Player", true, "#00F0FF");
+            var flying = Speaker("FlyingBot", "MACKIE", "Portrait_FlyingBot", false, "#FFB347");
+            Speaker("LeggedBot", "CHEZ", "Portrait_LeggedBot", false, "#FFD27A");
             Speaker("Leela", "LEELA", "Portrait_Leela", false, "#C9CFDA");
             Speaker("George", "GEORGE", "Portrait_George", false, "#6FD68E");
             Speaker("Mike", "MIKE", "Portrait_Mike", false, "#5EC4FF");
@@ -157,6 +157,7 @@ namespace NeonRhythmBrawl.Editor
 
         // ---------- Dialogue box prefab ----------
 
+        [MenuItem("NRB/Story/Rebuild Dialogue Box")]
         public static GameObject BuildDialogueBoxPrefab()
         {
             var canvasGo = new GameObject("DialogueBox", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -189,9 +190,16 @@ namespace NeonRhythmBrawl.Editor
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             body.lineSpacing = 1.1f;
 
-            // Portraits stand on the box's top edge: player top-left (faces left), others top-right (face right).
-            var left = Portrait(box, "Portrait_Left", true);
-            var right = Portrait(box, "Portrait_Right", false);
+            // Portraits sit BEHIND the box (developer pick): the busts are cut off at the bottom, so the box hides
+            // the cut. Player top-left (faces left), others top-right (face right). They live on a layer that
+            // mirrors the box's rect and is drawn before it.
+            var portraitLayer = Rect("Portraits", root);
+            portraitLayer.anchorMin = box.anchorMin; portraitLayer.anchorMax = box.anchorMax;
+            portraitLayer.pivot = box.pivot; portraitLayer.sizeDelta = box.sizeDelta;
+            portraitLayer.anchoredPosition = box.anchoredPosition;
+            portraitLayer.SetAsFirstSibling();
+            var left = Portrait(portraitLayer, "Portrait_Left", true);
+            var right = Portrait(portraitLayer, "Portrait_Right", false);
             var leftName = NamePlate(box, "Name_Left", true, out var leftNameText);
             var rightName = NamePlate(box, "Name_Right", false, out var rightNameText);
 
@@ -250,7 +258,7 @@ namespace NeonRhythmBrawl.Editor
             rt.anchorMin = rt.anchorMax = new Vector2(left ? 0f : 1f, 1f);
             rt.pivot = new Vector2(left ? 0f : 1f, 0f);
             rt.sizeDelta = new Vector2(320f, 320f);
-            rt.anchoredPosition = new Vector2(left ? 24f : -24f, -14f); // feet just inside the box's top edge
+            rt.anchoredPosition = new Vector2(left ? 24f : -24f, -110f); // the bottom third tucks behind the box
             var img = rt.gameObject.AddComponent<Image>();
             img.preserveAspect = true;
             img.raycastTarget = false;
@@ -264,7 +272,7 @@ namespace NeonRhythmBrawl.Editor
             rt.anchorMin = rt.anchorMax = new Vector2(left ? 0f : 1f, 1f);
             rt.pivot = new Vector2(left ? 0f : 1f, 0.5f);
             rt.sizeDelta = new Vector2(330f, 54f);
-            rt.anchoredPosition = new Vector2(left ? 360f : -360f, 0f); // straddles the top edge beside the portrait
+            rt.anchoredPosition = new Vector2(left ? 560f : -560f, 0f); // straddles the top edge, clear of the widest portrait
             rt.gameObject.AddComponent<Image>().color = Plate;
             var outline = rt.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(1f, 1f, 1f, 0.35f);

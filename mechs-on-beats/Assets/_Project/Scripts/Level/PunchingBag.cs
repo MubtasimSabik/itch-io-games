@@ -41,8 +41,8 @@ namespace NeonRhythmBrawl.Level
 
         public HitResult ReceiveHit(in DamageInfo info)
         {
-            // Push the swing away from the hit.
-            angularVelocity += -info.Knockback.x * swingPerKnockback * 10f;
+            // Push the swing away from the hit: +Z rotation moves the hanging bag towards +X.
+            angularVelocity += info.Knockback.x * swingPerKnockback * 10f;
             Hit?.Invoke(info);
             if (Breakable && info.Finisher) Break();
             return HitResult.Hit;

@@ -15,17 +15,20 @@ namespace NeonRhythmBrawl.Friends
         [SerializeField] private Animator animator;
         [Tooltip("1 = facing right, -1 = facing left.")]
         [SerializeField] private int facing = 1;
+        [Tooltip("Extra yaw (degrees) on top of the left/right turn, to fix how the model faces (e.g. 180 if it flies backwards).")]
+        [SerializeField] private float yawOffset;
 
         public string DisplayName => displayName;
         public int Facing => facing;
 
         private void Awake() => Face(facing);
+        private void OnValidate() => Face(facing);
 
         public void Face(int direction)
         {
             facing = direction >= 0 ? 1 : -1;
             // The model's front is +Z; turn it to face along X like the other characters.
-            if (visual != null) visual.localRotation = Quaternion.Euler(0f, facing > 0 ? 90f : -90f, 0f);
+            if (visual != null) visual.localRotation = Quaternion.Euler(0f, (facing > 0 ? 90f : -90f) + yawOffset, 0f);
         }
 
         /// <summary>

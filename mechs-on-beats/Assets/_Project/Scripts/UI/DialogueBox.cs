@@ -23,6 +23,9 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private Graphic continueArrow;
         [Tooltip("Characters typed per second.")]
         [SerializeField] private float typeSpeed = 45f;
+        [Tooltip("Portrait height in reference pixels (1920x1080). How much hides behind the box is the portrait's Y position.")]
+        [SerializeField] private float portraitHeight = 340f;
+        [SerializeField] private float maxPortraitWidth = 520f;
 
         private string fullText = "";
         private float typed;
@@ -46,6 +49,11 @@ namespace NeonRhythmBrawl.UI
             {
                 portrait.sprite = speaker.Portrait;
                 portrait.preserveAspect = true;
+                // Fit the rect to the picture (fixed height, width from its aspect) so its bottom edge is the
+                // image's bottom edge and the box always hides the same amount of the bust.
+                var r = speaker.Portrait.rect;
+                float h = portraitHeight;
+                portrait.rectTransform.sizeDelta = new Vector2(Mathf.Min(h * r.width / r.height, maxPortraitWidth), h);
             }
 
             leftName.gameObject.SetActive(left);
