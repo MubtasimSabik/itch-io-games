@@ -19,6 +19,50 @@ namespace NeonRhythmBrawl.Editor
         [MenuItem("NRB/Sandbox Enemy/Boss George")] private static void George() => Swap("Boss_George");
         [MenuItem("NRB/Sandbox Enemy/Boss Leela")] private static void Leela() => Swap("Boss_Leela");
 
+        private static readonly (string prefab, string label)[] SwapButtons =
+        {
+            ("Grunt", "GRUNT"), ("Boss_Stan", "STAN"), ("Boss_Mike", "MIKE"), ("Boss_George", "GEORGE"), ("Boss_Leela", "LEELA"),
+        };
+
+        /// <summary>Adds/refreshes the in-game enemy swap buttons (DebugEnemySwapper) on the open scene's respawner.</summary>
+        [MenuItem("NRB/Add Enemy Swap Buttons")]
+        private static void AddSwapButtonsMenu()
+        {
+            if (!AddSwapButtons()) return;
+            var scene = SceneManager.GetActiveScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>Adds/refreshes the swapper on the open scene's respawner (no save). False if there's none.</summary>
+        public static bool AddSwapButtons()
+        {
+            var respawner = Object.FindAnyObjectByType<EnemyRespawner>();
+            if (respawner == null)
+            {
+                Debug.LogWarning("[NRB] No EnemyRespawner in the open scene.");
+                return false;
+            }
+            var swapper = respawner.GetComponent<DebugEnemySwapper>();
+            if (swapper == null) swapper = respawner.gameObject.AddComponent<DebugEnemySwapper>();
+            var prefabs = new System.Collections.Generic.List<Object>();
+            var labels = new System.Collections.Generic.List<string>();
+            foreach (var (prefab, label) in SwapButtons)
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/" + prefab + ".prefab");
+                if (go == null) continue;
+                prefabs.Add(go.GetComponent<EnemyController>());
+                labels.Add(label);
+            }
+            BuilderUtils.SetRefArray(swapper, "prefabs", prefabs.ToArray());
+            var so = new SerializedObject(swapper);
+            var arr = so.FindProperty("labels");
+            arr.arraySize = labels.Count;
+            for (int i = 0; i < labels.Count; i++) arr.GetArrayElementAtIndex(i).stringValue = labels[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
         private static void Swap(string prefabName)
         {
             if (EditorApplication.isPlaying)

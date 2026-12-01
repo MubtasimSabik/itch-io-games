@@ -17,6 +17,15 @@ namespace NeonRhythmBrawl.Enemies
         private readonly List<(EnemyController enemy, float at)> pending = new List<(EnemyController, float)>();
         private int nextPoint;
 
+        public EnemyController[] Enemies => enemies;
+
+        /// <summary>Replace the managed set (debug enemy swapper). Pending respawns of the old set are dropped.</summary>
+        public void SetEnemies(EnemyController[] list)
+        {
+            enemies = list;
+            pending.Clear();
+        }
+
         private void OnEnable() => GameEvents.OnEnemyKilled += OnKilled;
         private void OnDisable() => GameEvents.OnEnemyKilled -= OnKilled;
 

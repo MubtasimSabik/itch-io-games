@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 23773935}
   - component: {fileID: 23773934}
+  - component: {fileID: 23773936}
   m_Layer: 0
   m_Name: Enemies
   m_TagString: Untagged
@@ -172,6 +173,31 @@ Transform:
   - {fileID: 464175540}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &23773936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 23773933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d217976b3c00c364ba6c9171767c5a35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.DebugEnemySwapper
+  prefabs:
+  - {fileID: 879023893137612993, guid: f702f5ac04d224f469a04c0d0c16abf0, type: 3}
+  - {fileID: 2269643108708577317, guid: a3849597a5f1bb64bbadd23869405dae, type: 3}
+  - {fileID: 8360030709991906162, guid: 21c4ed63e554c1d48b88a9914898e921, type: 3}
+  - {fileID: 2771479952411121565, guid: 00bab2b61034d4d4dbb0e6372ce92fb8, type: 3}
+  - {fileID: 8755214688423839753, guid: 2089899d07a384a428115a213b636bab, type: 3}
+  labels:
+  - GRUNT
+  - STAN
+  - MIKE
+  - GEORGE
+  - LEELA
+  spawnDistance: 6
 --- !u!1 &87807643
 GameObject:
   m_ObjectHideFlags: 0
