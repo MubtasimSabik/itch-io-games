@@ -36,6 +36,11 @@ namespace NeonRhythmBrawl.Core
         [Tooltip("If the smoothed clock drifts further than this from audio, snap instead of easing.")]
         [SerializeField] private float snapThreshold = 0.1f;
 
+        [Header("Calibration")]
+        [Tooltip("Starting calibration on the web when the player hasn't calibrated: browsers play audio later than " +
+                 "the sample clock reports (measured +61 ms mean in Chrome, 2026-12-02). Desktop starts at 0.")]
+        [SerializeField] private float webDefaultCalibrationMs = 60f;
+
         public event Action<int> OnBeat;
         public event Action<int> OnBar;
 
@@ -64,6 +69,26 @@ namespace NeonRhythmBrawl.Core
                 PlayerPrefs.SetFloat(CalibrationKey, value);
                 PlayerPrefs.Save();
             }
+        }
+
+        /// <summary>Calibration before the player has tapped one in: web builds start late-shifted.</summary>
+        public float DefaultCalibrationMs
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return webDefaultCalibrationMs;
+#else
+                return 0f;
+#endif
+            }
+        }
+
+        public void ResetCalibration()
+        {
+            PlayerPrefs.DeleteKey(CalibrationKey);
+            PlayerPrefs.Save();
+            calibrationMs = DefaultCalibrationMs;
         }
 
         private AudioSource source;
@@ -96,11 +121,10 @@ namespace NeonRhythmBrawl.Core
             source = GetComponent<AudioSource>();
             source.playOnAwake = false;
             source.loop = true;
-            calibrationMs = PlayerPrefs.GetFloat(CalibrationKey, 0f);
-
 #if UNITY_WEBGL && !UNITY_EDITOR
             useSampleClock = true;
 #endif
+            calibrationMs = PlayerPrefs.GetFloat(CalibrationKey, DefaultCalibrationMs);
             if (source.clip != null)
             {
                 // Preload so PlayScheduled starts on time instead of waiting on decompression.
