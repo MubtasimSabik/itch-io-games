@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.FeelTuning
   attackBufferTime: 0.15
   comboKickKnockbackScale: 0.2
+  comboGraceTime: 0.3
+  killLaunch: {x: 9, y: 7}
+  superKillLaunch: {x: 11, y: 6.5}
   snapClosesGap: 0
   snapRange: 4.5
   snapMaxVertical: 1.5

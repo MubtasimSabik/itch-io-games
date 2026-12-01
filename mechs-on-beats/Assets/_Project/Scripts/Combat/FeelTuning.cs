@@ -22,7 +22,7 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("Death launch (x away from the attacker, y up) when the kill is on beat OR part of a combo.")]
         [SerializeField] private Vector2 killLaunch = new Vector2(9f, 7f);
         [Tooltip("Death launch when the kill is on beat AND part of a combo: sent flying.")]
-        [SerializeField] private Vector2 superKillLaunch = new Vector2(22f, 13f);
+        [SerializeField] private Vector2 superKillLaunch = new Vector2(11f, 6.5f);
 
         [Header("Free-flow targeting")]
         [Tooltip("Off: attacks only turn you toward the nearest enemy. On: they also lunge to close the gap.")]
