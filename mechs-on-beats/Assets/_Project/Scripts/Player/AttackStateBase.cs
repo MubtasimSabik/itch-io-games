@@ -25,6 +25,8 @@ namespace NeonRhythmBrawl.Player
         protected bool inCombo;
         /// <summary>This hit is the combo's last step.</summary>
         protected bool finisher;
+        /// <summary>Beat offset of the press that started this attack (NaN = judge when the hit lands).</summary>
+        private float pressBeatOffset = float.NaN;
         private bool hitboxEventSeen;
         private bool usingFallback;
 
@@ -37,6 +39,9 @@ namespace NeonRhythmBrawl.Player
         protected float BeginAttack()
         {
             data = pending;
+            // The press that started this attack is the latest one (a buffered combo press counts from when it
+            // was pressed, not from when the step begins).
+            pressBeatOffset = Owner.Feel.JudgeBeatAtPress ? Owner.Input.LastStrikeBeatOffset : float.NaN;
             comboWindowOpen = false;
             hitboxEventSeen = false;
             usingFallback = false;
@@ -67,7 +72,7 @@ namespace NeonRhythmBrawl.Player
         public void HandleHitboxOn()
         {
             hitboxEventSeen = true;
-            Owner.Hitbox.Activate(data, direction, knockbackScale, beatKnockback, inCombo, finisher);
+            Owner.Hitbox.Activate(data, direction, knockbackScale, beatKnockback, inCombo, finisher, pressBeatOffset);
         }
 
         public void HandleHitboxOff() => Owner.Hitbox.Deactivate();
@@ -90,7 +95,7 @@ namespace NeonRhythmBrawl.Player
                     warnedMissingEvents = true;
                     Debug.LogWarning($"[AttackState] No HitboxOn event from '{data.AnimatorState}'. Using frame-data timing. Run NRB/Sync Attack Events.");
                 }
-                Owner.Hitbox.Activate(data, direction, knockbackScale, beatKnockback, inCombo, finisher);
+                Owner.Hitbox.Activate(data, direction, knockbackScale, beatKnockback, inCombo, finisher, pressBeatOffset);
             }
             if (usingFallback)
             {

@@ -44,6 +44,15 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("Lunge stops this far from the target's centre.")]
         [SerializeField] private float snapStopDistance = 1.0f;
 
+        [Header("On-beat judgment (player attacks)")]
+        [Tooltip("Judge the beat when the attack button is pressed (on: press on the beat, the hit may land a few " +
+                 "frames later and still counts) instead of when the hit connects.")]
+        [SerializeField] private bool judgeBeatAtPress = true;
+        [Tooltip("Presses within ±this many seconds of a beat get the full on-beat bonus.")]
+        [SerializeField] private float onBeatFullWindow = 0.12f;
+        [Tooltip("The bonus fades linearly to nothing at ±this many seconds.")]
+        [SerializeField] private float onBeatEdgeWindow = 0.2f;
+
         [Header("On-beat bonus (scaled by BeatAccuracy)")]
         [SerializeField] private float onBeatDamageMultiplier = 1.5f;
         [SerializeField] private float onBeatHitStopMultiplier = 1.6f;
@@ -105,6 +114,9 @@ namespace NeonRhythmBrawl.Combat
         public float SnapRange => snapRange;
         public float SnapMaxVertical => snapMaxVertical;
         public float SnapStopDistance => snapStopDistance;
+        public bool JudgeBeatAtPress => judgeBeatAtPress;
+        public float OnBeatFullWindow => onBeatFullWindow;
+        public float OnBeatEdgeWindow => onBeatEdgeWindow;
         public float OnBeatDamageMultiplier => onBeatDamageMultiplier;
         public float OnBeatHitStopMultiplier => onBeatHitStopMultiplier;
         public float OnBeatKnockbackMultiplier => onBeatKnockbackMultiplier;

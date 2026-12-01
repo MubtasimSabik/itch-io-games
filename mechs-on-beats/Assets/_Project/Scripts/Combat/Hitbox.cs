@@ -27,6 +27,7 @@ namespace NeonRhythmBrawl.Combat
         private bool beatKnockback = true;
         private bool inCombo;
         private bool finisher;
+        private float judgedBeatOffset = float.NaN;
         private int facing = 1;
 
         public bool IsActive { get; private set; }
@@ -49,9 +50,12 @@ namespace NeonRhythmBrawl.Combat
         /// <param name="knockbackScale">Situational knockback multiplier (e.g. the kick used as a combo step).</param>
         /// <param name="beatKnockback">False for mid-combo hits: on beat they still deal more damage, but don't push
         /// the target further, or the finisher whiffs.</param>
+        /// <param name="beatOffset">Beat offset of the button press that started the attack; NaN = judge the beat
+        /// when the hit lands.</param>
         public void Activate(AttackData attack, int direction, float knockbackScale = 1f, bool beatKnockback = true,
-            bool inCombo = false, bool finisher = false)
+            bool inCombo = false, bool finisher = false, float beatOffset = float.NaN)
         {
+            judgedBeatOffset = beatOffset;
             this.inCombo = inCombo;
             this.finisher = finisher;
             current = attack;
@@ -102,8 +106,14 @@ namespace NeonRhythmBrawl.Combat
         private void Deliver(Hurtbox target, Vector3 boxCenter)
         {
             var clock = applyBeatBonus ? BeatClock.Instance : null;
-            float accuracy = clock != null ? clock.BeatAccuracy() : 0f;
-            bool onBeat = clock != null && clock.IsOnBeat();
+            float accuracy = 0f;
+            bool onBeat = false;
+            if (clock != null && clock.IsPlaying)
+            {
+                float offset = float.IsNaN(judgedBeatOffset) ? clock.OffsetFromNearestBeat() : judgedBeatOffset;
+                accuracy = BeatMath.Accuracy(offset, feel.OnBeatFullWindow, feel.OnBeatEdgeWindow);
+                onBeat = Mathf.Abs(offset) <= feel.OnBeatFullWindow;
+            }
 
             var info = new DamageInfo
             {

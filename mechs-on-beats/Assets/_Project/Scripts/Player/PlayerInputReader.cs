@@ -41,6 +41,11 @@ namespace NeonRhythmBrawl.Player
         private readonly DoubleTapRun run = new DoubleTapRun();
         public TimeWindow AttackPressed { get; } = new TimeWindow();
         public TimeWindow KickPressed { get; } = new TimeWindow();
+        /// <summary>
+        /// Signed distance (s) from the nearest beat when attack or kick was last pressed, read off the audio clock
+        /// at the press; NaN if the song wasn't playing. Attacks are judged on this, not on when the hit lands.
+        /// </summary>
+        public float LastStrikeBeatOffset { get; private set; } = float.NaN;
 
         private void Awake()
         {
@@ -140,8 +145,14 @@ namespace NeonRhythmBrawl.Player
             run.Update(MoveX, 0.1f, RunTapWindow, now);
             if (jump.WasPressedThisFrame()) JumpPressed.Mark(now);
             if (parry.WasPressedThisFrame()) ParryPressed.Mark(now);
-            if (attack.WasPressedThisFrame()) AttackPressed.Mark(now);
-            if (kick.WasPressedThisFrame()) KickPressed.Mark(now);
+            bool attackNow = attack.WasPressedThisFrame(), kickNow = kick.WasPressedThisFrame();
+            if (attackNow) AttackPressed.Mark(now);
+            if (kickNow) KickPressed.Mark(now);
+            if (attackNow || kickNow)
+            {
+                var clock = BeatClock.Instance;
+                LastStrikeBeatOffset = clock != null && clock.IsPlaying ? clock.OffsetFromNearestBeat() : float.NaN;
+            }
         }
     }
 }
