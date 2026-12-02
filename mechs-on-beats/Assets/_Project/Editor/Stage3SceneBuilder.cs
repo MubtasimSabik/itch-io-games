@@ -5,26 +5,29 @@ using static NeonRhythmBrawl.Editor.StageBuildKit;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Builds Scenes/Stage3.unity as a PLACEHOLDER (developer, 2026-12-02: Stages 3 and 4 are indoors, industrial; "set
-    /// up the transition, we'll design it later"): an indoor factory hall with the developer's factory picture
-    /// (Art/Background/bg_factory.png, graded from _SourcePacks/factory.png) as its back wall. Kruft walks in through a
-    /// door with Chez following; no fights yet, so the exit door to Stage 4 is open from the start.
-    /// Replace the layout when Stage 3 is designed (docs/levels/stage3.md).
+    /// Builds Scenes/Stage3.unity, the factory (designed 2026-12-02 with the level-designer skill; design doc
+    /// docs/levels/stage3.md). Indoors, two levels (floor, 6 m mezzanine), and the stage's mechanic: steam vents that
+    /// burst ON THE BEAT (Level/SteamVent), met alone first, then in fights, then as a rolling wave on the assembly
+    /// line. Fights: loading bay, mezzanine, assembly line, Boss Stan. Kruft walks in with Chez following.
     /// Created ONCE: "NRB/Build Stage 3 Scene" refuses to overwrite it; the "(overwrite)" item does.
     /// </summary>
     public static class Stage3SceneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Stage3.unity";
-        /// <summary>Placeholder title until the stage is designed and named.</summary>
-        public const string Title = "STAGE 3";
+        /// <summary>Working title for the card; rename when the developer names the stage.</summary>
+        public const string Title = "THE FACTORY";
         private const string MusicPath = "Assets/_Project/Audio/Music/background_1.mp3";
         private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/background_1_BeatMap.asset";
         private const string Backdrop = "Assets/_Project/Art/Background/bg_factory.png";
         private const string BackdropMat = "Assets/_Project/Art/Materials/M_Backdrop_Factory.mat";
+        private const string Grunts = "Assets/_Project/Prefabs/Grunts/";
+        private const string BossStan = "Assets/_Project/Prefabs/Boss_Stan.prefab";
 
         private const float MinX = -4f;
-        private const float MaxX = 60f;
+        private const float MaxX = 160f;
         private const float EntranceX = -2.6f;
+        private const float Mezzanine = 6f;
+        private const float PerchOverSteam = 3.6f; // the steam column is 3.2 m tall
 
         [MenuItem("NRB/Build Stage 3 Scene")]
         public static void BuildOnce()
@@ -42,27 +45,73 @@ namespace NeonRhythmBrawl.Editor
         {
             var scene = Begin();
             var level = new GameObject("Level").transform;
+            IndoorHall(level, MinX, MaxX, "FactoryWall", Backdrop, BackdropMat, new Color(1f, 0.85f, 0.65f),
+                floorFromTop: 0.733f, tint: 1.25f, beatPulse: 0f);
+            var structure = level.Find("Structure");
 
-            // ---- Placeholder layout: one factory hall ----
-            IndoorHall(level, MinX, MaxX, "FactoryWall", Backdrop, BackdropMat, new Color(1f, 0.85f, 0.65f), floorFromTop: 0.733f, tint: 1.25f, beatPulse: 0f);
+            Building("MachineStep_1", structure, 46f, 50f, 2f);
+            Building("MachineStep_2", structure, 50f, 54f, 4f);
+            Building("Mezzanine", structure, 56f, 92f, Mezzanine);
+
+            var platforms = Group("Platforms", structure);
+            Platform("E1_Perch", platforms, 29f, 33f, PerchOverSteam);
+            Platform("Optional_HealthShelf", platforms, 44f, 47.5f, 6.4f);
+            Platform("Mezzanine_Step", platforms, 54f, 56.5f, 5f, struts: false);
+            Platform("E2_Perch", platforms, 72f, 76f, Mezzanine + 2.6f);
+            Platform("E3_Perch_L", platforms, 104f, 108f, PerchOverSteam);
+            Platform("E3_Perch_R", platforms, 116f, 120f, PerchOverSteam);
+            Platform("Boss_Perch", platforms, 143f, 147f, PerchOverSteam);
+
+            var vents = Group("SteamVents", level);
+            Vent(vents, "V1_Lesson", 9f, 0f, 4, 0);
+            Vent(vents, "V2_LoadingBay", 31f, 0f, 4, 2);
+            Vent(vents, "V3_Mezzanine", 67f, Mezzanine, 2, 0);
+            Vent(vents, "V4_Mezzanine", 82f, Mezzanine, 2, 1);
+            Vent(vents, "V5_Line", 106f, 0f, 4, 0); // the assembly line wave: beats 1, 2, 3
+            Vent(vents, "V6_Line", 112f, 0f, 4, 1);
+            Vent(vents, "V7_Line", 118f, 0f, 4, 2);
+            Vent(vents, "V8_Boss", 139f, 0f, 8, 0);
+            Vent(vents, "V9_Boss", 151f, 0f, 8, 4);
+
             var props = Group("Props", level);
-            Prop("Tank", props, new Vector3(10f, 0.7f, 2.3f), new Vector3(0f, 0f, 0f));
             Prop("Lootbox", props, new Vector3(18f, 0f, 2.2f), new Vector3(0f, 170f, 0f));
             Prop("Lootbox", props, new Vector3(19.2f, 0f, 2.4f), new Vector3(0f, 200f, 0f));
-            Prop("AC_Stacked", props, new Vector3(30f, 0f, 2.3f), new Vector3(0f, 180f, 0f));
-            Prop("Pipe_2", props, new Vector3(42f, 0.3f, 2.6f), new Vector3(0f, 180f, 0f));
-            Platform("Catwalk", props, 24f, 30f, 2.6f);
+            Prop("Tank", props, new Vector3(38f, 0.7f, 2.3f), new Vector3(0f, 0f, 0f));
+            Prop("AC_Stacked", props, new Vector3(62f, Mezzanine, 2.3f), new Vector3(0f, 180f, 0f));
+            Prop("Computer_Large", props, new Vector3(86f, Mezzanine, 2.4f), new Vector3(0f, 180f, 0f));
+            Prop("Pipe_2", props, new Vector3(110f, 0.3f, 2.6f), new Vector3(0f, 180f, 0f));
+            Prop("Tank", props, new Vector3(155f, 0.7f, 2.3f), new Vector3(0f, 0f, 0f));
+            Rails(props, 56f, 92f, Mezzanine);
+            var guide = Group("GuideLights", level);
+            PointLight(guide, new Vector3(45f, 2.5f, 0.8f), LampCyan, 7f, 5f);
+            PointLight(guide, new Vector3(92.5f, 7f, 0.8f), LampCyan, 7f, 5f);
+
+            var pickups = Group("Pickups", level);
+            PlacedPack(pickups, "Health_OptionalShelf", new Vector3(45.7f, 7.2f, 0f));
+            PlacedPack(pickups, "Health_AfterMezzanine", new Vector3(95f, 0.8f, 0f));
+            PlacedPack(pickups, "Health_BeforeBoss", new Vector3(131.5f, 0.8f, 0f));
+
+            var fights = Group("Fights", level);
+            var e1 = Fight("E1_LoadingBay", fights, 0f, new[] { 15f, 42f }, 15f, 42f, 19f, 39f,
+                (Grunts + "Stan's Grunt 3.prefab", new Vector3(30f, 0f, 0f)),
+                (Grunts + "George's Grunt 3.prefab", new Vector3(37f, 0f, 0f)));
+            var e2 = Fight("E2_Mezzanine", fights, Mezzanine, new[] { 58f, 90f }, 56f, 92f, 61f, 87f,
+                (Grunts + "Leela's Grunt 3.prefab", new Vector3(73f, Mezzanine, 0f)),
+                (Grunts + "Mike's Grunt 3.prefab", new Vector3(85f, Mezzanine, 0f)));
+            var e3 = Fight("E3_AssemblyLine", fights, 0f, new[] { 97f, 130f }, 96f, 131f, 100f, 127f,
+                (Grunts + "Stan's Grunt 3.prefab", new Vector3(109f, 0f, 0f)),
+                (Grunts + "Leela's Grunt 3.prefab", new Vector3(115f, 0f, 0f)),
+                (Grunts + "George's Grunt 3.prefab", new Vector3(124f, 0f, 0f)));
+            var e4 = Fight("E4_BossStan", fights, 0f, new[] { 133f }, 131f, MaxX, 136f, 156f,
+                (BossStan, new Vector3(152f, 0f, 0f)));
 
             var exit = Exit(level, "Stage4", new Vector3(MaxX - 1.7f, 0f, 0f));
-
-            Systems(MinX, MaxX, 3.6f, 8f, new Vector3(4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
-                new Level.Encounter[0], exit, Title);
+            Systems(MinX, MaxX, 3.6f, 11f, new Vector3(4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
+                new[] { e1, e2, e3, e4 }, exit, Title);
             WalkInEntrance(EntranceX, 0f, 3f);
 
-            // ---- Chez came along from Stage 2: he follows from the doorway ----
             var chez = FriendBot(level, "FriendBot_Legs", new Vector3(EntranceX - 0.8f, 0f, 0.6f), 1);
             AddFollower(chez, true);
-
             Save(scene, ScenePath);
         }
     }

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5386c4d981a91d649aea2799be427473, type: 3}
+  m_Name: Hazard_Steam
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.AttackData
+  animatorState: 
+  useAnimationEvents: 0
+  startupFrames: 5
+  activeFrames: 4
+  recoveryFrames: 12
+  comboWindowFrame: 9
+  hitboxOffset: {x: 0, y: 1.6}
+  hitboxSize: {x: 1.6, y: 3.2}
+  damage: 8
+  knockback: {x: 0, y: 9.5}
+  hitStop: 0.05
+  shakeTrauma: 0.25
+  stanceStraighten: 0
+  lungeDistance: 0.8

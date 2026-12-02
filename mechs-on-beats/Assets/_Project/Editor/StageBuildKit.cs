@@ -286,6 +286,134 @@ namespace NeonRhythmBrawl.Editor
                 repeat: false, tint: tint, beatPulse: beatPulse);
         }
 
+        // ---------- Hazards ----------
+
+        private const string SteamAttackPath = "Assets/_Project/Data/Attacks/Hazards/Hazard_Steam.asset";
+        private const string SteamSprite = "Assets/_Project/Art/VFX/additive/vfx_08_dust_cloud_add.png";
+        private const string SteamMaterialPath = "Assets/_Project/Art/Materials/VFX/M_VFX_Steam.mat";
+
+        /// <summary>
+        /// The steam's attack (made once; tune it there): a 1.6 x 3.2 m column from the floor, 8 damage, a straight-up
+        /// launch (knockback 0, 9.5) that knocks grunts down and tosses the player, short hit-stop.
+        /// </summary>
+        public static Combat.AttackData SteamAttack()
+        {
+            var attack = AssetDatabase.LoadAssetAtPath<Combat.AttackData>(SteamAttackPath);
+            if (attack != null) return attack;
+            BuilderUtils.EnsureFolder("Assets/_Project/Data/Attacks/Hazards");
+            attack = ScriptableObject.CreateInstance<Combat.AttackData>();
+            var so = new SerializedObject(attack);
+            so.FindProperty("animatorState").stringValue = "";
+            so.FindProperty("useAnimationEvents").boolValue = false;
+            so.FindProperty("hitboxOffset").vector2Value = new Vector2(0f, 1.6f);
+            so.FindProperty("hitboxSize").vector2Value = new Vector2(1.6f, 3.2f);
+            so.FindProperty("damage").floatValue = 8f;
+            so.FindProperty("knockback").vector2Value = new Vector2(0f, 9.5f);
+            so.FindProperty("hitStop").floatValue = 0.05f;
+            so.FindProperty("shakeTrauma").floatValue = 0.25f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.CreateAsset(attack, SteamAttackPath);
+            AssetDatabase.SaveAssets();
+            return attack;
+        }
+
+        private static Material SteamMaterial()
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(SteamMaterialPath);
+            if (mat != null) return mat;
+            BuilderUtils.EnsureFolder("Assets/_Project/Art/Materials/VFX");
+            mat = new Material(Shader.Find("NeonRhythmBrawl/NeonAdditive"));
+            mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SteamSprite));
+            mat.SetFloat("_Intensity", 0.85f);
+            AssetDatabase.CreateAsset(mat, SteamMaterialPath);
+            return mat;
+        }
+
+        /// <summary>
+        /// A beat-synced steam vent at <paramref name="x"/> on <paramref name="floorY"/> (see Level/SteamVent): a dark
+        /// grate with orange hazard strips, an orange warning light, a steam particle plume and a hitbox that hits the
+        /// player and enemies. Bursts every <paramref name="everyBeats"/> beats on cycle beat <paramref name="phase"/>.
+        /// </summary>
+        public static SteamVent Vent(Transform parent, string name, float x, float floorY, int everyBeats, int phase)
+        {
+            var root = new GameObject(name).transform;
+            root.SetParent(parent);
+            root.position = new Vector3(x, floorY, 0f);
+
+            var grateMat = BuilderUtils.GetOrCreateMaterial("M_Vent_Grate", BuilderUtils.Hex("#15141F"), Color.black);
+            var stripMat = BuilderUtils.GetOrCreateMaterial("M_Vent_Strip", Color.black, BuilderUtils.Hex("#FF7A1A") * 2.5f);
+            SandboxSceneBuilder.Decor("Grate", root, new Vector3(x, floorY + 0.03f, 0.5f), new Vector3(1.8f, 0.06f, 2.4f), grateMat);
+            SandboxSceneBuilder.Decor("Strip_L", root, new Vector3(x - 0.95f, floorY + 0.05f, 0.5f), new Vector3(0.08f, 0.05f, 2.4f), stripMat);
+            SandboxSceneBuilder.Decor("Strip_R", root, new Vector3(x + 0.95f, floorY + 0.05f, 0.5f), new Vector3(0.08f, 0.05f, 2.4f), stripMat);
+
+            var lightGo = new GameObject("WarningLight");
+            lightGo.transform.SetParent(root, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0.7f, -0.4f);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = BuilderUtils.Hex("#FF7A1A");
+            light.range = 5f;
+            light.intensity = 0f;
+            light.shadows = LightShadows.None;
+
+            var psGo = new GameObject("Plume");
+            psGo.transform.SetParent(root, false);
+            psGo.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+            psGo.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            var ps = psGo.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.duration = 1f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 10f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.85f, 0.95f, 1f, 0.9f), new Color(1f, 0.78f, 0.95f, 0.8f));
+            main.gravityModifier = 0.6f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 200;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 10f;
+            shape.radius = 0.35f;
+            var colour = ps.colorOverLifetime;
+            colour.enabled = true;
+            var fade = new Gradient();
+            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) });
+            colour.color = new ParticleSystem.MinMaxGradient(fade);
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.8f));
+            var psRenderer = psGo.GetComponent<ParticleSystemRenderer>();
+            psRenderer.sharedMaterial = SteamMaterial();
+            psRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            psRenderer.receiveShadows = false;
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var hitbox = root.gameObject.AddComponent<Combat.Hitbox>();
+            var hso = new SerializedObject(hitbox);
+            hso.FindProperty("targetMask").intValue = LayerMask.GetMask("Player", "Enemy");
+            hso.FindProperty("feel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Combat.FeelTuning>(CombatDataBuilder.FeelPath);
+            hso.FindProperty("depth").floatValue = 3f;
+            hso.FindProperty("applyBeatBonus").boolValue = false;
+            hso.ApplyModifiedPropertiesWithoutUndo();
+
+            var vent = root.gameObject.AddComponent<SteamVent>();
+            var vso = new SerializedObject(vent);
+            vso.FindProperty("hitbox").objectReferenceValue = hitbox;
+            vso.FindProperty("steam").objectReferenceValue = SteamAttack();
+            vso.FindProperty("plume").objectReferenceValue = ps;
+            vso.FindProperty("glow").objectReferenceValue = light;
+            vso.FindProperty("everyBeats").intValue = everyBeats;
+            vso.FindProperty("phase").intValue = phase;
+            vso.ApplyModifiedPropertiesWithoutUndo();
+            return vent;
+        }
+
         // ---------- Fights ----------
 
         /// <summary>

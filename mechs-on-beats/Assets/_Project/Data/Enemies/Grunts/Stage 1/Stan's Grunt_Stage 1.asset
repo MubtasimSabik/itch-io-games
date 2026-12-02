@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
-  m_Name: Leela's Grunt_Stage 1
+  m_Name: Stan's Grunt_Stage 1
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
-  displayName: 'LEELA''S GRUNT '
-  hudColor: {r: 1, g: 0.67516565, b: 0.30585235, a: 1}
-  maxHealth: 80
+  displayName: 'STAN''S GRUNT '
+  hudColor: {r: 0.33160883, g: 1, b: 0.94653213, a: 1}
+  maxHealth: 100
   showStatusIcon: 1
   dropsHealthPack: 1
   sightRange: 9
-  rearSightRange: 2
+  rearSightRange: 1
   sightHeight: 3
   loseRange: 13
   loseHeight: 5
@@ -26,8 +26,8 @@ MonoBehaviour:
   patrolRadius: 3
   patrolSpeedScale: 0.45
   patrolPause: {x: 0.8, y: 2}
-  moveSpeed: 1.8899999
-  chaseSpeedMultiplier: 2
+  moveSpeed: 2.5
+  chaseSpeedMultiplier: 1.5
   runWhenChasing: 1
   acceleration: 30
   gravity: 40
@@ -38,30 +38,30 @@ MonoBehaviour:
   flankCooldown: 3
   crowdSpacing: 1.4
   attacks:
+  - name: Punch
+    clip: Punch
+    attack: {fileID: 11400000, guid: 739837005d6bfb545b33fd27e16d48e4, type: 2}
+    weight: 0.6
+    range: 1.8956633
+    impactNormalized: 0.6
+    clipLength: 0.7083334
+    leapAirTime: 0
+    leapMaxDistance: 7
   - name: Kick
     clip: Kick
-    attack: {fileID: 11400000, guid: 5c5b28d1a37d59e42acd5dac716e3bac, type: 2}
-    weight: 0.6
-    range: 1.9474031
-    impactNormalized: 0.6666667
+    attack: {fileID: 11400000, guid: a24d681d331c65f4e9fcef5fee23cf19, type: 2}
+    weight: 0.4
+    range: 2.3945222
+    impactNormalized: 0.6166667
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  - name: Stomp
-    clip: Jump
-    attack: {fileID: 11400000, guid: 176cc1c4eda665748a8145e44dd589cb, type: 2}
-    weight: 0.2
-    range: 4.8685074
-    impactNormalized: 0.6333333
-    clipLength: 1.0833334
-    leapAirTime: 0.55
-    leapMaxDistance: 7
-  minWindup: 0.45
+  minWindup: 0.25
   fallbackWindup: 0.6
-  attackCooldown: 1.2
+  attackCooldown: 0.8
   blockDuration: 0.6
-  reactiveGuardChance: 0
-  reactiveParryShare: 0.5
+  reactiveGuardChance: 0.6
+  reactiveParryShare: 0.65
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4
@@ -70,7 +70,8 @@ MonoBehaviour:
   getUpTime: 0.8
   knockdownInvulnerable: 0
   deathLinger: 1.5
-  pushTolerance: 1
-  pushContactDistance: 1.0548433
+  keepBody: 0
+  pushTolerance: 0.5
+  pushContactDistance: 1.2970327
   shoveVelocity: {x: 7.2000003, y: 2.4}
   shoveStun: 0.35
