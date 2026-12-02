@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using NeonRhythmBrawl.Combat;
+using NeonRhythmBrawl.Core;
 using NeonRhythmBrawl.Enemies;
 using NeonRhythmBrawl.FX;
 using UnityEngine;
@@ -27,6 +28,8 @@ namespace NeonRhythmBrawl.Story
         [Tooltip("Her health when she comes back down to fight.")]
         [SerializeField] private float returnHealth = 300f;
         [SerializeField] private float runSpeed = 7f;
+        [Tooltip("Longest wait for her to get up (from a knockdown or stagger) before the retreat starts anyway.")]
+        [SerializeField] private float settleTimeout = 4f;
         [Tooltip("Before she runs for the lift (\"*Huff Huff*\" / \"I need a break..\").")]
         [SerializeField] private DialogueSequence retreatLines;
         [Tooltip("Up on the lift before she leaps back down (\"Alright! I have healed enough!\" ...).")]
@@ -185,10 +188,21 @@ namespace NeonRhythmBrawl.Story
 
         private IEnumerator Retreat()
         {
-            // Take her over at once (her AI running on while she couldn't be hurt made her glitch), set her down on
-            // the floor if a hit had her in the air, then wait for him to land before locking the controls.
+            // Let her get up first (developer 2026-12-02): taking her over mid-knockdown froze her lying there and
+            // snapped her upright (the glitch). The story hold stops every enemy from attacking, while one that is
+            // reeling, downed or mid-jump finishes it (she's untouchable meanwhile, so nothing knocks her down again).
+            StoryLock.Acquire();
+            for (float t = 0f; t < settleTimeout; t += Time.deltaTime)
+            {
+                var state = leela.Machine.CurrentState;
+                bool busy = state == leela.KnockedDown || state == leela.Stagger || state == leela.JumpState;
+                if (!busy && leela.IsGrounded) break;
+                yield return null;
+            }
+            yield return Wait(0.25f);
             Act(leela);
             Play(leela, "Idle");
+            // Fallback if she never landed in time: set her down on the floor by script.
             Vector3 at = leela.transform.position;
             if (leela.GroundBelow(at.x, at.y + 0.5f, 30f, out float floorY) && at.y > floorY + 0.02f)
             {
@@ -205,6 +219,7 @@ namespace NeonRhythmBrawl.Story
             else Place(leela, new Vector3(at.x, at.y, 0f));
             while (!player.IsGrounded) yield return null;
             LockPlayer();
+            StoryLock.Release(); // the cutscene's own lock holds them from here
             var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
             if (cam != null) cam.Retarget(leela.transform);
             Play(leela, "Idle");
