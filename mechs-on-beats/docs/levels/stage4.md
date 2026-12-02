@@ -1,0 +1,34 @@
+# Stage 4: the foundry (final stage)
+
+Developer design 2026-12-02. Built by `NRB/Build Stage 4 Scene` (`Editor/Stage4SceneBuilder`); the finale runs in `Story/LeelaFinale`.
+
+## Intent
+The last fight should feel like a gauntlet. You think you're beating Leela, she runs off with Mackie, and the whole hall rebuilds itself into a tower full of every grunt you've beaten so far. Remember-this moment: **the three tiers crashing down while she rides the lift up with Mackie's cage on her head.**
+
+## Flow
+```
+[Walk in] → approach (x 0-22) → gate 22 → PHASE 1: Leela on the floor (x 26-64), Mackie caged on the lift (x 65, back)
+   Leela < 200 HP → cutscene: she runs to the lift, hoists the cage, rides up; tiers drop (level 1, 2, top)
+   → Level 1 (y 4.4): Stan's/Mike's/George's/Leela's Grunt 1   ← step up at the LEFT  (x 25-28.5, y 2.2)
+   → Level 2 (y 8.8): the four Grunt 2s                         ← step up at the RIGHT (x 55.5-59, y 6.6)
+   → Top    (y 13.2): the four Grunt 3s                         ← step up at the LEFT  (x 25-28.5, y 11)
+   all 12 down → cutscene: she sets the cage down and leaps onto the top tier with 2× Leela's Grunt 3, 300 HP
+   → PHASE 2 on the top tier → all three down → STAGE CLEAR
+```
+
+## Numbers
+| Thing | Value | Where |
+|---|---|---|
+| Leela phase 1 HP | 400 (her tuning) | `Boss_Leela_Tuning` |
+| Retreat below | 200 | `LeelaFinale.retreatBelow` |
+| Phase 2 HP | 300 | `LeelaFinale.returnHealth` |
+| Tier spacing | 4.4 m (jump 3.2, so each climb uses its step) | builder constants |
+| Lift top | 14.6 (top tier + 1.4), behind the play plane at z 3.8 | `LeelaFinale.liftTopY` |
+| Tier drop | from 24 m up, 0.8 s each, 0.5 s apart, lowest first | `LeelaFinale` → Tiers |
+
+## Notes
+- Tiers are built in place (edit them in the scene); `LeelaFinale` hides them 24 m up at load and drops them.
+- Tier fights have no gates; the boss fight's gate (22) and camera lock (20-70) hold the arena the whole time.
+- A grunt's sight is 3 m up/down, so each tier wakes up as Kruft reaches it (its fight trigger, or spotting him). Enemies can still jump between tiers (jump height 4.5).
+- Phase 2 waits for all 12 tier grunts to be dead, not for the tier fights' triggers.
+- To come: Leela's lines, Mackie's rescue, the ending, a stage name ("STAGE 4" placeholder). No health packs are placed on the tiers yet (on-beat finishers still drop them).

@@ -320,6 +320,22 @@ namespace NeonRhythmBrawl.Enemies
             if (Machine.CurrentState == Patrol) Machine.ChangeState(Approach);
         }
 
+        /// <summary>
+        /// Back to fighting after a script moved it with its AI off (Stage 4's Leela leaping down from her lift):
+        /// aware, closing in, a fresh attack waits a moment.
+        /// </summary>
+        public void ResumeFighting()
+        {
+            if (Hitbox != null) Hitbox.Deactivate();
+            SetIgnorePlayerCollision(false);
+            UpdateGround();
+            Aware = true;
+            spottedAt = Time.time;
+            outOfSightFor = 0f;
+            NextAttackTime = Mathf.Max(NextAttackTime, Time.time + 0.6f);
+            Machine.ChangeState(Approach);
+        }
+
         private void LoseTarget()
         {
             Aware = false;

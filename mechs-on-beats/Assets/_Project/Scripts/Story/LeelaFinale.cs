@@ -1,0 +1,381 @@
+using System.Collections;
+using System.Collections.Generic;
+using NeonRhythmBrawl.Combat;
+using NeonRhythmBrawl.Enemies;
+using NeonRhythmBrawl.FX;
+using UnityEngine;
+
+namespace NeonRhythmBrawl.Story
+{
+    /// <summary>
+    /// Stage 4's final fight (developer design 2026-12-02). Phase 1: Leela fights Kruft on the foundry floor with Mackie
+    /// caged on a lift in the right corner. When her health drops below <see cref="retreatBelow"/> she breaks off:
+    /// controls lock, she runs to the lift, hoists the cage onto her head and rides the lift up to the top right corner
+    /// at the back, while the three tiers crash down into place (level 1 with the four stage 1 grunts, level 2 with the
+    /// stage 2 grunts, the top with the stage 3 grunts). Kruft climbs and fights them while she watches, out of reach.
+    /// Once every tier grunt is down she sets the cage down and leaps onto the top tier with <see cref="escorts"/>
+    /// (two of her stage 3 grunts) and <see cref="returnHealth"/> health. Her fight (the director's last Encounter)
+    /// clears when she and the escorts are beaten.
+    /// The AI is switched off while a character is moved by script here (kinematic, can't be hurt).
+    /// </summary>
+    public class LeelaFinale : Cutscene
+    {
+        [Header("Leela")]
+        [SerializeField] private EnemyController leela;
+        [Tooltip("She retreats when her health drops below this (her tuning's max health is phase 1's).")]
+        [SerializeField] private float retreatBelow = 200f;
+        [Tooltip("Her health when she comes back down to fight.")]
+        [SerializeField] private float returnHealth = 300f;
+        [SerializeField] private float runSpeed = 7f;
+
+        [Header("Lift and cage")]
+        [Tooltip("The lift's top surface; Leela and the escorts stand on it (it sits behind the play plane).")]
+        [SerializeField] private Transform lift;
+        [SerializeField] private float liftTopY = 14.6f;
+        [SerializeField] private float liftTime = 3.2f;
+        [Tooltip("Mackie's cage (a child of the lift until she takes it).")]
+        [SerializeField] private Transform cage;
+        [Tooltip("Where on the lift (x from its centre) she stands; the cage goes back down at Cage On Lift.")]
+        [SerializeField] private float leelaOnLift = -1.1f;
+        [SerializeField] private float cageOnLift = 0.6f;
+
+        [Header("Tiers")]
+        [Tooltip("Level 1, level 2, top: built in place, hidden above the hall until they crash down.")]
+        [SerializeField] private Transform[] tiers = new Transform[0];
+        [SerializeField] private float dropHeight = 24f;
+        [SerializeField] private float dropTime = 0.8f;
+        [SerializeField] private float dropStagger = 0.5f;
+        [SerializeField] private float landShake = 0.45f;
+        [SerializeField] private AudioClip landSound;
+        [Tooltip("The camera looks here (zoomed out by Drop Shot Pull Back) while the tiers come down.")]
+        [SerializeField] private Transform dropFocus;
+        [SerializeField] private float dropShotPullBack = 18f;
+
+        [Header("Her return")]
+        [Tooltip("Grunts that wait on the lift with her and leap down with her (switched off until she's up there).")]
+        [SerializeField] private EnemyController[] escorts = new EnemyController[0];
+        [Tooltip("x from the lift's centre where each escort waits.")]
+        [SerializeField] private float[] escortsOnLift = { -2.2f, 2.0f };
+        [SerializeField] private Vector3 leelaLanding = new Vector3(56f, 13.2f, 0f);
+        [SerializeField] private Vector3[] escortLandings = { new Vector3(52f, 13.2f, 0f), new Vector3(59f, 13.2f, 0f) };
+        [SerializeField] private float leapTime = 0.9f;
+        [SerializeField] private float leapApex = 2.5f;
+        [SerializeField] private float returnDelay = 1.2f;
+
+        private readonly List<EnemyController> tierEnemies = new List<EnemyController>();
+        private Vector3[] tierHome;
+        private Health leelaHealth;
+        private bool retreating;
+
+        protected override bool LocksAtStart => false;
+
+        private void Awake()
+        {
+            tierHome = new Vector3[tiers.Length];
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                if (tiers[i] == null) continue;
+                tierEnemies.AddRange(tiers[i].GetComponentsInChildren<EnemyController>(true));
+                tierHome[i] = tiers[i].position;
+                tiers[i].position = tierHome[i] + Vector3.up * dropHeight;
+                tiers[i].gameObject.SetActive(false);
+            }
+            foreach (var escort in escorts)
+                if (escort != null) escort.gameObject.SetActive(false);
+        }
+
+        // Played by her health, not on load.
+        protected override void Start()
+        {
+            if (leela == null) return;
+            leelaHealth = leela.GetComponent<Health>();
+            if (leelaHealth != null) leelaHealth.Changed += OnLeelaHealth;
+        }
+
+        private void OnDestroy()
+        {
+            if (leelaHealth != null) leelaHealth.Changed -= OnLeelaHealth;
+        }
+
+        private void OnLeelaHealth(float current, float max)
+        {
+            if (retreating || current <= 0f || current >= retreatBelow) return;
+            retreating = true;
+            leelaHealth.Changed -= OnLeelaHealth;
+            // Untouchable from this hit on, while she gets her footing back.
+            if (leela.Hurtbox != null) leela.Hurtbox.Invulnerable = true;
+            Play();
+        }
+
+        protected override IEnumerator Run()
+        {
+            yield return Retreat();
+            // Kruft climbs and fights; she watches.
+            while (!TiersBeaten()) yield return null;
+            yield return Return();
+        }
+
+        // ---------- Phase 1 → 2: the retreat ----------
+
+        private IEnumerator Retreat()
+        {
+            // Let her finish reeling and land, and let him land, before taking over.
+            for (float t = 0f; t < 2f && !leela.IsGrounded; t += Time.deltaTime) yield return null;
+            while (!player.IsGrounded) yield return null;
+            LockPlayer();
+            Act(leela);
+            var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
+            if (cam != null) cam.Retarget(leela.transform);
+
+            // Run to the lift on the play plane, then step back onto it.
+            Vector3 onLift = lift.position + new Vector3(leelaOnLift, 0f, 0f);
+            Face(leela, onLift.x >= leela.transform.position.x ? 1 : -1);
+            PlayFirst(leela, "Chase", "Approach");
+            yield return MoveTo(leela, new Vector3(onLift.x, leela.transform.position.y, 0f), runSpeed);
+            yield return MoveTo(leela, onLift, runSpeed * 0.5f);
+            Play(leela, "Idle");
+            Face(leela, 1);
+
+            // Hoist the cage onto her head (she has no arms).
+            yield return Wait(0.3f);
+            float head = HeadHeight(leela);
+            cage.SetParent(leela.transform, true);
+            yield return Glide(cage, cage.localPosition, new Vector3(0f, head, 0f), 0.45f, true);
+            Face(leela, -1);
+            yield return Wait(0.3f);
+
+            // Up she goes while the tiers come down.
+            foreach (var tier in tiers)
+                if (tier != null) tier.gameObject.SetActive(true);
+            foreach (var enemy in tierEnemies) Act(enemy);
+            if (cam != null)
+            {
+                cam.Retarget(dropFocus);
+                cam.SetShot(-dropShotPullBack, Vector2.zero);
+            }
+            var drop = StartCoroutine(DropTiers());
+            yield return RideLift();
+            yield return drop;
+
+            // Her escorts were waiting up there.
+            for (int i = 0; i < escorts.Length; i++)
+            {
+                var escort = escorts[i];
+                if (escort == null) continue;
+                escort.gameObject.SetActive(true);
+                Act(escort);
+                float x = i < escortsOnLift.Length ? escortsOnLift[i] : 0f;
+                Place(escort, lift.position + new Vector3(x, 0f, 0f));
+                Face(escort, -1);
+                Play(escort, "Idle");
+            }
+
+            yield return Wait(0.6f);
+            foreach (var enemy in tierEnemies) Release(enemy);
+            yield return null;
+            if (cam != null)
+            {
+                cam.Retarget(player.transform);
+                cam.SetShot(0f, Vector2.zero);
+            }
+            ReleasePlayer();
+        }
+
+        private IEnumerator RideLift()
+        {
+            Vector3 from = lift.position;
+            Vector3 to = new Vector3(from.x, liftTopY, from.z);
+            Vector3 standOffset = leela.transform.position - from;
+            for (float t = 0f; t < liftTime; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / liftTime);
+                lift.position = Vector3.Lerp(from, to, k);
+                Place(leela, lift.position + standOffset);
+                yield return null;
+            }
+            lift.position = to;
+            Place(leela, to + standOffset);
+        }
+
+        private IEnumerator DropTiers()
+        {
+            // Lowest first, so a tier never falls through one that has already landed.
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                if (tiers[i] != null) StartCoroutine(DropTier(tiers[i], tierHome[i]));
+                yield return Wait(dropStagger);
+            }
+            yield return Wait(dropTime);
+        }
+
+        private IEnumerator DropTier(Transform tier, Vector3 home)
+        {
+            Vector3 from = home + Vector3.up * dropHeight;
+            for (float t = 0f; t < dropTime; t += Time.deltaTime)
+            {
+                float k = t / dropTime;
+                tier.position = Vector3.Lerp(from, home, k * k); // accelerating, like a fall
+                yield return null;
+            }
+            tier.position = home;
+            if (ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(landShake);
+            if (landSound != null) AudioSource.PlayClipAtPoint(landSound, home, Core.GameSettings.FxVolume);
+        }
+
+        private bool TiersBeaten()
+        {
+            foreach (var enemy in tierEnemies)
+                if (enemy != null && !enemy.IsDead) return false;
+            return true;
+        }
+
+        // ---------- Phase 2: she comes back down ----------
+
+        private IEnumerator Return()
+        {
+            yield return Wait(returnDelay);
+            while (!player.IsGrounded) yield return null;
+            LockPlayer();
+            var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
+            if (cam != null) cam.Retarget(leela.transform);
+            yield return Wait(0.5f);
+
+            // Sets Mackie down on the lift.
+            cage.SetParent(lift, true);
+            yield return Glide(cage, cage.localPosition, new Vector3(cageOnLift, 0f, 0f), 0.5f, true);
+            if (leelaHealth != null) leelaHealth.SetMax(returnHealth);
+            yield return Wait(0.4f);
+
+            var leaps = new List<Coroutine> { StartCoroutine(Leap(leela, leelaLanding)) };
+            for (int i = 0; i < escorts.Length; i++)
+            {
+                if (escorts[i] == null) continue;
+                yield return Wait(0.2f);
+                Vector3 land = i < escortLandings.Length ? escortLandings[i] : leelaLanding;
+                leaps.Add(StartCoroutine(Leap(escorts[i], land)));
+            }
+            foreach (var leap in leaps) yield return leap;
+
+            Release(leela);
+            foreach (var escort in escorts) Release(escort);
+            yield return null;
+            if (cam != null) cam.Retarget(player.transform);
+            yield return Wait(0.3f);
+            ReleasePlayer();
+        }
+
+        private IEnumerator Leap(EnemyController enemy, Vector3 land)
+        {
+            Vector3 from = enemy.transform.position;
+            Face(enemy, land.x >= from.x ? 1 : -1);
+            Play(enemy, "Jump");
+            for (float t = 0f; t < leapTime; t += Time.deltaTime)
+            {
+                float k = t / leapTime;
+                Vector3 p = Vector3.Lerp(from, land, k);
+                p.y += 4f * leapApex * k * (1f - k);
+                Place(enemy, p);
+                yield return null;
+            }
+            Place(enemy, land);
+            Play(enemy, "Idle");
+            if (ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(0.25f);
+        }
+
+        // ---------- Acting: AI off, moved by script ----------
+
+        private static void Act(EnemyController enemy)
+        {
+            if (enemy == null) return;
+            enemy.enabled = false;
+            if (enemy.Hitbox != null) enemy.Hitbox.Deactivate();
+            if (enemy.Hurtbox != null) enemy.Hurtbox.Invulnerable = true;
+            if (enemy.Telegraph != null) enemy.Telegraph.gameObject.SetActive(false);
+            if (enemy.Body != null)
+            {
+                enemy.Body.linearVelocity = Vector3.zero;
+                enemy.Body.isKinematic = true;
+            }
+        }
+
+        /// <summary>
+        /// Hands the body back to its AI. One that has fought before (Leela) goes straight back at Kruft; a fresh one
+        /// runs its first Start (an unaware patrol on its tier), and an escort is made aware once that has run.
+        /// </summary>
+        private void Release(EnemyController enemy)
+        {
+            if (enemy == null || enemy.IsDead) return;
+            if (enemy.Body != null)
+            {
+                enemy.Body.isKinematic = false;
+                enemy.Body.linearVelocity = Vector3.zero;
+            }
+            if (enemy.Hurtbox != null) enemy.Hurtbox.Invulnerable = false;
+            if (enemy.Telegraph != null) enemy.Telegraph.gameObject.SetActive(enemy.Tuning == null || enemy.Tuning.ShowStatusIcon);
+            enemy.enabled = true;
+            if (enemy == leela) enemy.ResumeFighting();
+            else if (System.Array.IndexOf(escorts, enemy) >= 0) StartCoroutine(AwareAfterStart(enemy));
+        }
+
+        private static IEnumerator AwareAfterStart(EnemyController enemy)
+        {
+            yield return null;
+            enemy.BecomeAware();
+        }
+
+        private static void Place(EnemyController enemy, Vector3 position)
+        {
+            enemy.transform.position = position;
+            if (enemy.Body != null) enemy.Body.position = position;
+        }
+
+        private static IEnumerator MoveTo(EnemyController enemy, Vector3 target, float speed)
+        {
+            while ((enemy.transform.position - target).sqrMagnitude > 0.0004f)
+            {
+                Place(enemy, Vector3.MoveTowards(enemy.transform.position, target, speed * Time.deltaTime));
+                yield return null;
+            }
+        }
+
+        private static IEnumerator Glide(Transform t, Vector3 from, Vector3 to, float time, bool local)
+        {
+            for (float e = 0f; e < time; e += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, e / time);
+                Vector3 p = Vector3.Lerp(from, to, k);
+                p.y += Mathf.Sin(k * Mathf.PI) * 0.5f; // a little lift on the way
+                if (local) t.localPosition = p; else t.position = p;
+                yield return null;
+            }
+            if (local) t.localPosition = to; else t.position = to;
+        }
+
+        private static float HeadHeight(EnemyController enemy)
+        {
+            var col = enemy.GetComponent<Collider>();
+            return col != null ? col.bounds.max.y - enemy.transform.position.y : 2f;
+        }
+
+        private static void Face(EnemyController enemy, int direction)
+        {
+            enemy.SetFacing(direction);
+            var visual = enemy.transform.Find("Visual");
+            if (visual != null) visual.localRotation = Quaternion.Euler(0f, direction > 0 ? 90f : -90f, 0f);
+        }
+
+        private static void Play(EnemyController enemy, string state)
+        {
+            var animator = enemy.GetComponentInChildren<Animator>();
+            if (animator != null && animator.HasState(0, Animator.StringToHash(state)))
+                animator.CrossFadeInFixedTime(state, 0.15f);
+        }
+
+        private static void PlayFirst(EnemyController enemy, string state, string fallback)
+        {
+            var animator = enemy.GetComponentInChildren<Animator>();
+            if (animator == null) return;
+            Play(enemy, animator.HasState(0, Animator.StringToHash(state)) ? state : fallback);
+        }
+    }
+}
