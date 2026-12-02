@@ -329,13 +329,18 @@ namespace NeonRhythmBrawl.Player
             }
             else if (current == Parry)
             {
-                mode = GuardMode.Parry;
+                // The swing deflects until its window closes; a mistimed tap is a commitment.
+                mode = Time.time <= Parry.WindowEnd ? GuardMode.Parry : GuardMode.None;
             }
             float dx = info.Attacker.position.x - Body.position.x;
             var result = GuardRules.Resolve(mode, Facing, dx, age, feel.ParryWindow);
             if (result == HitResult.Parried)
             {
-                if (current != Parry) Machine.ChangeState(Parry);
+                if (current != Parry)
+                {
+                    Parry.Prepare(Time.time + feel.ParryWindow); // the deflect swing covers a follow-up hit
+                    Machine.ChangeState(Parry);
+                }
                 return result; // no damage; the attacker gets stunned
             }
             if (result == HitResult.Blocked)
