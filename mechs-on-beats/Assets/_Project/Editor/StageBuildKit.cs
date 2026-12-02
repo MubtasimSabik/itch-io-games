@@ -407,7 +407,7 @@ namespace NeonRhythmBrawl.Editor
 
             var hitbox = root.gameObject.AddComponent<Combat.Hitbox>();
             var hso = new SerializedObject(hitbox);
-            hso.FindProperty("targetMask").intValue = LayerMask.GetMask("Player", "Enemy");
+            hso.FindProperty("targetMask").intValue = LayerMask.GetMask("Player"); // grunts are immune (developer 2026-12-02)
             hso.FindProperty("feel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Combat.FeelTuning>(CombatDataBuilder.FeelPath);
             hso.FindProperty("depth").floatValue = 3f;
             hso.FindProperty("applyBeatBonus").boolValue = false;
