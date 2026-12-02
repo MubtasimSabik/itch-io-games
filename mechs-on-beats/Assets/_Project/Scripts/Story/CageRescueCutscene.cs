@@ -7,12 +7,15 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// Stage 2's rescue (developer script 2026-12-02), played by the StageDirector once Mike is beaten: the cage bursts
+    /// Stage 2's rescue (developer script 2026-12-02), played by the StageDirector once Mike is beaten: Mike's last
+    /// words, then the cage bursts
     /// apart (bars and lid fly off, bounce and shrink away like the punching bag's pieces), Chez steps out of it and he
     /// and Ze walk to each other, then they talk. Controls are locked throughout. Afterwards Chez follows Ze.
     /// </summary>
     public class CageRescueCutscene : LinesCutscene
     {
+        [Tooltip("Played first, before the cage bursts (the beaten boss's last words: Mike \"So many socks..\").")]
+        [SerializeField] private DialogueSequence bossLines;
         [SerializeField] private FriendBot chez;
         [Tooltip("Switched on when the scene ends: Chez follows Ze from then on.")]
         [SerializeField] private FriendFollower follower;
@@ -34,6 +37,7 @@ namespace NeonRhythmBrawl.Story
 
         protected override IEnumerator Run()
         {
+            if (bossLines != null) yield return Say(bossLines, ZeTalks);
             yield return Wait(breakDelay);
             BreakCage();
             yield return Wait(0.6f);
