@@ -74,10 +74,19 @@ namespace NeonRhythmBrawl.Story
 
         private void BreakCage()
         {
+            Vector3 centre = chez != null ? chez.transform.position : transform.position;
+            Break(cageParts, centre, cageLight, burstSpeed, shake, breakSound);
+        }
+
+        /// <summary>
+        /// Bursts every renderer under <paramref name="parts"/> away from <paramref name="centre"/> (they bounce and shrink
+        /// away), puts the light out, shakes the screen, plays the sound. Whoever is caged must not be under the parts.
+        /// </summary>
+        public static void Break(Transform[] parts, Vector3 centre, Light light, Vector2 burstSpeed, float shake, AudioClip sound)
+        {
             var debris = new GameObject("CageDebris").AddComponent<BreakDebris>();
             debris.Setup(LayerMask.GetMask("Ground", "OneWay"), 20f, 0.35f, 1.5f, 0.6f);
-            Vector3 centre = chez != null ? chez.transform.position : transform.position;
-            foreach (var root in cageParts)
+            foreach (var root in parts)
             {
                 if (root == null) continue;
                 // Collect first: Add() reparents each piece.
@@ -94,9 +103,9 @@ namespace NeonRhythmBrawl.Story
                     debris.Add(piece, velocity, Random.insideUnitSphere * 540f);
                 }
             }
-            if (cageLight != null) cageLight.enabled = false;
+            if (light != null) light.enabled = false;
             if (ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(shake);
-            if (breakSound != null) AudioSource.PlayClipAtPoint(breakSound, centre, Core.GameSettings.FxVolume);
+            if (sound != null) AudioSource.PlayClipAtPoint(sound, centre, Core.GameSettings.FxVolume);
         }
     }
 }

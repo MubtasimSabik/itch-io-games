@@ -27,6 +27,10 @@ namespace NeonRhythmBrawl.Story
         [Tooltip("Her health when she comes back down to fight.")]
         [SerializeField] private float returnHealth = 300f;
         [SerializeField] private float runSpeed = 7f;
+        [Tooltip("Before she runs for the lift (\"*Huff Huff*\" / \"I need a break..\").")]
+        [SerializeField] private DialogueSequence retreatLines;
+        [Tooltip("Up on the lift before she leaps back down (\"Alright! I have healed enough!\" ...).")]
+        [SerializeField] private DialogueSequence returnLines;
 
         [Header("Lift and cage")]
         [Tooltip("The lift's top surface; Leela and the escorts stand on it (it sits behind the play plane).")]
@@ -126,6 +130,10 @@ namespace NeonRhythmBrawl.Story
             Act(leela);
             var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
             if (cam != null) cam.Retarget(leela.transform);
+            Play(leela, "Idle");
+            Face(leela, player.transform.position.x >= leela.transform.position.x ? 1 : -1);
+            yield return Wait(0.3f);
+            yield return Say(retreatLines);
 
             // Run to the lift on the play plane, then step back onto it.
             Vector3 onLift = lift.position + new Vector3(leelaOnLift, 0f, 0f);
@@ -239,6 +247,7 @@ namespace NeonRhythmBrawl.Story
             var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
             if (cam != null) cam.Retarget(leela.transform);
             yield return Wait(0.5f);
+            yield return Say(returnLines);
 
             // Sets Mackie down on the lift.
             cage.SetParent(lift, true);
