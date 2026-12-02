@@ -32,6 +32,7 @@ namespace NeonRhythmBrawl.Editor
             ("armorTime", "Armor", 44, true),
             ("staggerTime", "Stagger", 50, false),
             ("sightRange", "Sight", 42, true),
+            ("healthPackDropChance", "Pack%", 44, false),
         };
 
         private Filter filter;

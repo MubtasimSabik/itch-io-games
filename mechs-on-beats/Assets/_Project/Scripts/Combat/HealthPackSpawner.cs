@@ -6,7 +6,8 @@ namespace NeonRhythmBrawl.Combat
 {
     /// <summary>
     /// Health drops (developer design 2026-12-02): a grunt killed by an on-beat finisher (the last combo hit, on the
-    /// beat) drops a health pack. Enemies opt out via EnemyTuning.dropsHealthPack (off for bosses). Small pool,
+    /// beat) drops a health pack; any other kill drops one with the enemy's EnemyTuning.healthPackDropChance (one roll
+    /// per death). Enemies opt out via EnemyTuning.dropsHealthPack (off for bosses). Small pool,
     /// made once in Awake.
     /// </summary>
     public class HealthPackSpawner : MonoBehaviour
@@ -41,8 +42,30 @@ namespace NeonRhythmBrawl.Combat
             audioSource.spatialBlend = 0f;
         }
 
-        private void OnEnable() => GameEvents.OnHit += OnHit;
-        private void OnDisable() => GameEvents.OnHit -= OnHit;
+        private void OnEnable()
+        {
+            GameEvents.OnHit += OnHit;
+            GameEvents.OnEnemyKilled += OnEnemyKilled;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnHit -= OnHit;
+            GameEvents.OnEnemyKilled -= OnEnemyKilled;
+        }
+
+        // The last enemy that already dropped a pack, so one death never drops two (sure drop + chance roll).
+        private Transform lastDropper;
+
+        /// <summary>The chance drop: rolled once when an enemy dies, unless its on-beat finisher already dropped one.</summary>
+        private void OnEnemyKilled(GameObject enemyObject)
+        {
+            if (enemyObject == null || enemyObject.transform == lastDropper) return;
+            if (!enemyObject.TryGetComponent(out EnemyController enemy) || enemy.Tuning == null || !enemy.Tuning.DropsHealthPack) return;
+            if (Random.value >= enemy.Tuning.HealthPackDropChance) return;
+            lastDropper = enemyObject.transform;
+            Spawn(enemyObject.transform.position + Vector3.up * 1.2f, Random.value < 0.5f ? -1f : 1f);
+        }
 
         private void OnHit(DamageInfo info)
         {
@@ -50,6 +73,8 @@ namespace NeonRhythmBrawl.Combat
             var target = info.Target.Owner;
             if (!target.TryGetComponent(out EnemyController enemy) || !enemy.Tuning.DropsHealthPack) return;
             if (!target.TryGetComponent(out Health health) || !health.IsDead) return;
+            if (target == lastDropper) return;
+            lastDropper = target;
             Spawn(target.position + Vector3.up * 1.2f, info.Attacker != null ? Mathf.Sign(target.position.x - info.Attacker.position.x) : 0f);
         }
 
