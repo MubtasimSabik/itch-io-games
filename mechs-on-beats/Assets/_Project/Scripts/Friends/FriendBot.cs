@@ -21,6 +21,8 @@ namespace NeonRhythmBrawl.Friends
 
         public string DisplayName => displayName;
         public int Facing => facing;
+        /// <summary>The model's root (turned by Face; FriendFollower shakes it when the bot cowers).</summary>
+        public Transform Visual => visual;
 
         private void Awake() => Face(facing);
         private void OnValidate() => Face(facing);
