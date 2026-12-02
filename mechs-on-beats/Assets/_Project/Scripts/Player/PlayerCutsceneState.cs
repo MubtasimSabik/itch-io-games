@@ -13,6 +13,8 @@ namespace NeonRhythmBrawl.Player
         private string pose = "Idle";
         private float walkTarget;
         private float walkSpeed;
+        private string arriveState = "Idle";
+        private string currentMove;
 
         /// <summary>Walking to a spot (<see cref="WalkTo"/>).</summary>
         public bool Walking { get; private set; }
@@ -32,12 +34,20 @@ namespace NeonRhythmBrawl.Player
         }
 
         /// <summary>Walk to <paramref name="x"/> playing Walk, then go back to Idle. Calling again retargets.</summary>
-        public void WalkTo(float x, float speed)
+        public void WalkTo(float x, float speed) => MoveTo(x, speed, "Walk", true, "Idle");
+
+        /// <summary>
+        /// Move to <paramref name="x"/> playing <paramref name="moveState"/>; <paramref name="faceTarget"/> turns
+        /// towards it first (false = keep facing, e.g. sliding backwards). Plays <paramref name="endState"/> on arrival.
+        /// </summary>
+        public void MoveTo(float x, float speed, string moveState, bool faceTarget, string endState)
         {
             walkTarget = x;
             walkSpeed = speed;
-            Owner.SetFacing(x > Owner.Body.position.x ? 1 : -1);
-            if (!Walking) Play("Walk", 0.15f);
+            arriveState = endState;
+            if (faceTarget) Owner.SetFacing(x > Owner.Body.position.x ? 1 : -1);
+            if (!Walking || moveState != currentMove) Play(moveState, 0.12f);
+            currentMove = moveState;
             Walking = true;
         }
 
@@ -60,7 +70,7 @@ namespace NeonRhythmBrawl.Player
                 if (Mathf.Abs(dx) <= 0.05f)
                 {
                     Walking = false;
-                    Play("Idle", 0.2f);
+                    Play(arriveState, 0.2f);
                 }
                 else v.x = Mathf.Sign(dx) * Mathf.Min(walkSpeed, Mathf.Abs(dx) / dt);
             }

@@ -35,10 +35,10 @@ namespace NeonRhythmBrawl.Editor
             var player = Speaker("Player", "ZE", "Portrait_Player", true, "#00F0FF");
             var flying = Speaker("FlyingBot", "MACKIE", "Portrait_FlyingBot", false, "#FFB347");
             var chez = Speaker("LeggedBot", "CHEZ", "Portrait_LeggedBot", false, "#FFD27A");
-            Speaker("Leela", "LEELA", "Portrait_Leela", false, "#C9CFDA");
-            Speaker("George", "GEORGE", "Portrait_George", false, "#6FD68E");
-            Speaker("Mike", "MIKE", "Portrait_Mike", false, "#5EC4FF");
-            Speaker("Stan", "STAN", "Portrait_Stan", false, "#FF4A3D");
+            var leelaSpeaker = Speaker("Leela", "LEELA", "Portrait_Leela", false, "#C9CFDA");
+            var georgeSpeaker = Speaker("George", "GEORGE", "Portrait_George", false, "#6FD68E");
+            var mikeSpeaker = Speaker("Mike", "MIKE", "Portrait_Mike", false, "#5EC4FF");
+            var stanSpeaker = Speaker("Stan", "STAN", "Portrait_Stan", false, "#FF4A3D");
 
             // The developer's script (2026-12-02). Created once; edit the assets, rebuilding won't overwrite them.
             var lines = new IntroLines
@@ -90,6 +90,20 @@ namespace NeonRhythmBrawl.Editor
                 }),
                 canBlock = Sequence("Tutorial_8_Block", new[] { (flying, "Master! You can block it's attacks.") }),
                 parryCall = Sequence("Tutorial_9_Parry", new[] { (chez, "Parry! Parry!") }),
+                cheapMech = Sequence("Kidnap_1_CheapMech", new[] { (flying, "Oh well.. good thing we only paid a dollar for it") }),
+                boysNow = Sequence("Kidnap_2_BoysNow", new[] { (leelaSpeaker, "Boys! Now!") }),
+                gloat = Sequence("Kidnap_3_Gloat", new[]
+                {
+                    (georgeSpeaker, "Haha! We got them!"),
+                    (mikeSpeaker, "These are the special AIs!"),
+                    (stanSpeaker, "We'll never have to do our laundries ever again!"),
+                }),
+                soLong = Sequence("Kidnap_4_SoLong", new[] { (leelaSpeaker, "So long sucker!") }),
+                jumpCall = Sequence("Kidnap_5_Jump", new[]
+                {
+                    (flying, "Master! Press Space to juuump!!.."),
+                    (chez, "Obviously!!.."),
+                }),
             };
 
             if (AssetDatabase.LoadAssetAtPath<GameObject>(DialogueBoxPrefabPath) == null) BuildDialogueBoxPrefab();
@@ -105,6 +119,7 @@ namespace NeonRhythmBrawl.Editor
             public DialogueSequence wakeUp, conversation, chezCheer, zeThought, atTheBag;
             public DialogueSequence feelsWeak, syncAbove, firstOnBeat, tryJKJ;
             public DialogueSequence afterBreak, oldMech, canBlock, parryCall;
+            public DialogueSequence cheapMech, boysNow, gloat, soLong, jumpCall;
         }
 
         // ---------- Data ----------
@@ -417,6 +432,7 @@ namespace NeonRhythmBrawl.Editor
                 float lx = leela.transform.position.x;
                 BuilderUtils.SetRef(director, "mackieMechMark", Mark("Mark_Mackie_AtMech", lx + 1.4f, flying));
                 BuilderUtils.SetRef(director, "chezMechMark", Mark("Mark_Chez_AtMech", lx - 1.4f, leggy));
+                BuilderUtils.SetRef(director, "kidnap", WireKidnap(lines, player, dialogue, leela, flying, leggy));
             }
             var hud = Object.FindAnyObjectByType<PlayerHealthHUD>();
             if (hud != null)
@@ -439,6 +455,133 @@ namespace NeonRhythmBrawl.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[NRB] Intro cutscene + tutorial director wired in " + scene.path);
+        }
+
+        // ---------- Kidnapping cutscene ----------
+
+        private static readonly (string name, string prefab, Vector3 landing)[] Villains =
+        {
+            // Behind where the bots stand (behind Leela). Stan lands deeper (z) so he walks behind Mike to Chez.
+            ("George", "Assets/_Project/Prefabs/Boss_George.prefab", new Vector3(9.0f, 0f, 0f)),
+            ("Stan", "Assets/_Project/Prefabs/Boss_Stan.prefab", new Vector3(8.0f, 0f, 0.8f)),
+            ("Mike", "Assets/_Project/Prefabs/Boss_Mike.prefab", new Vector3(7.0f, 0f, -0.3f)),
+        };
+
+        /// <summary>
+        /// Creates (once) the three villains as dormant actors under Level/Cast/Villains, their landing marks and
+        /// the bots' marks behind Leela, the KidnapCutscene object, and wires it plus the room's breakable pieces.
+        /// Re-running only re-wires; marks and villains the developer moved stay where they are.
+        /// </summary>
+        private static KidnapCutscene WireKidnap(IntroLines lines, PlayerController player, DialogueBox dialogue,
+            DormantEnemy leela, FriendBot flying, FriendBot leggy)
+        {
+            var cast = GameObject.Find("Level/Cast");
+            Transform villains = cast != null ? cast.transform.Find("Villains") : null;
+            if (villains == null)
+            {
+                villains = new GameObject("Villains").transform;
+                if (cast != null) villains.SetParent(cast.transform, false);
+            }
+
+            var kidnap = Object.FindAnyObjectByType<KidnapCutscene>(FindObjectsInactive.Include);
+            if (kidnap == null)
+            {
+                kidnap = new GameObject("KidnapCutscene").AddComponent<KidnapCutscene>();
+                var ks = new SerializedObject(kidnap);
+                ks.FindProperty("playOnStart").boolValue = false;
+                ks.ApplyModifiedPropertiesWithoutUndo();
+            }
+            BuilderUtils.SetRef(kidnap, "player", player);
+            BuilderUtils.SetRef(kidnap, "dialogue", dialogue);
+            BuilderUtils.SetRef(kidnap, "leela", leela);
+            BuilderUtils.SetRef(kidnap, "flyingBot", flying);
+            BuilderUtils.SetRef(kidnap, "leggyBot", leggy);
+            BuilderUtils.SetRef(kidnap, "beatClock", Object.FindAnyObjectByType<NeonRhythmBrawl.Core.BeatClock>());
+            BuilderUtils.SetRef(kidnap, "cheapMech", lines.cheapMech);
+            BuilderUtils.SetRef(kidnap, "boysNow", lines.boysNow);
+            BuilderUtils.SetRef(kidnap, "gloat", lines.gloat);
+            BuilderUtils.SetRef(kidnap, "soLong", lines.soLong);
+            BuilderUtils.SetRef(kidnap, "jumpCall", lines.jumpCall);
+            BuilderUtils.SetRefArray(kidnap, "landSounds", new Object[] { Sfx("impactMetal_heavy_000") });
+
+            float lx = leela.transform.position.x;
+            BuilderUtils.SetRef(kidnap, "mackieBehindMark", Mark("Mark_Mackie_BehindMech", lx + 1.6f, flying));
+            BuilderUtils.SetRef(kidnap, "chezBehindMark", Mark("Mark_Chez_BehindMech", lx + 0.9f, leggy));
+
+            foreach (var (name, prefabPath, landing) in Villains)
+            {
+                string field = name.ToLowerInvariant();
+                var existing = villains.Find("Villain_" + name);
+                GameObject go;
+                if (existing != null) go = existing.gameObject;
+                else
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                    go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, villains);
+                    go.name = "Villain_" + name;
+                    go.transform.position = landing + Vector3.up * 12f; // parked above the roof until the drop
+                    var dormant = go.AddComponent<DormantEnemy>();
+                    BuilderUtils.SetRef(dormant, "visual", go.transform.Find("Visual"));
+                    go.SetActive(false);
+                }
+                BuilderUtils.SetRef(kidnap, field, go.GetComponent<DormantEnemy>());
+                BuilderUtils.SetRef(kidnap, field + "Landing", MarkAt("Mark_" + name + "_Land", landing));
+            }
+
+            var room = Object.FindAnyObjectByType<TutorialRoom>();
+            BuilderUtils.SetRef(kidnap, "room", room);
+            if (room != null)
+            {
+                var structure = room.transform.Find("Structure");
+                if (structure != null)
+                {
+                    // Only fills empty slots: the developer reshapes the room by hand (2026-12-02 the chasm block
+                    // nearest the player is "Floor_Collapse (1)" and there is no exit block).
+                    SetRefIfEmpty(room, "wall", Child(structure, "Wall_Right"));
+                    SetRefIfEmpty(room, "chasmFloor", Child(structure, "Floor_Collapse"));
+                    SetRefIfEmpty(room, "exitFloor", Child(structure, "Floor_Exit"));
+                    var ceiling = structure.Find("Ceiling");
+                    SetRefIfEmpty(room, "ceiling", ceiling != null ? ceiling.GetComponent<Renderer>() : null);
+                }
+                BuilderUtils.SetRefArray(room, "wallSounds", new Object[] { Sfx("lowFrequency_explosion_000"), Sfx("explosionCrunch_002") });
+                BuilderUtils.SetRefArray(room, "floorSounds", new Object[] { Sfx("explosionCrunch_003"), Sfx("impactPlate_heavy_000") });
+                BuilderUtils.SetRefArray(room, "roofSounds", new Object[] { Sfx("impactPlank_medium_000") });
+            }
+            return kidnap;
+        }
+
+        private static void SetRefIfEmpty(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            if (so.FindProperty(field).objectReferenceValue == null) BuilderUtils.SetRef(target, field, value);
+        }
+
+        private static GameObject Child(Transform parent, string name)
+        {
+            var t = parent.Find(name);
+            return t != null ? t.gameObject : null;
+        }
+
+        private static AudioClip Sfx(string name)
+        {
+            foreach (var guid in AssetDatabase.FindAssets(name + " t:AudioClip", new[] { "Assets/_Project/Audio/SFX" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) == name) return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            }
+            Debug.LogWarning("[NRB] Sound not found: " + name);
+            return null;
+        }
+
+        /// <summary>A mark at an explicit position under Level/Cast/Marks (created once).</summary>
+        private static Transform MarkAt(string name, Vector3 position)
+        {
+            var cast = GameObject.Find("Level/Cast");
+            var marks = cast != null ? cast.transform.Find("Marks") : null;
+            bool exists = marks != null && marks.Find(name) != null;
+            var mark = Mark(name, position.x, null);
+            if (!exists) mark.position = position;
+            return mark;
         }
 
         private const string TutorialLeelaTuningPath = "Assets/_Project/Data/Enemies/Tutorial_Leela_Tuning.asset";
@@ -466,8 +609,8 @@ namespace NeonRhythmBrawl.Editor
             var so = new SerializedObject(tuning);
             so.FindProperty("displayName").stringValue = "OLD MECH";
             so.FindProperty("moveSpeed").floatValue = 0f;
-            so.FindProperty("attackCooldown").floatValue = 2.2f;
-            so.FindProperty("minWindup").floatValue = 0.9f;
+            so.FindProperty("attackCooldown").floatValue = 1.6f;
+            so.FindProperty("minWindup").floatValue = 0.65f;
             so.FindProperty("reactiveGuardChance").floatValue = 0f;
             so.FindProperty("dropsHealthPack").boolValue = false;
             so.FindProperty("showStatusIcon").boolValue = false;

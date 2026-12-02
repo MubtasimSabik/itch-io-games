@@ -64,6 +64,9 @@ namespace NeonRhythmBrawl.Editor
             ("SitTalk", UAL1, "Sitting_Talking_Loop"),
             ("StandUp", UAL1, "Sitting_Exit"),
             ("Talk", UAL1, "Idle_Talking_Loop"),
+            // Kidnapping cutscene: Ze throws himself back from the breaking floor.
+            ("Slide", UAL2, "Slide_Loop"),
+            ("SlideEnd", UAL2, "Slide_Exit"),
             ("Telegraph", UAL2, "Idle_Shield_Break"),
         };
 
