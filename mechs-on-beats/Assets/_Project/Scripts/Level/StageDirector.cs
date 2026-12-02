@@ -11,6 +11,9 @@ namespace NeonRhythmBrawl.Level
     /// Runs a fighting stage: the player drops in from above (the tutorial's hop down continues here) with control
     /// locked until he lands, every control unlocked and full health; a short prompt after each cleared fight; the
     /// exit opens once the last fight (the boss) is cleared. Dying restarts the stage through a fade.
+    /// With a <see cref="titleCard"/> (the stage's name, developer design 2026-12-02), the player is held above the
+    /// level, out of sight, until the card starts fading away, so the reveal shows him landing; a restart after a
+    /// death skips the card.
     /// </summary>
     public class StageDirector : MonoBehaviour
     {
@@ -20,6 +23,8 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private Encounter[] encounters = System.Array.Empty<Encounter>();
         [Tooltip("Switched on when the last fight is cleared (the StageExit trigger to the next stage).")]
         [SerializeField] private GameObject exit;
+        [Tooltip("The stage's title card (optional). The drop-in waits for it to start fading.")]
+        [SerializeField] private TitleCard titleCard;
 
         [Header("Prompts (empty = none)")]
         [SerializeField] private string goPrompt = "GO! >>";
@@ -31,6 +36,11 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private float restartDelay = 0.6f;
 
         private bool restarting;
+        // Set just before a death restart reloads the scene: the reloaded stage skips its title card.
+        private static bool skipTitleOnce;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => skipTitleOnce = false;
         private Coroutine promptRoutine;
 
         private void OnEnable() => GameEvents.OnPlayerDied += OnPlayerDied;
@@ -54,6 +64,20 @@ namespace NeonRhythmBrawl.Level
         {
             player.Input.Allowed = PlayerControls.None;
             if (player.Health != null) player.Health.Refill();
+
+            if (titleCard != null && skipTitleOnce) titleCard.Hide();
+            skipTitleOnce = false;
+            if (titleCard != null && titleCard.Showing)
+            {
+                // Hang him in place (out of view above the level) until the card starts revealing the scene.
+                var body = player.Body;
+                var constraints = body.constraints;
+                body.linearVelocity = Vector3.zero;
+                body.constraints = RigidbodyConstraints.FreezeAll;
+                while (titleCard.Showing && !titleCard.Revealing) yield return null;
+                body.constraints = constraints;
+            }
+
             // Give physics a step to settle the ground check before reading it.
             yield return new WaitForFixedUpdate();
             while (!player.IsGrounded) yield return null;
@@ -93,6 +117,7 @@ namespace NeonRhythmBrawl.Level
         {
             if (player != null) player.Input.Allowed = PlayerControls.None;
             yield return new WaitForSecondsRealtime(restartDelay);
+            skipTitleOnce = true;
             SceneTransition.Go(SceneManager.GetActiveScene().name);
         }
     }
