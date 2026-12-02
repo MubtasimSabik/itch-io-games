@@ -99,6 +99,11 @@ namespace NeonRhythmBrawl.Editor
                     (stanSpeaker, "We'll never have to do our laundries ever again!"),
                 }),
                 soLong = Sequence("Kidnap_4_SoLong", new[] { (leelaSpeaker, "So long sucker!") }),
+                beatdown = Sequence("Tutorial_10_Beatdown", new[]
+                {
+                    (player, "Damn mechs stole my butler and his little buddy.."),
+                    (player, "Time for a beatdown!"),
+                }),
                 jumpCall = Sequence("Kidnap_5_Jump", new[]
                 {
                     (flying, "Master! Press Space to juuump!!.."),
@@ -119,7 +124,7 @@ namespace NeonRhythmBrawl.Editor
             public DialogueSequence wakeUp, conversation, chezCheer, zeThought, atTheBag;
             public DialogueSequence feelsWeak, syncAbove, firstOnBeat, tryJKJ;
             public DialogueSequence afterBreak, oldMech, canBlock, parryCall;
-            public DialogueSequence cheapMech, boysNow, gloat, soLong, jumpCall;
+            public DialogueSequence cheapMech, boysNow, gloat, soLong, jumpCall, beatdown;
         }
 
         // ---------- Data ----------
@@ -434,6 +439,7 @@ namespace NeonRhythmBrawl.Editor
                 BuilderUtils.SetRef(director, "chezMechMark", Mark("Mark_Chez_AtMech", lx - 1.4f, leggy));
                 BuilderUtils.SetRef(director, "kidnap", WireKidnap(lines, player, dialogue, leela, flying, leggy));
                 BuilderUtils.SetRef(director, "chasmRespawn", Object.FindAnyObjectByType<FallRespawn>(FindObjectsInactive.Include));
+                BuilderUtils.SetRef(director, "beatdown", lines.beatdown);
             }
             var hud = Object.FindAnyObjectByType<PlayerHealthHUD>();
             if (hud != null)

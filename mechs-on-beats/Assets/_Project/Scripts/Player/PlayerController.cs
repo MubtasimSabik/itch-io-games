@@ -392,6 +392,12 @@ namespace NeonRhythmBrawl.Player
 
         public bool CutsceneWalking => InCutscene && Cutscene.Walking;
 
+        /// <summary>Cutscene only: a scripted jump (he falls with normal gravity until the cutscene ends).</summary>
+        public void CutsceneLeap(Vector2 velocity)
+        {
+            if (InCutscene) Cutscene.Leap(velocity);
+        }
+
         /// <summary>Cutscene only: throw himself backwards in a slide to <paramref name="x"/>, keeping his facing.</summary>
         public void CutsceneSlideTo(float x, float speed)
         {

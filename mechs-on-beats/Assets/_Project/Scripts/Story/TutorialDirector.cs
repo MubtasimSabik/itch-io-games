@@ -107,6 +107,13 @@ namespace NeonRhythmBrawl.Story
         [Tooltip("Once running back: run at it and jump.")]
         [TextArea] [SerializeField] private string runJumpPrompt = "Double tap <color=#00F0FF>D</color> to get a running jump";
 
+        [Header("11. Off to Stage 1")]
+        [Tooltip("Ze, across the chasm: the mechs took his butler; time for a beatdown.")]
+        [SerializeField] private DialogueSequence beatdown;
+        [Tooltip("Where Ze walks to before hopping down (the far floor's end, past the blown-out wall).")]
+        [SerializeField] private float dropEdgeX = 10.4f;
+        [SerializeField] private Vector2 dropLeap = new Vector2(2.5f, 7f);
+
         protected override bool LocksAtStart => false;
 
         // Lesson progress, fed by the bag's hits.
@@ -280,6 +287,16 @@ namespace NeonRhythmBrawl.Story
             }
             if (chasmRespawn != null) chasmRespawn.Respawned -= CountFall;
             prompt.Hide();
+
+            // 11. Ze vows a beatdown and hops down after them: the exit trigger below loads Stage 1.
+            LockPlayer("Idle");
+            yield return Say(beatdown, ZePose);
+            dialogue.Hide();
+            player.CutsceneWalkTo(dropEdgeX, walkSpeed);
+            while (player.CutsceneWalking) yield return null;
+            player.CutsceneLeap(dropLeap);
+            // Control stays locked: the drop ends in the StageExit trigger (Stage 1 loads).
+            while (true) yield return null;
         }
 
         private int falls;
