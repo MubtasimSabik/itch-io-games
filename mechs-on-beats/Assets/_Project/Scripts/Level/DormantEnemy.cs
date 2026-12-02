@@ -82,6 +82,12 @@ namespace NeonRhythmBrawl.Level
 
         private void OnDestroy() => NeonRhythmBrawl.Core.GameEvents.OnHit -= OnHit;
 
+        private System.Collections.IEnumerator AwareAfterStart()
+        {
+            yield return null;
+            enemy.BecomeAware();
+        }
+
         /// <summary>Freeze (true) or resume her AI once awake, e.g. while the tutorial talks.</summary>
         public void SetPaused(bool paused)
         {
@@ -98,6 +104,9 @@ namespace NeonRhythmBrawl.Level
             if (TryGetComponent(out Hurtbox hurtbox)) hurtbox.Invulnerable = false;
             if (enemy.Telegraph != null) enemy.Telegraph.gameObject.SetActive(true);
             enemy.enabled = true;
+            // Enabling runs the controller's Start() for the first time, which resets it to an unaware patrol and
+            // forgot the hit that woke it (it took a second punch to fight back). Re-mark it aware once Start ran.
+            StartCoroutine(AwareAfterStart());
         }
     }
 }

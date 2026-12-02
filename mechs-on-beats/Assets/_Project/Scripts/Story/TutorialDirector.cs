@@ -98,6 +98,12 @@ namespace NeonRhythmBrawl.Story
         [TextArea] [SerializeField] private string jumpPrompt = "Press <color=#00F0FF>Space</color> to jump";
         [Tooltip("Ze is across once his X passes this (the ledge's near edge).")]
         [SerializeField] private float ledgeX = 9.6f;
+        [Tooltip("The chasm's respawn trigger: a miss brings up the run lessons.")]
+        [SerializeField] private FallRespawn chasmRespawn;
+        [Tooltip("After a miss: run back for a run-up.")]
+        [TextArea] [SerializeField] private string runBackPrompt = "Double tap <color=#00F0FF>A</color> to run back";
+        [Tooltip("Once running back: run at it and jump.")]
+        [TextArea] [SerializeField] private string runJumpPrompt = "Double tap <color=#00F0FF>D</color> to get a running jump";
 
         protected override bool LocksAtStart => false;
 
@@ -241,9 +247,32 @@ namespace NeonRhythmBrawl.Story
             }
             Allow(PlayerControls.All);
             if (!string.IsNullOrEmpty(jumpPrompt)) prompt.Show(jumpPrompt);
-            while (player.transform.position.x < ledgeX || !player.IsGrounded) yield return null;
+            // A plain jump falls short: after a miss, teach the run-up (run back, then run at it and jump).
+            falls = 0;
+            if (chasmRespawn != null) chasmRespawn.Respawned += CountFall;
+            int seenFalls = 0;
+            bool runningBack = false;
+            while (player.transform.position.x < ledgeX || !player.IsGrounded)
+            {
+                if (falls > seenFalls)
+                {
+                    seenFalls = falls;
+                    runningBack = false;
+                    prompt.Show(runBackPrompt);
+                }
+                else if (seenFalls > 0 && !runningBack && player.Input.Running && player.Input.MoveX < 0f)
+                {
+                    runningBack = true;
+                    prompt.Show(runJumpPrompt);
+                }
+                yield return null;
+            }
+            if (chasmRespawn != null) chasmRespawn.Respawned -= CountFall;
             prompt.Hide();
         }
+
+        private int falls;
+        private void CountFall() => falls++;
 
         private void OnAnyHit(DamageInfo info)
         {

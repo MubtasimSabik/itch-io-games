@@ -183,7 +183,8 @@ namespace NeonRhythmBrawl.Enemies
         /// <summary>The player parried our strike: stunned, longer if they nailed the beat.</summary>
         public void OnParried(bool onBeat)
         {
-            LastKnockback = new Vector2(-Facing * (feel != null ? feel.ParryKnockback : 2f), 0f);
+            LastKnockback = tuning.KnockbackImmune ? Vector2.zero
+                : new Vector2(-Facing * (feel != null ? feel.ParryKnockback : 2f), 0f);
             StunDuration = feel != null ? feel.ParryStun * (onBeat ? feel.OnBeatParryStunMultiplier : 1f) : tuning.StaggerTime * 2f;
             Machine.ChangeState(Stagger);
         }
@@ -334,7 +335,7 @@ namespace NeonRhythmBrawl.Enemies
                 return result;
             }
 
-            LastKnockback = info.Knockback;
+            LastKnockback = tuning.KnockbackImmune ? Vector2.zero : info.Knockback;
             DeathLaunch = KillLaunchFor(info);
             health.Damage(info.Damage);
             StunDuration = tuning.StaggerTime;
@@ -344,7 +345,7 @@ namespace NeonRhythmBrawl.Enemies
             float dx = info.Attacker.position.x - Body.position.x;
             if (Mathf.Abs(dx) > 0.05f) Facing = dx > 0f ? 1 : -1;
 
-            bool launch = info.Knockback.y >= tuning.LaunchThreshold || !IsGrounded;
+            bool launch = !tuning.KnockbackImmune && (info.Knockback.y >= tuning.LaunchThreshold || !IsGrounded);
             Machine.ChangeState(launch ? (IState)KnockedDown : Stagger);
             return HitResult.Hit;
         }
