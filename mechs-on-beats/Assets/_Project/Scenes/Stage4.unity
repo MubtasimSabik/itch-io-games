@@ -4985,8 +4985,8 @@ MonoBehaviour:
   dialogue: {fileID: 1112733985}
   playOnStart: 1
   leela: {fileID: 64998209}
-  retreatBelow: 200
-  returnHealth: 300
+  retreatBelow: 250
+  returnHealth: 0
   runSpeed: 7
   settleTimeout: 4
   retreatLines: {fileID: 11400000, guid: 9bd0848cd4ae3884e99ab78fd6a92e01, type: 2}

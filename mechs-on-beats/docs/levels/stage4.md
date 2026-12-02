@@ -8,11 +8,11 @@ The last fight should feel like a gauntlet. You think you're beating Leela, she 
 ## Flow
 ```
 [Walk in through the door at 13.8 to 19.4] → approach (to 22) → Leela 30% into the screen: her intro talk (Stage4_Leela_Intro) → gate 22 → PHASE 1: Leela on the floor (x 26-64), Mackie caged on the lift (x 57.9, back)
-   Leela < 200 HP → cutscene: "*Huff Huff*" / "I need a break..", she runs to the lift and rides up beside the cage; tiers drop (level 1, 2, top)
+   Leela < 250 HP → cutscene: "*Huff Huff*" / "I need a break..", she runs to the lift and rides up beside the cage; tiers drop (level 1, 2, top)
    → Level 1 (y 4.4): Stan's/Mike's/George's/Leela's Grunt 1   ← step up in the MIDDLE (x 43.85-47.35, y 2.2)
    → Level 2 (y 8.8): the four Grunt 2s (drop in once level 1 is cleared)                         ← step up at the RIGHT (x 55.3-58.8, y 6.6)
    → Top    (y 13.2): the four Grunt 3s (drop in once level 2 is cleared)                         ← step up at the LEFT  (x 25-28.5, y 11)
-   all 12 down → cutscene: "Alright! I have healed enough!" / "Time to get back into this!", she leaps onto the top tier with 2× Leela's Grunt 3, 300 HP
+   all 12 down → cutscene: "Alright! I have healed enough!" / "Time to get back into this!", she leaps onto the top tier with 2× Leela's Grunt 3, fully healed
    → PHASE 2 on the top tier → all three down → ending: her last words, the cage bursts, Mackie flies down,
      the three talk and walk home as the camera rises and fades to black → "THANK YOU FOR PLAYING THIS DEMO",
      any key → main menu (story completed). From her defeat on: background_2 plays, the HUD fades out.
@@ -26,8 +26,8 @@ Music: `tense` (the tutorial's villain track) until Leela's intro ends, then `St
 | Thing | Value | Where |
 |---|---|---|
 | Leela phase 1 HP | 400 (her tuning) | `Boss_Leela_Tuning` |
-| Retreat below | 200 | `LeelaFinale.retreatBelow` |
-| Phase 2 HP | 300 | `LeelaFinale.returnHealth` |
+| Retreat below | 250 | `LeelaFinale.retreatBelow` |
+| Phase 2 HP | full (400) | `LeelaFinale.returnHealth` |
 | Tier spacing | 4.4 m (jump 3.2, so each climb uses its step) | builder constants |
 | Lift top | 14.6 (top tier + 1.4), behind the play plane at z 3.8 | `LeelaFinale.liftTopY` |
 | Tier drop | from 24 m up, 0.8 s each, 0.5 s apart, lowest first | `LeelaFinale` → Tiers |

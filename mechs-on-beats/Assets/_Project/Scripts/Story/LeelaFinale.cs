@@ -24,9 +24,9 @@ namespace NeonRhythmBrawl.Story
         [Header("Leela")]
         [SerializeField] private EnemyController leela;
         [Tooltip("She retreats when her health drops below this (her tuning's max health is phase 1's).")]
-        [SerializeField] private float retreatBelow = 200f;
-        [Tooltip("Her health when she comes back down to fight.")]
-        [SerializeField] private float returnHealth = 300f;
+        [SerializeField] private float retreatBelow = 250f;
+        [Tooltip("Her health when she comes back down to fight. 0 = fully healed (her tuning's max; developer 2026-12-02).")]
+        [SerializeField] private float returnHealth;
         [SerializeField] private float runSpeed = 7f;
         [Tooltip("Longest wait for her to get up (from a knockdown or stagger) before the retreat starts anyway.")]
         [SerializeField] private float settleTimeout = 4f;
@@ -188,17 +188,20 @@ namespace NeonRhythmBrawl.Story
 
         private IEnumerator Retreat()
         {
-            // Let her get up first (developer 2026-12-02): taking her over mid-knockdown froze her lying there and
-            // snapped her upright (the glitch). The story hold stops every enemy from attacking, while one that is
-            // reeling, downed or mid-jump finishes it (she's untouchable meanwhile, so nothing knocks her down again).
-            StoryLock.Acquire();
+            // Let her finish whatever she's doing first (developer 2026-12-02: she glitched). Cutting a move off
+            // broke her: taken over mid-knockdown she froze lying down then snapped upright, and the story hold
+            // stopping her mid-leap-stomp left the leap half done (it restores her collision only when it lands).
+            // So no new attack starts (she's untouchable too), and she's taken over once she's back on her feet
+            // just walking: her leap, kick, stagger or knockdown plays out with its own animation.
+            leela.NextAttackTime = Time.time + 60f;
             for (float t = 0f; t < settleTimeout; t += Time.deltaTime)
             {
                 var state = leela.Machine.CurrentState;
-                bool busy = state == leela.KnockedDown || state == leela.Stagger || state == leela.JumpState;
-                if (!busy && leela.IsGrounded) break;
+                bool free = state == leela.Approach || state == leela.Patrol;
+                if (free && leela.IsGrounded) break;
                 yield return null;
             }
+            StoryLock.Acquire(); // nobody else attacks from here (released once the cutscene holds the player)
             yield return Wait(0.25f);
             Act(leela);
             Play(leela, "Idle");
@@ -380,7 +383,7 @@ namespace NeonRhythmBrawl.Story
             yield return Wait(0.5f);
             yield return Say(returnLines);
 
-            if (leelaHealth != null) leelaHealth.SetMax(returnHealth);
+            if (leelaHealth != null) leelaHealth.SetMax(returnHealth > 0f ? returnHealth : leela.Tuning.MaxHealth);
             yield return Wait(0.4f);
 
             var leaps = new List<Coroutine> { StartCoroutine(Leap(leela, leelaLanding)) };
@@ -457,7 +460,11 @@ namespace NeonRhythmBrawl.Story
             if (enemy.Hurtbox != null) enemy.Hurtbox.Invulnerable = false;
             if (enemy.Telegraph != null) enemy.Telegraph.gameObject.SetActive(enemy.Tuning == null || enemy.Tuning.ShowStatusIcon);
             enemy.enabled = true;
-            if (enemy == leela) enemy.ResumeFighting();
+            if (enemy == leela)
+            {
+                enemy.NextAttackTime = Time.time; // undo the retreat's hold on her attacks
+                enemy.ResumeFighting();
+            }
             else if (System.Array.IndexOf(escorts, enemy) >= 0) StartCoroutine(AwareAfterStart(enemy));
         }
 
