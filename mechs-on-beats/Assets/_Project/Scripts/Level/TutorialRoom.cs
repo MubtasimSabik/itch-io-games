@@ -52,7 +52,7 @@ namespace NeonRhythmBrawl.Level
         public bool Collapsed { get; private set; }
         /// <summary>Right edge of the chasm block: whoever is past it is safe from the floor breaking.</summary>
         public float ChasmFarX => chasmFloor != null ? Bounds(chasmFloor).max.x : 0f;
-        /// <summary>Left edge of the chasm block: where the floor ends for Ze once it breaks.</summary>
+        /// <summary>Left edge of the chasm block: where the floor ends for Kruft once it breaks.</summary>
         public float ChasmNearX => chasmFloor != null ? Bounds(chasmFloor).min.x : 0f;
 
         private void Awake()

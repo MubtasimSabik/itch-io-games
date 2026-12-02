@@ -8,7 +8,7 @@ namespace NeonRhythmBrawl.Editor
     /// Builds Scenes/Stage2.unity, the rooftops (developer design 2026-12-02: rooftops only, never the ground, several
     /// chasms you can fall through; Boss Mike with Chez, the legged friend bot, caged behind him; dialogues later).
     /// Design: docs/levels/stage2.md. Roofs at 0 and 2 m over a bottomless street; four chasms (falling in costs 10
-    /// health and puts Ze back at the edge; grunts that fall in die); fights at chasm edges for ring-outs.
+    /// health and puts Kruft back at the edge; grunts that fall in die); fights at chasm edges for ring-outs.
     /// Shared pieces come from <see cref="StageBuildKit"/>.
     /// Created ONCE: "NRB/Build Stage 2 Scene" refuses to overwrite it; the "(overwrite)" item does.
     /// </summary>
@@ -154,13 +154,13 @@ namespace NeonRhythmBrawl.Editor
             Save(scene, ScenePath);
         }
 
-        // Ze walks in through a door on the left wall (developer, 2026-12-02: no drop into Stage 2).
+        // Kruft walks in through a door on the left wall (developer, 2026-12-02: no drop into Stage 2).
         private const float EntranceX = -2.6f;
         private const float WalkInToX = 3f;
 
         /// <summary>
-        /// Stage 2's script (developer, 2026-12-02): Ze's opening line after walking in; Mike's pre-fight talk with
-        /// Chez; after Mike falls, the cage bursts, Chez and Ze meet and talk. Adds only what's missing to the open scene.
+        /// Stage 2's script (developer, 2026-12-02): Kruft's opening line after walking in; Mike's pre-fight talk with
+        /// Chez; after Mike falls, the cage bursts, Chez and Kruft meet and talk. Adds only what's missing to the open scene.
         /// </summary>
         [MenuItem("NRB/Stage 2/Add Story")]
         public static void AddStoryMenu()
@@ -229,7 +229,7 @@ namespace NeonRhythmBrawl.Editor
             Debug.Log("[NRB] Mike's defeat line added.");
         }
 
-        /// <summary>Chez follows Ze after the rescue (FriendFollower on him, switched on by the rescue scene).</summary>
+        /// <summary>Chez follows Kruft after the rescue (FriendFollower on him, switched on by the rescue scene).</summary>
         [MenuItem("NRB/Stage 2/Add Chez Follower")]
         public static void AddChezFollowerMenu()
         {
@@ -243,7 +243,7 @@ namespace NeonRhythmBrawl.Editor
             }
             BuilderUtils.SetRef(rescue, "follower", AddFollower(chez, false));
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
-            Debug.Log("[NRB] Chez will follow Ze after the rescue.");
+            Debug.Log("[NRB] Chez will follow Kruft after the rescue.");
         }
 
         [MenuItem("NRB/Stage 2/Use Walk-In Entrance")]

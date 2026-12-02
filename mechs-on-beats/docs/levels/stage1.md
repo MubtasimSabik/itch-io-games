@@ -5,7 +5,7 @@ design; the builder is the blockout. Change one, update the other.
 
 ## Intent
 
-**Player fantasy:** hot pursuit. The villains just blew a hole in Ze's wall and carried his friends off into the
+**Player fantasy:** hot pursuit. The villains just blew a hole in Kruft's wall and carried his friends off into the
 city. He lands in the street with their trail still fresh and fights his way *up* through George's turf, street to
 rooftops, until he corners George on the highest roof with the whole skyline behind them.
 
@@ -24,9 +24,9 @@ skyline filling the screen behind them.
 - *Fighting from height:* every fight has a one-way platform or step above it, a fallback spot and a place to
   air-attack from (grunts can't reach more than 1.5 m up).
 
-**Narrative beat:** the villains' trail. Tipped-over crates and a smashed fence where Ze lands, George's grunts
+**Narrative beat:** the villains' trail. Tipped-over crates and a smashed fence where Kruft lands, George's grunts
 holding the streets, George waiting on his roof. When George is 30% into the screen he talks (George: "Soo, you got
-through our grunts?" / "It's just level 1 bruh!", Ze: "...") and the fight starts (developer lines, 2026-12-02).
+through our grunts?" / "It's just level 1 bruh!", Kruft: "...") and the fight starts (developer lines, 2026-12-02).
 
 ## Layout specification
 

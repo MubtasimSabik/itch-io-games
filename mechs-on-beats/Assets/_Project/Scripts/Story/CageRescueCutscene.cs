@@ -10,14 +10,14 @@ namespace NeonRhythmBrawl.Story
     /// Stage 2's rescue (developer script 2026-12-02), played by the StageDirector once Mike is beaten: Mike's last
     /// words, then the cage bursts
     /// apart (bars and lid fly off, bounce and shrink away like the punching bag's pieces), Chez steps out of it and he
-    /// and Ze walk to each other, then they talk. Controls are locked throughout. Afterwards Chez follows Ze.
+    /// and Kruft walk to each other, then they talk. Controls are locked throughout. Afterwards Chez follows Kruft.
     /// </summary>
     public class CageRescueCutscene : LinesCutscene
     {
         [Tooltip("Played first, before the cage bursts (the beaten boss's last words: Mike \"So many socks..\").")]
         [SerializeField] private DialogueSequence bossLines;
         [SerializeField] private FriendBot chez;
-        [Tooltip("Switched on when the scene ends: Chez follows Ze from then on.")]
+        [Tooltip("Switched on when the scene ends: Chez follows Kruft from then on.")]
         [SerializeField] private FriendFollower follower;
         [Tooltip("Everything under these flies apart (the bars group, the lid...). Chez must not be under them.")]
         [SerializeField] private Transform[] cageParts = new Transform[0];
@@ -30,7 +30,7 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private AudioClip breakSound;
 
         [Header("Meeting")]
-        [Tooltip("Gap left between Ze and Chez when they meet.")]
+        [Tooltip("Gap left between Kruft and Chez when they meet.")]
         [SerializeField] private float meetGap = 1.4f;
         [SerializeField] private float chezSpeed = 2.2f;
         [SerializeField] private float zeSpeed = 3f;

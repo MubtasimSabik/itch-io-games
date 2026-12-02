@@ -6,7 +6,7 @@ namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
     /// Builds Scenes/Stage3.unity as a PLACEHOLDER (developer, 2026-12-02: "set up the transition to Stage 3, we'll
-    /// design it later"): so Stage 2's door leads somewhere. Ze walks in through a door with Chez following, onto one
+    /// design it later"): so Stage 2's door leads somewhere. Kruft walks in through a door with Chez following, onto one
     /// plain roof with the skyline, a title card, music and the systems every stage needs. No fights yet, so the
     /// exit door (to Stage 4) stays shut. Replace the layout section when Stage 3 is designed (docs/levels/stage3.md).
     /// Created ONCE: "NRB/Build Stage 3 Scene" refuses to overwrite it; the "(overwrite)" item does.

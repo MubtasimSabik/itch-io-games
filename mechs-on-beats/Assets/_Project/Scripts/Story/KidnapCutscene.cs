@@ -11,7 +11,7 @@ namespace NeonRhythmBrawl.Story
     /// the old mech (Leela) lies broken, the bots gather behind her, Mackie jokes about the price, Leela calls
     /// "Boys! Now!" (the chill music stops, the villains' song starts), George, Stan and Mike crash through the roof
     /// behind the bots, Stan and Mike grab Chez and Mackie, Leela gets up, they gloat, the right wall blows up, the
-    /// villains run for the hole, the floor in front of Ze breaks away as he slides back, and the bots call out
+    /// villains run for the hole, the floor in front of Kruft breaks away as he slides back, and the bots call out
     /// to jump. Controls are locked throughout. All timings and positions are fields; the villains are
     /// DormantEnemy instances (AI off) moved by script.
     /// </summary>
@@ -77,16 +77,16 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private float villainRunSpeed = 7f;
         [Tooltip("Villains vanish once past this X (beyond the blown-out wall).")]
         [SerializeField] private float exitX = 14f;
-        [Tooltip("Ze takes a few steps after them to here before the floor gives way.")]
+        [Tooltip("Kruft takes a few steps after them to here before the floor gives way.")]
         [SerializeField] private float zeChaseX = 3.4f;
         [Tooltip("He slides back to this far behind the broken floor's edge.")]
         [SerializeField] private float slideMargin = 1.0f;
         [SerializeField] private float slideSpeed = 6f;
 
         [Header("Camera")]
-        [Tooltip("The camera frames this X during the scene (between Ze and the wall), then goes back to Ze.")]
+        [Tooltip("The camera frames this X during the scene (between Kruft and the wall), then goes back to Kruft.")]
         [SerializeField] private float cameraFocusX = 5f;
-        [Tooltip("When the floor breaks the camera shifts here, to keep Ze (sliding back) and the chasm in frame.")]
+        [Tooltip("When the floor breaks the camera shifts here, to keep Kruft (sliding back) and the chasm in frame.")]
         [SerializeField] private float cameraSlideFocusX = 3.5f;
 
         private Transform focus;
@@ -153,7 +153,7 @@ namespace NeonRhythmBrawl.Story
             yield return Say(soLong);
             dialogue.Hide();
 
-            // 7. The wall blows; they run for it; the floor gives way under Ze's feet as he goes after them.
+            // 7. The wall blows; they run for it; the floor gives way under Kruft's feet as he goes after them.
             if (room != null) room.BlowWall();
             yield return Wait(0.5f);
             busy = 0;

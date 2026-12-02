@@ -13,12 +13,12 @@ namespace NeonRhythmBrawl.Story
     /// Runs the tutorial's lessons after the intro (developer script 2026-12-02). Each lesson unlocks only the
     /// controls it teaches, shows a prompt at the top of the screen and waits for the player to do it on the bag;
     /// short dialogue scenes (controls locked) sit between lessons.
-    /// 1. A/D: walk to the bag.  2. J/K: land a punch and a kick.  3. Ze feels it's weak, Mackie points at the beat:
+    /// 1. A/D: walk to the bag.  2. J/K: land a punch and a kick.  3. Kruft feels it's weak, Mackie points at the beat:
     /// the beat ring appears and on-beat hits start counting.  4. Land an on-beat hit.  5. Combo J-J-J.
-    /// 6. Combo J-K-J: the bag breaks and drops a medpack; Ze walks into it and the health bar appears.
-    /// 7. The bots move to the old mech (Leela, dormant); she wakes when Ze's first hit lands and kicks back (weak).
+    /// 6. Combo J-K-J: the bag breaks and drops a medpack; Kruft walks into it and the health bar appears.
+    /// 7. The bots move to the old mech (Leela, dormant); she wakes when Kruft's first hit lands and kicks back (weak).
     /// 8. Block (hold L) a few kicks.  9. Parry (tap L on her kick), which knocks her back.
-    /// Leela and Ze can't die in the tutorial. Jump and run stay locked (jump attacks are kept in the game but not
+    /// Leela and Kruft can't die in the tutorial. Jump and run stay locked (jump attacks are kept in the game but not
     /// taught).
     /// </summary>
     public class TutorialDirector : Cutscene
@@ -43,7 +43,7 @@ namespace NeonRhythmBrawl.Story
 
         [Header("2. Punch and kick")]
         [TextArea] [SerializeField] private string attackPrompt = "Press <color=#00F0FF>J</color> to punch, <color=#00F0FF>K</color> to kick";
-        [Tooltip("Ze isn't impressed; ends on Mackie suggesting the beat.")]
+        [Tooltip("Kruft isn't impressed; ends on Mackie suggesting the beat.")]
         [SerializeField] private DialogueSequence feelsWeak;
         [Tooltip("Said as the beat ring appears.")]
         [SerializeField] private DialogueSequence syncAbove;
@@ -63,9 +63,9 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private float afterBreakPause = 1.2f;
 
         [Header("6. The medpack")]
-        [Tooltip("Chez: Eeeek! Mackie: too hard. Ze: my old medpack.")]
+        [Tooltip("Chez: Eeeek! Mackie: too hard. Kruft: my old medpack.")]
         [SerializeField] private DialogueSequence afterBreak;
-        [Tooltip("Ze's walk speed into the medpack.")]
+        [Tooltip("Kruft's walk speed into the medpack.")]
         [SerializeField] private float walkSpeed = 3f;
         [SerializeField] private float healthBarFadeTime = 0.6f;
 
@@ -96,9 +96,9 @@ namespace NeonRhythmBrawl.Story
 
         [Header("10. The kidnapping, then jump")]
         [SerializeField] private KidnapCutscene kidnap;
-        [Tooltip("Shown after the kidnapping until Ze makes it across the chasm. Empty = none.")]
+        [Tooltip("Shown after the kidnapping until Kruft makes it across the chasm. Empty = none.")]
         [TextArea] [SerializeField] private string jumpPrompt = "Press <color=#00F0FF>Space</color> to jump";
-        [Tooltip("Ze is across once his X passes this (the ledge's near edge).")]
+        [Tooltip("Kruft is across once his X passes this (the ledge's near edge).")]
         [SerializeField] private float ledgeX = 9.6f;
         [Tooltip("The chasm's respawn trigger: a miss brings up the run lessons.")]
         [SerializeField] private FallRespawn chasmRespawn;
@@ -108,9 +108,9 @@ namespace NeonRhythmBrawl.Story
         [TextArea] [SerializeField] private string runJumpPrompt = "Double tap <color=#00F0FF>D</color> to get a running jump";
 
         [Header("11. Off to Stage 1")]
-        [Tooltip("Ze, across the chasm: the mechs took his butler; time for a beatdown.")]
+        [Tooltip("Kruft, across the chasm: the mechs took his butler; time for a beatdown.")]
         [SerializeField] private DialogueSequence beatdown;
-        [Tooltip("Where Ze walks to before hopping down (the far floor's end, past the blown-out wall).")]
+        [Tooltip("Where Kruft walks to before hopping down (the far floor's end, past the blown-out wall).")]
         [SerializeField] private float dropEdgeX = 10.4f;
         [SerializeField] private Vector2 dropLeap = new Vector2(2.5f, 7f);
 
@@ -135,7 +135,7 @@ namespace NeonRhythmBrawl.Story
             if (bag != null) bag.Hit += OnBagHit;
             GameEvents.OnHit += OnAnyHit;
             GameEvents.OnParry += OnAnyParry;
-            // Nobody dies in the tutorial: Leela is a training dummy, and Ze has nowhere to respawn.
+            // Nobody dies in the tutorial: Leela is a training dummy, and Kruft has nowhere to respawn.
             if (player != null && player.Health != null) player.Health.CannotDie = true;
             if (leela != null && leela.TryGetComponent(out Health leelaHealth)) leelaHealth.CannotDie = true;
 
@@ -196,7 +196,7 @@ namespace NeonRhythmBrawl.Story
             var medpack = BreakBag();
             yield return Wait(afterBreakPause);
 
-            // 6. "Eeeek!" Ze walks into his old medpack and the health bar appears.
+            // 6. "Eeeek!" Kruft walks into his old medpack and the health bar appears.
             LockPlayer("Idle");
             yield return Say(afterBreak, ZePose);
             dialogue.Hide();
@@ -256,7 +256,7 @@ namespace NeonRhythmBrawl.Story
             while (parries < parriesNeeded) yield return null;
             prompt.Hide();
 
-            // 10. The old mech was Leela all along: the kidnapping, then everything unlocks and Ze jumps the chasm.
+            // 10. The old mech was Leela all along: the kidnapping, then everything unlocks and Kruft jumps the chasm.
             if (kidnap != null)
             {
                 kidnap.Play();
@@ -288,7 +288,7 @@ namespace NeonRhythmBrawl.Story
             if (chasmRespawn != null) chasmRespawn.Respawned -= CountFall;
             prompt.Hide();
 
-            // 11. Ze vows a beatdown and hops down after them: the exit trigger below loads Stage 1.
+            // 11. Kruft vows a beatdown and hops down after them: the exit trigger below loads Stage 1.
             LockPlayer("Idle");
             // Load Stage 1 in the background while he talks and walks, so the drop cuts straight to it.
             var exit = FindFirstObjectByType<Level.StageExit>(FindObjectsInactive.Include);
@@ -324,7 +324,7 @@ namespace NeonRhythmBrawl.Story
 
         /// <summary>
         /// Jumps past the intro and the bag lessons to the old-mech part, with everything those leave behind:
-        /// bag gone, health bar and beat ring up, on-beat judging on, Ze standing by the bag, bots at their bag spots.
+        /// bag gone, health bar and beat ring up, on-beat judging on, Kruft standing by the bag, bots at their bag spots.
         /// </summary>
         public void SkipToMech()
         {
@@ -377,7 +377,7 @@ namespace NeonRhythmBrawl.Story
             if (info.Target != null && info.Target.GetComponentInParent<PlayerController>() == player) parries++;
         }
 
-        /// <summary>Dialogue while the mech is awake: her AI waits too, so she doesn't kick a frozen Ze.</summary>
+        /// <summary>Dialogue while the mech is awake: her AI waits too, so she doesn't kick a frozen Kruft.</summary>
         private IEnumerator MechTalk(DialogueSequence sequence)
         {
             if (leela != null) leela.SetPaused(true);
@@ -438,7 +438,7 @@ namespace NeonRhythmBrawl.Story
             ReleasePlayer();
         }
 
-        /// <summary>Ze gestures on his own spoken lines, stands still otherwise.</summary>
+        /// <summary>Kruft gestures on his own spoken lines, stands still otherwise.</summary>
         private void ZePose(DialogueSequence.Line line)
         {
             bool zeSpeaks = line.speaker != null && line.speaker.IsPlayer && !(line.text ?? "").TrimStart().StartsWith("(");
