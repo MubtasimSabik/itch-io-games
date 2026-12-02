@@ -173,6 +173,7 @@ namespace NeonRhythmBrawl.Level
             var go = Instantiate(prefab, at, Quaternion.identity);
             var enemy = go.GetComponent<EnemyController>();
             if (enemy == null) return;
+            enemy.NeverLosesTarget = true; // fully aggro: comes for him wherever he is
             spawned.Add(enemy);
             StartCoroutine(AwareAfterStart(enemy));
         }
