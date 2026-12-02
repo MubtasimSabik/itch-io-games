@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using NeonRhythmBrawl.Enemies;
 using NeonRhythmBrawl.Level;
 using UnityEngine;
@@ -124,7 +125,35 @@ namespace NeonRhythmBrawl.Editor
             landings.GetArrayElementAtIndex(1).vector3Value = new Vector3(58.5f, TopY, 0f);
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            AddLeelaIntro();
             Save(scene, ScenePath);
+        }
+
+        /// <summary>Adds Leela's pre-fight talk to the open Stage 4 scene without touching anything else.</summary>
+        [MenuItem("NRB/Stage 4/Add Leela Intro")]
+        public static void AddLeelaIntroMenu()
+        {
+            if (AddLeelaIntro()) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        /// <summary>
+        /// Leela waits dormant until she's 30% into the screen, then the talk (developer lines 2026-12-02) with Mackie
+        /// caged behind her, then the fight starts.
+        /// </summary>
+        internal static bool AddLeelaIntro()
+        {
+            var lines = Lines("Stage4_Leela_Intro",
+                ("Speaker_FlyingBot", "Master! Chez! I'm gonna be rescued!"),
+                ("Speaker_Leela", "No! No! No! You are ruining everything!"),
+                ("Speaker_Player", "You okay there, Mac?"),
+                ("Speaker_Player", "That cage looks stronger!"),
+                ("Speaker_FlyingBot", "She was bragging this cage is like unrinsed dishes"),
+                ("Speaker_FlyingBot", "Sticky and stinky!"),
+                ("Speaker_FlyingBot", "That they were gonna make me wash!"),
+                ("Speaker_Leela", "Hahaha and you will!"),
+                ("Speaker_Leela", "And I'm taking that little cheese back once you're taken down!"),
+                ("Speaker_LeggedBot", "(Makes robotic angry face)"));
+            return AddBossIntro("Level/Fights/E1_BossLeela", "BossIntro_Leela", lines) != null;
         }
 
         // ---------- Layout ----------

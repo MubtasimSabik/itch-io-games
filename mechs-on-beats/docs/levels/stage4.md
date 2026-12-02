@@ -7,7 +7,7 @@ The last fight should feel like a gauntlet. You think you're beating Leela, she 
 
 ## Flow
 ```
-[Walk in] → approach (x 0-22) → gate 22 → PHASE 1: Leela on the floor (x 26-64), Mackie caged on the lift (x 65, back)
+[Walk in] → approach (x 0-22) → Leela 30% into the screen: her intro talk (Stage4_Leela_Intro) → gate 22 → PHASE 1: Leela on the floor (x 26-64), Mackie caged on the lift (x 65, back)
    Leela < 200 HP → cutscene: she runs to the lift, hoists the cage, rides up; tiers drop (level 1, 2, top)
    → Level 1 (y 4.4): Stan's/Mike's/George's/Leela's Grunt 1   ← step up at the LEFT  (x 25-28.5, y 2.2)
    → Level 2 (y 8.8): the four Grunt 2s                         ← step up at the RIGHT (x 55.5-59, y 6.6)
@@ -31,4 +31,4 @@ The last fight should feel like a gauntlet. You think you're beating Leela, she 
 - Tier fights have no gates; the boss fight's gate (22) and camera lock (20-70) hold the arena the whole time.
 - A grunt's sight is 3 m up/down, so each tier wakes up as Kruft reaches it (its fight trigger, or spotting him). Enemies can still jump between tiers (jump height 4.5).
 - Phase 2 waits for all 12 tier grunts to be dead, not for the tier fights' triggers.
-- To come: Leela's lines, Mackie's rescue, the ending, a stage name ("STAGE 4" placeholder). No health packs are placed on the tiers yet (on-beat finishers still drop them).
+- To come: Mackie's rescue, the ending, a stage name ("STAGE 4" placeholder). No health packs are placed on the tiers yet (on-beat finishers still drop them).

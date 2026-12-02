@@ -489,7 +489,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4498609043817202008, guid: 2089899d07a384a428115a213b636bab, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 64998212}
   m_SourcePrefab: {fileID: 100100000, guid: 2089899d07a384a428115a213b636bab, type: 3}
 --- !u!4 &64998208 stripped
 Transform:
@@ -501,12 +504,36 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8755214688423839753, guid: 2089899d07a384a428115a213b636bab, type: 3}
   m_PrefabInstance: {fileID: 64998207}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 64998211}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b574507c963423648b1e64d0af9451a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyController
+--- !u!4 &64998210 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6459824289899904292, guid: 2089899d07a384a428115a213b636bab, type: 3}
+  m_PrefabInstance: {fileID: 64998207}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &64998211 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4498609043817202008, guid: 2089899d07a384a428115a213b636bab, type: 3}
+  m_PrefabInstance: {fileID: 64998207}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &64998212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 64998211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84d21e102249de24cb230caf6a4fca99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Level.DormantEnemy
+  facing: -1
+  visual: {fileID: 64998210}
 --- !u!1001 &112280066
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3629,6 +3656,59 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &563234146
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 563234147}
+  - component: {fileID: 563234148}
+  m_Layer: 0
+  m_Name: BossIntro_Leela
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &563234147
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563234146}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1587429022}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &563234148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563234146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07f37e0c7df047b40997c025db756a9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.BossIntroCutscene
+  player: {fileID: 2028842496}
+  dialogue: {fileID: 1112733985}
+  playOnStart: 1
+  boss: {fileID: 64998212}
+  companions: []
+  fight: {fileID: 1587429023}
+  lines: {fileID: 11400000, guid: 25a41177d8ae42946bccd86cc595c1f7, type: 2}
+  screenFraction: 0.3
+  pauseBefore: 0.4
 --- !u!1001 &578415296
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11398,6 +11478,7 @@ Transform:
   m_Children:
   - {fileID: 1780004872}
   - {fileID: 1046339057}
+  - {fileID: 563234147}
   m_Father: {fileID: 159404842}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1587429023
@@ -11418,7 +11499,7 @@ MonoBehaviour:
   - {fileID: 986152249}
   gates:
   - {fileID: 1780004871}
-  beginOnEnter: 1
+  beginOnEnter: 0
   enemiesWaitHidden: 0
   enemyInterval: 0.6
   lockCamera: 1
@@ -14773,6 +14854,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2135126542}
   - component: {fileID: 2135126541}
+  - component: {fileID: 2135126543}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -14860,6 +14942,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2135126543
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135126540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
