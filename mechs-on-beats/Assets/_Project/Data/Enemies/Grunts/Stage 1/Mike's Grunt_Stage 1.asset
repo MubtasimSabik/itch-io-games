@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: 'MIKE''S GRUNT '
   hudColor: {r: 0.70930636, g: 1, b: 0.6, a: 1}
-  maxHealth: 80
+  maxHealth: 100
   showStatusIcon: 1
   dropsHealthPack: 1
   sightRange: 9
@@ -26,9 +26,9 @@ MonoBehaviour:
   patrolRadius: 3
   patrolSpeedScale: 0.45
   patrolPause: {x: 0.8, y: 2}
-  moveSpeed: 2.43
+  moveSpeed: 2.1
   chaseSpeedMultiplier: 1.5
-  runWhenChasing: 0
+  runWhenChasing: 1
   acceleration: 30
   gravity: 40
   holdDistance: 4
@@ -56,12 +56,12 @@ MonoBehaviour:
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  minWindup: 0.45
+  minWindup: 0.25
   fallbackWindup: 0.6
-  attackCooldown: 1.2
+  attackCooldown: 0.8
   blockDuration: 0.6
-  reactiveGuardChance: 0.15
-  reactiveParryShare: 0.5
+  reactiveGuardChance: 0.65
+  reactiveParryShare: 0.6
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4
@@ -70,7 +70,8 @@ MonoBehaviour:
   getUpTime: 0.8
   knockdownInvulnerable: 0
   deathLinger: 1.5
-  pushTolerance: 1
+  keepBody: 0
+  pushTolerance: 0.5
   pushContactDistance: 1.0694984
   shoveVelocity: {x: 9.6, y: 2.8}
   shoveStun: 0.35
