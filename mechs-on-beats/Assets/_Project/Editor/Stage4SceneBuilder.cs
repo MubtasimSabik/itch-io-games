@@ -158,9 +158,11 @@ namespace NeonRhythmBrawl.Editor
                 ("Speaker_Leela", "Alright! I have healed enough!"),
                 ("Speaker_Leela", "Time to get back into this!")));
 
-            if (GameObject.Find("Story/Ending") != null)
+            var existing = GameObject.Find("Story/Ending");
+            if (existing != null)
             {
-                Debug.Log("[NRB] Story/Ending is already in the scene.");
+                SetEndSong(existing.GetComponent<NeonRhythmBrawl.Story.FinaleEndingCutscene>());
+                Debug.Log("[NRB] Story/Ending is already in the scene (end song set).");
                 return true;
             }
             var go = new GameObject("Ending");
@@ -181,9 +183,19 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRefArray(ending, "cageParts", parts.ToArray());
             BuilderUtils.SetRef(ending, "cageLight", cage.GetComponentInChildren<Light>(true));
             BuilderUtils.SetRef(ending, "breakSound", AssetDatabase.LoadAssetAtPath<AudioClip>(LandSoundPath));
+            SetEndSong(ending);
             var director = Object.FindAnyObjectByType<StageDirector>(FindObjectsInactive.Include);
             if (director != null) BuilderUtils.SetRef(director, "bossOutro", ending);
             return true;
+        }
+
+        private const string EndSongPath = "Assets/_Project/Data/Audio/BeatMaps/background_2_BeatMap.asset";
+
+        /// <summary>The chill track (background_2, developer 2026-12-02) plays once Leela is beaten.</summary>
+        private static void SetEndSong(NeonRhythmBrawl.Story.FinaleEndingCutscene ending)
+        {
+            if (ending == null) return;
+            BuilderUtils.SetRef(ending, "endSong", AssetDatabase.LoadAssetAtPath<NeonRhythmBrawl.Core.BeatMap>(EndSongPath));
         }
 
         /// <summary>Adds Leela's pre-fight talk to the open Stage 4 scene without touching anything else.</summary>

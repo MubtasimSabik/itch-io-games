@@ -36,7 +36,8 @@ namespace NeonRhythmBrawl.Core
             if (!NeedsGesture || GestureAlreadyHappened || AnyInputThisFrame()) beatClock.StartSong();
         }
 
-        private static bool AnyInputThisFrame()
+        /// <summary>Any key, mouse button, or a pad's face/start button pressed this frame.</summary>
+        public static bool AnyInputThisFrame()
         {
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.anyKey.wasPressedThisFrame) return true;
