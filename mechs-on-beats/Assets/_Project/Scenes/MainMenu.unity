@@ -4655,7 +4655,7 @@ MonoBehaviour:
   optionsButton: {fileID: 1915388805}
   exit: {fileID: 646193107}
   storyScene: Tutorial
-  gauntletScene: Sandbox
+  gauntletScene: Gauntlet
 --- !u!114 &1894523042
 MonoBehaviour:
   m_ObjectHideFlags: 0
