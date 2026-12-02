@@ -398,6 +398,46 @@ namespace NeonRhythmBrawl.Enemies
             if (Mathf.Abs(dx) > 0.05f) Facing = dx > 0f ? 1 : -1;
         }
 
+        /// <summary>
+        /// Keeps a walking enemy out of the flame vents (developer 2026-12-02): it waits at the edge rather than step
+        /// into a column that would burst before it's across, and hurries out of one that's about to burst. Returns the
+        /// speed to use instead of <paramref name="targetSpeed"/>. Fire still hurts it if it's caught (knocked in,
+        /// mid-attack).
+        /// </summary>
+        public float AvoidFire(float targetSpeed)
+        {
+            var vents = NeonRhythmBrawl.Level.FlameVent.Active;
+            if (vents.Count == 0 || !IsGrounded) return targetSpeed;
+            Vector3 pos = Body.position;
+            float escape = tuning.MoveSpeed * tuning.ChaseSpeedMultiplier;
+            for (int i = 0; i < vents.Count; i++)
+            {
+                var vent = vents[i];
+                if (vent == null || !vent.CoversHeight(pos.y, 1.6f)) continue;
+                float reach = vent.HalfWidth + FireMargin;
+                float dx = pos.x - vent.CenterX;
+                if (Mathf.Abs(dx) < reach)
+                {
+                    // Standing in it: get out by the nearer side if it's going to burst before it could.
+                    float exitTime = (reach - Mathf.Abs(dx)) / Mathf.Max(escape, 0.5f) + 0.15f;
+                    if (vent.BurstsWithin(exitTime + 0.3f))
+                        return (Mathf.Abs(dx) < 0.01f ? -Facing : Mathf.Sign(dx)) * escape;
+                    continue;
+                }
+                // About to walk in: only if it can get across before the next burst.
+                if (Mathf.Abs(targetSpeed) < 0.01f || Mathf.Sign(targetSpeed) != -Mathf.Sign(dx)) continue;
+                float gap = Mathf.Abs(dx) - reach;
+                if (gap > FireLookAhead) continue;
+                float crossTime = (gap + 2f * reach) / Mathf.Abs(targetSpeed) + 0.15f;
+                if (vent.BurstsWithin(crossTime)) return 0f;
+            }
+            return targetSpeed;
+        }
+
+        // Body half-width plus a little room, and how close to a vent's edge it starts judging the crossing.
+        private const float FireMargin = 0.45f;
+        private const float FireLookAhead = 1.2f;
+
         public void MoveHorizontal(float targetSpeed, float dt)
         {
             var v = Body.linearVelocity;

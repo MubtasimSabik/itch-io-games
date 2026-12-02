@@ -11,6 +11,8 @@ namespace NeonRhythmBrawl.Level
     /// plume, a spray of sparks and a hitbox (Hazard_Flame AttackData) that launches anyone in it, player and enemies
     /// alike, so it can be crossed in rhythm or used to toss grunts. Driven by BeatClock.OnBeat, so it keeps time with
     /// the music through hit-stop and pauses. Vents in a row with rising phases make a wave.
+    /// Enemies read <see cref="Active"/> and <see cref="BurstsWithin"/> to keep out of the fire in time (developer
+    /// 2026-12-02: the fire hurts them too, but they shouldn't walk or patrol into it).
     /// </summary>
     public class FlameVent : MonoBehaviour
     {
@@ -37,15 +39,23 @@ namespace NeonRhythmBrawl.Level
         [Tooltip("How fast the glow fades after a burst (intensity per second).")]
         [SerializeField] private float glowFade = 18f;
 
+        /// <summary>Every enabled vent (enemies check them before walking on).</summary>
+        public static readonly System.Collections.Generic.List<FlameVent> Active = new System.Collections.Generic.List<FlameVent>();
+
         private BeatClock clock;
         private float activeUntil;
         private float glowLevel;
         private bool fading;
 
-        private void OnEnable() => Subscribe();
+        private void OnEnable()
+        {
+            Subscribe();
+            if (!Active.Contains(this)) Active.Add(this);
+        }
 
         private void OnDisable()
         {
+            Active.Remove(this);
             if (clock != null) clock.OnBeat -= HandleBeat;
             clock = null;
             if (hitbox != null) hitbox.Deactivate();
@@ -56,6 +66,30 @@ namespace NeonRhythmBrawl.Level
             if (clock != null || BeatClock.Instance == null) return;
             clock = BeatClock.Instance;
             clock.OnBeat += HandleBeat;
+        }
+
+        /// <summary>Centre of the fire column (world X).</summary>
+        public float CenterX => transform.position.x + (flame != null ? flame.HitboxOffset.x : 0f);
+        /// <summary>Half the fire column's width.</summary>
+        public float HalfWidth => flame != null ? flame.HitboxSize.x * 0.5f : 0.8f;
+
+        /// <summary>Would a body standing at <paramref name="feetY"/> (about <paramref name="bodyHeight"/> tall) be in the column's height?</summary>
+        public bool CoversHeight(float feetY, float bodyHeight)
+        {
+            if (flame == null) return false;
+            float centre = transform.position.y + flame.HitboxOffset.y, half = flame.HitboxSize.y * 0.5f;
+            return feetY < centre + half && feetY + bodyHeight > centre - half;
+        }
+
+        /// <summary>Burning now, or bursting within <paramref name="seconds"/> (from the beat clock).</summary>
+        public bool BurstsWithin(float seconds)
+        {
+            if (hitbox != null && hitbox.IsActive) return true;
+            if (clock == null || !clock.IsPlaying) return false;
+            int next = clock.CurrentBeat + 1;
+            int k = ((next - phase) % everyBeats + everyBeats) % everyBeats;
+            int beatsAway = k == 0 ? 0 : everyBeats - k;
+            return clock.TimeToNextBeat + beatsAway * clock.BeatDuration <= seconds;
         }
 
         private void HandleBeat(int beat)

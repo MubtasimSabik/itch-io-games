@@ -82,3 +82,5 @@ Time  | Activity                        | Tension | Notes
 - **Dressable:** kit props, work lights, the factory picture (`Level/Backdrop/FactoryWall`).
 - **Fire tuning:** `Data/Attacks/Hazards/Hazard_Flame` (damage, launch, column size); per vent: timing, active time,
   plume size, glow on the `FireVent` component.
+
+- Fire hurts enemies as well as Kruft (developer 2026-12-02). Grunts read each vent's beat timing and wait at its edge or step out before it bursts, so they only burn when knocked in or caught mid-attack: tossing them into a burst is a tactic.
