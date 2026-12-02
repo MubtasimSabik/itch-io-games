@@ -7281,6 +7281,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bce4a959db9408840a40923ce7a5d057, type: 3}
   m_PrefabInstance: {fileID: 898770804}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &901420221 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2515080951191419322, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+  m_PrefabInstance: {fileID: 1469559643}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &913982147
 GameObject:
   m_ObjectHideFlags: 0
@@ -12810,7 +12815,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2515080951191419322, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1469559646}
   m_SourcePrefab: {fileID: 100100000, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
 --- !u!4 &1469559644 stripped
 Transform:
@@ -12822,12 +12830,40 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4400840251595707029, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
   m_PrefabInstance: {fileID: 1469559643}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 901420221}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b4866423581c2645a189a5c04f1abda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Friends.FriendBot
+--- !u!114 &1469559646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 901420221}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1642e7b0b498104bb7efbe6c197b902, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Friends.FriendFollower
+  player: {fileID: 291047226}
+  followDistance: 1.8
+  walkSpeed: 3.2
+  runSpeed: 7.5
+  runBeyond: 4
+  followZ: 0.6
+  catchUpDistance: 22
+  hopTime: 0.55
+  hopHeight: 1.4
+  maxHop: 9
+  ground:
+    serializedVersion: 2
+    m_Bits: 0
+  hideZ: 2.4
+  hideInset: 1.5
+  stuckTime: 1
 --- !u!1 &1475566903
 GameObject:
   m_ObjectHideFlags: 0
@@ -15301,6 +15337,7 @@ MonoBehaviour:
   lines: {fileID: 11400000, guid: 3e2cfc5b9108d6b4eb4a07432a625f99, type: 2}
   pauseBefore: 0.3
   chez: {fileID: 1469559645}
+  follower: {fileID: 1469559646}
   cageParts:
   - {fileID: 2009515403}
   - {fileID: 865469940}

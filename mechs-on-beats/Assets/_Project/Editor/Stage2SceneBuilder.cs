@@ -193,7 +193,9 @@ namespace NeonRhythmBrawl.Editor
             go.transform.SetParent(StoryRoot(), false);
             var rescue = go.AddComponent<NeonRhythmBrawl.Story.CageRescueCutscene>();
             WireCutscene(rescue, rescueLines);
-            BuilderUtils.SetRef(rescue, "chez", cage.GetComponentInChildren<NeonRhythmBrawl.Friends.FriendBot>(true));
+            var chez = cage.GetComponentInChildren<NeonRhythmBrawl.Friends.FriendBot>(true);
+            BuilderUtils.SetRef(rescue, "chez", chez);
+            BuilderUtils.SetRef(rescue, "follower", AddFollower(chez, false));
             var parts = new System.Collections.Generic.List<Object>();
             foreach (var partName in new[] { "Bars", "Lid", "LidStrip" })
             {
@@ -205,6 +207,23 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(rescue, "breakSound", AssetDatabase.LoadAssetAtPath<AudioClip>(BreakSoundPath));
             var director = Object.FindAnyObjectByType<NeonRhythmBrawl.Level.StageDirector>(FindObjectsInactive.Include);
             if (director != null) BuilderUtils.SetRef(director, "bossOutro", rescue);
+        }
+
+        /// <summary>Chez follows Ze after the rescue (FriendFollower on him, switched on by the rescue scene).</summary>
+        [MenuItem("NRB/Stage 2/Add Chez Follower")]
+        public static void AddChezFollowerMenu()
+        {
+            var cage = GameObject.Find("Level/Cage_Chez");
+            var chez = cage != null ? cage.GetComponentInChildren<NeonRhythmBrawl.Friends.FriendBot>(true) : null;
+            var rescue = Object.FindAnyObjectByType<NeonRhythmBrawl.Story.CageRescueCutscene>(FindObjectsInactive.Include);
+            if (chez == null || rescue == null)
+            {
+                Debug.LogError("[NRB] Needs Level/Cage_Chez with Chez and the Rescue_Chez scene (NRB/Stage 2/Add Story).");
+                return;
+            }
+            BuilderUtils.SetRef(rescue, "follower", AddFollower(chez, false));
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
+            Debug.Log("[NRB] Chez will follow Ze after the rescue.");
         }
 
         [MenuItem("NRB/Stage 2/Use Walk-In Entrance")]

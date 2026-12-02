@@ -539,6 +539,17 @@ namespace NeonRhythmBrawl.Editor
             return intro;
         }
 
+        /// <summary>Gives <paramref name="bot"/> a FriendFollower (following the scene's player), on or off.</summary>
+        public static FriendFollower AddFollower(FriendBot bot, bool enabled)
+        {
+            if (bot == null) return null;
+            var follower = bot.GetComponent<FriendFollower>();
+            if (follower == null) follower = bot.gameObject.AddComponent<FriendFollower>();
+            BuilderUtils.SetRef(follower, "player", Object.FindAnyObjectByType<PlayerController>(FindObjectsInactive.Include));
+            follower.enabled = enabled;
+            return follower;
+        }
+
         public static void Save(UnityEngine.SceneManagement.Scene scene, string path)
         {
             BuilderUtils.EnsureFolder("Assets/_Project/Scenes");

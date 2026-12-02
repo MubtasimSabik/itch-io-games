@@ -35,6 +35,11 @@ namespace NeonRhythmBrawl.Level
 
         public bool Started { get; private set; }
         public bool IsCleared { get; private set; }
+        /// <summary>The fight is on (started, not yet won).</summary>
+        public bool Fighting => Started && !IsCleared;
+        /// <summary>The arena's sides (the camera lock range).</summary>
+        public float ArenaMinX => cameraMinX;
+        public float ArenaMaxX => cameraMaxX;
         public event Action Began;
         public event Action Cleared;
 

@@ -9,11 +9,13 @@ namespace NeonRhythmBrawl.Story
     /// <summary>
     /// Stage 2's rescue (developer script 2026-12-02), played by the StageDirector once Mike is beaten: the cage bursts
     /// apart (bars and lid fly off, bounce and shrink away like the punching bag's pieces), Chez steps out of it and he
-    /// and Ze walk to each other, then they talk. Controls are locked throughout.
+    /// and Ze walk to each other, then they talk. Controls are locked throughout. Afterwards Chez follows Ze.
     /// </summary>
     public class CageRescueCutscene : LinesCutscene
     {
         [SerializeField] private FriendBot chez;
+        [Tooltip("Switched on when the scene ends: Chez follows Ze from then on.")]
+        [SerializeField] private FriendFollower follower;
         [Tooltip("Everything under these flies apart (the bars group, the lid...). Chez must not be under them.")]
         [SerializeField] private Transform[] cageParts = new Transform[0];
         [SerializeField] private Light cageLight;
@@ -48,6 +50,7 @@ namespace NeonRhythmBrawl.Story
             while (player.CutsceneWalking) yield return null;
 
             yield return base.Run();
+            if (follower != null) follower.enabled = true;
         }
 
         private IEnumerator WalkChez(float x, int faceAfter)
