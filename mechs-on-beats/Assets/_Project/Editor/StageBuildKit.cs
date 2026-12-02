@@ -288,17 +288,19 @@ namespace NeonRhythmBrawl.Editor
 
         // ---------- Hazards ----------
 
-        private const string SteamAttackPath = "Assets/_Project/Data/Attacks/Hazards/Hazard_Steam.asset";
-        private const string SteamSprite = "Assets/_Project/Art/VFX/additive/vfx_08_dust_cloud_add.png";
-        private const string SteamMaterialPath = "Assets/_Project/Art/Materials/VFX/M_VFX_Steam.mat";
+        private const string FlameAttackPath = "Assets/_Project/Data/Attacks/Hazards/Hazard_Flame.asset";
+        private const string FlameSprite = "Assets/_Project/Art/VFX/additive/vfx_04_glow_orb_add.png";
+        private const string SparkSprite = "Assets/_Project/Art/VFX/additive/vfx_01_hit_spark_add.png";
+        private const string FlameMaterialPath = "Assets/_Project/Art/Materials/VFX/M_VFX_Flame.mat";
+        private const string SparkMaterialPath = "Assets/_Project/Art/Materials/VFX/M_VFX_VentSpark.mat";
 
         /// <summary>
-        /// The steam's attack (made once; tune it there): a 1.6 x 3.2 m column from the floor, 8 damage, a straight-up
+        /// The fire's attack (made once; tune it there): a 1.6 x 3.2 m column from the floor, 8 damage, a straight-up
         /// launch (knockback 0, 9.5) that knocks grunts down and tosses the player, short hit-stop.
         /// </summary>
-        public static Combat.AttackData SteamAttack()
+        public static Combat.AttackData FlameAttack()
         {
-            var attack = AssetDatabase.LoadAssetAtPath<Combat.AttackData>(SteamAttackPath);
+            var attack = AssetDatabase.LoadAssetAtPath<Combat.AttackData>(FlameAttackPath);
             if (attack != null) return attack;
             BuilderUtils.EnsureFolder("Assets/_Project/Data/Attacks/Hazards");
             attack = ScriptableObject.CreateInstance<Combat.AttackData>();
@@ -312,29 +314,30 @@ namespace NeonRhythmBrawl.Editor
             so.FindProperty("hitStop").floatValue = 0.05f;
             so.FindProperty("shakeTrauma").floatValue = 0.25f;
             so.ApplyModifiedPropertiesWithoutUndo();
-            AssetDatabase.CreateAsset(attack, SteamAttackPath);
+            AssetDatabase.CreateAsset(attack, FlameAttackPath);
             AssetDatabase.SaveAssets();
             return attack;
         }
 
-        private static Material SteamMaterial()
+        private static Material AdditiveMaterial(string path, string sprite, float intensity)
         {
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(SteamMaterialPath);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat != null) return mat;
             BuilderUtils.EnsureFolder("Assets/_Project/Art/Materials/VFX");
             mat = new Material(Shader.Find("NeonRhythmBrawl/NeonAdditive"));
-            mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SteamSprite));
-            mat.SetFloat("_Intensity", 0.85f);
-            AssetDatabase.CreateAsset(mat, SteamMaterialPath);
+            mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(sprite));
+            mat.SetFloat("_Intensity", intensity);
+            AssetDatabase.CreateAsset(mat, path);
             return mat;
         }
 
         /// <summary>
-        /// A beat-synced steam vent at <paramref name="x"/> on <paramref name="floorY"/> (see Level/SteamVent): a dark
-        /// grate with orange hazard strips, an orange warning light, a steam particle plume and a hitbox that hits the
-        /// player and enemies. Bursts every <paramref name="everyBeats"/> beats on cycle beat <paramref name="phase"/>.
+        /// A beat-synced flame vent at <paramref name="x"/> on <paramref name="floorY"/> (see Level/FlameVent): a dark
+        /// grate with orange hazard strips, an orange warning light, a fire plume and a spark spray (particles), and a
+        /// hitbox that hits the player and enemies. Bursts every <paramref name="everyBeats"/> beats on cycle beat
+        /// <paramref name="phase"/>.
         /// </summary>
-        public static SteamVent Vent(Transform parent, string name, float x, float floorY, int everyBeats, int phase)
+        public static FlameVent Vent(Transform parent, string name, float x, float floorY, int everyBeats, int phase)
         {
             var root = new GameObject(name).transform;
             root.SetParent(parent);
@@ -356,43 +359,51 @@ namespace NeonRhythmBrawl.Editor
             light.intensity = 0f;
             light.shadows = LightShadows.None;
 
-            var psGo = new GameObject("Plume");
-            psGo.transform.SetParent(root, false);
-            psGo.transform.localPosition = new Vector3(0f, 0.1f, 0f);
-            psGo.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-            var ps = psGo.AddComponent<ParticleSystem>();
-            var main = ps.main;
-            main.playOnAwake = false;
-            main.loop = false;
-            main.duration = 1f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 10f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
-            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.85f, 0.95f, 1f, 0.9f), new Color(1f, 0.78f, 0.95f, 0.8f));
-            main.gravityModifier = 0.6f;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 200;
-            var emission = ps.emission;
-            emission.rateOverTime = 0f;
-            var shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 10f;
-            shape.radius = 0.35f;
-            var colour = ps.colorOverLifetime;
+            // Fire: soft glowing blobs shooting up, yellow-white at the base turning orange then red as they rise and
+            // shrink away.
+            var fire = Particles(root, "Flames", AdditiveMaterial(FlameMaterialPath, FlameSprite, 1.6f));
+            var main = fire.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.55f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(7f, 12f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.7f, 1.4f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.9f, 0.45f), new Color(1f, 0.55f, 0.12f));
+            main.gravityModifier = -0.15f; // flames rise
+            var shape = fire.shape;
+            shape.angle = 8f;
+            shape.radius = 0.3f;
+            var colour = fire.colorOverLifetime;
             colour.enabled = true;
-            var fade = new Gradient();
-            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) });
-            colour.color = new ParticleSystem.MinMaxGradient(fade);
-            var size = ps.sizeOverLifetime;
+            var burn = new Gradient();
+            burn.SetKeys(
+                new[] { new GradientColorKey(new Color(1f, 0.95f, 0.7f), 0f), new GradientColorKey(new Color(1f, 0.5f, 0.1f), 0.35f),
+                        new GradientColorKey(new Color(0.85f, 0.12f, 0.05f), 1f) },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.8f, 0.5f), new GradientAlphaKey(0f, 1f) });
+            colour.color = new ParticleSystem.MinMaxGradient(burn);
+            var size = fire.sizeOverLifetime;
             size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.8f));
-            var psRenderer = psGo.GetComponent<ParticleSystemRenderer>();
-            psRenderer.sharedMaterial = SteamMaterial();
-            psRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            psRenderer.receiveShadows = false;
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.25f));
+
+            // Sparks: small streaks flung up and out, falling back down.
+            var sparks = Particles(root, "Sparks", AdditiveMaterial(SparkMaterialPath, SparkSprite, 3f));
+            var sMain = sparks.main;
+            sMain.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
+            sMain.startSpeed = new ParticleSystem.MinMaxCurve(8f, 15f);
+            sMain.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.16f);
+            sMain.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.95f, 0.6f), new Color(1f, 0.6f, 0.2f));
+            sMain.gravityModifier = 1.6f;
+            var sShape = sparks.shape;
+            sShape.angle = 28f;
+            sShape.radius = 0.25f;
+            var sColour = sparks.colorOverLifetime;
+            sColour.enabled = true;
+            var cool = new Gradient();
+            cool.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.4f, 0.1f), 1f) },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            sColour.color = new ParticleSystem.MinMaxGradient(cool);
+            var sRenderer = sparks.GetComponent<ParticleSystemRenderer>();
+            sRenderer.renderMode = ParticleSystemRenderMode.Stretch;
+            sRenderer.velocityScale = 0.06f;
+            sRenderer.lengthScale = 1.5f;
 
             var hitbox = root.gameObject.AddComponent<Combat.Hitbox>();
             var hso = new SerializedObject(hitbox);
@@ -402,16 +413,44 @@ namespace NeonRhythmBrawl.Editor
             hso.FindProperty("applyBeatBonus").boolValue = false;
             hso.ApplyModifiedPropertiesWithoutUndo();
 
-            var vent = root.gameObject.AddComponent<SteamVent>();
+            var vent = root.gameObject.AddComponent<FlameVent>();
             var vso = new SerializedObject(vent);
             vso.FindProperty("hitbox").objectReferenceValue = hitbox;
-            vso.FindProperty("steam").objectReferenceValue = SteamAttack();
-            vso.FindProperty("plume").objectReferenceValue = ps;
+            vso.FindProperty("flame").objectReferenceValue = FlameAttack();
+            vso.FindProperty("plume").objectReferenceValue = fire;
+            vso.FindProperty("sparks").objectReferenceValue = sparks;
             vso.FindProperty("glow").objectReferenceValue = light;
             vso.FindProperty("everyBeats").intValue = everyBeats;
             vso.FindProperty("phase").intValue = phase;
             vso.ApplyModifiedPropertiesWithoutUndo();
             return vent;
+        }
+
+        /// <summary>An upward cone particle system that only emits when told to (Emit), in world space.</summary>
+        private static ParticleSystem Particles(Transform parent, string name, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+            go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.duration = 1f;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 200;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            return ps;
         }
 
         // ---------- Fights ----------
