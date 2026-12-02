@@ -147,7 +147,19 @@ namespace NeonRhythmBrawl.Editor
 
             Systems(MinX, MaxX, 3.6f, 8f, new Vector3(6f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(2f, 9f, 0f),
                 new[] { e1, e2, e3, e4 }, exit, Title);
+            WalkInEntrance(EntranceX, 0f, WalkInToX);
             Save(scene, ScenePath);
+        }
+
+        // Ze walks in through a door on the left wall (developer, 2026-12-02: no drop into Stage 2).
+        private const float EntranceX = -2.6f;
+        private const float WalkInToX = 3f;
+
+        [MenuItem("NRB/Stage 2/Use Walk-In Entrance")]
+        public static void WalkInEntranceMenu()
+        {
+            if (WalkInEntrance(EntranceX, 0f, WalkInToX))
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
         }
 
         /// <summary>

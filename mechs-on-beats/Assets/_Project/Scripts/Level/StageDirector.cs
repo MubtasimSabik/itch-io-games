@@ -23,8 +23,18 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private Encounter[] encounters = System.Array.Empty<Encounter>();
         [Tooltip("Switched on when the last fight is cleared (the StageExit trigger to the next stage).")]
         [SerializeField] private GameObject exit;
-        [Tooltip("The stage's title card (optional). The drop-in waits for it to start fading.")]
+        [Tooltip("The stage's title card (optional). The arrival waits for it to start fading.")]
         [SerializeField] private TitleCard titleCard;
+
+        public enum Arrival { DropIn, WalkIn }
+
+        [Header("Arrival")]
+        [Tooltip("DropIn: he falls from where the Player is placed (Stage 1, after the tutorial's hop down). WalkIn: he " +
+                 "walks from where the Player is placed (e.g. a door) to Walk In To X with controls locked (developer, " +
+                 "2026-12-02: Stage 2 is walked into).")]
+        [SerializeField] private Arrival arrival = Arrival.DropIn;
+        [SerializeField] private float walkInToX = 3f;
+        [SerializeField] private float walkInSpeed = 3.5f;
 
         [Header("Prompts (empty = none)")]
         [SerializeField] private string goPrompt = "GO! >>";
@@ -67,6 +77,19 @@ namespace NeonRhythmBrawl.Level
 
             if (titleCard != null && skipTitleOnce) titleCard.Hide();
             skipTitleOnce = false;
+
+            if (arrival == Arrival.WalkIn)
+            {
+                // Stand in the doorway (cutscene pose, no control) while the card shows, then walk in.
+                player.EnterCutscene("Idle");
+                while (titleCard != null && titleCard.Showing && !titleCard.Revealing) yield return null;
+                player.CutsceneWalkTo(walkInToX, walkInSpeed);
+                while (player.CutsceneWalking) yield return null;
+                player.ExitCutscene();
+                player.Input.Allowed = PlayerControls.All;
+                yield break;
+            }
+
             if (titleCard != null && titleCard.Showing)
             {
                 // Hang him in place (out of view above the level) until the card starts revealing the scene.

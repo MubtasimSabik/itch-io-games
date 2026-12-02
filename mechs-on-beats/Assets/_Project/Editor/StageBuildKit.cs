@@ -395,6 +395,44 @@ namespace NeonRhythmBrawl.Editor
             return exitGo;
         }
 
+        /// <summary>
+        /// Makes the open stage start with Ze walking in through a door (kit Door, lit cyan) at <paramref name="doorX"/>
+        /// on <paramref name="floorY"/>: the Player (and the PlayerSpawn marker) move into the doorway and the director
+        /// walks him to <paramref name="walkToX"/> once the title card starts fading.
+        /// </summary>
+        public static bool WalkInEntrance(float doorX, float floorY, float walkToX)
+        {
+            var player = Object.FindAnyObjectByType<PlayerController>(FindObjectsInactive.Include);
+            var director = Object.FindAnyObjectByType<StageDirector>(FindObjectsInactive.Include);
+            if (player == null || director == null)
+            {
+                Debug.LogError("[NRB] The open scene needs a Player and a StageDirector.");
+                return false;
+            }
+            var spot = new Vector3(doorX, floorY + 0.05f, 0f);
+            player.transform.position = spot;
+            var spawn = GameObject.Find("PlayerSpawn");
+            if (spawn != null) spawn.transform.position = spot;
+
+            var level = GameObject.Find("Level");
+            var parent = level != null ? level.transform : null;
+            if (GameObject.Find("EntranceDoor") == null)
+            {
+                var door = Prop("Door", parent, new Vector3(doorX, floorY, 2.9f), new Vector3(0f, 180f, 0f), 2.2f);
+                if (door != null)
+                {
+                    door.name = "EntranceDoor";
+                    PointLight(door.transform, new Vector3(doorX, floorY + 3f, 1.2f), LampCyan, 9f, 5f);
+                }
+            }
+
+            var so = new SerializedObject(director);
+            so.FindProperty("arrival").enumValueIndex = (int)StageDirector.Arrival.WalkIn;
+            so.FindProperty("walkInToX").floatValue = walkToX;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
         public static void Save(UnityEngine.SceneManagement.Scene scene, string path)
         {
             BuilderUtils.EnsureFolder("Assets/_Project/Scenes");
