@@ -120,7 +120,7 @@ namespace NeonRhythmBrawl.Enemies
             float aheadX = pos.x + dir * 0.9f;
             if (Owner.GroundBelow(aheadX, pos.y + 0.5f, 1.2f, out _)) return false; // solid footing ahead
             bool groundFarBelow = Owner.GroundBelow(aheadX, pos.y + 0.5f, 15f, out _);
-            if (groundFarBelow && Owner.TargetDy < -0.5f) return false; // a ledge down to him: walk off it
+            if (groundFarBelow && Owner.TargetDy < -0.5f && !Owner.StaysOnLevel) return false; // a ledge down to him: walk off it
             if (Owner.TargetGrounded && Owner.TryJumpToTarget()) return true;
             desiredSpeed = 0f;
             return false;

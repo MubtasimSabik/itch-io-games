@@ -31,6 +31,7 @@ Hall: walls at 10.4 / 64.8 (inside 10.9-64.3), the developer's layout 2026-12-02
 | Tier drop | from 24 m up, 0.8 s each, 0.5 s apart, lowest first | `LeelaFinale` → Tiers |
 
 ## Notes
+- Each level locks when Kruft lands on it (end walls + solid floor) until its grunts are down; its grunts never leave it. The step up to the next level only appears once it's cleared.
 - Tiers are built in place (edit them in the scene); `LeelaFinale` hides them 24 m up at load and drops them.
 - Tier fights have no gates; the boss fight's gate (22) and camera lock (20-70) hold the arena the whole time.
 - A grunt's sight is 3 m up/down, so each tier wakes up as Kruft reaches it (its fight trigger, or spotting him). Enemies can still jump between tiers (jump height 4.5).
