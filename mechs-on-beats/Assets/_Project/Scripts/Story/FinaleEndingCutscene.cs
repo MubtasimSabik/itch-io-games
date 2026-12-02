@@ -10,8 +10,10 @@ namespace NeonRhythmBrawl.Story
     /// <summary>
     /// The end of the story (developer script 2026-12-02), played by Stage 4's StageDirector once Leela is beaten for
     /// good: her last words, then Mackie's cage bursts on the lift and Mackie flies down to Kruft, the three of them
-    /// talk, and they walk off back towards the workshop while the camera rises and the screen fades to black. The story
-    /// counts as finished (Gauntlet unlocks) and the game returns to <see cref="nextScene"/>.
+    /// talk, and they walk off back towards the workshop while the camera rises and the screen fades to black into the
+    /// end card ("Thank you for playing this demo", any key). The music turns chill (<see cref="endSong"/>) and the
+    /// HUD (health, stamina, beat ring) fades away as soon as she's beaten. The story counts as finished (Gauntlet
+    /// unlocks) and the game returns to <see cref="nextScene"/>.
     /// </summary>
     public class FinaleEndingCutscene : LinesCutscene
     {
@@ -23,6 +25,13 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private Light cageLight;
         [SerializeField] private AudioClip breakSound;
         [SerializeField] private float breakDelay = 0.6f;
+
+        [Header("Winding down")]
+        [Tooltip("Played the moment the ending starts (background_2: the chill one). Empty = the stage music keeps going.")]
+        [SerializeField] private BeatMap endSong;
+        [SerializeField] private float hudFadeTime = 1f;
+        [Tooltip("The last screen (built at runtime if empty).")]
+        [SerializeField] private UI.EndCard endCard;
 
         [Header("Mackie flies down")]
         [SerializeField] private float mackieSpeed = 5f;
@@ -45,6 +54,8 @@ namespace NeonRhythmBrawl.Story
 
         protected override IEnumerator Run()
         {
+            if (endSong != null && BeatClock.Instance != null) BeatClock.Instance.PlaySong(endSong);
+            StartCoroutine(HideHud());
             if (bossLines != null) yield return Say(bossLines, ZeTalks);
             yield return Wait(breakDelay);
 
@@ -71,9 +82,33 @@ namespace NeonRhythmBrawl.Story
             var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
             if (cam != null) cam.SetShot(0f, new Vector2(0f, cameraRise));
             yield return Wait(fadeAfter);
+            if (endCard == null) endCard = gameObject.AddComponent<UI.EndCard>();
+            yield return endCard.Play();
             SceneTransition.Go(nextScene);
             // The load ends this scene; hold here so the director never gets to STAGE CLEAR.
             while (true) yield return null;
+        }
+
+        /// <summary>Health (with stamina under it) and the beat ring fade out: the fighting's over.</summary>
+        private IEnumerator HideHud()
+        {
+            var hud = FindAnyObjectByType<UI.PlayerHealthHUD>();
+            if (hud == null) yield break;
+            var parts = new[] { hud.transform.Find("PlayerHealth"), hud.transform.Find("BeatRing") };
+            var groups = new System.Collections.Generic.List<CanvasGroup>();
+            foreach (var part in parts)
+            {
+                if (part == null) continue;
+                var group = part.GetComponent<CanvasGroup>();
+                if (group == null) group = part.gameObject.AddComponent<CanvasGroup>();
+                groups.Add(group);
+            }
+            for (float t = 0f; t < hudFadeTime; t += Time.unscaledDeltaTime)
+            {
+                foreach (var g in groups) g.alpha = Mathf.Min(g.alpha, 1f - t / hudFadeTime);
+                yield return null;
+            }
+            foreach (var g in groups) g.alpha = 0f;
         }
 
         private IEnumerator Fly(Vector3 target, int faceAfter)

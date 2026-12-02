@@ -40,6 +40,12 @@ namespace NeonRhythmBrawl.Friends
         [Header("Hiding during fights")]
         [Tooltip("Depth it backs off to (the back of the room; the floor ends at z 3).")]
         [SerializeField] private float hideZ = 2.4f;
+        [Tooltip("Depth it backs off to on a one-way platform (the kit slabs end at z ~1.3; further back it would float).")]
+        [SerializeField] private float platformHideZ = 1.0f;
+        [Tooltip("A fight on another level (Stage 4's tower): once the player has stood this much higher or lower for " +
+                 "Level Follow Delay seconds, it hops (or pops) up/down to him, then hides there.")]
+        [SerializeField] private float levelGap = 2.5f;
+        [SerializeField] private float levelFollowDelay = 0.6f;
         [SerializeField] private float backOffSpeed = 2f;
         [Tooltip("How far it shakes while cowering (metres).")]
         [SerializeField] private float trembleAmount = 0.035f;
@@ -52,6 +58,7 @@ namespace NeonRhythmBrawl.Friends
         [Tooltip("Seconds it may be stuck (a wall too tall to hop) before it pops in behind the player.")]
         [SerializeField] private float stuckTime = 1f;
         private float stuckFor;
+        private float levelApartFor;
         private FriendBot bot;
         private Encounter[] fights;
         private string currentState = "Idle";
@@ -138,6 +145,19 @@ namespace NeonRhythmBrawl.Friends
         /// <summary>Fight on: stay at this x, back off to the back of the room, then tremble facing the fight.</summary>
         private void Cower(Vector3 pos, Vector3 playerPos)
         {
+            // The fight moved to another level (developer 2026-12-02: Chez climbs Stage 4's tower with Kruft).
+            if (player.IsGrounded && Mathf.Abs(playerPos.y - pos.y) > levelGap)
+            {
+                levelApartFor += Time.deltaTime;
+                if (levelApartFor >= levelFollowDelay)
+                {
+                    levelApartFor = 0f;
+                    JoinPlayerLevel(pos, playerPos);
+                    return;
+                }
+            }
+            else levelApartFor = 0f;
+
             var visual = bot.Visual;
             if (!cowering)
             {
@@ -147,9 +167,10 @@ namespace NeonRhythmBrawl.Friends
                     visualRestPosition = visual.localPosition;
             }
             Face(Mathf.Sign(playerPos.x - pos.x));
-            float z = Mathf.MoveTowards(pos.z, hideZ, backOffSpeed * Time.deltaTime);
+            float hide = HideZAt(pos);
+            float z = Mathf.MoveTowards(pos.z, hide, backOffSpeed * Time.deltaTime);
             transform.position = new Vector3(pos.x, pos.y, z);
-            if (Mathf.Abs(z - hideZ) > 0.01f)
+            if (Mathf.Abs(z - hide) > 0.01f)
             {
                 Play("Walk"); // backing away
                 return;
@@ -164,6 +185,32 @@ namespace NeonRhythmBrawl.Friends
             // Re-set the plain facing first (so the wobble never accumulates), then tilt it.
             bot.Face(bot.Facing);
             visual.rotation = Quaternion.AngleAxis(jx * trembleTilt, Vector3.forward) * visual.rotation;
+        }
+
+        /// <summary>Hops (near) or pops (far) to just behind the player on the level he's fighting on.</summary>
+        private void JoinPlayerLevel(Vector3 pos, Vector3 playerPos)
+        {
+            if (cowering) StopCowering();
+            float bx = playerPos.x - player.Facing * followDistance;
+            float y = playerPos.y;
+            if (GroundAt(bx, playerPos.y + 1f, out float gy) && Mathf.Abs(gy - playerPos.y) < 1f) y = gy;
+            else bx = playerPos.x;
+            var to = new Vector3(bx, y, followZ);
+            if (Mathf.Abs(bx - pos.x) <= maxHop) StartCoroutine(Hop(pos, to));
+            else
+            {
+                transform.position = to;
+                Play("Idle");
+            }
+        }
+
+        /// <summary>Back of the room on solid floors; just behind the play plane on a one-way slab.</summary>
+        private float HideZAt(Vector3 pos)
+        {
+            if (Physics.Raycast(new Vector3(pos.x, pos.y + 0.5f, 0f), Vector3.down, out RaycastHit hit, 1.5f, ground,
+                    QueryTriggerInteraction.Ignore) && hit.collider.gameObject.layer == LayerMask.NameToLayer("OneWay"))
+                return platformHideZ;
+            return hideZ;
         }
 
         private void StopCowering()

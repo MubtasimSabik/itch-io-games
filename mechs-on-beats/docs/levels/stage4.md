@@ -14,7 +14,8 @@ The last fight should feel like a gauntlet. You think you're beating Leela, she 
    → Top    (y 13.2): the four Grunt 3s                         ← step up at the LEFT  (x 25-28.5, y 11)
    all 12 down → cutscene: "Alright! I have healed enough!" / "Time to get back into this!", she sets the cage down and leaps onto the top tier with 2× Leela's Grunt 3, 300 HP
    → PHASE 2 on the top tier → all three down → ending: her last words, the cage bursts, Mackie flies down,
-     the three talk and walk home as the camera rises and fades to black → main menu (story completed)
+     the three talk and walk home as the camera rises and fades to black → "THANK YOU FOR PLAYING THIS DEMO",
+     any key → main menu (story completed). From her defeat on: background_2 plays, the HUD fades out.
 ```
 
 ## Numbers
@@ -32,4 +33,5 @@ The last fight should feel like a gauntlet. You think you're beating Leela, she 
 - Tier fights have no gates; the boss fight's gate (22) and camera lock (20-70) hold the arena the whole time.
 - A grunt's sight is 3 m up/down, so each tier wakes up as Kruft reaches it (its fight trigger, or spotting him). Enemies can still jump between tiers (jump height 4.5).
 - Phase 2 waits for all 12 tier grunts to be dead, not for the tier fights' triggers.
+- Chez climbs the tower with Kruft and cowers on whichever tier the fight is on.
 - To come: a credits screen, a stage name ("STAGE 4" placeholder). No health packs are placed on the tiers yet (on-beat finishers still drop them).
