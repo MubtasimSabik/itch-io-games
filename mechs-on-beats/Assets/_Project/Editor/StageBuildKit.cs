@@ -324,7 +324,7 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.EnsureFolder("Assets/_Project/Art/Materials/VFX");
             mat = new Material(Shader.Find("NeonRhythmBrawl/NeonAdditive"));
             mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SteamSprite));
-            mat.SetFloat("_Intensity", 1.3f);
+            mat.SetFloat("_Intensity", 0.85f);
             AssetDatabase.CreateAsset(mat, SteamMaterialPath);
             return mat;
         }
