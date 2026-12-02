@@ -114,7 +114,7 @@ namespace NeonRhythmBrawl.Combat
         [Tooltip("Each kick: standalone, combo kick, flying kick, dive stomp.")]
         [SerializeField] private float kickStaminaCost = 10f;
         [SerializeField] private float jumpStaminaCost = 5f;
-        [Tooltip("Each hit blocked while guarding (a parry is free).")]
+        [Tooltip("Each hit blocked while guarding (a parry is free). Guarding needs at least this much; with less, a hit breaks through.")]
         [SerializeField] private float blockStaminaCost = 1f;
         [Tooltip("Stamina per second while standing, walking or running.")]
         [SerializeField] private float staminaRegen = 3f;

@@ -152,6 +152,8 @@ namespace NeonRhythmBrawl.Player
         private float lastSpendTime = -10f;
 
         private bool HasStamina(float cost) => Stamina == null || Stamina.Has(cost);
+        /// <summary>Enough stamina to hold a guard (one blocked hit's worth).</summary>
+        public bool CanGuard => HasStamina(feel.BlockStaminaCost);
         public float PunchCost => feel.PunchStaminaCost;
         public float KickCost => feel.KickStaminaCost;
 
@@ -171,7 +173,8 @@ namespace NeonRhythmBrawl.Player
             // A press that found too little stamina: flash the bar (once per press, while the press is buffered).
             bool refused = (Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime) && !Stamina.Has(feel.PunchStaminaCost))
                            || (Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime) && !Stamina.Has(feel.KickStaminaCost))
-                           || (Input.JumpPressed.IsOpen(Time.time, tuning.JumpBufferTime) && !Stamina.Has(feel.JumpStaminaCost));
+                           || (Input.JumpPressed.IsOpen(Time.time, tuning.JumpBufferTime) && !Stamina.Has(feel.JumpStaminaCost))
+                           || (Input.GuardPressed.IsOpen(Time.time, feel.AttackBufferTime) && !Stamina.Has(feel.BlockStaminaCost));
             if (refused && Time.unscaledTime - StaminaRefusedAt > 0.4f) StaminaRefusedAt = Time.unscaledTime;
 
             var state = Machine.CurrentState;
@@ -199,7 +202,8 @@ namespace NeonRhythmBrawl.Player
         public bool WantsKick => kick != null && Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime)
                                  && HasStamina(feel.KickStaminaCost);
         /// <summary>Guard (L): a fresh press (tap = parry window) or the button held (block).</summary>
-        public bool WantsGuard => Input.GuardPressed.IsOpen(Time.time, feel.AttackBufferTime) || Input.BlockHeld;
+        public bool WantsGuard => (Input.GuardPressed.IsOpen(Time.time, feel.AttackBufferTime) || Input.BlockHeld)
+                                  && HasStamina(feel.BlockStaminaCost);
 
         private int comboGraceStep = -1;
         private float comboGraceUntil;
@@ -372,7 +376,9 @@ namespace NeonRhythmBrawl.Player
             var current = Machine.CurrentState;
             var mode = GuardMode.None;
             float age = 0f;
-            if (current == Block)
+            // Out of stamina, the guard gives way: a hit while blocking lands in full (a parry is free).
+            bool guardBroken = current == Block && !HasStamina(feel.BlockStaminaCost);
+            if (current == Block && !guardBroken)
             {
                 age = Block.Age;
                 mode = Input.ParryAllowed && age <= feel.ParryWindow ? GuardMode.Parry : GuardMode.Block;
@@ -396,7 +402,7 @@ namespace NeonRhythmBrawl.Player
             if (result == HitResult.Blocked)
             {
                 // Guarding costs stamina per blocked hit (developer 2026-12-02); it can't go below empty.
-                if (Stamina != null) SpendStamina(Mathf.Min(feel.BlockStaminaCost, Stamina.Current));
+                SpendStamina(feel.BlockStaminaCost);
                 if (health != null) health.Damage(info.Damage * feel.BlockDamageMultiplier);
                 // Slide back a little but keep guarding.
                 SetVelocity(new Vector2(-Facing * feel.BlockPushback, Body.linearVelocity.y));
