@@ -290,6 +290,9 @@ namespace NeonRhythmBrawl.Story
 
             // 11. Ze vows a beatdown and hops down after them: the exit trigger below loads Stage 1.
             LockPlayer("Idle");
+            // Load Stage 1 in the background while he talks and walks, so the drop cuts straight to it.
+            var exit = FindFirstObjectByType<Level.StageExit>(FindObjectsInactive.Include);
+            if (exit != null) exit.Preload();
             yield return Say(beatdown, ZePose);
             dialogue.Hide();
             player.CutsceneWalkTo(dropEdgeX, walkSpeed);

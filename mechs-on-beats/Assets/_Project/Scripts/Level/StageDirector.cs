@@ -1,0 +1,99 @@
+using System.Collections;
+using NeonRhythmBrawl.Core;
+using NeonRhythmBrawl.Player;
+using NeonRhythmBrawl.UI;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace NeonRhythmBrawl.Level
+{
+    /// <summary>
+    /// Runs a fighting stage: the player drops in from above (the tutorial's hop down continues here) with control
+    /// locked until he lands, every control unlocked and full health; a short prompt after each cleared fight; the
+    /// exit opens once the last fight (the boss) is cleared. Dying restarts the stage through a fade.
+    /// </summary>
+    public class StageDirector : MonoBehaviour
+    {
+        [SerializeField] private PlayerController player;
+        [SerializeField] private TutorialPrompt prompt;
+        [Tooltip("The stage's fights, in order. The last one is the boss.")]
+        [SerializeField] private Encounter[] encounters = System.Array.Empty<Encounter>();
+        [Tooltip("Switched on when the last fight is cleared (the StageExit trigger to the next stage).")]
+        [SerializeField] private GameObject exit;
+
+        [Header("Prompts (empty = none)")]
+        [SerializeField] private string goPrompt = "GO! >>";
+        [SerializeField] private string clearPrompt = "STAGE CLEAR";
+        [SerializeField] private float promptTime = 2f;
+
+        [Header("Death")]
+        [Tooltip("Seconds between the player dying and the stage restarting (fade included after this).")]
+        [SerializeField] private float restartDelay = 0.6f;
+
+        private bool restarting;
+        private Coroutine promptRoutine;
+
+        private void OnEnable() => GameEvents.OnPlayerDied += OnPlayerDied;
+        private void OnDisable() => GameEvents.OnPlayerDied -= OnPlayerDied;
+
+        private void Start()
+        {
+            if (player == null) player = FindFirstObjectByType<PlayerController>();
+            Combat.BeatBonus.Enabled = true; // the tutorial switches it off until the beat lesson; stages always judge
+            if (exit != null) exit.SetActive(false);
+            for (int i = 0; i < encounters.Length; i++)
+            {
+                if (encounters[i] == null) continue;
+                bool last = i == encounters.Length - 1;
+                encounters[i].Cleared += last ? (System.Action)OnStageCleared : OnFightCleared;
+            }
+            if (player != null) StartCoroutine(Arrive());
+        }
+
+        private IEnumerator Arrive()
+        {
+            player.Input.Allowed = PlayerControls.None;
+            if (player.Health != null) player.Health.Refill();
+            // Give physics a step to settle the ground check before reading it.
+            yield return new WaitForFixedUpdate();
+            while (!player.IsGrounded) yield return null;
+            player.Input.Allowed = PlayerControls.All;
+        }
+
+        private void OnFightCleared() => ShowPrompt(goPrompt);
+
+        private void OnStageCleared()
+        {
+            ShowPrompt(clearPrompt);
+            if (exit != null) exit.SetActive(true);
+        }
+
+        private void ShowPrompt(string text)
+        {
+            if (prompt == null || string.IsNullOrEmpty(text)) return;
+            if (promptRoutine != null) StopCoroutine(promptRoutine);
+            promptRoutine = StartCoroutine(PromptFor(text));
+        }
+
+        private IEnumerator PromptFor(string text)
+        {
+            prompt.Show(text);
+            yield return new WaitForSeconds(promptTime);
+            prompt.Hide();
+        }
+
+        private void OnPlayerDied()
+        {
+            if (restarting) return;
+            restarting = true;
+            StartCoroutine(Restart());
+        }
+
+        private IEnumerator Restart()
+        {
+            if (player != null) player.Input.Allowed = PlayerControls.None;
+            yield return new WaitForSecondsRealtime(restartDelay);
+            SceneTransition.Go(SceneManager.GetActiveScene().name);
+        }
+    }
+}
