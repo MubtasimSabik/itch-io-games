@@ -21,6 +21,9 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private DialogueSequence lines;
         [Tooltip("How far into the screen (from the right edge) the boss must be before the talk starts. 0.3 = 30%.")]
         [SerializeField, Range(0f, 1f)] private float screenFraction = 0.3f;
+        [Tooltip("Switched to when the talk ends, as the fight starts (Stage 4: the level opens on the tutorial's tense " +
+                 "villain music and the real Stage 4 track starts with Leela's fight). Empty = the music carries on.")]
+        [SerializeField] private Core.BeatMap fightSong;
         [Tooltip("Beat between the controls locking and the first line.")]
         [SerializeField] private float pauseBefore = 0.4f;
 
@@ -48,6 +51,7 @@ namespace NeonRhythmBrawl.Story
             boss.Face(towardPlayer);
             yield return Wait(pauseBefore);
             yield return Say(lines);
+            if (fightSong != null && Core.BeatClock.Instance != null) Core.BeatClock.Instance.PlaySong(fightSong);
 
             // Wake first: waking runs the controller's Start (an unaware patrol) and re-marks it aware a frame later;
             // begin the fight after that so the gates close on a boss that's already coming.

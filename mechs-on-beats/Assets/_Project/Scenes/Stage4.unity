@@ -3819,7 +3819,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6073908d0aa010946ac67b1501cbc6a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.BeatClock
-  beatMap: {fileID: 11400000, guid: 4ae0b3750c880724abf8bffc83091d0c, type: 2}
+  beatMap: {fileID: 11400000, guid: 8cedbfb4fa52b8e469bdb6bc6f41e8b4, type: 2}
   bpm: 130
   firstBeatOffset: 0
   beatsPerBar: 4
@@ -3840,7 +3840,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: bf84e0cafd963b4479e61ac0a9055df2, type: 3}
+  m_Resource: {fileID: 8300000, guid: c153a7396b542144cb7aadd93bf48d83, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -3993,6 +3993,7 @@ MonoBehaviour:
   fight: {fileID: 1587429023}
   lines: {fileID: 11400000, guid: 25a41177d8ae42946bccd86cc595c1f7, type: 2}
   screenFraction: 0.3
+  fightSong: {fileID: 11400000, guid: 4ae0b3750c880724abf8bffc83091d0c, type: 2}
   pauseBefore: 0.4
 --- !u!1001 &578415296
 PrefabInstance:
