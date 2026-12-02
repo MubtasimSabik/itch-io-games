@@ -20,7 +20,7 @@ namespace NeonRhythmBrawl.Editor
         // Seed hints for new maps (tempos measured 2026-12-02); stops half/double-speed picks.
         private static readonly (string clip, float bpm)[] KnownTempos =
         {
-            ("neon_pump_130bpm_loop", 130f),
+            ("Stage_4", 124f),
             ("background_1", 140f),
             ("background_2", 156f),
         };

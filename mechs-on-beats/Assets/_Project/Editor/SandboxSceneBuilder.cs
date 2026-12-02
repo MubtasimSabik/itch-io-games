@@ -16,7 +16,7 @@ namespace NeonRhythmBrawl.Editor
     public static class SandboxSceneBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Sandbox.unity";
-        private const string MusicPath = "Assets/_Project/Audio/Music/neon_pump_130bpm_loop.wav";
+        private const string MusicPath = "Assets/_Project/Audio/Music/Stage_4.mp3";
 
         // Palette from AGENTS.md.
         private static readonly Color Background = BuilderUtils.Hex("#0B0A1F");
