@@ -136,7 +136,11 @@ namespace NeonRhythmBrawl.Player
             if (hurtbox != null && hurtbox.Invulnerable && Time.time >= invulnerableUntil) hurtbox.Invulnerable = false;
             Machine.Tick(Time.deltaTime);
             UpdateVisualFacing();
+            if (stunStars == null) stunStars = FX.StunStars.Create(transform, 2.25f, visual);
+            stunStars.Shown = Machine.CurrentState == Hitstun;
         }
+
+        private FX.StunStars stunStars;
 
         private void FixedUpdate()
         {
@@ -351,6 +355,9 @@ namespace NeonRhythmBrawl.Player
                 if (health != null && health.IsDead) Die();
                 return result;
             }
+
+            // A trade: his strike is out in the same instant, so it lands too (both get staggered).
+            if (hitbox != null && hitbox.IsActive) hitbox.ForceCheck();
 
             LastKnockback = info.Knockback;
             StunDuration = feel.PlayerHitstun;
