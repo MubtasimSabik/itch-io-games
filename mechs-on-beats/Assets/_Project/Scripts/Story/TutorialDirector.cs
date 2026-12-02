@@ -92,6 +92,13 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private DialogueSequence parryCall;
         [TextArea] [SerializeField] private string parryPrompt = "Tap <color=#00F0FF>L</color> at the exact time of the enemy's attack to parry";
 
+        [Header("10. The kidnapping, then jump")]
+        [SerializeField] private KidnapCutscene kidnap;
+        [Tooltip("Shown after the kidnapping until Ze makes it across the chasm. Empty = none.")]
+        [TextArea] [SerializeField] private string jumpPrompt = "Press <color=#00F0FF>Space</color> to jump";
+        [Tooltip("Ze is across once his X passes this (the ledge's near edge).")]
+        [SerializeField] private float ledgeX = 9.6f;
+
         protected override bool LocksAtStart => false;
 
         // Lesson progress, fed by the bag's hits.
@@ -187,6 +194,8 @@ namespace NeonRhythmBrawl.Story
                 }
                 player.CutsceneWalkTo(player.transform.position.x, walkSpeed); // stop where we are
             }
+            // Turn back towards the mech (the walk left him facing the medpack).
+            if (leela != null) player.SetFacing(leela.transform.position.x >= player.transform.position.x ? 1 : -1);
             StartCoroutine(FadeIn(healthBar, healthBarFadeTime));
 
             // 7. The bots take up their places at the old mech, like at the bag.
@@ -222,7 +231,18 @@ namespace NeonRhythmBrawl.Story
             prompt.Show(parryPrompt);
             while (!parried) yield return null;
             prompt.Hide();
-            // Next: the developer's script continues from here (Leela stays, can't die).
+
+            // 10. The old mech was Leela all along: the kidnapping, then everything unlocks and Ze jumps the chasm.
+            if (kidnap != null)
+            {
+                kidnap.Play();
+                yield return null;
+                while (kidnap.Playing) yield return null;
+            }
+            Allow(PlayerControls.All);
+            if (!string.IsNullOrEmpty(jumpPrompt)) prompt.Show(jumpPrompt);
+            while (player.transform.position.x < ledgeX || !player.IsGrounded) yield return null;
+            prompt.Hide();
         }
 
         private void OnAnyHit(DamageInfo info)

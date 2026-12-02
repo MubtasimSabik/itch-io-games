@@ -21,14 +21,45 @@ namespace NeonRhythmBrawl.Level
         public bool Dormant { get; private set; } = true;
         public EnemyController Enemy => enemy;
         private bool armed;
+        private Animator animator;
 
         private void Awake()
         {
             enemy = GetComponent<EnemyController>();
+            animator = GetComponentInChildren<Animator>();
             enemy.enabled = false;
             if (TryGetComponent(out Hurtbox hurtbox)) hurtbox.Invulnerable = true;
             if (enemy.Telegraph != null) enemy.Telegraph.gameObject.SetActive(false);
             if (visual != null) visual.localRotation = Quaternion.Euler(0f, facing > 0 ? 90f : -90f, 0f);
+        }
+
+        // ---------- Cutscene acting (AI off) ----------
+
+        public Animator Animator => animator;
+
+        /// <summary>Turn the model: 1 = right, -1 = left.</summary>
+        public void Face(int direction)
+        {
+            if (visual != null) visual.localRotation = Quaternion.Euler(0f, direction > 0 ? 90f : -90f, 0f);
+        }
+
+        /// <summary>Cross-fade to an animator state by name (Idle, Approach, Chase, Dead, AttackPunch…).</summary>
+        public void Play(string state, float blend = 0.15f)
+        {
+            if (animator != null) animator.CrossFadeInFixedTime(state, blend);
+        }
+
+        /// <summary>Hand the body to a cutscene: AI off, physics frozen, moved by script.</summary>
+        public void BecomeActor()
+        {
+            enemy.enabled = false;
+            if (enemy.Hitbox != null) enemy.Hitbox.Deactivate();
+            if (TryGetComponent(out Hurtbox hurtbox)) hurtbox.Invulnerable = true;
+            if (TryGetComponent(out Rigidbody body))
+            {
+                body.linearVelocity = Vector3.zero;
+                body.isKinematic = true;
+            }
         }
 
         /// <summary>Hittable from now on; the first hit that lands wakes her up.</summary>

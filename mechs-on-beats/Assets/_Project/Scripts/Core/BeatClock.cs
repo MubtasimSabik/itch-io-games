@@ -210,6 +210,31 @@ namespace NeonRhythmBrawl.Core
         }
 
         /// <summary>
+        /// Switches to another song (e.g. the villains' theme in the tutorial): stops the current one and starts
+        /// <paramref name="map"/>'s clip on its beats. A null map just stops the music.
+        /// </summary>
+        public void PlaySong(BeatMap map)
+        {
+            StopSong();
+            if (map == null || map.Clip == null) return;
+            beatMap = map;
+            source.clip = map.Clip;
+            source.clip.LoadAudioData();
+            clipLength = 0;
+            RefreshClipInfo();
+            StartSong();
+        }
+
+        /// <summary>Stops the music; the beat stops with it (IsPlaying false).</summary>
+        public void StopSong()
+        {
+            if (source != null) source.Stop();
+            IsPlaying = false;
+            paused = false;
+            CurrentBeat = -1;
+        }
+
+        /// <summary>
         /// Pause menu: stops the song and freezes the clock with it. On resume the dsp start is pushed back by the
         /// paused time (the sample clock simply continues from where the song stopped), so beats stay on the music.
         /// </summary>

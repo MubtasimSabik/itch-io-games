@@ -37,6 +37,13 @@ namespace NeonRhythmBrawl.FX
         private Vector3 followPosition;
         private Quaternion baseRotation;
 
+        /// <summary>Follow something else without snapping: the camera eases over (cutscenes framing the action).</summary>
+        public void Retarget(Transform newTarget)
+        {
+            target = newTarget;
+            targetBody = target != null ? target.GetComponent<Rigidbody>() : null;
+        }
+
         public void SetTarget(Transform newTarget)
         {
             target = newTarget;

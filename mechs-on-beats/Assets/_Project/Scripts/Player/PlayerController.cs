@@ -387,6 +387,12 @@ namespace NeonRhythmBrawl.Player
 
         public bool CutsceneWalking => InCutscene && Cutscene.Walking;
 
+        /// <summary>Cutscene only: throw himself backwards in a slide to <paramref name="x"/>, keeping his facing.</summary>
+        public void CutsceneSlideTo(float x, float speed)
+        {
+            if (InCutscene) Cutscene.MoveTo(x, speed, "Slide", false, "SlideEnd");
+        }
+
         /// <summary>Hands control back (input pressed during the cutscene is discarded).</summary>
         public void ExitCutscene()
         {
