@@ -2317,7 +2317,7 @@ MonoBehaviour:
   ground:
     serializedVersion: 2
     m_Bits: 768
-  healAmount: 25
+  healAmount: 15
   lifetime: 12
   blinkTime: 3
   popVelocity: {x: 1.5, y: 7}
@@ -2394,6 +2394,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_ActionId: 44b200b1-1557-4083-816c-b22cbdf77ddf
+--- !u!1001 &1475756134
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2515080951191419322, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_Name
+      value: FriendBot_Legs
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.4229045
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00000017881393
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.47105718
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.35833704
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9335924
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 138.004
+      objectReference: {fileID: 0}
+    - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
 --- !u!1 &1590552173
 GameObject:
   m_ObjectHideFlags: 0
@@ -2923,6 +2980,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_ActionId: 24908448-c609-4bc3-a128-ea258674378a
+--- !u!1001 &1827445675
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.5713184
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.824
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.82052106
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.48061743
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.8769304
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -122.549
+      objectReference: {fileID: 0}
+    - target: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7969429840133323793, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+      propertyPath: m_Name
+      value: FriendBot_Arms
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
 --- !u!1 &1859027066
 GameObject:
   m_ObjectHideFlags: 0
@@ -3277,3 +3391,5 @@ SceneRoots:
   - {fileID: 806678590}
   - {fileID: 1095263474}
   - {fileID: 1173424770}
+  - {fileID: 1827445675}
+  - {fileID: 1475756134}

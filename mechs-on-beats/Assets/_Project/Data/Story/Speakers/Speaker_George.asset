@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Speaker_George
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSpeaker
   displayName: GEORGE
-  portrait: {fileID: 21300000, guid: 695a31c292f44224a97582ec5fe87640, type: 3}
+  portrait: {fileID: 21300000, guid: 370694e1c8c814348b3ca1a7119dc515, type: 3}
   isPlayer: 0
   color: {r: 0.43529412, g: 0.8392157, b: 0.5568628, a: 1}

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSequence
   lines:
   - speaker: {fileID: 11400000, guid: c0fd73407c0df8e43976b4381085e3e4, type: 2}
-    text: Haha! We got them!
+    text: Haha! We got 'em
   - speaker: {fileID: 11400000, guid: 58aedb1d2ca0cae49a042c2e47cc6dcc, type: 2}
-    text: These are the special AIs!
+    text: These are the special AIs! They do housework!
   - speaker: {fileID: 11400000, guid: b45fa131d8cd41444abac1d06ca0b0b8, type: 2}
-    text: We'll never have to do our laundries ever again!
+    text: We'll never have to do laundry ever again!
