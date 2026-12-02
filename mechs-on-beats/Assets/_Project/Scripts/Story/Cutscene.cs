@@ -37,7 +37,7 @@ namespace NeonRhythmBrawl.Story
         {
             StopAllCoroutines();
             Playing = false;
-            locked = false;
+            SetLocked(false);
             if (dialogue != null) dialogue.Hide();
         }
 
@@ -64,6 +64,17 @@ namespace NeonRhythmBrawl.Story
 
         private bool locked;
 
+        /// <summary>Tracks this scene's hold on the player in the shared StoryLock (enemies freeze while it's held).</summary>
+        private void SetLocked(bool value)
+        {
+            if (value == locked) return;
+            locked = value;
+            if (value) StoryLock.Acquire();
+            else StoryLock.Release();
+        }
+
+        protected virtual void OnDisable() => SetLocked(false);
+
         /// <summary>The player's pose when the scene begins.</summary>
         protected virtual string StartPose => "Idle";
 
@@ -76,14 +87,14 @@ namespace NeonRhythmBrawl.Story
         /// <summary>Takes the controls away and holds the player in <paramref name="pose"/>.</summary>
         protected void LockPlayer(string pose = "Idle")
         {
-            locked = true;
+            SetLocked(true);
             if (player != null) player.EnterCutscene(pose);
         }
 
         /// <summary>Hands the controls back.</summary>
         protected void ReleasePlayer()
         {
-            locked = false;
+            SetLocked(false);
             if (dialogue != null) dialogue.Hide();
             if (player != null) player.ExitCutscene();
         }

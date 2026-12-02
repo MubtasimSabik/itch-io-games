@@ -813,6 +813,41 @@ namespace NeonRhythmBrawl.Editor
             if (!string.IsNullOrEmpty(activePath)) EditorSceneManager.OpenScene(activePath, OpenSceneMode.Single);
         }
 
+        /// <summary>
+        /// For every boss intro in the open scene: the other enemies under its fight's Enemies group become the boss's
+        /// companions (dormant until the talk ends, then woken with him) and are added to the fight's enemy list (so
+        /// the fight only clears when they're down too). Drop grunts under a boss fight's Enemies group, then run this.
+        /// </summary>
+        [MenuItem("NRB/Stages/Boss Fights: Grunts Wait For The Boss Intro")]
+        public static void BossCompanionsMenu()
+        {
+            int total = 0;
+            foreach (var intro in Object.FindObjectsByType<BossIntroCutscene>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var so = new SerializedObject(intro);
+                var boss = so.FindProperty("boss").objectReferenceValue as DormantEnemy;
+                var fight = so.FindProperty("fight").objectReferenceValue as Encounter;
+                if (fight == null) continue;
+                var companions = new System.Collections.Generic.List<Object>();
+                var all = new System.Collections.Generic.List<Object>();
+                foreach (var enemy in fight.GetComponentsInChildren<EnemyController>(true))
+                {
+                    all.Add(enemy);
+                    if (boss != null && enemy.gameObject == boss.gameObject) continue;
+                    var dormant = enemy.GetComponent<DormantEnemy>();
+                    if (dormant == null) dormant = enemy.gameObject.AddComponent<DormantEnemy>();
+                    BuilderUtils.SetRef(dormant, "visual", enemy.transform.Find("Visual"));
+                    companions.Add(dormant);
+                }
+                BuilderUtils.SetRefArray(intro, "companions", companions.ToArray());
+                BuilderUtils.SetRefArray(fight, "enemies", all.ToArray());
+                total += companions.Count;
+                Debug.Log($"[NRB] {intro.name}: {companions.Count} companion(s) wait for the talk; the fight now counts {all.Count} enemies.");
+            }
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            if (total == 0) Debug.Log("[NRB] No extra enemies under any boss fight's Enemies group.");
+        }
+
         public static void Save(UnityEngine.SceneManagement.Scene scene, string path)
         {
             BuilderUtils.EnsureFolder("Assets/_Project/Scenes");

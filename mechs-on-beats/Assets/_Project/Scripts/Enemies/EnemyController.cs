@@ -220,6 +220,12 @@ namespace NeonRhythmBrawl.Enemies
         private void Update()
         {
             if (GamePause.IsPaused) return;
+            if (StoryLock.Active)
+            {
+                HoldForStory();
+                return;
+            }
+            if (heldForStory) ResumeAfterStory();
             UpdateAwareness(Time.deltaTime);
             Machine.Tick(Time.deltaTime);
             UpdatePushBack(Time.deltaTime);
@@ -231,7 +237,44 @@ namespace NeonRhythmBrawl.Enemies
         {
             UpdateOneWayCollisions();
             UpdateGround();
+            if (heldForStory)
+            {
+                // Standing still (gravity still applies, so one caught mid-air lands).
+                MoveHorizontal(0f, Time.fixedDeltaTime * 4f);
+                ApplyGravity(Time.fixedDeltaTime);
+                return;
+            }
             Machine.FixedTick(Time.fixedDeltaTime);
+        }
+
+        // ---------- Cutscenes ----------
+
+        private static readonly int IdleStateHash = Animator.StringToHash("Idle");
+        private bool heldForStory;
+
+        /// <summary>
+        /// A cutscene has the player (StoryLock): drop any attack or guard, stand idle and wait. Reeling, downed
+        /// and dead enemies finish what they're doing first.
+        /// </summary>
+        private void HoldForStory()
+        {
+            if (heldForStory) return;
+            var state = Machine.CurrentState;
+            if (state == Dead || state == KnockedDown || state == Stagger || state == JumpState) return;
+            heldForStory = true;
+            if (Hitbox != null) Hitbox.Deactivate();
+            ReleaseToken();
+            SetIgnorePlayerCollision(false);
+            if (state != Approach && state != Patrol) Machine.ChangeState(Approach);
+            if (animationDriver != null) animationDriver.Play(IdleStateHash, 0.2f);
+        }
+
+        private void ResumeAfterStory()
+        {
+            heldForStory = false;
+            // Re-enter its state so it picks its animation back up; a fresh attack waits a moment.
+            NextAttackTime = Mathf.Max(NextAttackTime, Time.time + 0.6f);
+            Machine.ChangeState(Machine.CurrentState);
         }
 
         /// <summary>Brings a pooled enemy back to life at a position.</summary>
