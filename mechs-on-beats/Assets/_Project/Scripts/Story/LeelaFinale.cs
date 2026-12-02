@@ -181,6 +181,10 @@ namespace NeonRhythmBrawl.Story
                 yield return DropWave(waves[i]);
             }
             while (!TiersBeaten()) yield return null;
+            // The top level stays closed for her last round and the ending (developer 2026-12-02: she and her escorts
+            // landed near its open end and got knocked off). Its fight just cleared and opened the gates this frame.
+            var top = tierFights.Length > 0 ? tierFights[tierFights.Length - 1] : null;
+            if (top != null) top.HoldGates(true);
             yield return Return();
         }
 
@@ -460,6 +464,8 @@ namespace NeonRhythmBrawl.Story
             if (enemy.Hurtbox != null) enemy.Hurtbox.Invulnerable = false;
             if (enemy.Telegraph != null) enemy.Telegraph.gameObject.SetActive(enemy.Tuning == null || enemy.Tuning.ShowStatusIcon);
             enemy.enabled = true;
+            // Her last round is on the top level: she and her escorts never leave it.
+            if (enemy == leela || System.Array.IndexOf(escorts, enemy) >= 0) enemy.StaysOnLevel = true;
             if (enemy == leela)
             {
                 enemy.NextAttackTime = Time.time; // undo the retreat's hold on her attacks

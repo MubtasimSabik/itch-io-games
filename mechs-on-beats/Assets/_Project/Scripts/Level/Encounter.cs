@@ -172,6 +172,10 @@ namespace NeonRhythmBrawl.Level
             }
         }
 
+        /// <summary>Closes (or opens) this fight's gates by script, whatever its state (Stage 4 keeps the top level
+        /// closed after its grunts are down, for Leela's last round).</summary>
+        public void HoldGates(bool closed) => SetGates(closed);
+
         private void SetGates(bool on)
         {
             foreach (var gate in gates)
