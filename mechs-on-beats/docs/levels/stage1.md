@@ -1,4 +1,4 @@
-# Level: Stage 1, "The Neon Mile"
+# Level: Stage 1, "The Streets" (design name "The Neon Mile")
 
 Built by `NRB/Build Stage 1 Scene` (`Assets/_Project/Editor/Stage1SceneBuilder.cs`). This document is the
 design; the builder is the blockout. Change one, update the other.

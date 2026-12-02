@@ -35,6 +35,9 @@ namespace NeonRhythmBrawl.UI
         }
         private bool showing = true;
 
+        /// <summary>The card has started fading away (the scene is being revealed). A stage drops the player in now.</summary>
+        public bool Revealing => Showing && t >= blackTime + titleFadeIn + holdTime;
+
         /// <summary>A title card is on screen (other overlays, like the press-any-key prompt, wait for it).</summary>
         public static bool AnyShowing { get; private set; }
 
