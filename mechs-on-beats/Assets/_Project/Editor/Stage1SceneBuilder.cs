@@ -12,13 +12,12 @@ using UnityEngine.Rendering;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Builds Scenes/Stage1.unity, the neon streets (greybox; music section3; no boss intro yet). 160 m, left to right
-    /// (developer layout request 2026-12-02: bigger, platforms to climb, enemies patrolling, camera pulled back):
-    ///   street (Ze drops in; fight 1: two of Stan's grunts) → fire escapes up onto rooftop A (fight 2: Leela's + Mike's
-    ///   grunts) → running jump over a 4.5 m gap to rooftop B (ledges in the gap to climb back out) → up onto the higher
-    ///   rooftop C → drop down into the plaza (fight 3: three grunts) → Boss George's arena → exit to Stage 2.
-    /// Jump reach (MovementTuning): 3.2 m up, ~3 m across walking, ~5.9 m running, so every step up is ≤ 2.2 m.
-    /// Enemies stand in the level and patrol; each fight's gates close when the player walks into it.
+    /// Builds Scenes/Stage1.unity, "The Neon Mile". The design (intent, encounters, pacing, readability) lives in
+    /// docs/levels/stage1.md; this is its blockout. Street → climb → Roof A → running-jump gap → split-level Roof B →
+    /// climb → Roof C (Boss George) → exit door, rising from 0 to 10 m. Every step up ≤ 2.2 m (jump 3.2 m; across
+    /// ~3 m walking, ~5.9 m running), no death pits. Surfaces: the developer's metal panel tile
+    /// (Art/Textures/Level/metal_panel_tile.png) on <c>NeonTiled</c> (box-mapped, 4 m per tile); one-way platforms
+    /// wear the Cyberpunk kit's platform models over exact invisible colliders.
     /// Created ONCE: "NRB/Build Stage 1 Scene" refuses to overwrite it; the "(overwrite)" item does.
     /// </summary>
     public static class Stage1SceneBuilder
@@ -28,19 +27,24 @@ namespace NeonRhythmBrawl.Editor
         private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/section3_BeatMap.asset";
         private const string Grunts = "Assets/_Project/Prefabs/Grunts/";
         private const string BossGeorge = "Assets/_Project/Prefabs/Boss_George.prefab";
+        private const string TilePath = "Assets/_Project/Art/Textures/Level/metal_panel_tile.png";
+        private const string Kit = "Assets/_Project/Art/Props/Kit/";
 
         private const float MinX = -4f;
-        private const float MaxX = 156f;
+        private const float MaxX = 154f;
         private const float FloorDepth = 6f;
         private const float GateHeight = 9f;
-        /// <summary>Camera distance from the play plane (the tutorial's 18 was too tight for a stage).</summary>
         private const float CameraDistance = 24f;
         private const float CameraPitch = 3f;
 
-        private static readonly float[] WallHeights = { 2.2f, 3.0f, 1.6f, 2.6f, 3.2f, 1.8f, 2.8f, 2.2f };
+        // Roof heights (gameplay-critical: see docs/levels/stage1.md before changing).
+        private const float RoofA = 6f, RoofB = 6f, BlockB = 8.2f, RoofC = 10f;
+
+        private static readonly Color LampPink = new Color(1f, 0.54f, 0.9f);
+        private static readonly Color LampCyan = new Color(0.62f, 0.96f, 1f);
 
         private static int ground, oneWay;
-        private static Material platformMat, windowCyan, windowMagenta, cyanStrip;
+        private static Material panelMat, cyanStrip;
 
         [MenuItem("NRB/Build Stage 1 Scene")]
         public static void BuildOnce()
@@ -61,110 +65,125 @@ namespace NeonRhythmBrawl.Editor
             ground = LayerMask.NameToLayer("Ground");
             oneWay = LayerMask.NameToLayer("OneWay");
 
-            var streetMat = BuilderUtils.GetOrCreateMaterial("M_Street_Floor", BuilderUtils.Hex("#17162A"), Color.black);
-            var curbMat = BuilderUtils.GetOrCreateMaterial("M_Street_Curb", BuilderUtils.Hex("#26243C"), Color.black);
-            var buildingMat = BuilderUtils.GetOrCreateMaterial("M_Street_Building", BuilderUtils.Hex("#120F28"), Color.black);
-            var buildingMat2 = BuilderUtils.GetOrCreateMaterial("M_Street_Building2", BuilderUtils.Hex("#1A1434"), Color.black);
-            platformMat = BuilderUtils.GetOrCreateMaterial("M_Street_Platform", BuilderUtils.Hex("#2A2D3A"), BuilderUtils.Hex("#8A5CFF") * 0.25f);
+            panelMat = GetOrCreatePanelMaterial("M_Level_MetalPanel", new Color(0.8f, 0.8f, 0.85f), 4f);
+            var wallMat = GetOrCreatePanelMaterial("M_Level_MetalPanel_Dark", new Color(0.4f, 0.38f, 0.5f), 3f);
             cyanStrip = BuilderUtils.GetOrCreateMaterial("M_Street_StripCyan", Color.black, BuilderUtils.Hex("#00F0FF") * 3f);
             var magentaStrip = BuilderUtils.GetOrCreateMaterial("M_Street_StripMagenta", Color.black, BuilderUtils.Hex("#FF2BD6") * 3f);
             var violetStrip = BuilderUtils.GetOrCreateMaterial("M_Street_StripViolet", Color.black, BuilderUtils.Hex("#8A5CFF") * 3f);
-            windowCyan = BuilderUtils.GetOrCreateMaterial("M_Street_WindowCyan", BuilderUtils.Hex("#0B2A30"), BuilderUtils.Hex("#00F0FF") * 0.9f);
-            windowMagenta = BuilderUtils.GetOrCreateMaterial("M_Street_WindowMagenta", BuilderUtils.Hex("#2A0B26"), BuilderUtils.Hex("#FF2BD6") * 0.7f);
             var gateMat = BuilderUtils.GetOrCreateMaterial("M_Street_Gate", BuilderUtils.Hex("#3A0B33"), BuilderUtils.Hex("#FF2BD6") * 2f);
 
             var level = new GameObject("Level").transform;
 
-            // ---- Street (full length, also under the buildings) ----
+            // ---- Solid structure (Ground layer, tiled metal) ----
             var structure = Group("Structure", level);
-            float length = MaxX - MinX, midX = (MinX + MaxX) / 2f;
-            // 4 m deep so its front face fills the bottom of the screen (no void under the street).
-            SandboxSceneBuilder.Block("Street", structure, new Vector3(midX, -2f, 0f), new Vector3(length, 4f, FloorDepth), streetMat, ground);
-            SandboxSceneBuilder.Block("Wall_Left", structure, new Vector3(MinX - 0.5f, 8f, 0f), new Vector3(1f, 18f, FloorDepth), buildingMat, ground);
-            SandboxSceneBuilder.Block("Wall_Right", structure, new Vector3(MaxX + 0.5f, 8f, 0f), new Vector3(1f, 18f, FloorDepth), buildingMat, ground);
-            SandboxSceneBuilder.Decor("Curb_Front", structure, new Vector3(midX, 0.05f, -FloorDepth / 2f + 0.15f), new Vector3(length, 0.1f, 0.3f), curbMat);
-            SandboxSceneBuilder.Decor("Strip_Curb", structure, new Vector3(midX, 0.11f, -FloorDepth / 2f + 0.02f), new Vector3(length, 0.03f, 0.05f), cyanStrip);
+            float midX = (MinX + MaxX) / 2f, length = MaxX - MinX;
+            // 4 m deep so its front face fills the bottom of the screen.
+            Solid("Street", structure, MinX, MaxX, -4f, 0f);
+            SandboxSceneBuilder.Decor("Strip_Curb", structure, new Vector3(midX, 0.02f, -FloorDepth / 2f - 0.01f), new Vector3(length, 0.05f, 0.05f), cyanStrip);
+            Solid("Wall_Left", structure, MinX - 1f, MinX, 0f, 18f);
+            Solid("Wall_Right", structure, MaxX, MaxX + 1f, 0f, 18f);
+            Building("Building_A", structure, 56f, 80f, RoofA);
+            Building("Building_B", structure, 84.5f, 118f, RoofB);
+            Building("Block_B", structure, 96f, 101f, BlockB, RoofB);
+            Building("Building_C", structure, 118f, MaxX, RoofC);
 
-            // ---- Buildings you climb (solid, Ground layer) ----
-            var buildings = Group("Buildings", structure);
-            Building("Building_A", buildings, 44f, 74f, 6f, buildingMat2);
-            Building("Building_B", buildings, 78.5f, 100f, 6f, buildingMat);
-            Building("Building_C", buildings, 100f, 112f, 9f, buildingMat2);
-
-            // ---- Platforms (one-way) ----
+            // ---- One-way platforms (kit models over exact colliders) ----
             var platforms = Group("Platforms", structure);
-            // Street: a couple of fire escapes to fight around.
-            Platform("FireEscape_Street_1", platforms, 15f, 19f, 2.6f);
-            Platform("FireEscape_Street_2", platforms, 25f, 29f, 2.6f);
-            // Climb up to rooftop A (roof 6): 2.2 → 4.2 → roof.
-            Platform("Climb_A_1", platforms, 35f, 39f, 2.2f);
-            Platform("Climb_A_2", platforms, 40f, 43.5f, 4.2f);
-            // The gap between A and B: ledges to climb back out after a missed jump.
-            Platform("Gap_Ledge_1", platforms, 74.6f, 76.2f, 2.2f);
-            Platform("Gap_Ledge_2", platforms, 76.8f, 78.4f, 4.2f);
-            // Rooftop B up onto C (roof 9).
-            Platform("Climb_C_1", platforms, 95f, 98.5f, 7.6f);
-            // Plaza.
-            Platform("Plaza_1", platforms, 118f, 122f, 2.6f);
-            Platform("Plaza_2", platforms, 125f, 128.5f, 4.4f);
+            Platform("E1_FireEscape", platforms, 22f, 26f, 2.6f);
+            Platform("Climb1_Step1", platforms, 44f, 49.5f, 2.2f);
+            Platform("Climb1_Step2", platforms, 50f, 55.5f, 4.2f);
+            Platform("Optional_HealthLedge", platforms, 50f, 53.5f, 8f);
+            Platform("E2_RoofPerch", platforms, 66f, 70f, 8.4f);
+            Platform("Gap_Ledge_1", platforms, 80.3f, 82f, 2.2f);
+            Platform("Gap_Ledge_2", platforms, 82.6f, 84.3f, 4.2f);
+            Platform("Climb2_Step", platforms, 112f, 116f, 8f);
+            Platform("Boss_Perch_L", platforms, 126f, 130f, 12.4f);
+            Platform("Boss_Perch_R", platforms, 140f, 144f, 12.4f);
 
-            // ---- Backdrop: a low street wall with neon trim, the skyline far behind ----
+            // ---- Backdrop: low back wall along the street, rails along the roofs, the skyline far behind ----
             var backdrop = Group("Backdrop", level);
             Material[] strips = { cyanStrip, magentaStrip, violetStrip };
-            float x = MinX - 1f;
-            for (int i = 0; x < MaxX + 1f; i++)
+            float[] wallHeights = { 2.2f, 3.0f, 1.6f, 2.6f, 3.2f, 1.8f, 2.8f };
+            float x = MinX;
+            for (int i = 0; x < 56f; i++)
             {
-                float w = 6f + (i * 7 % 5);
-                float h = WallHeights[i % WallHeights.Length];
-                float cx = x + w / 2f;
+                float w = Mathf.Min(6f + (i * 7 % 5), 56f - x);
+                float h = wallHeights[i % wallHeights.Length];
                 float z = FloorDepth / 2f + 0.5f + (i % 3) * 0.6f;
-                SandboxSceneBuilder.Decor("Wall_" + (i + 1), backdrop, new Vector3(cx, h / 2f - 0.5f, z), new Vector3(w, h, 1f), i % 2 == 0 ? buildingMat : buildingMat2);
-                SandboxSceneBuilder.Decor("Trim_" + (i + 1), backdrop, new Vector3(cx, h - 0.6f, z - 0.52f), new Vector3(w - 0.4f, 0.08f, 0.05f), strips[i % strips.Length]);
+                SandboxSceneBuilder.Decor("BackWall_" + (i + 1), backdrop, new Vector3(x + w / 2f, h / 2f - 0.5f, z), new Vector3(w, h, 1f), wallMat);
+                SandboxSceneBuilder.Decor("Trim_" + (i + 1), backdrop, new Vector3(x + w / 2f, h - 0.6f, z - 0.52f), new Vector3(w - 0.4f, 0.08f, 0.05f), strips[i % strips.Length]);
                 x += w;
             }
-            var skyline = SkylineBuilder.Build(new Vector3(76f, 12f, 100f), new Vector2(250f, 32f));
+            Rails(backdrop, 56f, 80f, RoofA);
+            Rails(backdrop, 84.5f, 118f, RoofB);
+            Rails(backdrop, 118f, MaxX, RoofC);
+            var skyline = SkylineBuilder.Build(new Vector3(76f, 14f, 100f), new Vector2(250f, 36f));
             skyline.transform.SetParent(backdrop, true);
 
-            // ---- Props (Cyberpunk Game Kit, x1.6) ----
+            // ---- Props: story, guidance lights, rooftop clutter ----
             var props = Group("Props", level);
-            var lamps = Group("StreetLamps", props);
-            float[] lampX = { 2f, 14f, 26f, 38f, 116f, 128f, 140f, 152f };
-            for (int i = 0; i < lampX.Length; i++)
-                StreetLamp(lamps, lampX[i], i % 2 == 0 ? BuilderUtils.Hex("#9FF4FF") : BuilderUtils.Hex("#FF8AE6"));
+            var story = Group("VillainsTrail", props);
+            Prop("Lootbox", story, new Vector3(6f, 0.55f, 1.2f), new Vector3(0f, 160f, 90f)); // knocked over
+            Prop("Lootbox", story, new Vector3(7.3f, 0f, 2f), new Vector3(0f, 200f, 0f));
+            Prop("Fence", story, new Vector3(10.5f, 0.1f, 1.6f), new Vector3(0f, 150f, 82f)); // smashed flat
+            Prop("Fence", story, new Vector3(12f, 0f, 2.4f), new Vector3(0f, 180f, 12f));
+            Prop("Sign_Corner_Hazard", story, new Vector3(9f, 0.02f, 0.6f), new Vector3(0f, 205f, 0f));
+
+            var lamps = Group("Lamps", props);
+            // Pink lamps light fights; cyan lamps mark each way up (the critical path).
+            Lamp(lamps, 4f, 0f, LampPink);
+            Lamp(lamps, 30f, 0f, LampPink);
+            Lamp(lamps, 43f, 0f, LampCyan, 7f);
+            Lamp(lamps, 62f, RoofA, LampPink);
+            Lamp(lamps, 79f, RoofA, LampCyan, 6f);
+            Lamp(lamps, 104f, RoofB, LampPink);
+            Lamp(lamps, 111f, RoofB, LampCyan, 7f);
+            Lamp(lamps, 122f, RoofC, LampPink);
+
             var signs = Group("Signs", props);
-            TutorialSceneBuilder.Prop("Sign_1", signs, new Vector3(4f, 4.2f, FloorDepth / 2f - 0.1f), 180f);
-            TutorialSceneBuilder.Prop("Sign_3", signs, new Vector3(22f, 4.6f, FloorDepth / 2f - 0.1f), 180f);
-            TutorialSceneBuilder.Prop("Sign_2", signs, new Vector3(60f, 9.5f, FloorDepth / 2f - 0.1f), 180f);
-            TutorialSceneBuilder.Prop("Sign_4", signs, new Vector3(106f, 12.5f, FloorDepth / 2f - 0.1f), 180f);
-            TutorialSceneBuilder.Prop("Sign_1", signs, new Vector3(146f, 4.4f, FloorDepth / 2f - 0.1f), 180f);
-            var clutter = Group("Clutter", props);
-            TutorialSceneBuilder.Prop("Lootbox", clutter, new Vector3(8f, 0f, 2f), 160f);
-            TutorialSceneBuilder.Prop("AC_Stacked", clutter, new Vector3(52f, 6f, 2.3f), 180f);
-            TutorialSceneBuilder.Prop("Antenna_1", clutter, new Vector3(70f, 6f, 2.2f), 180f);
-            TutorialSceneBuilder.Prop("AC", clutter, new Vector3(88f, 6f, 2.3f), 180f);
-            TutorialSceneBuilder.Prop("Antenna_2", clutter, new Vector3(108f, 9f, 2.2f), 180f);
-            TutorialSceneBuilder.Prop("Tank", clutter, new Vector3(133f, 0.7f, 2.2f), 0f);
-            TutorialSceneBuilder.Prop("Fence", clutter, new Vector3(154f, 0f, 2.4f), 180f);
+            Prop("Sign_1", signs, new Vector3(20f, 4.6f, FloorDepth / 2f - 0.1f), new Vector3(0f, 180f, 0f));
+            Prop("Sign_3", signs, new Vector3(38f, 4.2f, FloorDepth / 2f - 0.1f), new Vector3(0f, 180f, 0f));
+            Prop("Sign_Corner_Hazard", signs, new Vector3(79.2f, RoofA + 0.02f, 0.6f), new Vector3(0f, 180f, 0f)); // gap edge
+            Prop("Sign_Corner_Hazard", signs, new Vector3(85.4f, RoofB + 0.02f, 0.6f), new Vector3(0f, 270f, 0f));
+            Prop("Sign_2", signs, new Vector3(90f, RoofB + 3.8f, FloorDepth / 2f - 0.1f), new Vector3(0f, 180f, 0f));
+            // The landmark: a big sign over George's roof, lit magenta, visible from Roof B on.
+            var landmark = Prop("Sign_4", signs, new Vector3(136f, RoofC + 5.5f, FloorDepth / 2f - 0.2f), new Vector3(0f, 180f, 0f), 2.6f);
+            Prop("Sign_1", signs, new Vector3(141f, RoofC + 4.2f, FloorDepth / 2f - 0.2f), new Vector3(0f, 180f, 0f), 2.2f);
+            PointLight(landmark != null ? landmark.transform : signs, new Vector3(137f, RoofC + 4.5f, 0.5f), BuilderUtils.Hex("#FF2BD6"), 12f, 7f);
 
-            // ---- Fights (enemies patrol; gates close when the player walks in) ----
+            var clutter = Group("Rooftops", props);
+            Prop("AC_Stacked", clutter, new Vector3(60f, RoofA, 2.2f), new Vector3(0f, 180f, 0f));
+            Prop("Antenna_1", clutter, new Vector3(72f, RoofA, 2.3f), new Vector3(0f, 180f, 0f));
+            Prop("AC", clutter, new Vector3(89f, RoofB, 2.3f), new Vector3(0f, 180f, 0f));
+            Prop("Pipe_1", clutter, new Vector3(108f, RoofB + 0.2f, 2.6f), new Vector3(0f, 180f, 0f));
+            Prop("Antenna_2", clutter, new Vector3(99f, BlockB, 2.3f), new Vector3(0f, 180f, 0f));
+            Prop("TV_1", clutter, new Vector3(128f, RoofC, 2.4f), new Vector3(0f, 180f, 0f));
+            Prop("AC_Side", clutter, new Vector3(148f, RoofC, 2.5f), new Vector3(0f, 180f, 0f));
+
+            // ---- Pick-ups ----
+            var pickups = Group("Pickups", level);
+            PlacedPack(pickups, "Health_OptionalLedge", new Vector3(51.8f, 8.8f, 0f));
+            PlacedPack(pickups, "Health_BeforeBoss", new Vector3(114.5f, RoofB + 0.8f, 0f));
+
+            // ---- Fights (enemies patrol in view; gates close once the player is inside) ----
             var fights = Group("Fights", level);
-            var e1 = BuildEncounter("Fight1_Street", fights, gateMat, 0f, new[] { 8f, 34f }, 8f, 34f, 12f, 30f,
-                (Grunts + "Stan's Grunt 1.prefab", new Vector3(20f, 0f, 0f)),
-                (Grunts + "Stan's Grunt 1.prefab", new Vector3(29f, 0f, 0f)));
-            var e2 = BuildEncounter("Fight2_RooftopA", fights, gateMat, 6f, new[] { 46f, 74f }, 46f, 74f, 50f, 70f,
-                (Grunts + "Leela's Grunt 1.prefab", new Vector3(58f, 6f, 0f)),
-                (Grunts + "Mike's Grunt 1.prefab", new Vector3(66f, 6f, 0f)));
-            var e3 = BuildEncounter("Fight3_Plaza", fights, gateMat, 0f, new[] { 134f }, 112f, 134f, 115f, 131f,
-                (Grunts + "George's Grunt 1.prefab", new Vector3(119f, 0f, 0f)),
-                (Grunts + "Stan's Grunt 1.prefab", new Vector3(125f, 0f, 0f)),
-                (Grunts + "Leela's Grunt 1.prefab", new Vector3(130f, 0f, 0f)));
-            var e4 = BuildEncounter("Fight4_BossGeorge", fights, gateMat, 0f, new[] { 136f }, 136f, MaxX, 140f, 152f,
-                (BossGeorge, new Vector3(150f, 0f, 0f)));
+            var e1 = BuildEncounter("E1_Street", fights, gateMat, 0f, new[] { 16f, 42f }, 16f, 42f, 20f, 38f,
+                (Grunts + "Stan's Grunt 1.prefab", new Vector3(28f, 0f, 0f)),
+                (Grunts + "Stan's Grunt 1.prefab", new Vector3(36f, 0f, 0f)));
+            var e2 = BuildEncounter("E2_RoofA", fights, gateMat, RoofA, new[] { 58f, 80f }, 56f, 82f, 61f, 77f,
+                (Grunts + "Leela's Grunt 1.prefab", new Vector3(68f, RoofA, 0f)),
+                (Grunts + "Mike's Grunt 1.prefab", new Vector3(75f, RoofA, 0f)));
+            var e3 = BuildEncounter("E3_RoofB", fights, gateMat, RoofB, new[] { 86.5f, 111.5f }, 84f, 114f, 89f, 109f,
+                (Grunts + "George's Grunt 1.prefab", new Vector3(92f, RoofB, 0f)),
+                (Grunts + "Leela's Grunt 1.prefab", new Vector3(98.5f, BlockB, 0f)),
+                (Grunts + "Stan's Grunt 1.prefab", new Vector3(106f, RoofB, 0f)));
+            var e4 = BuildEncounter("E4_BossGeorge", fights, gateMat, RoofC, new[] { 121f }, 118f, MaxX, 124f, 148f,
+                (BossGeorge, new Vector3(146f, RoofC, 0f)));
 
-            // ---- Exit (opens after the boss) ----
+            // ---- Exit: the only lit door on Roof C (opens after the boss) ----
             var exitGo = new GameObject("ExitToStage2");
             exitGo.transform.SetParent(level);
-            exitGo.transform.position = new Vector3(MaxX - 1.5f, 1.5f, 0f);
+            exitGo.transform.position = new Vector3(151.5f, RoofC + 1.5f, 0f);
             var exitBox = exitGo.AddComponent<BoxCollider>();
             exitBox.isTrigger = true;
             exitBox.size = new Vector3(2f, 3f, FloorDepth);
@@ -172,7 +191,8 @@ namespace NeonRhythmBrawl.Editor
             var exitSo = new SerializedObject(stageExit);
             exitSo.FindProperty("nextScene").stringValue = "Stage2";
             exitSo.ApplyModifiedPropertiesWithoutUndo();
-            SandboxSceneBuilder.Decor("ExitGlow", exitGo.transform, new Vector3(MaxX - 0.15f, 1.6f, 0f), new Vector3(0.1f, 3.2f, 2f), cyanStrip);
+            var door = Prop("Door", props, new Vector3(151.5f, RoofC, 2.9f), new Vector3(0f, 180f, 0f), 2.2f);
+            PointLight(door != null ? door.transform : props, new Vector3(151.5f, RoofC + 3f, 1.2f), LampCyan, 9f, 6f);
 
             // ---- Systems ----
             var camera = SandboxSceneBuilder.BuildCamera();
@@ -182,9 +202,8 @@ namespace NeonRhythmBrawl.Editor
             camSo.FindProperty("arenaMinX").floatValue = MinX;
             camSo.FindProperty("arenaMaxX").floatValue = MaxX;
             camSo.FindProperty("minY").floatValue = 3.6f;
-            camSo.FindProperty("maxY").floatValue = 13f;
+            camSo.FindProperty("maxY").floatValue = 14f;
             camSo.ApplyModifiedPropertiesWithoutUndo();
-            // Flatter than the tutorial's 8 degrees: less street front, more city above.
             camera.transform.SetPositionAndRotation(new Vector3(6f, 3.8f, -CameraDistance), Quaternion.Euler(CameraPitch, 0f, 0f));
 
             var sun = new GameObject("Directional Light");
@@ -202,12 +221,19 @@ namespace NeonRhythmBrawl.Editor
 
             // Ze drops in from above the view: the tutorial's hop down lands here.
             var spawn = new GameObject("PlayerSpawn");
-            spawn.transform.position = new Vector3(1f, 9f, 0f);
+            spawn.transform.position = new Vector3(2f, 9f, 0f);
             SandboxSceneBuilder.BuildPlayer(spawn.transform.position, camera);
             SandboxSceneBuilder.BuildServices();
             SandboxSceneBuilder.BuildHUD();
             FxBuilder.AddSceneFx();
             MenuBuilder.AddPauseMenuToOpenScene();
+            var packSpawner = Object.FindAnyObjectByType<NeonRhythmBrawl.Combat.HealthPackSpawner>();
+            if (packSpawner != null)
+            {
+                var packSo = new SerializedObject(packSpawner);
+                packSo.FindProperty("poolSize").intValue = 6; // 2 placed + on-beat finisher drops
+                packSo.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             var promptPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(StoryBuilder.PromptPrefabPath);
             TutorialPrompt prompt = null;
@@ -228,7 +254,34 @@ namespace NeonRhythmBrawl.Editor
             Debug.Log("[NRB] Built " + ScenePath);
         }
 
-        // ---------- Helpers ----------
+        // ---------- Materials ----------
+
+        /// <summary>The developer's metal panel tile on NeonTiled (point filtered, repeating), tinted.</summary>
+        private static Material GetOrCreatePanelMaterial(string name, Color tint, float tileSize)
+        {
+            var importer = AssetImporter.GetAtPath(TilePath) as TextureImporter;
+            if (importer != null && (importer.filterMode != FilterMode.Point || importer.wrapMode != TextureWrapMode.Repeat))
+            {
+                importer.filterMode = FilterMode.Point; // pixel-art panels stay crisp when magnified
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.SaveAndReimport();
+            }
+            string path = "Assets/_Project/Art/Materials/" + name + ".mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("NeonRhythmBrawl/NeonTiled"));
+                AssetDatabase.CreateAsset(mat, path);
+                // Tuned values live on the asset after this; only set them when it's first made.
+                mat.SetColor("_BaseColor", tint);
+                mat.SetFloat("_TileSize", tileSize);
+            }
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TilePath));
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        // ---------- Geometry ----------
 
         private static Transform Group(string name, Transform parent)
         {
@@ -237,30 +290,104 @@ namespace NeonRhythmBrawl.Editor
             return t;
         }
 
-        /// <summary>A solid building from the street up to <paramref name="roofY"/>, neon roof edge, rows of lit windows.</summary>
-        private static void Building(string name, Transform parent, float x0, float x1, float roofY, Material mat)
+        /// <summary>A solid tiled block spanning x0..x1, y0..y1, full depth (Ground layer).</summary>
+        private static GameObject Solid(string name, Transform parent, float x0, float x1, float y0, float y1)
         {
-            float w = x1 - x0, cx = (x0 + x1) / 2f;
-            // Decoration goes in a sibling group: as children of the scaled block they'd be scaled with it.
-            var root = Group(name, parent);
-            SandboxSceneBuilder.Block("Body", root, new Vector3(cx, roofY / 2f, 0f), new Vector3(w, roofY, FloorDepth), mat, ground);
-            var facade = Group("Facade", root);
-            float front = -FloorDepth / 2f - 0.03f;
-            SandboxSceneBuilder.Decor("RoofEdge", facade, new Vector3(cx, roofY - 0.05f, front), new Vector3(w, 0.08f, 0.05f), cyanStrip);
-            int index = 0;
-            for (float wy = 1.6f; wy < roofY - 1f; wy += 2.4f)
-                for (float wx = x0 + 1.5f; wx < x1 - 1f; wx += 3f, index++)
-                {
-                    if ((index * 7 + (int)wy) % 5 == 0) continue; // a few dark windows
-                    SandboxSceneBuilder.Decor("Window", facade, new Vector3(wx, wy, front),
-                        new Vector3(1.1f, 0.7f, 0.04f), index % 3 == 0 ? windowMagenta : windowCyan);
-                }
+            return SandboxSceneBuilder.Block(name, parent, new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, 0f),
+                new Vector3(x1 - x0, y1 - y0, FloorDepth), panelMat, ground);
         }
 
+        /// <summary>A building from <paramref name="baseY"/> up to its roof, with a neon roof edge.</summary>
+        private static void Building(string name, Transform parent, float x0, float x1, float roofY, float baseY = 0f)
+        {
+            var root = Group(name, parent);
+            Solid("Body", root, x0, x1, baseY, roofY);
+            SandboxSceneBuilder.Decor("RoofEdge", root, new Vector3((x0 + x1) / 2f, roofY - 0.05f, -FloorDepth / 2f - 0.03f),
+                new Vector3(x1 - x0, 0.08f, 0.05f), cyanStrip);
+        }
+
+        /// <summary>
+        /// A one-way platform: an invisible collider exactly x0..x1 with its top at <paramref name="topY"/>, wearing
+        /// the kit's flat slab (Platform_4x1_Empty, or Platform_2x1_Empty for small steps) stretched along X to fit,
+        /// held up by two kit struts at the back. The kit's full Platform_4x1 hangs ~4 m of machinery under itself,
+        /// which characters walking underneath would clip through, so only the slabs are used.
+        /// </summary>
         private static void Platform(string name, Transform parent, float x0, float x1, float topY)
         {
-            SandboxSceneBuilder.Block(name, parent, new Vector3((x0 + x1) / 2f, topY - 0.125f, 0.5f), new Vector3(x1 - x0, 0.25f, 2.5f), platformMat, oneWay);
+            float w = x1 - x0, cx = (x0 + x1) / 2f;
+            var root = Group(name, parent);
+            var col = SandboxSceneBuilder.Block("Collider", root, new Vector3(cx, topY - 0.125f, 0.5f), new Vector3(w, 0.25f, 2.5f), panelMat, oneWay);
+            Object.DestroyImmediate(col.GetComponent<MeshRenderer>());
+            Object.DestroyImmediate(col.GetComponent<MeshFilter>());
+
+            bool big = w >= 4f;
+            // Measured at 1.6x: Platform_4x1_Empty is 6.18 wide, Platform_2x1_Empty 3.03; both tops 0.17 above origin.
+            float modelWidth = big ? 6.18f : 3.03f;
+            var model = Prop(big ? "Platform_4x1_Empty" : "Platform_2x1_Empty", root,
+                new Vector3(cx, topY - 0.17f, 0.5f), new Vector3(0f, 180f, 0f));
+            if (model != null)
+            {
+                var s = model.transform.localScale;
+                model.transform.localScale = new Vector3(s.x * w / modelWidth, s.y, s.z);
+            }
+            // Struts behind the play plane (Support_Short is 3.54 tall at 1.6x, centred on its origin); any part
+            // below the ground hides inside the solid street/roof.
+            Prop("Support_Short", root, new Vector3(x0 + 0.3f, topY - 1.9f, 1.6f), new Vector3(0f, 180f, 0f));
+            Prop("Support_Short", root, new Vector3(x1 - 0.3f, topY - 1.9f, 1.6f), new Vector3(0f, 0f, 0f));
         }
+
+        private static void Rails(Transform parent, float x0, float x1, float y)
+        {
+            var group = Group("Rails", parent);
+            for (float rx = x0 + 2f; rx < x1 - 1.5f; rx += 3.8f)
+                Prop("Rail_Long", group, new Vector3(rx, y, 2.7f), new Vector3(0f, 180f, 0f));
+        }
+
+        /// <summary>A kit prop at 1.6× (×<paramref name="extraScale"/>), rotated by <paramref name="euler"/>.</summary>
+        private static GameObject Prop(string kitName, Transform parent, Vector3 position, Vector3 euler, float extraScale = 1f)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Kit + kitName + ".fbx");
+            if (asset == null)
+            {
+                Debug.LogWarning("[NRB] Missing kit prop " + kitName);
+                return null;
+            }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            go.transform.position = position;
+            go.transform.rotation = Quaternion.Euler(euler) * go.transform.rotation;
+            go.transform.localScale *= TutorialSceneBuilder.PropScale * extraScale;
+            go.isStatic = true;
+            return go;
+        }
+
+        private static void Lamp(Transform parent, float x, float floorY, Color color, float intensity = 5f)
+        {
+            var lamp = Prop("Light_Street_1", parent, new Vector3(x, floorY, 2.2f), new Vector3(0f, 180f, 0f));
+            PointLight(lamp != null ? lamp.transform : parent, new Vector3(x, floorY + 4.6f, 1.2f), color, 10f, intensity);
+        }
+
+        private static void PointLight(Transform parent, Vector3 position, Color color, float range, float intensity)
+        {
+            var lightGo = new GameObject("PointLight");
+            lightGo.transform.SetParent(parent, true);
+            lightGo.transform.position = position;
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = color;
+            light.range = range;
+            light.intensity = intensity;
+            light.shadows = LightShadows.None;
+        }
+
+        private static void PlacedPack(Transform parent, string name, Vector3 position)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent);
+            go.transform.position = position;
+            go.AddComponent<PlacedHealthPack>();
+        }
+
+        // ---------- Fights ----------
 
         /// <summary>
         /// One fight: gates at <paramref name="gateXs"/> standing on <paramref name="floorY"/> (switched off until it
@@ -313,20 +440,6 @@ namespace NeonRhythmBrawl.Editor
             so.FindProperty("cameraMaxX").floatValue = camMax;
             so.ApplyModifiedPropertiesWithoutUndo();
             return encounter;
-        }
-
-        private static void StreetLamp(Transform parent, float x, Color color)
-        {
-            var lamp = TutorialSceneBuilder.Prop("Light_Street_1", parent, new Vector3(x, 0f, 2.2f), 180f);
-            var lightGo = new GameObject("PointLight");
-            lightGo.transform.SetParent(lamp != null ? lamp.transform : parent, true);
-            lightGo.transform.position = new Vector3(x, 4.6f, 1.2f);
-            var light = lightGo.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = color;
-            light.range = 10f;
-            light.intensity = 5f;
-            light.shadows = LightShadows.None;
         }
     }
 }
