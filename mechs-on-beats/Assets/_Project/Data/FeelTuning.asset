@@ -28,6 +28,9 @@ MonoBehaviour:
   snapRange: 4.5
   snapMaxVertical: 1.5
   snapStopDistance: 1
+  judgeBeatAtPress: 1
+  onBeatFullWindow: 0.15
+  onBeatEdgeWindow: 0.2
   onBeatDamageMultiplier: 1.5
   onBeatHitStopMultiplier: 1.6
   onBeatKnockbackMultiplier: 1.25

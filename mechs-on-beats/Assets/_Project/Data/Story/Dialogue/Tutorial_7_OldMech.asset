@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSequence
   lines:
   - speaker: {fileID: 11400000, guid: ea5fa6af5846bda4a920e61d89fb69ce, type: 2}
-    text: No worries.. Chez and I found this old mech the other day.
+    text: "No worries.. Chez and I found this old mech the \nother day."
   - speaker: {fileID: 11400000, guid: ea5fa6af5846bda4a920e61d89fb69ce, type: 2}
     text: Should work the same, it might attack back though.
