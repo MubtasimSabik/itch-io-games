@@ -48,8 +48,9 @@ namespace NeonRhythmBrawl.Enemies
             }
             int dir = dx > 0f ? 1 : -1;
             Owner.SetFacing(dir);
-            desiredSpeed = dir * t.MoveSpeed * t.PatrolSpeedScale;
-            SetWalking(true);
+            desiredSpeed = Owner.AvoidFire(dir * t.MoveSpeed * t.PatrolSpeedScale);
+            if (Mathf.Abs(desiredSpeed) > 0.01f) Owner.SetFacing(desiredSpeed > 0f ? 1 : -1);
+            SetWalking(Mathf.Abs(desiredSpeed) > 0.01f); // waiting at a vent stands still
         }
 
         public override void FixedTick(float dt)

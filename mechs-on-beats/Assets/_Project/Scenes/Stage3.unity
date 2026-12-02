@@ -274,7 +274,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0
@@ -556,7 +556,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0
@@ -17082,7 +17082,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0
@@ -17228,6 +17228,7 @@ MonoBehaviour:
   fight: {fileID: 2017982126}
   lines: {fileID: 11400000, guid: d48c9ab4b513a6e4b881cf63d1b7f3f0, type: 2}
   screenFraction: 0.3
+  fightSong: {fileID: 0}
   pauseBefore: 0.4
 --- !u!1 &452731838
 GameObject:
@@ -34361,6 +34362,68 @@ Transform:
   - {fileID: 643069939}
   m_Father: {fileID: 1777265551}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &727125143
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1314907686}
+    m_Modifications:
+    - target: {fileID: 1614415495458485878, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_Name
+      value: Stan's Grunt 3 (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 10.055
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+--- !u!4 &727125144 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+  m_PrefabInstance: {fileID: 727125143}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &727979822
 GameObject:
   m_ObjectHideFlags: 0
@@ -34712,7 +34775,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0
@@ -34760,6 +34823,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1c00d0c066719841a4aea47cb19e7b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Level.PlacedHealthPack
+  refillsStamina: 0
 --- !u!1 &799757574
 GameObject:
   m_ObjectHideFlags: 0
@@ -50252,7 +50316,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0
@@ -55951,6 +56015,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1c00d0c066719841a4aea47cb19e7b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Level.PlacedHealthPack
+  refillsStamina: 0
 --- !u!114 &1080985718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -58130,6 +58195,9 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 508739449}
+  - {fileID: 1339036541}
+  - {fileID: 727125144}
+  - {fileID: 1679123895}
   m_Father: {fileID: 2017982124}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1316033457
@@ -58300,7 +58368,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0
@@ -58489,6 +58557,68 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1333906766}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1339036540
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1314907686}
+    m_Modifications:
+    - target: {fileID: 1614415495458485878, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_Name
+      value: Stan's Grunt 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.821289
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+--- !u!4 &1339036541 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+  m_PrefabInstance: {fileID: 1339036540}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1346911496
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -75214,6 +75344,69 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1c00d0c066719841a4aea47cb19e7b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Level.PlacedHealthPack
+  refillsStamina: 0
+--- !u!1001 &1679123894
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1314907686}
+    m_Modifications:
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 8.940216
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6934775781494787021, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+      propertyPath: m_Name
+      value: Stan's Grunt 2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+--- !u!4 &1679123895 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+  m_PrefabInstance: {fileID: 1679123894}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1680020757
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -75491,7 +75684,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0
@@ -91330,7 +91523,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0
@@ -97541,6 +97734,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   hideZ: 2.4
+  platformHideZ: 1
+  levelGap: 2.5
+  levelFollowDelay: 0.6
   backOffSpeed: 2
   trembleAmount: 0.035
   trembleSpeed: 7
@@ -102815,7 +103011,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.Hitbox
   targetMask:
     serializedVersion: 2
-    m_Bits: 1024
+    m_Bits: 3072
   feel: {fileID: 11400000, guid: e52cc4eb90eedcb4dada97204521fe95, type: 2}
   depth: 3
   applyBeatBonus: 0

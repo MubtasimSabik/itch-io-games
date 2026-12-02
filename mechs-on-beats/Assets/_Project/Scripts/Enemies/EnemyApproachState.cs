@@ -173,7 +173,7 @@ namespace NeonRhythmBrawl.Enemies
 
         public override void FixedTick(float dt)
         {
-            Owner.MoveHorizontal(desiredSpeed, dt);
+            Owner.MoveHorizontal(Owner.AvoidFire(desiredSpeed), dt);
             Owner.ApplyGravity(dt);
         }
     }

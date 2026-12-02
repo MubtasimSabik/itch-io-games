@@ -407,7 +407,9 @@ namespace NeonRhythmBrawl.Editor
 
             var hitbox = root.gameObject.AddComponent<Combat.Hitbox>();
             var hso = new SerializedObject(hitbox);
-            hso.FindProperty("targetMask").intValue = LayerMask.GetMask("Player"); // grunts are immune (developer 2026-12-02)
+            // Player and enemies (developer 2026-12-02: grunts were made immune when they kept walking into it; now
+            // they avoid it in time instead, EnemyController.AvoidFire, and it hurts them if they're caught).
+            hso.FindProperty("targetMask").intValue = LayerMask.GetMask("Player", "Enemy");
             hso.FindProperty("feel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Combat.FeelTuning>(CombatDataBuilder.FeelPath);
             hso.FindProperty("depth").floatValue = 3f;
             hso.FindProperty("applyBeatBonus").boolValue = false;
