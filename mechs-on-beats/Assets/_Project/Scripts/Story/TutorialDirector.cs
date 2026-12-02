@@ -129,6 +129,8 @@ namespace NeonRhythmBrawl.Story
         {
             // Nothing responds until a lesson unlocks it; the HUD starts hidden.
             if (player != null) player.Input.Allowed = PlayerControls.None;
+            // Stamina starts in Stage 1 (developer 2026-12-02): none in the tutorial, no bar.
+            if (player != null) player.UsesStamina = false;
             BeatBonus.Enabled = false;
             if (healthBar != null) healthBar.SetActive(false);
             if (beatHud != null) beatHud.SetActive(false);

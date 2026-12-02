@@ -54,9 +54,15 @@ namespace NeonRhythmBrawl.UI
             return bar;
         }
 
+        private CanvasGroup group;
+
         private void Update()
         {
             if (player == null || player.Stamina == null) return;
+            // Hidden where stamina doesn't apply (the tutorial).
+            if (group == null) group = gameObject.AddComponent<CanvasGroup>();
+            group.alpha = player.UsesStamina ? 1f : 0f;
+            if (!player.UsesStamina) return;
             float target = player.Stamina.Normalized;
             shown = Mathf.MoveTowards(shown, target, Time.unscaledDeltaTime * 2.5f);
             fill.localScale = new Vector3(Mathf.Max(0.0001f, shown), 1f, 1f);
