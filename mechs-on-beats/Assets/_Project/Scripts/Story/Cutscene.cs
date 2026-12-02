@@ -32,11 +32,30 @@ namespace NeonRhythmBrawl.Story
             StartCoroutine(PlayRoutine());
         }
 
-        private IEnumerator PlayRoutine()
+        /// <summary>Stops the scene where it is (debug skips): no Finished event; the caller sorts out the player.</summary>
+        public void Abort()
+        {
+            StopAllCoroutines();
+            Playing = false;
+            locked = false;
+            if (dialogue != null) dialogue.Hide();
+        }
+
+        /// <summary>Restarts this scene from <paramref name="section"/> instead of the top (debug skips).</summary>
+        protected void PlayFrom(IEnumerator section)
+        {
+            StopAllCoroutines();
+            Playing = false;
+            StartCoroutine(PlayRoutine(section));
+        }
+
+        private IEnumerator PlayRoutine() => PlayRoutine(Run());
+
+        private IEnumerator PlayRoutine(IEnumerator body)
         {
             Playing = true;
             if (LocksAtStart) LockPlayer(StartPose);
-            yield return Run();
+            yield return body;
             if (dialogue != null) dialogue.Hide();
             if (locked) ReleasePlayer();
             Playing = false;

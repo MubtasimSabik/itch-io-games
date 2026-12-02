@@ -203,6 +203,14 @@ namespace NeonRhythmBrawl.Story
             // Turn back towards the mech (the walk left him facing the medpack).
             if (leela != null) player.SetFacing(leela.transform.position.x >= player.transform.position.x ? 1 : -1);
             StartCoroutine(FadeIn(healthBar, healthBarFadeTime));
+            yield return MechSection();
+        }
+
+        /// <summary>From the bots walking over to the old mech to the end (the debug skip starts here).</summary>
+        private IEnumerator MechSection()
+        {
+            skipped = true; // here already: no skip button any more
+            LockPlayer("Idle");
 
             // 7. The bots take up their places at the old mech, like at the bag.
             botsMoving = 0;
@@ -273,6 +281,62 @@ namespace NeonRhythmBrawl.Story
 
         private int falls;
         private void CountFall() => falls++;
+
+        // ---------- Debug skip (editor + development builds) ----------
+
+        private bool skipped;
+
+        private void Update()
+        {
+            if (!Debug.isDebugBuild || skipped) return;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.f5Key.wasPressedThisFrame) SkipToMech();
+        }
+
+        private void OnGUI()
+        {
+            if (!Debug.isDebugBuild || skipped) return;
+            if (GUI.Button(new Rect(Screen.width - 190, 10, 180, 34), "SKIP TO LEELA (F5)")) SkipToMech();
+        }
+
+        /// <summary>
+        /// Jumps past the intro and the bag lessons to the old-mech part, with everything those leave behind:
+        /// bag gone, health bar and beat ring up, on-beat judging on, Ze standing by the bag, bots at their bag spots.
+        /// </summary>
+        public void SkipToMech()
+        {
+            if (skipped) return;
+            skipped = true;
+            if (after != null) after.Abort();
+            if (dialogue != null) dialogue.Hide();
+            prompt.Hide();
+
+            if (bag != null && !bag.Broken) bag.Remove();
+            float bagX = bag != null ? bag.transform.position.x : player.transform.position.x;
+            var body = player.Body;
+            var p = body.position;
+            // A few steps in front of the old mech, facing it.
+            p.x = leela != null ? leela.transform.position.x - 3f : bagX - 1.2f;
+            body.position = p;
+            player.transform.position = p;
+            player.SetFacing(1);
+            if (flyingBot != null) PlaceBot(flyingBot, bagX + 1.4f);
+            if (leggyBot != null) PlaceBot(leggyBot, bagX - 2.2f);
+
+            if (healthBar != null) healthBar.SetActive(true);
+            if (beatHud != null) beatHud.SetActive(true);
+            BeatBonus.Enabled = true;
+            Allow(PlayerControls.Move | PlayerControls.Punch | PlayerControls.Kick);
+            PlayFrom(MechSection());
+        }
+
+        private static void PlaceBot(FriendBot bot, float x)
+        {
+            var p = bot.transform.position;
+            bot.transform.position = new Vector3(x, p.y, p.z);
+            bot.Play("Idle");
+            bot.Face(-1);
+        }
 
         private void OnAnyHit(DamageInfo info)
         {
