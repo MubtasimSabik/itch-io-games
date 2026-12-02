@@ -5,9 +5,11 @@ namespace NeonRhythmBrawl.Core
 {
     /// <summary>
     /// The music clock. Runs on audio time and ignores Time.timeScale, so hit-stop can't desync the beat.
-    /// Desktop reads AudioSettings.dspTime; WebGL reads AudioSource.timeSamples because the browser
-    /// reports dsp time unreliably. Both raw sources advance in audio-buffer-sized steps, so the
-    /// clock follows them with a smoothed estimate driven by unscaled frame time.
+    /// Desktop reads AudioSettings.dspTime; WebGL reads AudioSource.time (seconds) because the browser
+    /// reports dsp time unreliably. Not timeSamples: the browser decodes audio at its own rate (often 48 kHz), so
+    /// timeSamples can count at a different rate than the clip's serialized frequency and the clock would run fast
+    /// (Unity's Web audio docs recommend AudioSource.time; web audit 2026-12-03). Both raw sources advance in steps,
+    /// so the clock follows them with a smoothed estimate driven by unscaled frame time.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
     public class BeatClock : MonoBehaviour
@@ -30,7 +32,7 @@ namespace NeonRhythmBrawl.Core
         [SerializeField] private float edgeWindow = 0.16f;
 
         [Header("Clock source")]
-        [Tooltip("Use AudioSource.timeSamples instead of dspTime. Forced on in WebGL builds; toggle in the editor to test that path.")]
+        [Tooltip("Use AudioSource.time instead of dspTime. Forced on in WebGL builds; toggle in the editor to test that path.")]
         [SerializeField] private bool useSampleClock;
         [Tooltip("How strongly the smoothed clock is pulled toward the raw audio clock each frame.")]
         [SerializeField, Range(0.01f, 1f)] private float smoothing = 0.1f;
@@ -104,7 +106,7 @@ namespace NeonRhythmBrawl.Core
         private double dspStart;
         private double smoothedElapsed;
         private int sampleLoops;
-        private int lastTimeSamples;
+        private double lastSourceTime;
         private bool paused;
         private double pausedAtDsp;
 
@@ -153,8 +155,11 @@ namespace NeonRhythmBrawl.Core
         private void RefreshClipInfo()
         {
             var clip = source.clip;
-            if (clip == null || clip.samples <= 0 || clip.frequency <= 0) return;
-            clipLength = clip.samples / (double)clip.frequency;
+            if (clip == null) return;
+            // clip.length is in seconds whatever rate the browser decoded at; samples/frequency can disagree on the web.
+            if (clip.length > 0f) clipLength = clip.length;
+            else if (clip.samples > 0 && clip.frequency > 0) clipLength = clip.samples / (double)clip.frequency;
+            else return;
             // The loop must restart on a beat, so round to whole beats per loop to stop
             // tiny length errors from drifting the grid every lap.
             if (UsesMap) currentBeatDuration = beatMap.BeatInterval(0);
@@ -187,7 +192,7 @@ namespace NeonRhythmBrawl.Core
             }
 
             sampleLoops = 0;
-            lastTimeSamples = 0;
+            lastSourceTime = 0;
             CurrentBeat = -1;
             IsPlaying = true;
         }
@@ -197,9 +202,12 @@ namespace NeonRhythmBrawl.Core
             if (!IsPlaying || paused) return;
             if (clipLength <= 0) RefreshClipInfo();
 
-            double raw = useSampleClock ? RawElapsedFromSamples() : AudioSettings.dspTime - dspStart;
+            double raw = useSampleClock ? RawElapsedFromSourceTime() : AudioSettings.dspTime - dspStart;
 
-            smoothedElapsed += Time.unscaledDeltaTime;
+            // Web: the browser may still be decoding / starting the song; don't let the clock run ahead of audio
+            // that isn't playing yet (it would race off and then snap back, firing a burst of wrong beats).
+            if (useSampleClock && !source.isPlaying) smoothedElapsed = raw;
+            else smoothedElapsed += Time.unscaledDeltaTime;
             double error = raw - smoothedElapsed;
             if (Math.Abs(error) > snapThreshold) smoothedElapsed = raw;
             else smoothedElapsed += error * smoothing;
@@ -254,14 +262,13 @@ namespace NeonRhythmBrawl.Core
             }
         }
 
-        private double RawElapsedFromSamples()
+        private double RawElapsedFromSourceTime()
         {
-            int samples = source.timeSamples;
+            double time = source.time;
             // Loop wrap: position jumped backwards by more than half the clip.
-            if (clipLength > 0 && samples < lastTimeSamples - source.clip.samples / 2) sampleLoops++;
-            lastTimeSamples = samples;
-            int frequency = source.clip.frequency;
-            return frequency > 0 ? sampleLoops * clipLength + samples / (double)frequency : 0;
+            if (clipLength > 0 && time < lastSourceTime - clipLength * 0.5) sampleLoops++;
+            lastSourceTime = time;
+            return sampleLoops * clipLength + time;
         }
 
         private void UpdateBeatPosition(double elapsed)
