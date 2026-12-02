@@ -4,9 +4,11 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Player
 {
     /// <summary>
-    /// The deflect after a successful parry (entered from <see cref="BlockState"/> by PlayerController when a hit
-    /// lands in the guard's parry window). Plays the Attack 2 backhand swing on the arms-only layer over idle legs;
-    /// frontal hits during the swing are deflected too.
+    /// The parry swing: the Attack 2 backhand on the arms-only layer over idle legs. Entered from
+    /// <see cref="BlockState"/> when the guard button is tapped (released within GuardTapTime), or when a hit lands
+    /// in the guard's parry window while it's held. Frontal hits are deflected until <see cref="WindowEnd"/>
+    /// (the parry window counted from the guard press, or from the deflect); after that the swing is a commitment
+    /// and hits land in full.
     /// </summary>
     public class ParryState : State<PlayerController>
     {
@@ -20,6 +22,12 @@ namespace NeonRhythmBrawl.Player
         public override string Name => "Parry";
 
         public float Age => Time.time - startedAt;
+
+        /// <summary>Hits before this time are parried.</summary>
+        public float WindowEnd { get; private set; }
+
+        /// <summary>Call before entering: the time the deflect window closes.</summary>
+        public void Prepare(float windowEnd) => WindowEnd = windowEnd;
 
         public override void Enter()
         {

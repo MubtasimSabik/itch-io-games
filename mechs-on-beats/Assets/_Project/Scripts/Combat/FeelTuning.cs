@@ -75,6 +75,8 @@ namespace NeonRhythmBrawl.Combat
         [Header("Block / parry (player and enemies)")]
         [Tooltip("The first moments of a guard parry instead of block.")]
         [SerializeField] private float parryWindow = 0.25f;
+        [Tooltip("Guard (L) released within this many seconds counts as a tap: the parry swing plays.")]
+        [SerializeField] private float guardTapTime = 0.15f;
         [Tooltip("Damage taken while blocking, as a fraction.")]
         [SerializeField, Range(0f, 1f)] private float blockDamageMultiplier = 0.2f;
         [Tooltip("Pushback speed when a hit is blocked.")]
@@ -129,6 +131,7 @@ namespace NeonRhythmBrawl.Combat
         public float PlayerHitstun => playerHitstun;
         public float PlayerInvulnerability => playerInvulnerability;
         public float ParryWindow => parryWindow;
+        public float GuardTapTime => guardTapTime;
         public float BlockDamageMultiplier => blockDamageMultiplier;
         public float BlockPushback => blockPushback;
         public float ParryStun => parryStun;
