@@ -76,8 +76,8 @@ namespace NeonRhythmBrawl.Editor
             var fights = Group("Fights", level);
             var boss = Fight("E1_BossLeela", fights, 0f, new[] { ArenaGateX }, 20f, MaxX, 26f, 64f,
                 (BossLeela, new Vector3(58f, 0f, 0f)),
-                (Grunts + "Leela's Grunt 3.prefab", lift.position + new Vector3(-2.2f, 0f, 0f)),
-                (Grunts + "Leela's Grunt 3.prefab", lift.position + new Vector3(2.0f, 0f, 0f)));
+                (Grunts + "Leela's Grunt 3.prefab", lift.position + new Vector3(EscortLeftOnLift, 0f, 0f)),
+                (Grunts + "Leela's Grunt 3.prefab", lift.position + new Vector3(EscortRightOnLift, 0f, 0f)));
             var bossEnemies = boss.GetComponentsInChildren<EnemyController>(true);
             var leela = bossEnemies[0];
             var escorts = new[] { bossEnemies[1], bossEnemies[2] };
@@ -121,6 +121,11 @@ namespace NeonRhythmBrawl.Editor
             var so = new SerializedObject(finale);
             so.FindProperty("liftTopY").floatValue = TopY + 1.4f;
             so.FindProperty("leelaLanding").vector3Value = new Vector3(56f, TopY, 0f);
+            so.FindProperty("leelaOnLift").floatValue = LeelaOnLift;
+            var onLift = so.FindProperty("escortsOnLift");
+            onLift.arraySize = 2;
+            onLift.GetArrayElementAtIndex(0).floatValue = EscortLeftOnLift;
+            onLift.GetArrayElementAtIndex(1).floatValue = EscortRightOnLift;
             var landings = so.FindProperty("escortLandings");
             landings.arraySize = 2;
             landings.GetArrayElementAtIndex(0).vector3Value = new Vector3(52.5f, TopY, 0f);
@@ -240,6 +245,9 @@ namespace NeonRhythmBrawl.Editor
         // placement 2026-12-02), the top's on the left.
         private const float Step1X = 43.85f, Step2X = 55.29f, Step3X = 25f;
         private const float LiftX = 57.92f, LiftZ = 3.8f;
+        // On the lift (x from its centre; the deck is 5.4 wide): the cage on the left (developer 2026-12-02), Leela just
+        // right of it, one escort beyond the cage and one beyond her.
+        private const float CageOnLift = -1.08f, LeelaOnLift = 0.5f, EscortLeftOnLift = -2.35f, EscortRightOnLift = 1.9f;
         private static readonly string[] Mechs = { "Stan", "Mike", "George", "Leela" };
 
         /// <summary>
@@ -331,7 +339,7 @@ namespace NeonRhythmBrawl.Editor
         private static Transform BuildCage(Transform lift)
         {
             var root = Group("Cage_Mackie", lift);
-            root.position = lift.position + new Vector3(0.6f, 0f, 0f);
+            root.position = lift.position + new Vector3(CageOnLift, 0f, 0f);
             Vector3 c = root.position;
             const float half = 0.8f, height = 1.7f, spacing = 0.27f;
             var barMat = BuilderUtils.GetOrCreateMaterial("M_Cage_Bars", BuilderUtils.Hex("#3A3D48"), BuilderUtils.Hex("#FF2BD6") * 0.25f);

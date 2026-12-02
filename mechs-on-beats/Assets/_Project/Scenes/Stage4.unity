@@ -4942,13 +4942,14 @@ MonoBehaviour:
   retreatBelow: 200
   returnHealth: 300
   runSpeed: 7
+  settleTimeout: 4
   retreatLines: {fileID: 11400000, guid: 9bd0848cd4ae3884e99ab78fd6a92e01, type: 2}
   returnLines: {fileID: 11400000, guid: 8e9015a2f5d2df84dab93d6ffebbd4e7, type: 2}
   lift: {fileID: 1277769233}
   liftTopY: 14.599999
   liftTime: 3.2
   cage: {fileID: 842765780}
-  leelaOnLift: -1.1
+  leelaOnLift: 0.5
   tiers:
   - {fileID: 683530194}
   - {fileID: 1213390102}
@@ -4968,8 +4969,8 @@ MonoBehaviour:
   - {fileID: 267528595}
   - {fileID: 986152249}
   escortsOnLift:
-  - -2.2
-  - 2
+  - -2.35
+  - 1.9
   leelaLanding: {x: 56, y: 13.2, z: 0}
   escortLandings:
   - {x: 52.5, y: 13.2, z: 0}
