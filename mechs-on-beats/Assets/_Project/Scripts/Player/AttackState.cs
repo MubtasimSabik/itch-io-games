@@ -85,14 +85,12 @@ namespace NeonRhythmBrawl.Player
             {
                 if (Owner.WantsAttack)
                 {
-                    Owner.SpendStamina(Owner.PunchCost);
                     PrepareCombo(step + 1);
                     Machine.ChangeState(this);
                     return;
                 }
                 if (step + 1 == Owner.KickComboStep && Owner.WantsKick)
                 {
-                    Owner.SpendStamina(Owner.KickCost);
                     PrepareComboKick(step + 1);
                     Machine.ChangeState(this);
                     return;
