@@ -79,7 +79,8 @@ namespace NeonRhythmBrawl.Editor
             // ---- Backdrop: building fronts with neon trim ----
             var backdrop = Group("Backdrop", level);
             float[] widths = { 9f, 7f, 10f, 6f, 8f, 11f, 7f, 10f };
-            float[] heights = { 11f, 15f, 9f, 13f, 17f, 10f, 14f, 12f };
+            // A low street wall: the camera only sees ~4.5 m up at the back, so the skyline must show over it.
+            float[] heights = SkylineBuilder.WallHeights;
             Material[] strips = { cyanStrip, magentaStrip, violetStrip };
             float x = MinX - 1f;
             for (int i = 0; i < widths.Length; i++)
@@ -90,9 +91,10 @@ namespace NeonRhythmBrawl.Editor
                 float z = FloorDepth / 2f + 0.5f + (i % 3) * 0.6f;
                 SandboxSceneBuilder.Decor("Building_" + (i + 1), backdrop, new Vector3(cx, h / 2f - 0.5f, z), new Vector3(w, h, 1f), mat);
                 SandboxSceneBuilder.Decor("Trim_" + (i + 1), backdrop, new Vector3(cx, h - 0.6f, z - 0.52f), new Vector3(w - 0.4f, 0.08f, 0.05f), strips[i % strips.Length]);
-                SandboxSceneBuilder.Decor("Awning_" + (i + 1), backdrop, new Vector3(cx, 3.2f, z - 0.52f), new Vector3(w * 0.6f, 0.06f, 0.05f), strips[(i + 1) % strips.Length]);
+                SandboxSceneBuilder.Decor("Awning_" + (i + 1), backdrop, new Vector3(cx, h * 0.45f, z - 0.52f), new Vector3(w * 0.6f, 0.06f, 0.05f), strips[(i + 1) % strips.Length]);
                 x += w;
             }
+            SkylineBuilder.Build().transform.SetParent(backdrop, false);
 
             // ---- Props (Cyberpunk Game Kit, x1.6) ----
             var props = Group("Props", level);
