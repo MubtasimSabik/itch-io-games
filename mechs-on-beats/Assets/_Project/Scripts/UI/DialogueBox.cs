@@ -31,6 +31,13 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private float portraitHeight = 340f;
         [SerializeField] private float maxPortraitWidth = 520f;
 
+        [Header("Sides")]
+        [Tooltip("Ze's lines sit in the bottom-left corner, everyone else's in the bottom-right (developer, 2026-12-02). " +
+                 "Off = the box stays where the prefab puts it.")]
+        [SerializeField] private bool sideBySpeaker = true;
+        [Tooltip("Gap between the box and the screen edge, in reference pixels (1920x1080).")]
+        [SerializeField] private float sideMargin = 40f;
+
         private string fullText = "";
         private float typed;
 
@@ -38,9 +45,16 @@ namespace NeonRhythmBrawl.UI
         public bool Visible => root.activeSelf;
 
         private float continueBaseY;
+        private RectTransform box;
+        private Vector2 boxHome, leftPortraitHome, rightPortraitHome;
 
         private void Awake()
         {
+            // The box is the Outline's object; remember the prefab layout so the side moves are offsets from it.
+            box = border != null ? border.transform as RectTransform : null;
+            if (box != null) boxHome = box.anchoredPosition;
+            leftPortraitHome = leftPortrait.rectTransform.anchoredPosition;
+            rightPortraitHome = rightPortrait.rectTransform.anchoredPosition;
             BuildContinueKey();
             if (continueArrow != null) continueBaseY = continueArrow.rectTransform.anchoredPosition.y;
             root.SetActive(false);
@@ -98,6 +112,7 @@ namespace NeonRhythmBrawl.UI
             leftPortrait.gameObject.SetActive(left && speaker != null && speaker.Portrait != null);
             rightPortrait.gameObject.SetActive(!left && speaker != null && speaker.Portrait != null);
             var portrait = left ? leftPortrait : rightPortrait;
+            PlaceOnSide(left);
             if (speaker != null && speaker.Portrait != null)
             {
                 portrait.sprite = speaker.Portrait;
@@ -120,6 +135,23 @@ namespace NeonRhythmBrawl.UI
             typed = 0f;
             body.text = "";
             continueArrow.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Slides the box into the bottom-left (Ze) or bottom-right (others) corner; the speaker's portrait moves by
+        /// the same amount so it stays on its corner of the box. Name plates and the key cap are children of the box.
+        /// </summary>
+        private void PlaceOnSide(bool left)
+        {
+            if (!sideBySpeaker || box == null || !(box.parent is RectTransform area)) return;
+            float halfArea = area.rect.width * 0.5f;
+            float width = box.rect.width;
+            float homeCentre = boxHome.x + (0.5f - box.pivot.x) * width;
+            float targetCentre = left ? -halfArea + sideMargin + width * 0.5f : halfArea - sideMargin - width * 0.5f;
+            float dx = targetCentre - homeCentre;
+            box.anchoredPosition = boxHome + new Vector2(dx, 0f);
+            leftPortrait.rectTransform.anchoredPosition = leftPortraitHome + new Vector2(left ? dx : 0f, 0f);
+            rightPortrait.rectTransform.anchoredPosition = rightPortraitHome + new Vector2(left ? 0f : dx, 0f);
         }
 
         /// <summary>Finish typing the current line at once.</summary>
