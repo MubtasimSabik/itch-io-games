@@ -143,10 +143,20 @@ namespace NeonRhythmBrawl.Enemies
             Machine.ChangeState(Patrol);
         }
 
-        private void OnEnable() => GameEvents.OnPlayerAttackStarted += OnPlayerAttackStarted;
+        /// <summary>Enemies with their AI running (dormant ones are disabled, so not listed). The camera frames fights from it.</summary>
+        public static readonly System.Collections.Generic.List<EnemyController> Active = new System.Collections.Generic.List<EnemyController>();
+
+        public bool IsDead => health != null && health.IsDead;
+
+        private void OnEnable()
+        {
+            GameEvents.OnPlayerAttackStarted += OnPlayerAttackStarted;
+            Active.Add(this);
+        }
 
         private void OnDisable()
         {
+            Active.Remove(this);
             GameEvents.OnPlayerAttackStarted -= OnPlayerAttackStarted;
             ReleaseToken();
         }
