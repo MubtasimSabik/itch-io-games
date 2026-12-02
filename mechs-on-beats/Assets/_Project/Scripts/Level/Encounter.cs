@@ -1,0 +1,123 @@
+using System;
+using System.Collections;
+using NeonRhythmBrawl.Enemies;
+using NeonRhythmBrawl.FX;
+using NeonRhythmBrawl.Player;
+using UnityEngine;
+
+namespace NeonRhythmBrawl.Level
+{
+    /// <summary>
+    /// A stage fight. Its enemies wait switched off until the player walks into this trigger; then the gates close
+    /// (blocking both ways), the camera locks to the arena, and the enemies come in one after another already aware
+    /// of the player. When every one is dead the gates open, the camera is freed and <see cref="Cleared"/> fires.
+    /// </summary>
+    [RequireComponent(typeof(Collider))]
+    public class Encounter : MonoBehaviour
+    {
+        [SerializeField] private EnemyController[] enemies = Array.Empty<EnemyController>();
+        [Tooltip("Walls switched on during the fight (Ground layer, so they stop the player and enemies alike).")]
+        [SerializeField] private GameObject[] gates = Array.Empty<GameObject>();
+        [Tooltip("Seconds between enemies coming in, so they don't all land at once.")]
+        [SerializeField] private float enemyInterval = 0.6f;
+
+        [Header("Camera")]
+        [SerializeField] private bool lockCamera = true;
+        [Tooltip("World X the view stays inside during the fight (usually the gates).")]
+        [SerializeField] private float cameraMinX;
+        [SerializeField] private float cameraMaxX;
+
+        public bool Started { get; private set; }
+        public bool IsCleared { get; private set; }
+        public event Action Began;
+        public event Action Cleared;
+
+        private bool allIn;
+        private CameraFollow cameraFollow;
+        private float savedMinX, savedMaxX;
+
+        private void Reset() => GetComponent<Collider>().isTrigger = true;
+
+        private void Awake()
+        {
+            foreach (var enemy in enemies)
+                if (enemy != null) enemy.gameObject.SetActive(false);
+            SetGates(false);
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (Started) return;
+            var body = other.attachedRigidbody;
+            if (body == null || !body.TryGetComponent(out PlayerController _)) return;
+            Begin();
+        }
+
+        /// <summary>Starts the fight (the trigger does this; scripts may too).</summary>
+        public void Begin()
+        {
+            if (Started) return;
+            Started = true;
+            SetGates(true);
+            if (lockCamera)
+            {
+                var cam = Camera.main;
+                cameraFollow = cam != null ? cam.GetComponent<CameraFollow>() : null;
+                if (cameraFollow != null)
+                {
+                    savedMinX = cameraFollow.ArenaMinX;
+                    savedMaxX = cameraFollow.ArenaMaxX;
+                    cameraFollow.SetArenaX(cameraMinX, cameraMaxX);
+                }
+            }
+            Began?.Invoke();
+            StartCoroutine(BringIn());
+        }
+
+        private IEnumerator BringIn()
+        {
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                var enemy = enemies[i];
+                if (enemy == null) continue;
+                enemy.gameObject.SetActive(true);
+                // The controller's first Start() resets it to an unaware patrol, so wake it the frame after.
+                yield return null;
+                enemy.BecomeAware();
+                if (i < enemies.Length - 1 && enemyInterval > 0f) yield return new WaitForSeconds(enemyInterval);
+            }
+            allIn = true;
+        }
+
+        private void Update()
+        {
+            if (!Started || IsCleared || !allIn) return;
+            for (int i = 0; i < enemies.Length; i++)
+                if (enemies[i] != null && !enemies[i].IsDead) return;
+            Clear();
+        }
+
+        private void Clear()
+        {
+            IsCleared = true;
+            SetGates(false);
+            if (cameraFollow != null) cameraFollow.SetArenaX(savedMinX, savedMaxX);
+            Cleared?.Invoke();
+        }
+
+        private void SetGates(bool on)
+        {
+            foreach (var gate in gates)
+                if (gate != null) gate.SetActive(on);
+        }
+
+        private void OnDrawGizmos()
+        {
+            if (!lockCamera) return;
+            Gizmos.color = new Color(1f, 0.17f, 0.84f, 0.6f);
+            Vector3 p = transform.position;
+            Gizmos.DrawLine(new Vector3(cameraMinX, p.y - 1f, 0f), new Vector3(cameraMinX, p.y + 8f, 0f));
+            Gizmos.DrawLine(new Vector3(cameraMaxX, p.y - 1f, 0f), new Vector3(cameraMaxX, p.y + 8f, 0f));
+        }
+    }
+}

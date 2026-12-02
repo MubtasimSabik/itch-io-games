@@ -115,6 +115,19 @@ namespace NeonRhythmBrawl.FX
             if (target != null && Application.isPlaying) followPosition = transform.position = Desired();
         }
 
+        public float ArenaMinX => arenaMinX;
+        public float ArenaMaxX => arenaMaxX;
+
+        /// <summary>
+        /// Moves the side walls the view must stay inside (a stage fight locks the view to its arena, then restores
+        /// it). The follow smoothing eases the camera to the new limits.
+        /// </summary>
+        public void SetArenaX(float minX, float maxX)
+        {
+            arenaMinX = minX;
+            arenaMaxX = maxX;
+        }
+
         public void SetTarget(Transform newTarget)
         {
             target = newTarget;
