@@ -50,8 +50,15 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private float promptTime = 2f;
 
         [Header("Death")]
-        [Tooltip("Seconds between the player dying and the stage restarting (fade included after this).")]
-        [SerializeField] private float restartDelay = 0.6f;
+        [Tooltip("Seconds of the death animation before his line.")]
+        [SerializeField] private float deathPause = 1.4f;
+        [Tooltip("What he says when he goes down (Kruft: \"ugh.. respawn..\").")]
+        [SerializeField] private Story.DialogueSequence deathLines;
+        [SerializeField] private DialogueBox dialogue;
+        [Tooltip("Each line moves on by itself after this many seconds (or on the advance key).")]
+        [SerializeField] private float deathLineTime = 2.2f;
+        [Tooltip("Seconds after the line before the fade and restart.")]
+        [SerializeField] private float restartDelay = 0.4f;
 
         private bool restarting;
         // Set just before a death restart reloads the scene: the reloaded stage skips its title card.
@@ -67,6 +74,7 @@ namespace NeonRhythmBrawl.Level
         private void Start()
         {
             if (player == null) player = FindFirstObjectByType<PlayerController>();
+            if (player != null) player.RespawnsInPlace = false; // he goes down; this director restarts the stage
             Combat.BeatBonus.Enabled = true; // the tutorial switches it off until the beat lesson; stages always judge
             // No fights to win (a placeholder stage): the way on is open from the start.
             if (exit != null) exit.SetActive(encounters.Length == 0);
@@ -165,6 +173,25 @@ namespace NeonRhythmBrawl.Level
         private IEnumerator Restart()
         {
             if (player != null) player.Input.Allowed = PlayerControls.None;
+            yield return new WaitForSecondsRealtime(deathPause);
+            if (dialogue != null && deathLines != null)
+            {
+                foreach (var line in deathLines.Lines)
+                {
+                    dialogue.Show(line);
+                    yield return null;
+                    for (float t = 0f; t < deathLineTime; t += Time.unscaledDeltaTime)
+                    {
+                        if (!GamePause.IsPaused && MenuInput.AdvancePressed())
+                        {
+                            if (dialogue.IsTyping) dialogue.Complete();
+                            else break;
+                        }
+                        yield return null;
+                    }
+                }
+                dialogue.Hide();
+            }
             yield return new WaitForSecondsRealtime(restartDelay);
             skipTitleOnce = true;
             SceneTransition.Go(SceneManager.GetActiveScene().name);

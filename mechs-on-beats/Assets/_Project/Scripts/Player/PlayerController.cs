@@ -433,9 +433,22 @@ namespace NeonRhythmBrawl.Player
             Machine.ChangeState(Hitstun);
         }
 
+        /// <summary>
+        /// True (sandbox/testing): dying refills health and puts him back at his start at once. A stage's
+        /// StageDirector turns it off: he collapses (the "Dead" pose, controls locked, can't be hit) and the director
+        /// plays his line and restarts the stage.
+        /// </summary>
+        public bool RespawnsInPlace { get; set; } = true;
+
         private void Die()
         {
-            // No game-over flow yet: report it and respawn so testing can continue.
+            if (!RespawnsInPlace)
+            {
+                Body.linearVelocity = new Vector3(0f, Mathf.Min(Body.linearVelocity.y, 0f), 0f);
+                EnterCutscene("Dead");
+                GameEvents.RaisePlayerDied();
+                return;
+            }
             GameEvents.RaisePlayerDied();
             health.Refill();
             Body.position = spawnPosition;
