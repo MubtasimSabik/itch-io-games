@@ -65,10 +65,18 @@ namespace NeonRhythmBrawl.Enemies
                     float toTarget = targetX - Owner.Body.position.x;
                     chasing = Mathf.Abs(toTarget) > 0.3f;
                     desiredSpeed = chasing ? Mathf.Sign(toTarget) * t.MoveSpeed * t.ChaseSpeedMultiplier : 0f;
+                    if (AvoidGaps()) return;
                     UpdateGait(t);
                     return;
                 }
                 Owner.FlankSide = 0;
+            }
+
+            // Height: jump up to him, or drop down to him (walking off the edge, or through a one-way platform).
+            if (!reachable && Owner.IsGrounded && Owner.TargetGrounded)
+            {
+                if (Owner.TargetDy > 0f && Owner.TryJumpToTarget()) return;
+                if (Owner.TargetDy < 0f && Owner.OnOneWay && distance < 2.5f) Owner.DropThrough();
             }
 
             CountCrowd(side, distance, out int nearerSameSide, out int otherSide, out float furthestAhead);
@@ -95,7 +103,27 @@ namespace NeonRhythmBrawl.Enemies
             if (chasing) desiredSpeed = direction * t.MoveSpeed * t.ChaseSpeedMultiplier;
             else if (distance < stop - 0.75f) desiredSpeed = -direction * t.MoveSpeed * 0.6f; // back off
             else desiredSpeed = 0f;
+            if (AvoidGaps()) return; // took off
             UpdateGait(t);
+        }
+
+        /// <summary>
+        /// About to walk off the edge: fine when he is below and there's ground down there (a ledge); over a gap, jump
+        /// across to him if he's within reach, otherwise stop at the edge instead of walking into it.
+        /// </summary>
+        /// <returns>True when it jumped (now in the Jump state).</returns>
+        private bool AvoidGaps()
+        {
+            if (!Owner.IsGrounded || Mathf.Abs(desiredSpeed) < 0.01f) return false;
+            float dir = Mathf.Sign(desiredSpeed);
+            var pos = Owner.Body.position;
+            float aheadX = pos.x + dir * 0.9f;
+            if (Owner.GroundBelow(aheadX, pos.y + 0.5f, 1.2f, out _)) return false; // solid footing ahead
+            bool groundFarBelow = Owner.GroundBelow(aheadX, pos.y + 0.5f, 15f, out _);
+            if (groundFarBelow && Owner.TargetDy < -0.5f) return false; // a ledge down to him: walk off it
+            if (Owner.TargetGrounded && Owner.TryJumpToTarget()) return true;
+            desiredSpeed = 0f;
+            return false;
         }
 
         /// <summary>

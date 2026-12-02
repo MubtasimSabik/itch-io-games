@@ -48,6 +48,18 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Ignore the player if they're more than this far above/below (e.g. up on a platform).")]
         [SerializeField] private float maxVerticalReach = 1.5f;
 
+        [Header("Jumping (developer 2026-12-02: every bot can follow the player up and across)")]
+        [Tooltip("Jumps up onto platforms/ledges the player stands on, and across gaps to reach him.")]
+        [SerializeField] private bool canJump = true;
+        [Tooltip("Highest it will jump up (metres above its feet).")]
+        [SerializeField] private float jumpHeight = 4.5f;
+        [Tooltip("Farthest it will jump sideways.")]
+        [SerializeField] private float jumpRange = 7f;
+        [Tooltip("Seconds between jumps.")]
+        [SerializeField] private float jumpCooldown = 1.2f;
+        [Tooltip("Extra height above the landing spot at the top of the arc.")]
+        [SerializeField] private float jumpArc = 0.9f;
+
         [Header("Crowd (developer request 2026-12-02: no pinning them all on one side)")]
         [Tooltip("Off (default): the player and this enemy walk through each other, so it can't be pinned or herded. On: a solid body (set pieces that must hold their spot).")]
         [SerializeField] private bool solidToPlayer;
@@ -123,6 +135,11 @@ namespace NeonRhythmBrawl.Enemies
         public float Gravity => gravity;
         public float HoldDistance => holdDistance;
         public float MaxVerticalReach => maxVerticalReach;
+        public bool CanJump => canJump;
+        public float JumpHeight => jumpHeight;
+        public float JumpRange => jumpRange;
+        public float JumpCooldown => jumpCooldown;
+        public float JumpArc => jumpArc;
         public bool SolidToPlayer => solidToPlayer;
         public bool Flanks => flanks;
         public float FlankCooldown => flankCooldown;
