@@ -3274,7 +3274,7 @@ Transform:
   m_GameObject: {fileID: 906823538}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.9, y: 0, z: 0.8684823}
+  m_LocalPosition: {x: 5.5, y: 0, z: 0.8684823}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7515,7 +7515,7 @@ Transform:
   m_GameObject: {fileID: 1880477417}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 8.47, y: -0.5, z: 0}
+  m_LocalPosition: {x: 8.19, y: -0.5, z: 0}
   m_LocalScale: {x: 4.58185, y: 1, z: 6}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8140,6 +8140,9 @@ MonoBehaviour:
   kidnap: {fileID: 1599406383}
   jumpPrompt: Press <color=#00F0FF>Space</color> to jump
   ledgeX: 6.4790754
+  chasmRespawn: {fileID: 2135117232}
+  runBackPrompt: Double tap <color=#00F0FF>A</color> to run back
+  runJumpPrompt: Double tap <color=#00F0FF>D</color> to get a running jump
 --- !u!4 &2033926412
 Transform:
   m_ObjectHideFlags: 0

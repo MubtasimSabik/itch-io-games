@@ -71,6 +71,8 @@ namespace NeonRhythmBrawl.Enemies
 
         [Header("Reactions")]
         [SerializeField] private float staggerTime = 0.4f;
+        [Tooltip("Hits and parries still stagger, but never push or launch it (the tutorial's dummy mech holds its spot).")]
+        [SerializeField] private bool knockbackImmune;
         [Tooltip("Hits whose upward knockback is at least this launch the enemy into KnockedDown (juggle-able).")]
         [SerializeField] private float launchThreshold = 6f;
         [SerializeField] private float getUpTime = 0.8f;
@@ -119,6 +121,7 @@ namespace NeonRhythmBrawl.Enemies
         public float GuardReactRange => guardReactRange;
         public float GuardCooldown => guardCooldown;
         public float StaggerTime => staggerTime;
+        public bool KnockbackImmune => knockbackImmune;
         public float LaunchThreshold => launchThreshold;
         public float GetUpTime => getUpTime;
         public bool KnockdownInvulnerable => knockdownInvulnerable;

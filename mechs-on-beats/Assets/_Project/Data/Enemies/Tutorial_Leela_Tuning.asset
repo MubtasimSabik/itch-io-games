@@ -52,6 +52,7 @@ MonoBehaviour:
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4
+  knockbackImmune: 1
   launchThreshold: 6
   getUpTime: 0.8
   knockdownInvulnerable: 0

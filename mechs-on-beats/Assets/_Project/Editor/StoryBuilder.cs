@@ -433,6 +433,7 @@ namespace NeonRhythmBrawl.Editor
                 BuilderUtils.SetRef(director, "mackieMechMark", Mark("Mark_Mackie_AtMech", lx + 1.4f, flying));
                 BuilderUtils.SetRef(director, "chezMechMark", Mark("Mark_Chez_AtMech", lx - 1.4f, leggy));
                 BuilderUtils.SetRef(director, "kidnap", WireKidnap(lines, player, dialogue, leela, flying, leggy));
+                BuilderUtils.SetRef(director, "chasmRespawn", Object.FindAnyObjectByType<FallRespawn>(FindObjectsInactive.Include));
             }
             var hud = Object.FindAnyObjectByType<PlayerHealthHUD>();
             if (hud != null)
@@ -506,7 +507,7 @@ namespace NeonRhythmBrawl.Editor
 
             float lx = leela.transform.position.x;
             BuilderUtils.SetRef(kidnap, "mackieBehindMark", Mark("Mark_Mackie_BehindMech", lx + 1.6f, flying));
-            BuilderUtils.SetRef(kidnap, "chezBehindMark", Mark("Mark_Chez_BehindMech", lx + 0.9f, leggy));
+            BuilderUtils.SetRef(kidnap, "chezBehindMark", Mark("Mark_Chez_BehindMech", lx + 1.5f, leggy));
 
             foreach (var (name, prefabPath, landing) in Villains)
             {
@@ -615,6 +616,7 @@ namespace NeonRhythmBrawl.Editor
             so.FindProperty("dropsHealthPack").boolValue = false;
             so.FindProperty("showStatusIcon").boolValue = false;
             so.FindProperty("pushTolerance").floatValue = 9999f;
+            so.FindProperty("knockbackImmune").boolValue = true;
             // Kicks only (drop the jump-stomp).
             var attacks = so.FindProperty("attacks");
             for (int i = attacks.arraySize - 1; i >= 0; i--)

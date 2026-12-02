@@ -81,3 +81,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** The beat was judged when the hitbox connected, not when the button was pressed. Every attack has startup frames before its hitbox turns on (jab 5 frames = 83 ms, backhand 183 ms, kick 250 ms, uppercut 283 ms), so a press exactly on the beat landed 83-283 ms late, mostly outside the ±80 ms window. Each move needed a different, unlearnable early press.
 - **Fix:** Judge at the press: `PlayerInputReader` stores the press's offset from the nearest beat (audio clock), `AttackStateBase` takes it when the attack starts (a buffered combo press keeps its own press time) and passes it to `Hitbox.Activate`, which judges with it. Windows moved to `FeelTuning` and widened to ±120 ms full / ±200 ms edge. `FeelTuning.judgeBeatAtPress` switches back to contact judging.
 - **Verified by:** EditMode suite green (71/71); developer play-test of on-beat combos in the Tutorial.
+
+### 2026-12-02 — The tutorial's dummy mech needed two punches to fight back
+- **Symptom:** In the tutorial, Leela (a dormant enemy armed to wake on her first hit) only started attacking after the second punch.
+- **Cause:** While dormant her `EnemyController` is disabled, so its `Start()` had never run. The first hit woke her by enabling the controller; Unity then ran `Start()` for the first time, which resets every enemy to an unaware Patrol, wiping the awareness and stagger the hit had just set. The second hit made her aware for real.
+- **Fix:** `DormantEnemy.Wake` re-marks her aware one frame later (after `Start()`). Also `EnemyTuning.knockbackImmune` so tutorial hits and parries stagger her in place instead of pushing her out of the cutscene's marks.
+- **Verified by:** Play mode: one real jab, then Stagger → TelegraphKick → AttackKick with x unchanged; an uppercut-sized launch and a parry also leave her at x 4.00.

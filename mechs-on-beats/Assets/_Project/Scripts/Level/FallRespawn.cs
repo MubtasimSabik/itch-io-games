@@ -9,6 +9,9 @@ namespace NeonRhythmBrawl.Level
     {
         [SerializeField] private Transform respawnPoint;
 
+        /// <summary>The player fell in and was put back (the tutorial teaches the running jump after a miss).</summary>
+        public event System.Action Respawned;
+
         private void Reset() => GetComponent<Collider>().isTrigger = true;
 
         private void OnTriggerEnter(Collider other)
@@ -18,6 +21,7 @@ namespace NeonRhythmBrawl.Level
             player.Body.position = respawnPoint.position;
             player.transform.position = respawnPoint.position;
             player.Body.linearVelocity = Vector3.zero;
+            Respawned?.Invoke();
         }
     }
 }
