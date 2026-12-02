@@ -87,3 +87,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** While dormant her `EnemyController` is disabled, so its `Start()` had never run. The first hit woke her by enabling the controller; Unity then ran `Start()` for the first time, which resets every enemy to an unaware Patrol, wiping the awareness and stagger the hit had just set. The second hit made her aware for real.
 - **Fix:** `DormantEnemy.Wake` re-marks her aware one frame later (after `Start()`). Also `EnemyTuning.knockbackImmune` so tutorial hits and parries stagger her in place instead of pushing her out of the cutscene's marks.
 - **Verified by:** Play mode: one real jab, then Stagger → TelegraphKick → AttackKick with x unchanged; an uppercut-sized launch and a parry also leave her at x 4.00.
+
+### 2026-12-02 — Stage 1's first fight trapped the camera in a region
+- **Symptom:** During fight 1 the camera stopped following Kruft past a point, so part of the fight (grunts the developer had placed on the climb) happened off-screen.
+- **Cause:** Each `Encounter` locked the camera to its stored Camera Min/Max X (16..42). The developer had moved the fight's right gate from 42 to 56 and widened its trigger to the climb, but the stored lock range was a separate number nobody updated. Fights 2 and 3 had the same, smaller mismatch (82 vs. 84.4, 114 vs. 118.3). A related one: enemies the developer dropped under a fight weren't in its enemy list, so fights could clear with grunts still standing.
+- **Fix:** `Encounter.GetLockRange` stretches the stored range to take in the gates and the trigger's bounds (the magenta gizmo now draws the real lock); `Encounter.Awake` adds every `EnemyController` placed under the fight to its list.
+- **Verified by:** In the editor, Stage 1's locks read 16..56, 56..84.4, 84..118.3, 118..154, matching the gates; compile clean, EditMode suite green. Play-test by the developer pending.
