@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a08d22dbd65f23c42b87100291d1500d, type: 3}
+  m_Name: Tutorial_Leela_Tuning
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
+  displayName: OLD MECH
+  hudColor: {r: 0.7882353, g: 0.8117647, b: 0.85490197, a: 1}
+  maxHealth: 200
+  showStatusIcon: 0
+  dropsHealthPack: 0
+  sightRange: 9
+  rearSightRange: 2
+  sightHeight: 3
+  loseRange: 13
+  loseHeight: 5
+  loseTime: 2.5
+  patrolRadius: 3
+  patrolSpeedScale: 0.45
+  patrolPause: {x: 0.8, y: 2}
+  moveSpeed: 0
+  chaseSpeedMultiplier: 1
+  runWhenChasing: 0
+  acceleration: 30
+  gravity: 40
+  holdDistance: 4
+  maxVerticalReach: 1.5
+  attacks:
+  - name: Kick
+    clip: Kick
+    attack: {fileID: 11400000, guid: 16b2b6cf2c46ec342a8fd3d7e9496c4f, type: 2}
+    weight: 1
+    range: 2.2256036
+    impactNormalized: 0.6666667
+    clipLength: 0.75
+    leapAirTime: 0
+    leapMaxDistance: 7
+  minWindup: 0.9
+  fallbackWindup: 0.6
+  attackCooldown: 2.2
+  blockDuration: 0.6
+  reactiveGuardChance: 0
+  reactiveParryShare: 0.5
+  guardReactRange: 3
+  guardCooldown: 1.5
+  staggerTime: 0.4
+  launchThreshold: 6
+  getUpTime: 0.8
+  knockdownInvulnerable: 0
+  deathLinger: 1.5
+  pushTolerance: 9999
+  pushContactDistance: 1.2055352
+  shoveVelocity: {x: 9, y: 3}
+  shoveStun: 0.35

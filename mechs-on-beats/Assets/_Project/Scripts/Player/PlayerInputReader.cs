@@ -18,7 +18,6 @@ namespace NeonRhythmBrawl.Player
         private InputAction down;
         private InputAction up;
         private InputAction jump;
-        private InputAction parry;
         private InputAction block;
         private InputAction attack;
         private InputAction kick;
@@ -29,10 +28,12 @@ namespace NeonRhythmBrawl.Player
         public bool JumpHeld { get; private set; }
 
         public TimeWindow JumpPressed { get; } = new TimeWindow();
-        /// <summary>Parry: timed tap.</summary>
-        public TimeWindow ParryPressed { get; } = new TimeWindow();
-        /// <summary>Block: hold.</summary>
+        /// <summary>Guard button pressed (L): the guard starts in block pose and parries hits in its first moments.</summary>
+        public TimeWindow GuardPressed { get; } = new TimeWindow();
+        /// <summary>Guard button held: keeps blocking.</summary>
         public bool BlockHeld { get; private set; }
+        /// <summary>Whether the start of a guard parries (off while the tutorial only teaches blocking).</summary>
+        public bool ParryAllowed => Can(PlayerControls.Parry);
         /// <summary>True after a double-tap until that direction is released.</summary>
         public bool Running => run.Running;
         /// <summary>Set by the controller from MovementTuning so it stays live-tunable.</summary>
@@ -77,11 +78,8 @@ namespace NeonRhythmBrawl.Player
             jump.AddBinding("<Keyboard>/space");
             jump.AddBinding("<Gamepad>/buttonSouth");
 
-            // Developer mapping (2026-12-02): punch J, kick K, block L, parry Shift. Gamepad parry is still to be mapped.
-            parry = new InputAction("Parry", InputActionType.Button);
-            parry.AddBinding("<Keyboard>/leftShift");
-
-            block = new InputAction("Block", InputActionType.Button);
+            // Developer mapping (2026-12-02): punch J, kick K, guard L (tap = parry, hold = block).
+            block = new InputAction("Guard", InputActionType.Button);
             block.AddBinding("<Keyboard>/l");
             block.AddBinding("<Gamepad>/buttonEast");
             block.AddBinding("<Gamepad>/rightTrigger");
@@ -103,7 +101,6 @@ namespace NeonRhythmBrawl.Player
             down.Enable();
             up.Enable();
             jump.Enable();
-            parry.Enable();
             block.Enable();
             attack.Enable();
             kick.Enable();
@@ -115,7 +112,6 @@ namespace NeonRhythmBrawl.Player
             down.Disable();
             up.Disable();
             jump.Disable();
-            parry.Disable();
             block.Disable();
             attack.Disable();
             kick.Disable();
@@ -127,7 +123,6 @@ namespace NeonRhythmBrawl.Player
             down.Dispose();
             up.Dispose();
             jump.Dispose();
-            parry.Dispose();
             block.Dispose();
             attack.Dispose();
             kick.Dispose();
@@ -140,7 +135,8 @@ namespace NeonRhythmBrawl.Player
             DownHeld = down.IsPressed();
             UpHeld = up.IsPressed();
             JumpHeld = Can(PlayerControls.Jump) && jump.IsPressed();
-            BlockHeld = Can(PlayerControls.Block) && block.IsPressed();
+            bool canGuard = Can(PlayerControls.Block) || Can(PlayerControls.Parry);
+            BlockHeld = canGuard && block.IsPressed();
 
             // Presses during the pause menu must not fire attacks/jumps on resume (Time.time is frozen, so a
             // buffered press would still look fresh).
@@ -149,7 +145,7 @@ namespace NeonRhythmBrawl.Player
             float now = Time.time;
             run.Update(Can(PlayerControls.Run) ? MoveX : 0f, 0.1f, RunTapWindow, now);
             if (Can(PlayerControls.Jump) && jump.WasPressedThisFrame()) JumpPressed.Mark(now);
-            if (Can(PlayerControls.Parry) && parry.WasPressedThisFrame()) ParryPressed.Mark(now);
+            if (canGuard && block.WasPressedThisFrame()) GuardPressed.Mark(now);
             bool attackNow = Can(PlayerControls.Punch) && attack.WasPressedThisFrame();
             bool kickNow = Can(PlayerControls.Kick) && kick.WasPressedThisFrame();
             if (attackNow) AttackPressed.Mark(now);

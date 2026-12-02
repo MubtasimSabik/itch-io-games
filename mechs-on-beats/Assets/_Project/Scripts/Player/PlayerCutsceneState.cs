@@ -11,6 +11,11 @@ namespace NeonRhythmBrawl.Player
     public class PlayerCutsceneState : State<PlayerController>
     {
         private string pose = "Idle";
+        private float walkTarget;
+        private float walkSpeed;
+
+        /// <summary>Walking to a spot (<see cref="WalkTo"/>).</summary>
+        public bool Walking { get; private set; }
 
         public PlayerCutsceneState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
 
@@ -26,8 +31,19 @@ namespace NeonRhythmBrawl.Player
             if (Owner.Animation != null) Owner.Animation.Play(Animator.StringToHash(state), blend);
         }
 
+        /// <summary>Walk to <paramref name="x"/> playing Walk, then go back to Idle. Calling again retargets.</summary>
+        public void WalkTo(float x, float speed)
+        {
+            walkTarget = x;
+            walkSpeed = speed;
+            Owner.SetFacing(x > Owner.Body.position.x ? 1 : -1);
+            if (!Walking) Play("Walk", 0.15f);
+            Walking = true;
+        }
+
         public override void Enter()
         {
+            Walking = false;
             Owner.Hitbox.Deactivate();
             var v = Owner.Body.linearVelocity;
             v.x = 0f;
@@ -38,6 +54,16 @@ namespace NeonRhythmBrawl.Player
         {
             var v = Owner.Body.linearVelocity;
             v.x = 0f;
+            if (Walking)
+            {
+                float dx = walkTarget - Owner.Body.position.x;
+                if (Mathf.Abs(dx) <= 0.05f)
+                {
+                    Walking = false;
+                    Play("Idle", 0.2f);
+                }
+                else v.x = Mathf.Sign(dx) * Mathf.Min(walkSpeed, Mathf.Abs(dx) / dt);
+            }
             Owner.Body.linearVelocity = v;
             Owner.ApplyGravity(dt);
         }

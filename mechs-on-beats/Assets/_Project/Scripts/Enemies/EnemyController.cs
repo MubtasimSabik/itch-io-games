@@ -183,7 +183,7 @@ namespace NeonRhythmBrawl.Enemies
         /// <summary>The player parried our strike: stunned, longer if they nailed the beat.</summary>
         public void OnParried(bool onBeat)
         {
-            LastKnockback = new Vector2(-Facing * 2f, 0f);
+            LastKnockback = new Vector2(-Facing * (feel != null ? feel.ParryKnockback : 2f), 0f);
             StunDuration = feel != null ? feel.ParryStun * (onBeat ? feel.OnBeatParryStunMultiplier : 1f) : tuning.StaggerTime * 2f;
             Machine.ChangeState(Stagger);
         }
@@ -394,6 +394,9 @@ namespace NeonRhythmBrawl.Enemies
         {
             Machine.ChangeState(Dead);
         }
+
+        /// <summary>Re-checks the ground now (for an enemy whose FixedUpdate is off, e.g. a dormant one being hit).</summary>
+        public void RefreshGround() => UpdateGround();
 
         private void UpdateGround()
         {

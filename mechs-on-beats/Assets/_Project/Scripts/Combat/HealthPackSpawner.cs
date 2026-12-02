@@ -54,14 +54,19 @@ namespace NeonRhythmBrawl.Combat
         }
 
         /// <summary>Pops a pack out at <paramref name="position"/>, thrown sideways towards <paramref name="away"/> (-1..1).</summary>
-        public void Spawn(Vector3 position, float away)
+        public void Spawn(Vector3 position, float away) => Spawn(position, away, lifetime, blinkTime);
+
+        /// <summary>As above with its own lifetime (infinity = stays until picked up). Returns the pack, or null if
+        /// the pool is empty.</summary>
+        public HealthPack Spawn(Vector3 position, float away, float packLifetime, float packBlinkTime)
         {
             foreach (var pack in pool)
             {
                 if (pack.IsActive) continue;
-                pack.Launch(this, position, new Vector3(away * popVelocity.x, popVelocity.y, 0f), lifetime, blinkTime);
-                return;
+                pack.Launch(this, position, new Vector3(away * popVelocity.x, popVelocity.y, 0f), packLifetime, packBlinkTime);
+                return pack;
             }
+            return null;
         }
 
         public void OnCollected(HealthPack pack, Health playerHealth)

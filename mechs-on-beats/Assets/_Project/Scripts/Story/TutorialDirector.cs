@@ -1,5 +1,7 @@
 using System.Collections;
 using NeonRhythmBrawl.Combat;
+using NeonRhythmBrawl.Core;
+using NeonRhythmBrawl.Friends;
 using NeonRhythmBrawl.Level;
 using NeonRhythmBrawl.Player;
 using NeonRhythmBrawl.UI;
@@ -13,9 +15,11 @@ namespace NeonRhythmBrawl.Story
     /// short dialogue scenes (controls locked) sit between lessons.
     /// 1. A/D: walk to the bag.  2. J/K: land a punch and a kick.  3. Ze feels it's weak, Mackie points at the beat:
     /// the beat ring appears and on-beat hits start counting.  4. Land an on-beat hit.  5. Combo J-J-J.
-    /// 6. Combo J-K-J: the bag breaks and drops a health pack.
-    /// The health bar stays hidden for the whole lesson set; jump, run, parry and block stay locked until their
-    /// own lessons (jump attacks are kept in the game but not taught).
+    /// 6. Combo J-K-J: the bag breaks and drops a medpack; Ze walks into it and the health bar appears.
+    /// 7. The bots move to the old mech (Leela, dormant); she wakes when Ze's first hit lands and kicks back (weak).
+    /// 8. Block (hold L) a few kicks.  9. Parry (tap L on her kick), which knocks her back.
+    /// Leela and Ze can't die in the tutorial. Jump and run stay locked (jump attacks are kept in the game but not
+    /// taught).
     /// </summary>
     public class TutorialDirector : Cutscene
     {
@@ -58,10 +62,43 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private HealthPackSpawner healthPacks;
         [SerializeField] private float afterBreakPause = 1.2f;
 
+        [Header("6. The medpack")]
+        [Tooltip("Chez: Eeeek! Mackie: too hard. Ze: my old medpack.")]
+        [SerializeField] private DialogueSequence afterBreak;
+        [Tooltip("Ze's walk speed into the medpack.")]
+        [SerializeField] private float walkSpeed = 3f;
+        [SerializeField] private float healthBarFadeTime = 0.6f;
+
+        [Header("7. The old mech")]
+        [SerializeField] private DormantEnemy leela;
+        [SerializeField] private FriendBot flyingBot;
+        [SerializeField] private FriendBot leggyBot;
+        [Tooltip("Mackie's spot at the mech (only X is used), like at the bag: behind it.")]
+        [SerializeField] private Transform mackieMechMark;
+        [Tooltip("Chez's spot at the mech (only X is used), like at the bag: in front of it.")]
+        [SerializeField] private Transform chezMechMark;
+        [SerializeField] private float mackieSpeed = 4f;
+        [SerializeField] private float chezSpeed = 6f;
+        [SerializeField] private DialogueSequence oldMech;
+        [Tooltip("Shown while walking up to the mech. Empty = none.")]
+        [TextArea] [SerializeField] private string mechPrompt = "";
+
+        [Header("8. Block")]
+        [SerializeField] private DialogueSequence canBlock;
+        [TextArea] [SerializeField] private string blockPrompt = "Press and hold <color=#00F0FF>L</color> to block";
+        [SerializeField, Min(1)] private int blocksNeeded = 3;
+
+        [Header("9. Parry")]
+        [SerializeField] private DialogueSequence parryCall;
+        [TextArea] [SerializeField] private string parryPrompt = "Tap <color=#00F0FF>L</color> at the exact time of the enemy's attack to parry";
+
         protected override bool LocksAtStart => false;
 
         // Lesson progress, fed by the bag's hits.
         private bool landedPunch, landedKick, landedOnBeat, comboJJJ, comboJKJ;
+        // Lesson progress against the mech, fed by GameEvents.
+        private bool hurtByMech, parried;
+        private int blocks;
         private readonly string[] chain = new string[3];
         private int chainLength;
 
@@ -73,6 +110,11 @@ namespace NeonRhythmBrawl.Story
             if (healthBar != null) healthBar.SetActive(false);
             if (beatHud != null) beatHud.SetActive(false);
             if (bag != null) bag.Hit += OnBagHit;
+            GameEvents.OnHit += OnAnyHit;
+            GameEvents.OnParry += OnAnyParry;
+            // Nobody dies in the tutorial: Leela is a training dummy, and Ze has nowhere to respawn.
+            if (player != null && player.Health != null) player.Health.CannotDie = true;
+            if (leela != null && leela.TryGetComponent(out Health leelaHealth)) leelaHealth.CannotDie = true;
 
             if (after != null) after.Finished += Play;
             else base.Start();
@@ -82,6 +124,8 @@ namespace NeonRhythmBrawl.Story
         {
             if (after != null) after.Finished -= Play;
             if (bag != null) bag.Hit -= OnBagHit;
+            GameEvents.OnHit -= OnAnyHit;
+            GameEvents.OnParry -= OnAnyParry;
             BeatBonus.Enabled = true;
         }
 
@@ -126,9 +170,88 @@ namespace NeonRhythmBrawl.Story
             prompt.Show(comboJKJPrompt);
             while (!comboJKJ) yield return null;
             prompt.Hide();
-            BreakBag();
+            var medpack = BreakBag();
             yield return Wait(afterBreakPause);
-            // Next: Leela as the training dummy (on-beat, block and parry), from the developer's script.
+
+            // 6. "Eeeek!" Ze walks into his old medpack and the health bar appears.
+            LockPlayer("Idle");
+            yield return Say(afterBreak, ZePose);
+            dialogue.Hide();
+            if (medpack != null)
+            {
+                float giveUp = Time.time + 8f;
+                while (medpack.IsActive && Time.time < giveUp)
+                {
+                    player.CutsceneWalkTo(medpack.transform.position.x, walkSpeed);
+                    yield return null;
+                }
+                player.CutsceneWalkTo(player.transform.position.x, walkSpeed); // stop where we are
+            }
+            StartCoroutine(FadeIn(healthBar, healthBarFadeTime));
+
+            // 7. The bots take up their places at the old mech, like at the bag.
+            botsMoving = 0;
+            if (flyingBot != null && mackieMechMark != null)
+                StartCoroutine(TrackMove(flyingBot.MoveTo(mackieMechMark.position.x, mackieSpeed, "Walk", -1)));
+            if (leggyBot != null && chezMechMark != null)
+                StartCoroutine(TrackMove(leggyBot.MoveTo(chezMechMark.position.x, chezSpeed, "Run", -1)));
+            while (botsMoving > 0) yield return null;
+            yield return Say(oldMech, ZePose);
+            ReleasePlayer();
+
+            // Walk up and hit it: only then does it fight back.
+            if (leela != null) leela.Arm();
+            if (!string.IsNullOrEmpty(mechPrompt)) prompt.Show(mechPrompt);
+            while (leela != null && leela.Dormant) yield return null;
+            prompt.Hide();
+            hurtByMech = false;
+            while (!hurtByMech) yield return null;
+
+            // 8. Block.
+            yield return MechTalk(canBlock);
+            Allow(PlayerControls.Move | PlayerControls.Punch | PlayerControls.Kick | PlayerControls.Block);
+            blocks = 0;
+            prompt.Show(blockPrompt);
+            while (blocks < blocksNeeded) yield return null;
+            prompt.Hide();
+
+            // 9. Parry: the same button, tapped as the kick lands.
+            yield return MechTalk(parryCall);
+            Allow(PlayerControls.Move | PlayerControls.Punch | PlayerControls.Kick | PlayerControls.Block | PlayerControls.Parry);
+            parried = false;
+            prompt.Show(parryPrompt);
+            while (!parried) yield return null;
+            prompt.Hide();
+            // Next: the developer's script continues from here (Leela stays, can't die).
+        }
+
+        private void OnAnyHit(DamageInfo info)
+        {
+            if (info.Target == null || info.Target.GetComponentInParent<PlayerController>() != player) return;
+            if (info.Blocked) blocks++;
+            else hurtByMech = true;
+        }
+
+        private void OnAnyParry(DamageInfo info, bool onBeat)
+        {
+            if (info.Target != null && info.Target.GetComponentInParent<PlayerController>() == player) parried = true;
+        }
+
+        /// <summary>Dialogue while the mech is awake: her AI waits too, so she doesn't kick a frozen Ze.</summary>
+        private IEnumerator MechTalk(DialogueSequence sequence)
+        {
+            if (leela != null) leela.SetPaused(true);
+            yield return Talk(sequence);
+            if (leela != null) leela.SetPaused(false);
+        }
+
+        private int botsMoving;
+
+        private IEnumerator TrackMove(IEnumerator move)
+        {
+            botsMoving++;
+            yield return move;
+            botsMoving--;
         }
 
         private void OnBagHit(DamageInfo info)
@@ -151,13 +274,14 @@ namespace NeonRhythmBrawl.Story
             }
         }
 
-        private void BreakBag()
+        /// <summary>Breaks the bag and pops out a medpack that waits to be picked up (no timeout).</summary>
+        private HealthPack BreakBag()
         {
-            if (bag == null) return;
+            if (bag == null) return null;
             Vector3 at = bag.transform.position + Vector3.up * 0.8f;
             float away = Mathf.Sign(at.x - player.transform.position.x);
             bag.Break(away);
-            if (healthPacks != null) healthPacks.Spawn(at, away);
+            return healthPacks != null ? healthPacks.Spawn(at, away, float.PositiveInfinity, 0f) : null;
         }
 
         private void Allow(PlayerControls controls)
@@ -181,16 +305,18 @@ namespace NeonRhythmBrawl.Story
             player.PlayCutscenePose(zeSpeaks ? "Talk" : "Idle", 0.25f);
         }
 
-        private IEnumerator RevealBeatHud()
+        private IEnumerator RevealBeatHud() => FadeIn(beatHud, beatHudFadeTime);
+
+        private static IEnumerator FadeIn(GameObject target, float time)
         {
-            if (beatHud == null) yield break;
-            var group = beatHud.GetComponent<CanvasGroup>();
-            if (group == null) group = beatHud.AddComponent<CanvasGroup>();
+            if (target == null) yield break;
+            var group = target.GetComponent<CanvasGroup>();
+            if (group == null) group = target.AddComponent<CanvasGroup>();
             group.alpha = 0f;
-            beatHud.SetActive(true);
-            for (float t = 0f; t < beatHudFadeTime; t += Time.unscaledDeltaTime)
+            target.SetActive(true);
+            for (float t = 0f; t < time; t += Time.unscaledDeltaTime)
             {
-                group.alpha = t / beatHudFadeTime;
+                group.alpha = t / time;
                 yield return null;
             }
             group.alpha = 1f;

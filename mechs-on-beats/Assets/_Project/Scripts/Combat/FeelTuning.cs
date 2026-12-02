@@ -81,6 +81,8 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float blockPushback = 3f;
         [Tooltip("How long a parried attacker is stunned.")]
         [SerializeField] private float parryStun = 0.8f;
+        [Tooltip("Speed the parried attacker is pushed back with (enemies).")]
+        [SerializeField] private float parryKnockback = 7f;
         [Tooltip("Stun multiplier when the parry lands on the beat.")]
         [SerializeField] private float onBeatParryStunMultiplier = 1.75f;
         [SerializeField] private float parryHitStop = 0.12f;
@@ -130,6 +132,7 @@ namespace NeonRhythmBrawl.Combat
         public float BlockDamageMultiplier => blockDamageMultiplier;
         public float BlockPushback => blockPushback;
         public float ParryStun => parryStun;
+        public float ParryKnockback => parryKnockback;
         public float OnBeatParryStunMultiplier => onBeatParryStunMultiplier;
         public float ParryHitStop => parryHitStop;
         public float ParryShake => parryShake;

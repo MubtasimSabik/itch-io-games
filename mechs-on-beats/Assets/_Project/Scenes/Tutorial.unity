@@ -1571,6 +1571,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8755214688423839753, guid: 2089899d07a384a428115a213b636bab, type: 3}
+      propertyPath: tuning
+      value: 
+      objectReference: {fileID: 11400000, guid: 6f8233d17aa69a74d95fa404bdba668b, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6752,6 +6756,8 @@ Transform:
   m_Children:
   - {fileID: 70255662}
   - {fileID: 1404617417}
+  - {fileID: 794361972}
+  - {fileID: 104851852}
   m_Father: {fileID: 971744214}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1868875818
@@ -7464,6 +7470,24 @@ MonoBehaviour:
   comboJKJPrompt: <color=#00F0FF>J</color> - <color=#00F0FF>K</color> - <color=#00F0FF>J</color>
   healthPacks: {fileID: 667493412}
   afterBreakPause: 1.2
+  afterBreak: {fileID: 11400000, guid: b1ec1b2df1665664fbcd558478a2a55f, type: 2}
+  walkSpeed: 3
+  healthBarFadeTime: 0.6
+  leela: {fileID: 485590713}
+  flyingBot: {fileID: 1996688536}
+  leggyBot: {fileID: 1752843436}
+  mackieMechMark: {fileID: 794361972}
+  chezMechMark: {fileID: 104851852}
+  mackieSpeed: 4
+  chezSpeed: 6
+  oldMech: {fileID: 11400000, guid: d73032fce07ad604288f8465615294bc, type: 2}
+  mechPrompt: 
+  canBlock: {fileID: 11400000, guid: c4aaed58c26cc5743b4c4067c3da10bd, type: 2}
+  blockPrompt: Press and hold <color=#00F0FF>L</color> to block
+  blocksNeeded: 3
+  parryCall: {fileID: 11400000, guid: 7288de0709b2f4b4486027ea3d654700, type: 2}
+  parryPrompt: Tap <color=#00F0FF>L</color> at the exact time of the enemy's attack
+    to parry
 --- !u!4 &2033926412
 Transform:
   m_ObjectHideFlags: 0
