@@ -26,13 +26,21 @@ MonoBehaviour:
   patrolRadius: 3
   patrolSpeedScale: 0.45
   patrolPause: {x: 0.8, y: 2}
-  moveSpeed: 3
-  chaseSpeedMultiplier: 1
+  moveSpeed: 2.1
+  chaseSpeedMultiplier: 1.2
   runWhenChasing: 0
   acceleration: 30
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  poise: 3
+  poiseWindow: 1.8
+  armorTime: 1.1
+  canJump: 1
+  jumpHeight: 4.5
+  jumpRange: 7
+  jumpCooldown: 1.2
+  jumpArc: 0.9
   solidToPlayer: 0
   flanks: 1
   flankCooldown: 3
@@ -40,7 +48,7 @@ MonoBehaviour:
   attacks:
   - name: Punch
     clip: Punch
-    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
+    attack: {fileID: 11400000, guid: aae706be9d040fa409986d49ba255799, type: 2}
     weight: 0.6
     range: 1.8
     impactNormalized: 0.6
@@ -49,64 +57,19 @@ MonoBehaviour:
     leapMaxDistance: 7
   - name: Kick
     clip: Kick
-    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
+    attack: {fileID: 11400000, guid: 3d1f3adb63a33584f9fe83aaa5ea0825, type: 2}
     weight: 0.4
     range: 2.3
     impactNormalized: 0.6666667
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  - name: Punch
-    clip: Punch
-    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
-    weight: 0.6
-    range: 1.8
-    impactNormalized: 0.6
-    clipLength: 0.7083334
-    leapAirTime: 0
-    leapMaxDistance: 7
-  - name: Punch
-    clip: Punch
-    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
-    weight: 0.6
-    range: 1.8
-    impactNormalized: 0.6
-    clipLength: 0.7083334
-    leapAirTime: 0
-    leapMaxDistance: 7
-  - name: Kick
-    clip: Kick
-    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
-    weight: 0.4
-    range: 2.3
-    impactNormalized: 0.6666667
-    clipLength: 0.75
-    leapAirTime: 0
-    leapMaxDistance: 7
-  - name: Punch
-    clip: Punch
-    attack: {fileID: 11400000, guid: fb85e4f3991124f4786e42816674a5bd, type: 2}
-    weight: 0.6
-    range: 1.8
-    impactNormalized: 0.6
-    clipLength: 0.7083334
-    leapAirTime: 0
-    leapMaxDistance: 7
-  - name: Kick
-    clip: Kick
-    attack: {fileID: 11400000, guid: 15d739e24a82b5d4885a0249b22eb44e, type: 2}
-    weight: 0.4
-    range: 2.3
-    impactNormalized: 0.6666667
-    clipLength: 0.75
-    leapAirTime: 0
-    leapMaxDistance: 7
-  minWindup: 0.1
+  minWindup: 0.12
   fallbackWindup: 0.4
-  attackCooldown: 0.2
+  attackCooldown: 0.3
   blockDuration: 0.6
-  reactiveGuardChance: 0.509
-  reactiveParryShare: 0.5
+  reactiveGuardChance: 0.75
+  reactiveParryShare: 0.8
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4

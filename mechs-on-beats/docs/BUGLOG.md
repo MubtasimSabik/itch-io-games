@@ -93,3 +93,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** Each `Encounter` locked the camera to its stored Camera Min/Max X (16..42). The developer had moved the fight's right gate from 42 to 56 and widened its trigger to the climb, but the stored lock range was a separate number nobody updated. Fights 2 and 3 had the same, smaller mismatch (82 vs. 84.4, 114 vs. 118.3). A related one: enemies the developer dropped under a fight weren't in its enemy list, so fights could clear with grunts still standing.
 - **Fix:** `Encounter.GetLockRange` stretches the stored range to take in the gates and the trigger's bounds (the magenta gizmo now draws the real lock); `Encounter.Awake` adds every `EnemyController` placed under the fight to its list.
 - **Verified by:** In the editor, Stage 1's locks read 16..56, 56..84.4, 84..118.3, 118..154, matching the gates; compile clean, EditMode suite green. Play-test by the developer pending.
+
+### 2026-12-02 — Boss Stan's punch and kick did no damage
+- **Symptom:** In the new Enemy Overview window, Boss Stan's punch and kick had no damage value.
+- **Cause:** `Boss_Stan_Tuning`'s moves still pointed at the first test grunt's `Grunt_Punch` / `Grunt_Kick` AttackData, which were deleted when the grunt attack data was pruned to stages 1-3 (commit `910d82e`). The references went missing silently, so his attacks had no AttackData behind them; his own `Boss_Stan_Punch` / `Boss_Stan_Kick` assets existed but were never linked.
+- **Fix:** Relinked each move by name to `Data/Attacks/Bosses/Boss_Stan_{Move}` (punch 14, kick 18) through the editor; scanned every `EnemyTuning` for moves without AttackData (none left).
+- **Verified by:** The overview shows Stan's damage; the scan reports no missing attack links. Lesson: the overview's empty damage cell is a quick check for broken links after deleting assets.
