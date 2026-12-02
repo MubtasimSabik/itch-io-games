@@ -35,7 +35,13 @@ namespace NeonRhythmBrawl.Player
                 Machine.ChangeState(Owner.Fall);
                 return;
             }
-            if (Owner.Input.BlockHeld) return;
+            if (Owner.Input.BlockHeld)
+            {
+                if (Owner.CanGuard) return;
+                // Out of stamina: the guard drops (he can't block until he has enough again).
+                Machine.ChangeState(Owner.GroundedState);
+                return;
+            }
             // Released: a quick tap plays the parry swing (its window still counts from the press); a release after
             // holding just lowers the guard.
             if (Owner.Input.ParryAllowed && Age <= Owner.Feel.GuardTapTime)
