@@ -33,6 +33,11 @@ MonoBehaviour:
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  canJump: 0
+  jumpHeight: 4.5
+  jumpRange: 7
+  jumpCooldown: 1.2
+  jumpArc: 0.9
   solidToPlayer: 1
   flanks: 1
   flankCooldown: 3
@@ -61,6 +66,7 @@ MonoBehaviour:
   getUpTime: 0.8
   knockdownInvulnerable: 0
   deathLinger: 1.5
+  keepBody: 0
   pushTolerance: 9999
   pushContactDistance: 1.2055352
   shoveVelocity: {x: 9, y: 3}

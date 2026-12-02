@@ -30,6 +30,7 @@ namespace NeonRhythmBrawl.Editor
             ("Stagger", null, "HitRecieve_1"),
             ("KnockedDown", null, "HitRecieve_2"),
             ("Dead", null, "Death"),
+            ("Jump", null, "Jump"), // enemy jumping (developer 2026-12-02)
             // Humanoid mechs borrow the player's guard (no block clip in the mech pack).
             ("Block", UAL1, "Idle_Loop"),
         };

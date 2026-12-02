@@ -46,6 +46,7 @@ namespace NeonRhythmBrawl.Enemies
         public EnemyDeadState Dead { get; private set; }
         public EnemyBlockState Block { get; private set; }
         public EnemyParryState Parry { get; private set; }
+        public EnemyJumpState JumpState { get; private set; }
 
         public float ParryWindow => feel != null ? feel.ParryWindow : 0.15f;
         public float GuardStanceStraighten => feel != null ? feel.GuardStanceStraighten : 1f;
@@ -91,8 +92,14 @@ namespace NeonRhythmBrawl.Enemies
             Body.interpolation = RigidbodyInterpolation.Interpolate;
             // Enemies fight on the floor; letting them pass through one-way platforms stops launched
             // enemies from snagging on platform undersides.
-            int oneWay = LayerMask.NameToLayer("OneWay");
-            if (oneWay >= 0) Physics.IgnoreLayerCollision(gameObject.layer, oneWay, true);
+            // One-way platforms: solid from above only, per platform (UpdateOneWayCollisions), like the player's, so
+            // enemies can stand on them and jump up through them (developer 2026-12-02; they used to ignore them).
+            oneWayLayer = LayerMask.NameToLayer("OneWay");
+            if (oneWayLayer >= 0)
+            {
+                oneWayMask = 1 << oneWayLayer;
+                groundMask |= oneWayMask;
+            }
             // Enemies pass through each other: crowds spread by their AI (spacing, flanking), not by shoving bodies.
             Physics.IgnoreLayerCollision(gameObject.layer, gameObject.layer, true);
 
@@ -109,6 +116,7 @@ namespace NeonRhythmBrawl.Enemies
             Dead = new EnemyDeadState(this, Machine);
             Block = new EnemyBlockState(this, Machine);
             Parry = new EnemyParryState(this, Machine);
+            JumpState = new EnemyJumpState(this, Machine);
             if (animationDriver != null) Machine.StateChanged += animationDriver.HandleStateChanged;
             PickNextAttack();
         }
@@ -221,6 +229,7 @@ namespace NeonRhythmBrawl.Enemies
 
         private void FixedUpdate()
         {
+            UpdateOneWayCollisions();
             UpdateGround();
             Machine.FixedTick(Time.fixedDeltaTime);
         }
@@ -422,9 +431,105 @@ namespace NeonRhythmBrawl.Enemies
         private void UpdateGround()
         {
             IsGrounded = false;
+            OnOneWay = false;
             if (Body.linearVelocity.y > 0.1f) return;
-            IsGrounded = Physics.Raycast(Body.position + Vector3.up * 0.1f, Vector3.down, 0.2f, groundMask,
-                QueryTriggerInteraction.Ignore);
+            if (Physics.Raycast(Body.position + Vector3.up * 0.1f, Vector3.down, out RaycastHit hit, 0.2f, groundMask,
+                    QueryTriggerInteraction.Ignore))
+            {
+                // A platform it is currently passing through (collision off) doesn't count as standing on it.
+                if (hit.collider.gameObject.layer == oneWayLayer && ownCollider != null
+                    && Physics.GetIgnoreCollision(ownCollider, hit.collider)) return;
+                IsGrounded = true;
+                OnOneWay = hit.collider.gameObject.layer == oneWayLayer;
+            }
+        }
+
+        // ---------- One-way platforms and jumping ----------
+
+        private int oneWayLayer = -1;
+        private int oneWayMask;
+        private float dropThroughUntil;
+        private readonly Collider[] nearbyPlatforms = new Collider[8];
+
+        /// <summary>Standing on a one-way platform (so it can drop through it).</summary>
+        public bool OnOneWay { get; private set; }
+        public float NextJumpTime { get; set; }
+        public bool TargetGrounded => targetPlayer != null && targetPlayer.IsGrounded;
+        public float TargetY => target != null ? target.position.y : Body.position.y;
+
+        /// <summary>Fall through the one-way platform it stands on (the player is below).</summary>
+        public void DropThrough() => dropThroughUntil = Time.time + 0.35f;
+
+        /// <summary>
+        /// Solid from above only: a one-way platform near the body collides only while the feet are on or above its
+        /// top and the body isn't rising or dropping through; otherwise this enemy passes through it.
+        /// </summary>
+        private void UpdateOneWayCollisions()
+        {
+            if (oneWayMask == 0) return;
+            if (ownCollider == null) ownCollider = GetComponent<Collider>();
+            Vector3 pos = Body.position;
+            float reach = Mathf.Abs(Body.linearVelocity.y) * Time.fixedDeltaTime + 1.5f;
+            var center = pos + Vector3.up * 1f;
+            var halfExtents = new Vector3(1.5f, 1f + reach, 2f);
+            int count = Physics.OverlapBoxNonAlloc(center, halfExtents, nearbyPlatforms, Quaternion.identity,
+                oneWayMask, QueryTriggerInteraction.Ignore);
+            bool dropping = Time.time < dropThroughUntil;
+            bool rising = Body.linearVelocity.y > 0.1f;
+            for (int i = 0; i < count; i++)
+            {
+                var platform = nearbyPlatforms[i];
+                float top = platform.bounds.max.y;
+                bool ignore = dropping || rising || pos.y < top - 0.05f;
+                Physics.IgnoreCollision(ownCollider, platform, ignore);
+            }
+        }
+
+        /// <summary>Ground (Ground or OneWay) under x, searching down from fromY; false over a gap.</summary>
+        public bool GroundBelow(float x, float fromY, float depth, out float y)
+        {
+            if (Physics.Raycast(new Vector3(x, fromY, Body.position.z), Vector3.down, out RaycastHit hit, depth, groundMask,
+                    QueryTriggerInteraction.Ignore))
+            {
+                y = hit.point.y;
+                return true;
+            }
+            y = 0f;
+            return false;
+        }
+
+        /// <summary>
+        /// Jump to land just short of the player (on the surface he stands on), if the tuning allows it and the arc
+        /// is within its height, range and speed. Returns true when it took off (now in the Jump state).
+        /// </summary>
+        public bool TryJumpToTarget()
+        {
+            if (!tuning.CanJump || target == null || !IsGrounded || Time.time < NextJumpTime) return false;
+            Vector3 from = Body.position;
+            float dx = TargetX - from.x;
+            float dy = TargetY - from.y;
+            if (dy > tuning.JumpHeight || Mathf.Abs(dx) > tuning.JumpRange) return false;
+
+            // Land about a metre short of him, on whatever surface is there (fall back to his own feet).
+            float side = Mathf.Abs(dx) > 0.01f ? Mathf.Sign(dx) : Facing;
+            float landX = TargetX - side * 1f;
+            float landY = TargetY;
+            if (GroundBelow(landX, TargetY + 1.5f, 3f, out float gy)) landY = gy;
+            else landX = TargetX;
+
+            float g = Mathf.Max(1f, tuning.Gravity);
+            float rise = Mathf.Max(landY - from.y, 0f) + tuning.JumpArc;
+            float vy = Mathf.Sqrt(2f * g * rise);
+            float fall = rise - (landY - from.y);
+            float airTime = vy / g + Mathf.Sqrt(2f * Mathf.Max(fall, 0f) / g);
+            float vx = (landX - from.x) / Mathf.Max(airTime, 0.1f);
+            if (Mathf.Abs(vx) > 14f) return false;
+
+            NextJumpTime = Time.time + tuning.JumpCooldown;
+            ReleaseToken();
+            JumpState.Prepare(new Vector3(vx, vy, 0f));
+            Machine.ChangeState(JumpState);
+            return true;
         }
     }
 }
