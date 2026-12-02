@@ -33,6 +33,11 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private float flySpeed = 4f;
         [Tooltip("Seconds after the title card has faded before the first line.")]
         [SerializeField] private float startDelay = 1.0f;
+        [Tooltip("Metres the camera moves in on Ze for the opening (eases back out when he stands up).")]
+        [SerializeField] private float introZoom = 5f;
+        [Tooltip("Opening framing shift: x moves the view (cancels the facing lead so Ze is centred), y lowers the " +
+                 "camera so Ze sits above the dialogue box.")]
+        [SerializeField] private Vector2 introShift = new Vector2(-1f, -1f);
         [Tooltip("The chapter title shown first; the intro waits for it.")]
         [SerializeField] private UI.TitleCard titleCard;
 
@@ -61,6 +66,8 @@ namespace NeonRhythmBrawl.Story
                 flyingBot.transform.position = new Vector3(px + flyInFrom, p.y, p.z);
             }
 
+            var cam = Camera.main != null ? Camera.main.GetComponent<FX.CameraFollow>() : null;
+            if (cam != null) cam.SetShot(introZoom, introShift, true); // already framed when the title card fades
             while (titleCard != null && titleCard.Showing) yield return null;
             yield return Wait(startDelay);
             yield return Say(wakeUp, ZePose);
@@ -79,6 +86,7 @@ namespace NeonRhythmBrawl.Story
             yield return Say(zeThought, ZePose);
 
             player.PlayCutscenePose("StandUp", 0.15f);
+            if (cam != null) cam.SetZoom(0f); // ease back out as he gets up
             yield return Wait(standUpTime);
         }
 
