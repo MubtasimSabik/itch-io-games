@@ -33,11 +33,14 @@ namespace NeonRhythmBrawl.Editor
             BuildBackdrop("Skyline", TexturePath, MaterialPath, centre, size);
 
         /// <summary>
-        /// A backdrop quad like the skyline for any picture (the indoor stages' factory and foundry walls): a world
-        /// quad you move and scale by hand, its picture repeating (mirrored) instead of stretching. The material is
-        /// made once per picture (URP Unlit, white tint: lower the tint on the material to darken it).
+        /// A backdrop quad like the skyline for any picture: a world quad you move and scale by hand. With
+        /// <paramref name="repeat"/> the picture repeats (mirrored, seamless) along the quad (the skyline); without it
+        /// the picture is shown exactly once (the indoor halls: size the quad to the picture's proportions).
+        /// <paramref name="tint"/> above 1 pushes the lines and lights into the bloom; <paramref name="beatPulse"/>
+        /// brightens it on each beat. Both live on its SkylineBackdrop component afterwards.
         /// </summary>
-        public static GameObject BuildBackdrop(string name, string texturePath, string materialPath, Vector3 centre, Vector2 size)
+        public static GameObject BuildBackdrop(string name, string texturePath, string materialPath, Vector3 centre, Vector2 size,
+            bool repeat = true, float tint = 1f, float beatPulse = 0f)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
             go.name = name;
@@ -45,22 +48,37 @@ namespace NeonRhythmBrawl.Editor
             go.transform.position = centre;
             go.transform.localScale = new Vector3(size.x, size.y, 1f);
             var renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = GetOrCreateMaterial(texturePath, materialPath);
+            renderer.sharedMaterial = GetOrCreateMaterial(texturePath, materialPath, repeat);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            go.AddComponent<SkylineBackdrop>();
+            var backdrop = go.AddComponent<SkylineBackdrop>();
+            var so = new SerializedObject(backdrop);
+            so.FindProperty("repeat").boolValue = repeat;
+            so.FindProperty("tint").colorValue = new Color(tint, tint, tint, 1f);
+            so.FindProperty("beatPulse").floatValue = beatPulse;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            backdrop.Refresh();
             return go;
         }
 
-        private static Material GetOrCreateMaterial(string texturePath, string materialPath)
+        private static Material GetOrCreateMaterial(string texturePath, string materialPath, bool repeat)
         {
-            // Mirrored repeat: the picture continues as its own mirror image, so the sideways repeat has no seam.
+            // Repeating: mirrored, so the sideways repeat has no seam. Shown once: clamped, so no edge bleeds in.
+            var wrap = repeat ? TextureWrapMode.Mirror : TextureWrapMode.Clamp;
             var importer = AssetImporter.GetAtPath(texturePath) as TextureImporter;
-            if (importer != null && importer.wrapMode != TextureWrapMode.Mirror)
+            // Shown-once pictures keep their real size: the default import squashes a 1376x768 picture to 1024x1024.
+            bool keepSize = !repeat && importer != null &&
+                            (importer.npotScale != TextureImporterNPOTScale.None || importer.maxTextureSize < 2048);
+            if (importer != null && (importer.wrapMode != wrap || keepSize))
             {
-                importer.wrapMode = TextureWrapMode.Mirror;
+                importer.wrapMode = wrap;
+                if (!repeat)
+                {
+                    importer.npotScale = TextureImporterNPOTScale.None;
+                    importer.maxTextureSize = 2048;
+                }
                 importer.SaveAndReimport();
             }
 
@@ -69,8 +87,8 @@ namespace NeonRhythmBrawl.Editor
             {
                 mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
                 AssetDatabase.CreateAsset(mat, materialPath);
-                mat.SetColor("_BaseColor", Color.white); // tuned values stay on the asset after this
             }
+            mat.SetColor("_BaseColor", Color.white); // brightness lives on the SkylineBackdrop's tint
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
             EditorUtility.SetDirty(mat);
             AssetDatabase.SaveAssets();

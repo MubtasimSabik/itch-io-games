@@ -222,12 +222,13 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// An indoor hall (Stages 3-4, developer 2026-12-02: industrial interiors): tiled floor (4 m deep, fills the
-        /// bottom of the frame) from minX to maxX, tall end walls, the developer's graded picture as the back wall
-        /// (<see cref="SkylineBuilder.BuildBackdrop"/> at z 30: close enough to read as the hall's far wall, far enough
-        /// to drift a little), and kit work lights hanging every ~14 m. Returns the backdrop for tweaking.
+        /// bottom of the frame) from minX to maxX, tall end walls, kit work lights hanging every ~14 m, and the
+        /// developer's picture as one far-away back wall (<see cref="FarBackdrop"/>: shown once, never repeated,
+        /// breathing on the beat). <paramref name="floorFromTop"/> is where the picture's own floor line sits (0 top,
+        /// 1 bottom). Returns the backdrop for tweaking.
         /// </summary>
         public static GameObject IndoorHall(Transform level, float minX, float maxX, string backdropName,
-            string texturePath, string materialPath, Color lightColor)
+            string texturePath, string materialPath, Color lightColor, float floorFromTop, float tint, float beatPulse)
         {
             var structure = Group("Structure", level);
             Solid("Floor", structure, minX, maxX, -4f, 0f);
@@ -237,8 +238,7 @@ namespace NeonRhythmBrawl.Editor
             Solid("Wall_Right", structure, maxX, maxX + 1f, 0f, 18f);
 
             var backdrop = Group("Backdrop", level);
-            var picture = SkylineBuilder.BuildBackdrop(backdropName, texturePath, materialPath,
-                new Vector3((minX + maxX) / 2f, 5.5f, 30f), new Vector2(maxX - minX + 44f, 18f));
+            var picture = FarBackdrop(backdropName, texturePath, materialPath, minX, maxX, floorFromTop, tint, beatPulse);
             picture.transform.SetParent(backdrop, true);
 
             var lights = Group("WorkLights", level);
@@ -248,6 +248,42 @@ namespace NeonRhythmBrawl.Editor
                 PointLight(lamp != null ? lamp.transform : lights, new Vector3(x, 8.6f, 0.5f), lightColor, 12f, 6f);
             }
             return picture;
+        }
+
+        /// <summary>Distance from the camera to a far backdrop (the camera's far clip is set past it in Systems).</summary>
+        public const float FarBackdropDistance = 400f;
+
+        /// <summary>
+        /// One picture shown once (no repeat) far behind a stage, sized so its side edges never come into view while
+        /// the camera travels the whole stage (the camera is clamped to minX..maxX), and placed so the picture's floor
+        /// line sits just behind the stage floor's back edge as seen from the camera's usual height: its floor reads
+        /// as the far end of ours. At that distance it drifts a little as you move, like distant scenery.
+        /// </summary>
+        public static GameObject FarBackdrop(string name, string texturePath, string materialPath, float minX, float maxX,
+            float floorFromTop, float tint, float beatPulse)
+        {
+            // The picture's own proportions (the imported texture may have been resized to a power of two).
+            float aspect = 16f / 9f;
+            if (AssetImporter.GetAtPath(texturePath) is TextureImporter importer)
+            {
+                importer.GetSourceTextureWidthAndHeight(out int w, out int h);
+                if (h > 0) aspect = (float)w / h;
+            }
+            const float screenAspect = 16f / 9f, cameraY = 3.6f, margin = 8f;
+            float tanHalfFov = Mathf.Tan(10f * Mathf.Deg2Rad); // stage cameras: FOV 20
+            float d = FarBackdropDistance;
+            float halfWidthNear = CameraDistance * tanHalfFov * screenAspect;
+            float halfWidthFar = d * tanHalfFov * screenAspect;
+            float width = (maxX - minX - 2f * halfWidthNear) + 2f * halfWidthFar + margin;
+            float height = width / aspect;
+            // The sight line over the floor's back edge (y 0, z = FloorDepth/2) from the camera at its lowest.
+            float sightY = cameraY - cameraY * d / (CameraDistance + FloorDepth / 2f);
+            // Sink the picture's floor a little below it (3% of its height above the floor) so nothing peeks under.
+            float pictureFloorY = sightY - 0.03f * floorFromTop * height;
+            float centreY = pictureFloorY + (floorFromTop - 0.5f) * height;
+            var centre = new Vector3((minX + maxX) / 2f, centreY, d - CameraDistance);
+            return SkylineBuilder.BuildBackdrop(name, texturePath, materialPath, centre, new Vector2(width, height),
+                repeat: false, tint: tint, beatPulse: beatPulse);
         }
 
         // ---------- Fights ----------
@@ -347,6 +383,7 @@ namespace NeonRhythmBrawl.Editor
             camSo.FindProperty("maxY").floatValue = maxY;
             camSo.ApplyModifiedPropertiesWithoutUndo();
             camera.transform.SetPositionAndRotation(new Vector3(cameraStart.x, cameraStart.y, -CameraDistance), Quaternion.Euler(CameraPitch, 0f, 0f));
+            camera.farClipPlane = FarBackdropDistance + 200f; // the indoor halls' pictures hang 400 m away
 
             var sun = new GameObject("Directional Light");
             sun.transform.rotation = Quaternion.Euler(55f, -25f, 0f);
