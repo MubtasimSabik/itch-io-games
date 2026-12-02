@@ -15,6 +15,7 @@ namespace NeonRhythmBrawl.UI
         {
             var player = FindAnyObjectByType<PlayerController>();
             health = player != null ? player.Health : null;
+            if (player != null && bar != null) StaminaBar.Create((RectTransform)bar.transform, player);
             if (health == null) return;
             health.Changed += OnChanged;
             bar.SetNormalized(health.Normalized, instant: true);

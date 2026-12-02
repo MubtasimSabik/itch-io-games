@@ -27,6 +27,7 @@ namespace NeonRhythmBrawl.FX
         private float show;      // 0..1 fade
         private float angle;
         private float recoil;    // 0..1, eases in/out with Shown
+        private bool starsVisible = true;
 
         /// <summary>Whether the stars should be on (set every frame by the owner).</summary>
         public bool Shown { get; set; }
@@ -35,13 +36,14 @@ namespace NeonRhythmBrawl.FX
         /// Adds stars to <paramref name="owner"/> at <paramref name="height"/> above its root; <paramref name="tiltTarget"/>
         /// (the model, optional) gets the recoil lean on top of whatever rotation its owner gives it each frame.
         /// </summary>
-        public static StunStars Create(Transform owner, float height, Transform tiltTarget)
+        public static StunStars Create(Transform owner, float height, Transform tiltTarget, bool showStars = true)
         {
             var go = new GameObject("StunStars");
             go.transform.SetParent(owner, false);
             go.transform.localPosition = new Vector3(0f, height, 0f);
             var stars = go.AddComponent<StunStars>();
             stars.model = tiltTarget;
+            stars.starsVisible = showStars;
             return stars;
         }
 
@@ -66,7 +68,7 @@ namespace NeonRhythmBrawl.FX
         private void LateUpdate()
         {
             float dt = Time.deltaTime;
-            show = Mathf.MoveTowards(show, Shown ? 1f : 0f, dt * 6f);
+            show = Mathf.MoveTowards(show, Shown && starsVisible ? 1f : 0f, dt * 6f);
             recoil = Mathf.MoveTowards(recoil, Shown ? 1f : 0f, dt * (Shown ? 10f : 4f));
             if (show <= 0f && recoil <= 0f) return;
 

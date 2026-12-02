@@ -23,6 +23,8 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private Texture2D lostIcon;
         [SerializeField] private Texture2D fightingIcon;
         [SerializeField] private Texture2D lowHealthIcon;
+        [Tooltip("Shown (spinning) while an enemy is staggered (developer 2026-12-02: on the indicator, not floating stars).")]
+        [SerializeField] private Texture2D stunnedIcon;
         [Tooltip("How long the ! shows after an enemy spots the player, before the fighting icon.")]
         [SerializeField] private float spottedIconTime = 1f;
         [Tooltip("How long the ? shows after an enemy loses the player.")]
@@ -105,10 +107,33 @@ namespace NeonRhythmBrawl.Combat
         public float AttackBufferTime => attackBufferTime;
         public float ComboKickKnockbackScale => comboKickKnockbackScale;
         public float ComboGraceTime => comboGraceTime;
+        [Header("Stamina (developer design 2026-12-02; balance after testing)")]
+        [SerializeField] private float maxStamina = 70f;
+        [Tooltip("Each punch: the combo's punches, air punch, uppercut.")]
+        [SerializeField] private float punchStaminaCost = 15f;
+        [Tooltip("Each kick: standalone, combo kick, flying kick, dive stomp.")]
+        [SerializeField] private float kickStaminaCost = 10f;
+        [SerializeField] private float jumpStaminaCost = 5f;
+        [Tooltip("Each hit blocked while guarding (a parry is free).")]
+        [SerializeField] private float blockStaminaCost = 1f;
+        [Tooltip("Stamina per second while standing, walking or running.")]
+        [SerializeField] private float staminaRegen = 3f;
+        [Tooltip("Seconds after spending before it starts refilling.")]
+        [SerializeField] private float staminaRegenDelay = 0.5f;
+
+        public float MaxStamina => maxStamina;
+        public float PunchStaminaCost => punchStaminaCost;
+        public float KickStaminaCost => kickStaminaCost;
+        public float JumpStaminaCost => jumpStaminaCost;
+        public float BlockStaminaCost => blockStaminaCost;
+        public float StaminaRegen => staminaRegen;
+        public float StaminaRegenDelay => staminaRegenDelay;
+
         public Texture2D SpottedIcon => spottedIcon;
         public Texture2D LostIcon => lostIcon;
         public Texture2D FightingIcon => fightingIcon;
         public Texture2D LowHealthIcon => lowHealthIcon;
+        public Texture2D StunnedIcon => stunnedIcon;
         public float SpottedIconTime => spottedIconTime;
         public float LostIconTime => lostIconTime;
         public float LowHealthFraction => lowHealthFraction;
