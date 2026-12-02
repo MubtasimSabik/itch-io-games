@@ -25,6 +25,9 @@ namespace NeonRhythmBrawl.Core
                  "electronic tracks; lower it for songs that really speed up or slow down.")]
         [SerializeField] private float steadiness = 400f;
         [SerializeField] private int beatsPerBar = 4;
+        [Tooltip("A calm track with nothing to fight to (Stage 4's opening on the tense villain music, developer " +
+                 "2026-12-02): the HUD beat ring fades out while it plays.")]
+        [SerializeField] private bool hideBeatHud;
 
         [Header("Analysis (generated)")]
         [SerializeField] private double[] beats = new double[0];
@@ -37,6 +40,7 @@ namespace NeonRhythmBrawl.Core
         public bool IsValid => beats != null && beats.Length >= 2;
         public double[] Beats => beats;
         public int BeatsPerBar => beatsPerBar;
+        public bool HideBeatHud => hideBeatHud;
         public float BpmHint => bpmHint;
         public float Steadiness => steadiness;
         public float DetectedBpm => detectedBpm;

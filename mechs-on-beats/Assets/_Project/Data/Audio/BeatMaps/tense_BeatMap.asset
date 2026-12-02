@@ -18,6 +18,7 @@ MonoBehaviour:
   downbeatShift: 0
   steadiness: 400
   beatsPerBar: 4
+  hideBeatHud: 1
   beats:
   - 0.32445238095238
   - 0.9553717201166182
