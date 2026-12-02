@@ -5,17 +5,20 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Level
 {
     /// <summary>
-    /// A floor vent that blasts a column of steam ON THE BEAT (Stage 3's hazard, 2026-12-02): every
-    /// <see cref="everyBeats"/> beats (shifted by <see cref="phase"/>), it glows on the beat before (the warning), then
-    /// bursts on the beat: a steam plume and a hitbox (Hazard_Steam AttackData) that launches anyone in it, player
-    /// and enemies alike, so it can be crossed in rhythm or used to toss grunts. Driven by BeatClock.OnBeat, so it
-    /// keeps time with the music through hit-stop and pauses. Vents in a row with rising phases make a wave.
+    /// A floor vent that blasts a column of fire and sparks ON THE BEAT (Stage 3's hazard, 2026-12-02; first steam,
+    /// changed to fire by the developer: steam shouldn't hurt robots, fire does): every <see cref="everyBeats"/> beats
+    /// (shifted by <see cref="phase"/>), it glows on the beat before (the warning), then bursts on the beat: a flame
+    /// plume, a spray of sparks and a hitbox (Hazard_Flame AttackData) that launches anyone in it, player and enemies
+    /// alike, so it can be crossed in rhythm or used to toss grunts. Driven by BeatClock.OnBeat, so it keeps time with
+    /// the music through hit-stop and pauses. Vents in a row with rising phases make a wave.
     /// </summary>
-    public class SteamVent : MonoBehaviour
+    public class FlameVent : MonoBehaviour
     {
         [SerializeField] private Hitbox hitbox;
-        [SerializeField] private AttackData steam;
+        [SerializeField, UnityEngine.Serialization.FormerlySerializedAs("steam")] private AttackData flame;
         [SerializeField] private ParticleSystem plume;
+        [Tooltip("Sparks sprayed with each burst (optional).")]
+        [SerializeField] private ParticleSystem sparks;
         [SerializeField] private Light glow;
 
         [Header("Rhythm")]
@@ -25,9 +28,10 @@ namespace NeonRhythmBrawl.Level
         [SerializeField, Min(0)] private int phase;
 
         [Header("Burst")]
-        [Tooltip("Seconds the steam hurts after the beat.")]
+        [Tooltip("Seconds the fire hurts after the beat.")]
         [SerializeField] private float activeTime = 0.3f;
         [SerializeField] private int burstParticles = 45;
+        [SerializeField] private int burstSparks = 30;
         [SerializeField] private float warnIntensity = 3f;
         [SerializeField] private float burstIntensity = 10f;
         [Tooltip("How fast the glow fades after a burst (intensity per second).")]
@@ -68,12 +72,13 @@ namespace NeonRhythmBrawl.Level
 
         private void Burst()
         {
-            if (hitbox != null && steam != null)
+            if (hitbox != null && flame != null)
             {
-                hitbox.Activate(steam, 1);
+                hitbox.Activate(flame, 1);
                 activeUntil = Time.time + activeTime;
             }
             if (plume != null) plume.Emit(burstParticles);
+            if (sparks != null) sparks.Emit(burstSparks);
             glowLevel = burstIntensity;
             fading = true;
         }

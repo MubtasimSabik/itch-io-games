@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_VFX_Steam
+  m_Name: M_VFX_VentSpark
   m_Shader: {fileID: 4800000, guid: a42e699aa9e192540894e4def87fd066, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -24,12 +24,12 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 30e052992e889144aaf8eff77e9e809d, type: 3}
+        m_Texture: {fileID: 2800000, guid: ac73c398cbd0ed044aea3f0f8effb937, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Intensity: 0.85
+    - _Intensity: 3
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

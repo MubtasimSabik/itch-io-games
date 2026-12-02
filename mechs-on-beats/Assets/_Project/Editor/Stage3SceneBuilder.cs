@@ -6,8 +6,8 @@ namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
     /// Builds Scenes/Stage3.unity, the factory (designed 2026-12-02 with the level-designer skill; design doc
-    /// docs/levels/stage3.md). Indoors, two levels (floor, 6 m mezzanine), and the stage's mechanic: steam vents that
-    /// burst ON THE BEAT (Level/SteamVent), met alone first, then in fights, then as a rolling wave on the assembly
+    /// docs/levels/stage3.md). Indoors, two levels (floor, 6 m mezzanine), and the stage's mechanic: flame vents that
+    /// burst ON THE BEAT (Level/FlameVent), met alone first, then in fights, then as a rolling wave on the assembly
     /// line. Fights: loading bay, mezzanine, assembly line, Boss Stan. Kruft walks in with Chez following.
     /// Created ONCE: "NRB/Build Stage 3 Scene" refuses to overwrite it; the "(overwrite)" item does.
     /// </summary>
@@ -27,7 +27,7 @@ namespace NeonRhythmBrawl.Editor
         private const float MaxX = 160f;
         private const float EntranceX = -2.6f;
         private const float Mezzanine = 6f;
-        private const float PerchOverSteam = 3.6f; // the steam column is 3.2 m tall
+        private const float PerchOverFire = 3.6f; // the fire column is 3.2 m tall
 
         [MenuItem("NRB/Build Stage 3 Scene")]
         public static void BuildOnce()
@@ -54,15 +54,15 @@ namespace NeonRhythmBrawl.Editor
             Building("Mezzanine", structure, 56f, 92f, Mezzanine);
 
             var platforms = Group("Platforms", structure);
-            Platform("E1_Perch", platforms, 29f, 33f, PerchOverSteam);
+            Platform("E1_Perch", platforms, 29f, 33f, PerchOverFire);
             Platform("Optional_HealthShelf", platforms, 44f, 47.5f, 6.4f);
             Platform("Mezzanine_Step", platforms, 54f, 56.5f, 5f, struts: false);
             Platform("E2_Perch", platforms, 72f, 76f, Mezzanine + 2.6f);
-            Platform("E3_Perch_L", platforms, 104f, 108f, PerchOverSteam);
-            Platform("E3_Perch_R", platforms, 116f, 120f, PerchOverSteam);
-            Platform("Boss_Perch", platforms, 143f, 147f, PerchOverSteam);
+            Platform("E3_Perch_L", platforms, 104f, 108f, PerchOverFire);
+            Platform("E3_Perch_R", platforms, 116f, 120f, PerchOverFire);
+            Platform("Boss_Perch", platforms, 143f, 147f, PerchOverFire);
 
-            var vents = Group("SteamVents", level);
+            var vents = Group("FlameVents", level);
             Vent(vents, "V1_Lesson", 9f, 0f, 4, 0);
             Vent(vents, "V2_LoadingBay", 31f, 0f, 4, 2);
             Vent(vents, "V3_Mezzanine", 67f, Mezzanine, 2, 0);
