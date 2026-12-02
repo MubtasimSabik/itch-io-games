@@ -590,6 +590,7 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRefArray(director, "encounters", fights);
             BuilderUtils.SetRef(director, "exit", exit);
             AddTitleCard(title);
+            AddDeathLine();
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = BuilderUtils.Hex("#2A2650");
@@ -782,6 +783,34 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(follower, "player", Object.FindAnyObjectByType<PlayerController>(FindObjectsInactive.Include));
             follower.enabled = enabled;
             return follower;
+        }
+
+        /// <summary>Kruft's line when he dies in a stage ("ugh.. respawn..", developer 2026-12-02), on the director.</summary>
+        public static void AddDeathLine()
+        {
+            var director = Object.FindAnyObjectByType<StageDirector>(FindObjectsInactive.Include);
+            if (director == null) return;
+            BuilderUtils.SetRef(director, "deathLines", Lines("Player_Death", ("Speaker_Player", "ugh.. respawn..")));
+            BuilderUtils.SetRef(director, "dialogue", EnsureDialogueBox());
+        }
+
+        /// <summary>Adds the death line to every stage scene (opens, edits, saves each; the open scene must be saved).</summary>
+        [MenuItem("NRB/Stages/Add Death Line To All Stages")]
+        public static void AddDeathLineToAllStages()
+        {
+            var active = EditorSceneManager.GetActiveScene();
+            if (active.isDirty && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            string activePath = active.path;
+            foreach (var path in new[] { Stage1SceneBuilder.ScenePath, Stage2SceneBuilder.ScenePath, Stage3SceneBuilder.ScenePath, Stage4SceneBuilder.ScenePath })
+            {
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null) continue;
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                AddDeathLine();
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log("[NRB] Death line added to " + path);
+            }
+            if (!string.IsNullOrEmpty(activePath)) EditorSceneManager.OpenScene(activePath, OpenSceneMode.Single);
         }
 
         public static void Save(UnityEngine.SceneManagement.Scene scene, string path)
