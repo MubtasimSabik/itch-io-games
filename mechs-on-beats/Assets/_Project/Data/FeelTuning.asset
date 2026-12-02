@@ -61,5 +61,5 @@ MonoBehaviour:
   kickStaminaCost: 10
   jumpStaminaCost: 5
   blockStaminaCost: 1
-  staminaRegen: 3
+  staminaRegen: 7
   staminaRegenDelay: 0.5
