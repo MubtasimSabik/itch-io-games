@@ -65,7 +65,20 @@ namespace NeonRhythmBrawl.Level
         private static bool skipTitleOnce;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => skipTitleOnce = false;
+        private static void ResetStatics()
+        {
+            skipTitleOnce = false;
+            retryScene = null;
+        }
+
+        // The scene being replayed after a death; any other scene loading clears it.
+        private static string retryScene;
+
+        /// <summary>
+        /// This stage was restarted after the player died (developer 2026-12-02: a retry skips the intro talks, opening
+        /// line and boss pre-fight dialogue, straight to the fights). Stays true until another scene is loaded.
+        /// </summary>
+        public static bool IsRetry => retryScene != null && retryScene == SceneManager.GetActiveScene().name;
         private Coroutine promptRoutine;
 
         private void OnEnable() => GameEvents.OnPlayerDied += OnPlayerDied;
@@ -73,6 +86,7 @@ namespace NeonRhythmBrawl.Level
 
         private void Start()
         {
+            if (retryScene != SceneManager.GetActiveScene().name) retryScene = null; // a new stage: a fresh run
             if (player == null) player = FindFirstObjectByType<PlayerController>();
             if (player != null) player.RespawnsInPlace = false; // he goes down; this director restarts the stage
             Combat.BeatBonus.Enabled = true; // the tutorial switches it off until the beat lesson; stages always judge
@@ -90,7 +104,7 @@ namespace NeonRhythmBrawl.Level
         private IEnumerator ArriveThenOpen()
         {
             yield return Arrive();
-            if (openingScene == null) yield break;
+            if (openingScene == null || IsRetry) yield break;
             yield return null;
             openingScene.Play();
             while (openingScene.Playing) yield return null;
@@ -195,6 +209,7 @@ namespace NeonRhythmBrawl.Level
             }
             yield return new WaitForSecondsRealtime(restartDelay);
             skipTitleOnce = true;
+            retryScene = SceneManager.GetActiveScene().name;
             SceneTransition.Go(SceneManager.GetActiveScene().name);
         }
     }
