@@ -9,8 +9,9 @@ namespace NeonRhythmBrawl.Friends
     /// A rescued friend bot tagging along (developer design 2026-12-02: Chez follows Kruft and hides during fights).
     /// Moved by script (no physics body, so it never blocks anyone): it trails <see cref="followDistance"/> behind
     /// the player just behind the play plane, walks or runs to keep up, hops up/down steps and across chasms once the
-    /// player is past them, and pops back beside him if it falls too far behind. While a fight is on it hides at the
-    /// back of the arena on the side the player came in from, and comes back out when the fight is won.
+    /// player is past them, and pops back beside him if it falls too far behind. While a fight is on it stays where it
+    /// is, backs away from the camera to the back of the room (<see cref="hideZ"/>) and trembles there, facing the
+    /// fight (developer 2026-12-02: running to a corner looked like running around); it comes back out when it's won.
     /// Enable it when the friend joins (Stage 2's rescue does); leave it on in later stages.
     /// </summary>
     [RequireComponent(typeof(FriendBot))]
@@ -37,9 +38,15 @@ namespace NeonRhythmBrawl.Friends
         [SerializeField] private LayerMask ground;
 
         [Header("Hiding during fights")]
+        [Tooltip("Depth it backs off to (the back of the room; the floor ends at z 3).")]
         [SerializeField] private float hideZ = 2.4f;
-        [Tooltip("Hide this far inside the arena's entry side.")]
-        [SerializeField] private float hideInset = 1.5f;
+        [SerializeField] private float backOffSpeed = 2f;
+        [Tooltip("How far it shakes while cowering (metres).")]
+        [SerializeField] private float trembleAmount = 0.035f;
+        [Tooltip("Shakes per second, roughly.")]
+        [SerializeField] private float trembleSpeed = 7f;
+        [Tooltip("Side-to-side wobble while cowering (degrees).")]
+        [SerializeField] private float trembleTilt = 4f;
 
         private const float StepTolerance = 0.3f;
         [Tooltip("Seconds it may be stuck (a wall too tall to hop) before it pops in behind the player.")]
@@ -49,6 +56,8 @@ namespace NeonRhythmBrawl.Friends
         private Encounter[] fights;
         private string currentState = "Idle";
         private bool hopping;
+        private bool cowering;
+        private Vector3 visualRestPosition;
 
         private void Awake()
         {
@@ -70,6 +79,14 @@ namespace NeonRhythmBrawl.Friends
             Vector3 pos = transform.position;
             Vector3 playerPos = player.transform.position;
 
+            var fight = CurrentFight();
+            if (fight != null)
+            {
+                Cower(pos, playerPos);
+                return;
+            }
+            if (cowering) StopCowering();
+
             // Lost (fell behind, stuck under a wall, the player respawned elsewhere): reappear behind him.
             if (Mathf.Abs(playerPos.x - pos.x) > catchUpDistance || pos.y < playerPos.y - 8f || stuckFor > stuckTime)
             {
@@ -78,19 +95,8 @@ namespace NeonRhythmBrawl.Friends
                 return;
             }
 
-            float targetX, targetZ;
-            var fight = CurrentFight();
-            if (fight != null)
-            {
-                bool enteredFromLeft = playerPos.x >= fight.ArenaMinX;
-                targetX = enteredFromLeft ? fight.ArenaMinX + hideInset : fight.ArenaMaxX - hideInset;
-                targetZ = hideZ;
-            }
-            else
-            {
-                targetX = playerPos.x - player.Facing * followDistance;
-                targetZ = followZ;
-            }
+            float targetX = playerPos.x - player.Facing * followDistance;
+            float targetZ = followZ;
 
             float dx = targetX - pos.x;
             float speed = Mathf.Abs(dx) > runBeyond ? runSpeed : walkSpeed;
@@ -120,13 +126,52 @@ namespace NeonRhythmBrawl.Friends
                 }
                 // Can't go on. Waiting at a gap's edge for the player is fine; being blocked while he's past it isn't.
                 bool playerPast = (playerPos.x - pos.x) * Mathf.Sign(dx) > 1f;
-                stuckFor = playerPast && fight == null ? stuckFor + Time.deltaTime : 0f;
+                stuckFor = playerPast ? stuckFor + Time.deltaTime : 0f;
             }
             else stuckFor = 0f;
 
             transform.position = new Vector3(pos.x, pos.y, z);
             Play("Idle");
-            Face(fight != null ? Mathf.Sign(player.transform.position.x - pos.x) : Mathf.Sign(playerPos.x - pos.x));
+            Face(Mathf.Sign(playerPos.x - pos.x));
+        }
+
+        /// <summary>Fight on: stay at this x, back off to the back of the room, then tremble facing the fight.</summary>
+        private void Cower(Vector3 pos, Vector3 playerPos)
+        {
+            var visual = bot.Visual;
+            if (!cowering)
+            {
+                cowering = true;
+                stuckFor = 0f;
+                if (visual != null)
+                    visualRestPosition = visual.localPosition;
+            }
+            Face(Mathf.Sign(playerPos.x - pos.x));
+            float z = Mathf.MoveTowards(pos.z, hideZ, backOffSpeed * Time.deltaTime);
+            transform.position = new Vector3(pos.x, pos.y, z);
+            if (Mathf.Abs(z - hideZ) > 0.01f)
+            {
+                Play("Walk"); // backing away
+                return;
+            }
+            Play("Idle");
+            if (visual == null) return;
+            // Trembling: a quick jittery shake plus a little wobble, on smooth noise so it never loops visibly.
+            float t = Time.time * trembleSpeed;
+            float jx = (Mathf.PerlinNoise(t, 0.3f) - 0.5f) * 2f;
+            float jy = (Mathf.PerlinNoise(0.7f, t) - 0.5f) * 2f;
+            visual.localPosition = visualRestPosition + new Vector3(jx, Mathf.Abs(jy) * 0.5f, 0f) * trembleAmount;
+            // Re-set the plain facing first (so the wobble never accumulates), then tilt it.
+            bot.Face(bot.Facing);
+            visual.rotation = Quaternion.AngleAxis(jx * trembleTilt, Vector3.forward) * visual.rotation;
+        }
+
+        private void StopCowering()
+        {
+            cowering = false;
+            var visual = bot.Visual;
+            if (visual != null) visual.localPosition = visualRestPosition;
+            bot.Face(bot.Facing); // straightens the wobble
         }
 
         private void PopBehindPlayer(Vector3 playerPos)
