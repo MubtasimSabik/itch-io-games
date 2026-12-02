@@ -17,8 +17,9 @@ namespace NeonRhythmBrawl.Editor
         public const string ScenePath = "Assets/_Project/Scenes/Stage2.unity";
         /// <summary>Working title for the card; rename when the developer names the stage.</summary>
         public const string Title = "THE ROOFTOPS";
-        private const string MusicPath = "Assets/_Project/Audio/Music/section2.mp3";
-        private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/section2_BeatMap.asset";
+        // Developer's new Stage 2 track (2026-12-02); replaced section2.mp3.
+        private const string MusicPath = "Assets/_Project/Audio/Music/section_2.mp3";
+        private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/section_2_BeatMap.asset";
         private const string Grunts = "Assets/_Project/Prefabs/Grunts/";
         private const string BossMike = "Assets/_Project/Prefabs/Boss_Mike.prefab";
         private const string BreakSoundPath = "Assets/_Project/Audio/SFX/SciFi/explosionCrunch_000.ogg";
@@ -193,6 +194,7 @@ namespace NeonRhythmBrawl.Editor
             go.transform.SetParent(StoryRoot(), false);
             var rescue = go.AddComponent<NeonRhythmBrawl.Story.CageRescueCutscene>();
             WireCutscene(rescue, rescueLines);
+            BuilderUtils.SetRef(rescue, "bossLines", MikeDefeatLines());
             var chez = cage.GetComponentInChildren<NeonRhythmBrawl.Friends.FriendBot>(true);
             BuilderUtils.SetRef(rescue, "chez", chez);
             BuilderUtils.SetRef(rescue, "follower", AddFollower(chez, false));
@@ -207,6 +209,24 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(rescue, "breakSound", AssetDatabase.LoadAssetAtPath<AudioClip>(BreakSoundPath));
             var director = Object.FindAnyObjectByType<NeonRhythmBrawl.Level.StageDirector>(FindObjectsInactive.Include);
             if (director != null) BuilderUtils.SetRef(director, "bossOutro", rescue);
+        }
+
+        private static NeonRhythmBrawl.Story.DialogueSequence MikeDefeatLines() =>
+            Lines("Stage2_Mike_Defeated", ("Speaker_Mike", "So many socks.."));
+
+        /// <summary>Mike's last words, "So many socks.." (developer line 2026-12-02), at the start of the rescue.</summary>
+        [MenuItem("NRB/Stage 2/Add Mike Defeat Line")]
+        public static void AddMikeDefeatMenu()
+        {
+            var rescue = Object.FindAnyObjectByType<NeonRhythmBrawl.Story.CageRescueCutscene>(FindObjectsInactive.Include);
+            if (rescue == null)
+            {
+                Debug.LogError("[NRB] No Rescue_Chez scene (NRB/Stage 2/Add Story).");
+                return;
+            }
+            BuilderUtils.SetRef(rescue, "bossLines", MikeDefeatLines());
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
+            Debug.Log("[NRB] Mike's defeat line added.");
         }
 
         /// <summary>Chez follows Ze after the rescue (FriendFollower on him, switched on by the rescue scene).</summary>

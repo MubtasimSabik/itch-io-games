@@ -15336,6 +15336,7 @@ MonoBehaviour:
   playOnStart: 1
   lines: {fileID: 11400000, guid: 3e2cfc5b9108d6b4eb4a07432a625f99, type: 2}
   pauseBefore: 0.3
+  bossLines: {fileID: 11400000, guid: 312245e82fe710847b7ffc54fbb95f26, type: 2}
   chez: {fileID: 1469559645}
   follower: {fileID: 1469559646}
   cageParts:
@@ -17341,7 +17342,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6073908d0aa010946ac67b1501cbc6a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.BeatClock
-  beatMap: {fileID: 11400000, guid: cd407349dee711947b436826bca272f3, type: 2}
+  beatMap: {fileID: 11400000, guid: 09f180e273ef0fa49a8de6e16800d0a7, type: 2}
   bpm: 130
   firstBeatOffset: 0
   beatsPerBar: 4
@@ -17362,7 +17363,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: a045876a3cf320a4d806b455c48e229c, type: 3}
+  m_Resource: {fileID: 8300000, guid: 83f8c619e6fb9f849a6325356df7fad3, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
