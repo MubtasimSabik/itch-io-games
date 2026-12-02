@@ -21,8 +21,11 @@ namespace NeonRhythmBrawl.Editor
         public const string ScenePath = "Assets/_Project/Scenes/Stage4.unity";
         /// <summary>Placeholder title until the stage is named.</summary>
         public const string Title = "STAGE 4";
-        private const string MusicPath = "Assets/_Project/Audio/Music/neon_pump_130bpm_loop.wav";
-        private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/neon_pump_130bpm_loop_BeatMap.asset";
+        // The level opens on the tutorial's tense villain music; the Stage 4 track starts when Leela's intro ends
+        // (developer 2026-12-02).
+        private const string MusicPath = "Assets/_Project/Audio/Music/tense.mp3";
+        private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/tense_BeatMap.asset";
+        private const string FightBeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/neon_pump_130bpm_loop_BeatMap.asset";
         private const string Backdrop = "Assets/_Project/Art/Background/bg_foundry.png";
         private const string BackdropMat = "Assets/_Project/Art/Materials/M_Backdrop_Foundry.mat";
         private const string BossLeela = "Assets/_Project/Prefabs/Boss_Leela.prefab";
@@ -229,7 +232,10 @@ namespace NeonRhythmBrawl.Editor
                 ("Speaker_Leela", "Hahaha and you will!"),
                 ("Speaker_Leela", "And I'm taking that little cheese back once you're taken down!"),
                 ("Speaker_LeggedBot", "(Makes robotic angry face)"));
-            return AddBossIntro("Level/Fights/E1_BossLeela", "BossIntro_Leela", lines) != null;
+            var intro = AddBossIntro("Level/Fights/E1_BossLeela", "BossIntro_Leela", lines);
+            if (intro == null) return false;
+            BuilderUtils.SetRef(intro, "fightSong", AssetDatabase.LoadAssetAtPath<NeonRhythmBrawl.Core.BeatMap>(FightBeatMapPath));
+            return true;
         }
 
         // ---------- Layout ----------
