@@ -398,6 +398,11 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(cutscene, "chezCheer", lines.chezCheer);
             BuilderUtils.SetRef(cutscene, "zeThought", lines.zeThought);
 
+            // Chapter title ("THE WORKSHOP") on black, fading into the room; the intro waits for it.
+            var card = Object.FindAnyObjectByType<TitleCard>(FindObjectsInactive.Include);
+            if (card == null) card = new GameObject("TitleCard").AddComponent<TitleCard>();
+            BuilderUtils.SetRef(cutscene, "titleCard", card);
+
             // Where the bots go at the bag: Mackie behind it (its right), Chez in front (its left). Created once,
             // under Level/Cast/Marks, for the developer to drag (only X is used).
             if (bag != null)

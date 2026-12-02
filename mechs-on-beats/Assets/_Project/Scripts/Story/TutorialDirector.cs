@@ -327,6 +327,8 @@ namespace NeonRhythmBrawl.Story
         {
             if (skipped) return;
             skipped = true;
+            var card = FindAnyObjectByType<TitleCard>();
+            if (card != null) card.Hide();
             if (after != null) after.Abort();
             if (dialogue != null) dialogue.Hide();
             prompt.Hide();
