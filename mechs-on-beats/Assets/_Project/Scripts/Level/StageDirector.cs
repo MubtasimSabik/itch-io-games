@@ -173,6 +173,7 @@ namespace NeonRhythmBrawl.Level
         private IEnumerator Restart()
         {
             if (player != null) player.Input.Allowed = PlayerControls.None;
+            StoryLock.Acquire(); // enemies stand down while he lies there (the reload clears it)
             yield return new WaitForSecondsRealtime(deathPause);
             if (dialogue != null && deathLines != null)
             {

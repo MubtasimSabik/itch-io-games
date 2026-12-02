@@ -9,11 +9,14 @@ namespace NeonRhythmBrawl.Story
     /// can't be hurt) until he is <see cref="screenFraction"/> of the way into the screen from the right edge and the
     /// player is on the ground; then the controls lock, the boss turns to the player, the lines play, and the boss
     /// wakes and its <see cref="fight"/> begins (gates close, camera locks). The fight's own trigger is switched off
-    /// (<c>Encounter.beginOnEnter</c>), so only this starts it.
+    /// (<c>Encounter.beginOnEnter</c>), so only this starts it. <see cref="companions"/> (grunts brought along) wait
+    /// and wake the same way.
     /// </summary>
     public class BossIntroCutscene : Cutscene
     {
         [SerializeField] private DormantEnemy boss;
+        [Tooltip("Grunts that come with the boss: they wait dormant like him and wake with him when the talk ends.")]
+        [SerializeField] private DormantEnemy[] companions = new DormantEnemy[0];
         [SerializeField] private Encounter fight;
         [SerializeField] private DialogueSequence lines;
         [Tooltip("How far into the screen (from the right edge) the boss must be before the talk starts. 0.3 = 30%.")]
@@ -49,6 +52,8 @@ namespace NeonRhythmBrawl.Story
             // Wake first: waking runs the controller's Start (an unaware patrol) and re-marks it aware a frame later;
             // begin the fight after that so the gates close on a boss that's already coming.
             boss.Wake();
+            foreach (var companion in companions)
+                if (companion != null) companion.Wake();
             yield return null;
             yield return null;
             if (fight != null) fight.Begin();
