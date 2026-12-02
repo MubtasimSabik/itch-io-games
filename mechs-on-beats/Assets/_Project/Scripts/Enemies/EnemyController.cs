@@ -320,6 +320,9 @@ namespace NeonRhythmBrawl.Enemies
             if (Machine.CurrentState == Patrol) Machine.ChangeState(Approach);
         }
 
+        /// <summary>Once aware it never gives up on the player (Gauntlet: every enemy is fully aggro, 2026-12-03).</summary>
+        public bool NeverLosesTarget { get; set; }
+
         /// <summary>
         /// Back to fighting after a script moved it with its AI off (Stage 4's Leela leaping down from her lift):
         /// aware, closing in, a fresh attack waits a moment.
@@ -359,7 +362,7 @@ namespace NeonRhythmBrawl.Enemies
             // Only give up while just chasing; mid-attack or reeling it stays engaged.
             bool gone = dx > tuning.LoseRange || dy > tuning.LoseHeight;
             outOfSightFor = gone && Machine.CurrentState == Approach ? outOfSightFor + dt : 0f;
-            if (outOfSightFor >= tuning.LoseTime) LoseTarget();
+            if (outOfSightFor >= tuning.LoseTime && !NeverLosesTarget) LoseTarget();
         }
 
         /// <summary>! for a moment after spotting, then anger (gear when low), ? after losing them; none for bosses.</summary>
