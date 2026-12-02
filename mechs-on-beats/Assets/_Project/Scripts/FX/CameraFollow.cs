@@ -59,6 +59,10 @@ namespace NeonRhythmBrawl.FX
         [SerializeField] private float punchIn = 0.7f;
         [SerializeField] private float punchInTime = 0.22f;
 
+        [Header("Zoom (cutscenes)")]
+        [Tooltip("How quickly a scripted zoom (SetZoom) eases in and out.")]
+        [SerializeField] private float zoomSmoothTime = 0.9f;
+
         [Header("Arena bounds (world X/Y the view must stay inside)")]
         [SerializeField] private float arenaMinX = -20.5f;
         [SerializeField] private float arenaMaxX = 20.5f;
@@ -74,6 +78,8 @@ namespace NeonRhythmBrawl.FX
         private float pullBack, pullBackVelocity;
         private float anchorY;
         private float punchTimer;
+        private float zoom, zoomTarget, zoomVelocity;
+        private Vector2 shot, shotTarget, shotVelocity;
         private Vector3 followVelocity;
         // Smoothed position kept separately so shake never feeds back into the follow smoothing.
         private Vector3 followPosition;
@@ -84,6 +90,29 @@ namespace NeonRhythmBrawl.FX
         {
             target = newTarget;
             CacheTarget();
+        }
+
+        /// <summary>
+        /// Moves the camera <paramref name="metresCloser"/> to the play plane (0 = normal), easing there; instant snaps.
+        /// Closer also narrows the view, so the arena clamp lets it frame things nearer the walls.
+        /// </summary>
+        public void SetZoom(float metresCloser, bool instant = false) => SetShot(metresCloser, Vector2.zero, instant);
+
+        /// <summary>
+        /// A cutscene shot: <paramref name="metresCloser"/> zoom plus a framing <paramref name="shift"/> (x moves the view,
+        /// kept inside the arena walls; y moves the camera height, allowed past the height clamp). Zero/zero = back
+        /// to normal. Eases there unless <paramref name="instant"/>.
+        /// </summary>
+        public void SetShot(float metresCloser, Vector2 shift, bool instant = false)
+        {
+            zoomTarget = metresCloser;
+            shotTarget = shift;
+            if (!instant) return;
+            zoom = metresCloser;
+            shot = shift;
+            zoomVelocity = 0f;
+            shotVelocity = Vector2.zero;
+            if (target != null && Application.isPlaying) followPosition = transform.position = Desired();
         }
 
         public void SetTarget(Transform newTarget)
@@ -153,6 +182,8 @@ namespace NeonRhythmBrawl.FX
             UpdateAnchorY();
             UpdateCombatFraming();
             if (punchTimer > 0f) punchTimer = Mathf.Max(0f, punchTimer - Time.unscaledDeltaTime);
+            zoom = Mathf.SmoothDamp(zoom, zoomTarget, ref zoomVelocity, zoomSmoothTime);
+            shot = Vector2.SmoothDamp(shot, shotTarget, ref shotVelocity, zoomSmoothTime);
 
             Vector3 desired = Desired();
             Vector3 pos = followPosition;
@@ -212,19 +243,19 @@ namespace NeonRhythmBrawl.FX
         private Vector3 Desired()
         {
             Vector3 p = new Vector3(target.position.x, anchorY, target.position.z) + offset;
-            p.x += framing.x + currentLookAhead + currentLead + combatX;
+            p.x += framing.x + currentLookAhead + currentLead + combatX + shot.x;
             p.y += framing.y;
-            p.z -= pullBack;
+            p.z += zoom - pullBack;
 
             // Half the visible width at the play plane, from the perspective frustum (wider when pulled back).
             if (cam == null) cam = GetComponent<Camera>();
-            float distance = Mathf.Abs(offset.z) + pullBack;
+            float distance = Mathf.Max(1f, Mathf.Abs(offset.z) + pullBack - zoom);
             float halfHeight = distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             float halfWidth = halfHeight * cam.aspect;
             float lo = arenaMinX + halfWidth;
             float hi = arenaMaxX - halfWidth;
             p.x = lo < hi ? Mathf.Clamp(p.x, lo, hi) : (arenaMinX + arenaMaxX) * 0.5f;
-            p.y = Mathf.Clamp(p.y, minY, maxY);
+            p.y = Mathf.Clamp(p.y, minY, maxY) + shot.y;
             return p;
         }
     }

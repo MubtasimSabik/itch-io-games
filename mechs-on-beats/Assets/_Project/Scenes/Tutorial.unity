@@ -1600,7 +1600,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6e773f3e0b8432945bdea644dbaa8197, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -15.41
+      value: -12.41
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6e773f3e0b8432945bdea644dbaa8197, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2592,7 +2592,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7172865493382116400, guid: 0ef9c067db0c00246a1c5adcd1d6fbab, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -15.303
+      value: -12.303
       objectReference: {fileID: 0}
     - target: {fileID: 7172865493382116400, guid: 0ef9c067db0c00246a1c5adcd1d6fbab, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3860,9 +3860,21 @@ MonoBehaviour:
   offset: {x: 0, y: 3, z: -18}
   smoothTimeX: 0.12
   smoothTimeY: 0.25
+  framing: {x: 0, y: 0}
+  facingLead: 1
+  facingLeadSmoothTime: 0.7
   lookAhead: 2.5
   lookAheadSpeedForFull: 9
   lookAheadSmoothTime: 0.4
+  airRiseBand: 2.2
+  airFallBand: 0.8
+  combatRange: 7
+  combatBias: 0.3
+  combatPullBack: 2.5
+  combatSmoothTime: 0.6
+  punchIn: 0.7
+  punchInTime: 0.22
+  zoomSmoothTime: 0.9
   arenaMinX: -16
   arenaMaxX: 16
   minY: 3.6
@@ -3979,7 +3991,7 @@ Transform:
   m_GameObject: {fileID: 1030050994}
   serializedVersion: 2
   m_LocalRotation: {x: 0.06975647, y: 0, z: 0, w: 0.9975641}
-  m_LocalPosition: {x: -12, y: 3.8, z: -18}
+  m_LocalPosition: {x: -10.357536, y: 3.6, z: -18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5304,7 +5316,7 @@ Transform:
   m_GameObject: {fileID: 1424125094}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -15.71, y: 0.395, z: -0.051}
+  m_LocalPosition: {x: -12.71, y: 0.395, z: -0.051}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6165,6 +6177,7 @@ MonoBehaviour:
   flyInTo: 2.2
   flySpeed: 4
   startDelay: 1
+  introZoom: 5
   titleCard: {fileID: 1515012568}
   mackieBagMark: {fileID: 70255662}
   chezBagMark: {fileID: 1404617417}
@@ -6664,7 +6677,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -14.003102
+      value: -11.003102
       objectReference: {fileID: 0}
     - target: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
       propertyPath: m_LocalPosition.y

@@ -329,6 +329,8 @@ namespace NeonRhythmBrawl.Story
             skipped = true;
             var card = FindAnyObjectByType<TitleCard>();
             if (card != null) card.Hide();
+            var cam = Camera.main != null ? Camera.main.GetComponent<FX.CameraFollow>() : null;
+            if (cam != null) cam.SetZoom(0f, true);
             if (after != null) after.Abort();
             if (dialogue != null) dialogue.Hide();
             prompt.Hide();
