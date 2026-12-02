@@ -54,6 +54,7 @@ namespace NeonRhythmBrawl.Core
         private void OnGUI()
         {
             if (beatClock == null || beatClock.IsPlaying || GamePause.IsPaused || GestureAlreadyHappened) return;
+            if (UI.TitleCard.AnyShowing) return; // after the chapter title
             if (style == null)
             {
                 style = new GUIStyle(GUI.skin.label)

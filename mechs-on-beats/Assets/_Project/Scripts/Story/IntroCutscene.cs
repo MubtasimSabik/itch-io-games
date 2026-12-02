@@ -31,7 +31,10 @@ namespace NeonRhythmBrawl.Story
         [Tooltip("Where he stops, in metres right of Ze.")]
         [SerializeField] private float flyInTo = 2.2f;
         [SerializeField] private float flySpeed = 4f;
-        [SerializeField] private float startDelay = 1.2f;
+        [Tooltip("Seconds after the title card has faded before the first line.")]
+        [SerializeField] private float startDelay = 1.0f;
+        [Tooltip("The chapter title shown first; the intro waits for it.")]
+        [SerializeField] private UI.TitleCard titleCard;
 
         [Header("Off to the punching bag")]
         [Tooltip("Mackie's spot behind the bag (only X is used).")]
@@ -58,6 +61,7 @@ namespace NeonRhythmBrawl.Story
                 flyingBot.transform.position = new Vector3(px + flyInFrom, p.y, p.z);
             }
 
+            while (titleCard != null && titleCard.Showing) yield return null;
             yield return Wait(startDelay);
             yield return Say(wakeUp, ZePose);
 

@@ -86,12 +86,10 @@ namespace NeonRhythmBrawl.Player
 
             attack = new InputAction("Attack", InputActionType.Button);
             attack.AddBinding("<Keyboard>/j");
-            attack.AddBinding("<Mouse>/leftButton");
             attack.AddBinding("<Gamepad>/buttonWest");
 
             kick = new InputAction("Kick", InputActionType.Button);
             kick.AddBinding("<Keyboard>/k");
-            kick.AddBinding("<Mouse>/rightButton");
             kick.AddBinding("<Gamepad>/buttonNorth");
         }
 

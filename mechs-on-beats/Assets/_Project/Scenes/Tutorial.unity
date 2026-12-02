@@ -5612,6 +5612,60 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1515012567
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1515012569}
+  - component: {fileID: 1515012568}
+  m_Layer: 0
+  m_Name: TitleCard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1515012568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1515012567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 331050d00019f9d4db847e0146535e07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.UI.TitleCard
+  title: THE WORKSHOP
+  background: {r: 0, g: 0, b: 0, a: 1}
+  titleColor: {r: 0, g: 0.94, b: 1, a: 1}
+  barColor: {r: 1, g: 0.17, b: 0.84, a: 1}
+  fontSize: 46
+  letterSpacing: 0
+  blackTime: 0.4
+  titleFadeIn: 0.6
+  holdTime: 1.8
+  fadeOut: 1.2
+--- !u!4 &1515012569
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1515012567}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1520915610
 GameObject:
   m_ObjectHideFlags: 0
@@ -6110,7 +6164,8 @@ MonoBehaviour:
   flyInFrom: 13
   flyInTo: 2.2
   flySpeed: 4
-  startDelay: 1.2
+  startDelay: 1
+  titleCard: {fileID: 1515012568}
   mackieBagMark: {fileID: 70255662}
   chezBagMark: {fileID: 1404617417}
   chezCheerDelay: 0.6
@@ -8689,3 +8744,4 @@ SceneRoots:
   - {fileID: 2114097432}
   - {fileID: 2033926412}
   - {fileID: 1599406384}
+  - {fileID: 1515012569}
