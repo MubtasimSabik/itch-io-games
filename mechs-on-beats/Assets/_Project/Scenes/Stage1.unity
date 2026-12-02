@@ -1445,6 +1445,12 @@ MonoBehaviour:
   - {fileID: 254705079}
   exit: {fileID: 418193011}
   titleCard: {fileID: 636546821}
+  openingScene: {fileID: 0}
+  bossOutro: {fileID: 1539770509}
+  outroDelay: 1.2
+  arrival: 0
+  walkInToX: 3
+  walkInSpeed: 3.5
   goPrompt: GO! >>
   clearPrompt: STAGE CLEAR
   promptTime: 2
@@ -12364,6 +12370,55 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1535953024}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1539770507
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1539770508}
+  - component: {fileID: 1539770509}
+  m_Layer: 0
+  m_Name: George_Defeated
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1539770508
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1539770507}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1697657647}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1539770509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1539770507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99b647642076c2a48a511c17c37c5e94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.LinesCutscene
+  player: {fileID: 915024186}
+  dialogue: {fileID: 835412430}
+  playOnStart: 1
+  lines: {fileID: 11400000, guid: dd2a2d792f281aa4c8611e1aa3ab9f05, type: 2}
+  pauseBefore: 0.3
 --- !u!1 &1548865503
 GameObject:
   m_ObjectHideFlags: 0
@@ -13771,6 +13826,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b54716e5573512745b21f1a3fbf19319, type: 3}
   m_PrefabInstance: {fileID: 1673890125}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1697657646
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1697657647}
+  m_Layer: 0
+  m_Name: Story
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1697657647
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697657646}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1539770508}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1703894339
 GameObject:
   m_ObjectHideFlags: 0
@@ -16386,3 +16473,4 @@ SceneRoots:
   - {fileID: 221346754}
   - {fileID: 835412429}
   - {fileID: 636546822}
+  - {fileID: 1697657647}

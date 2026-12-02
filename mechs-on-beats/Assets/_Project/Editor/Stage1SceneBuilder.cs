@@ -1,8 +1,3 @@
-using NeonRhythmBrawl.Enemies;
-using NeonRhythmBrawl.Level;
-using NeonRhythmBrawl.Player;
-using NeonRhythmBrawl.Story;
-using NeonRhythmBrawl.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -165,6 +160,7 @@ namespace NeonRhythmBrawl.Editor
             Systems(MinX, MaxX, 3.6f, 14f, new Vector3(6f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(2f, 9f, 0f),
                 new[] { e1, e2, e3, e4 }, exit, Title);
             AddGeorgeIntro();
+            AddGeorgeDefeat();
             Save(scene, ScenePath);
         }
 
@@ -188,65 +184,28 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// George waits dormant until he's 30% into the screen, then "Soo, you got through our grunts?" / "It's just
-        /// level 1 bruh!" / Ze "..." (developer lines 2026-12-02), then the fight starts. Makes the dialogue asset once
-        /// (edit the lines there), adds a DialogueBox if the scene has none, makes the boss fight script-started.
+        /// level 1 bruh!" / Ze "..." (developer lines 2026-12-02), then the fight starts.
         /// </summary>
         internal static bool AddGeorgeIntro()
         {
-            if (Object.FindAnyObjectByType<BossIntroCutscene>(FindObjectsInactive.Include) != null)
-            {
-                Debug.Log("[NRB] George's intro is already in the scene.");
-                return false;
-            }
-            var fightGo = GameObject.Find("Level/Fights/E4_BossGeorge");
-            var fight = fightGo != null ? fightGo.GetComponent<Encounter>() : null;
-            var george = fightGo != null ? fightGo.GetComponentInChildren<EnemyController>(true) : null;
-            if (fight == null || george == null)
-            {
-                Debug.LogError("[NRB] Couldn't find Level/Fights/E4_BossGeorge with George under it.");
-                return false;
-            }
+            var lines = Lines("Stage1_George_Intro",
+                ("Speaker_George", "Soo, you got through our grunts?"),
+                ("Speaker_George", "It's just level 1 bruh!"),
+                ("Speaker_Player", "..."));
+            return AddBossIntro("Level/Fights/E4_BossGeorge", "BossIntro_George", lines) != null;
+        }
 
-            var dormant = george.GetComponent<DormantEnemy>();
-            if (dormant == null) dormant = george.gameObject.AddComponent<DormantEnemy>();
-            BuilderUtils.SetRef(dormant, "visual", george.transform.Find("Visual"));
-            var fightSo = new SerializedObject(fight);
-            fightSo.FindProperty("beginOnEnter").boolValue = false;
-            fightSo.ApplyModifiedPropertiesWithoutUndo();
+        /// <summary>George, beaten: "Back to doing dishes.." (developer line 2026-12-02), before STAGE CLEAR.</summary>
+        [MenuItem("NRB/Stage 1/Add George Defeat Line")]
+        public static void AddGeorgeDefeatMenu()
+        {
+            if (AddGeorgeDefeat()) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
 
-            var box = Object.FindAnyObjectByType<DialogueBox>(FindObjectsInactive.Include);
-            if (box == null)
-            {
-                var boxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(StoryBuilder.DialogueBoxPrefabPath);
-                if (boxPrefab != null) box = ((GameObject)PrefabUtility.InstantiatePrefab(boxPrefab)).GetComponent<DialogueBox>();
-            }
-
-            var lines = AssetDatabase.LoadAssetAtPath<DialogueSequence>(GeorgeIntroPath);
-            if (lines == null)
-            {
-                var georgeSpeaker = AssetDatabase.LoadAssetAtPath<DialogueSpeaker>("Assets/_Project/Data/Story/Speakers/Speaker_George.asset");
-                var ze = AssetDatabase.LoadAssetAtPath<DialogueSpeaker>("Assets/_Project/Data/Story/Speakers/Speaker_Player.asset");
-                lines = ScriptableObject.CreateInstance<DialogueSequence>();
-                lines.EditorSetLines(new[]
-                {
-                    new DialogueSequence.Line { speaker = georgeSpeaker, text = "Soo, you got through our grunts?" },
-                    new DialogueSequence.Line { speaker = georgeSpeaker, text = "It's just level 1 bruh!" },
-                    new DialogueSequence.Line { speaker = ze, text = "..." },
-                });
-                AssetDatabase.CreateAsset(lines, GeorgeIntroPath);
-                AssetDatabase.SaveAssets();
-            }
-
-            var go = new GameObject("BossIntro_George");
-            go.transform.SetParent(fightGo.transform, false);
-            var intro = go.AddComponent<BossIntroCutscene>();
-            BuilderUtils.SetRef(intro, "player", Object.FindAnyObjectByType<PlayerController>());
-            BuilderUtils.SetRef(intro, "dialogue", box);
-            BuilderUtils.SetRef(intro, "boss", dormant);
-            BuilderUtils.SetRef(intro, "fight", fight);
-            BuilderUtils.SetRef(intro, "lines", lines);
-            Debug.Log("[NRB] Added George's intro (lines: " + GeorgeIntroPath + ").");
-            return true;
+        internal static bool AddGeorgeDefeat()
+        {
+            var lines = Lines("Stage1_George_Defeated", ("Speaker_George", "Back to doing dishes.."));
+            return AddLinesCutscene("George_Defeated", lines, "bossOutro") != null;
         }
     }
 }

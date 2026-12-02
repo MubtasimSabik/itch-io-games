@@ -1748,6 +1748,39 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2b827ee3e2d1a4743be473140c90199c, type: 3}
   m_PrefabInstance: {fileID: 219080947}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &235123907
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 235123908}
+  m_Layer: 0
+  m_Name: Story
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &235123908
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235123907}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1875559935}
+  - {fileID: 1753948362}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &255604519
 GameObject:
   m_ObjectHideFlags: 0
@@ -1962,7 +1995,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5415568312547128604, guid: 21c4ed63e554c1d48b88a9914898e921, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 267726098}
   m_SourcePrefab: {fileID: 100100000, guid: 21c4ed63e554c1d48b88a9914898e921, type: 3}
 --- !u!4 &267726094 stripped
 Transform:
@@ -1974,12 +2010,36 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8360030709991906162, guid: 21c4ed63e554c1d48b88a9914898e921, type: 3}
   m_PrefabInstance: {fileID: 267726093}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 267726097}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b574507c963423648b1e64d0af9451a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyController
+--- !u!4 &267726096 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2183985906870663897, guid: 21c4ed63e554c1d48b88a9914898e921, type: 3}
+  m_PrefabInstance: {fileID: 267726093}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &267726097 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5415568312547128604, guid: 21c4ed63e554c1d48b88a9914898e921, type: 3}
+  m_PrefabInstance: {fileID: 267726093}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &267726098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 267726097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84d21e102249de24cb230caf6a4fca99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Level.DormantEnemy
+  facing: -1
+  visual: {fileID: 267726096}
 --- !u!1001 &270250753
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5042,6 +5102,114 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bce4a959db9408840a40923ce7a5d057, type: 3}
   m_PrefabInstance: {fileID: 645333670}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &647121056
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3064304653376286664, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3692620078728387523, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+      propertyPath: m_Name
+      value: DialogueBox
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+--- !u!114 &647121057 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7606576356595310912, guid: 7ebecb114c9f4cb4bb328f49bdf6d292, type: 3}
+  m_PrefabInstance: {fileID: 647121056}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07d14c6a295be214a82ee6df1b38bca4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.UI.DialogueBox
 --- !u!1 &653782693
 GameObject:
   m_ObjectHideFlags: 0
@@ -5384,6 +5552,9 @@ MonoBehaviour:
   - {fileID: 748251304}
   exit: {fileID: 1115799587}
   titleCard: {fileID: 1089810826}
+  openingScene: {fileID: 1875559936}
+  bossOutro: {fileID: 1753948363}
+  outroDelay: 1.2
   arrival: 1
   walkInToX: 3
   walkInSpeed: 3.5
@@ -5788,6 +5959,7 @@ Transform:
   m_Children:
   - {fileID: 1624583237}
   - {fileID: 1456129028}
+  - {fileID: 1537823076}
   m_Father: {fileID: 2071197334}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &748251303
@@ -5827,7 +5999,7 @@ MonoBehaviour:
   - {fileID: 267726095}
   gates:
   - {fileID: 1624583236}
-  beginOnEnter: 1
+  beginOnEnter: 0
   enemiesWaitHidden: 0
   enemyInterval: 0.6
   lockCamera: 1
@@ -7337,7 +7509,7 @@ Transform:
   m_GameObject: {fileID: 934060146}
   serializedVersion: 2
   m_LocalRotation: {x: 0.02617695, y: 0, z: 0, w: 0.99965733}
-  m_LocalPosition: {x: 3.5232844, y: 8, z: -24}
+  m_LocalPosition: {x: 3.5232844, y: 3.6, z: -24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12645,6 +12817,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8504414855246890405, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
   m_PrefabInstance: {fileID: 1469559643}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1469559645 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4400840251595707029, guid: 87afd34e47511e14a94597d30a8489ce, type: 3}
+  m_PrefabInstance: {fileID: 1469559643}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b4866423581c2645a189a5c04f1abda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Friends.FriendBot
 --- !u!1 &1475566903
 GameObject:
   m_ObjectHideFlags: 0
@@ -13117,6 +13300,58 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1537823075
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1537823076}
+  - component: {fileID: 1537823077}
+  m_Layer: 0
+  m_Name: BossIntro_Mike
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1537823076
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537823075}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 748251302}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1537823077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537823075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07f37e0c7df047b40997c025db756a9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.BossIntroCutscene
+  player: {fileID: 291047226}
+  dialogue: {fileID: 647121057}
+  playOnStart: 1
+  boss: {fileID: 267726098}
+  fight: {fileID: 748251304}
+  lines: {fileID: 11400000, guid: afbce921e7bac1a489be856c68653222, type: 2}
+  screenFraction: 0.3
+  pauseBefore: 0.4
 --- !u!1 &1545929384
 GameObject:
   m_ObjectHideFlags: 0
@@ -15016,6 +15251,68 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1752681273}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1753948361
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1753948362}
+  - component: {fileID: 1753948363}
+  m_Layer: 0
+  m_Name: Rescue_Chez
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1753948362
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1753948361}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 235123908}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1753948363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1753948361}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebca120ce58f7ad4f83fe3ba13bba1b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.CageRescueCutscene
+  player: {fileID: 291047226}
+  dialogue: {fileID: 647121057}
+  playOnStart: 1
+  lines: {fileID: 11400000, guid: 3e2cfc5b9108d6b4eb4a07432a625f99, type: 2}
+  pauseBefore: 0.3
+  chez: {fileID: 1469559645}
+  cageParts:
+  - {fileID: 2009515403}
+  - {fileID: 865469940}
+  - {fileID: 1461598602}
+  cageLight: {fileID: 1587862230}
+  breakDelay: 0.8
+  burstSpeed: {x: 3, y: 7}
+  shake: 0.5
+  breakSound: {fileID: 8300000, guid: 687767ec8e6c64541956f457e9551e0c, type: 3}
+  meetGap: 1.4
+  chezSpeed: 2.2
+  zeSpeed: 3
 --- !u!1001 &1758171314
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16310,6 +16607,55 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2b827ee3e2d1a4743be473140c90199c, type: 3}
   m_PrefabInstance: {fileID: 1874130920}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1875559934
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1875559935}
+  - component: {fileID: 1875559936}
+  m_Layer: 0
+  m_Name: Opening
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1875559935
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875559934}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 235123908}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1875559936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875559934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99b647642076c2a48a511c17c37c5e94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.LinesCutscene
+  player: {fileID: 291047226}
+  dialogue: {fileID: 647121057}
+  playOnStart: 1
+  lines: {fileID: 11400000, guid: 79c5cacc31934be4b99727424782d069, type: 2}
+  pauseBefore: 0.3
 --- !u!1001 &1890761818
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18556,3 +18902,5 @@ SceneRoots:
   - {fileID: 1393834316}
   - {fileID: 699659079}
   - {fileID: 1089810827}
+  - {fileID: 235123908}
+  - {fileID: 647121056}

@@ -4,6 +4,7 @@ using NeonRhythmBrawl.Friends;
 using NeonRhythmBrawl.FX;
 using NeonRhythmBrawl.Level;
 using NeonRhythmBrawl.Player;
+using NeonRhythmBrawl.Story;
 using NeonRhythmBrawl.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -431,6 +432,111 @@ namespace NeonRhythmBrawl.Editor
             so.FindProperty("walkInToX").floatValue = walkToX;
             so.ApplyModifiedPropertiesWithoutUndo();
             return true;
+        }
+
+        // ---------- Story ----------
+
+        private const string SpeakerFolder = "Assets/_Project/Data/Story/Speakers/";
+        private const string DialogueFolder = "Assets/_Project/Data/Story/Dialogue/";
+
+        /// <summary>The scene's DialogueBox (adds the prefab if there is none).</summary>
+        public static DialogueBox EnsureDialogueBox()
+        {
+            var box = Object.FindAnyObjectByType<DialogueBox>(FindObjectsInactive.Include);
+            if (box != null) return box;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(StoryBuilder.DialogueBoxPrefabPath);
+            return prefab != null ? ((GameObject)PrefabUtility.InstantiatePrefab(prefab)).GetComponent<DialogueBox>() : null;
+        }
+
+        /// <summary>
+        /// Data/Story/Dialogue/<paramref name="name"/>: made once from <paramref name="lines"/> (speaker asset name,
+        /// text); after that the asset is the developer's to edit and is returned as it is.
+        /// </summary>
+        public static DialogueSequence Lines(string name, params (string speaker, string text)[] lines)
+        {
+            string path = DialogueFolder + name + ".asset";
+            var seq = AssetDatabase.LoadAssetAtPath<DialogueSequence>(path);
+            if (seq != null) return seq;
+            seq = ScriptableObject.CreateInstance<DialogueSequence>();
+            var list = new DialogueSequence.Line[lines.Length];
+            for (int i = 0; i < lines.Length; i++)
+                list[i] = new DialogueSequence.Line
+                {
+                    speaker = AssetDatabase.LoadAssetAtPath<DialogueSpeaker>(SpeakerFolder + lines[i].speaker + ".asset"),
+                    text = lines[i].text,
+                };
+            seq.EditorSetLines(list);
+            AssetDatabase.CreateAsset(seq, path);
+            AssetDatabase.SaveAssets();
+            return seq;
+        }
+
+        public static Transform StoryRoot()
+        {
+            var root = GameObject.Find("Story");
+            return root != null ? root.transform : new GameObject("Story").transform;
+        }
+
+        /// <summary>
+        /// A <see cref="LinesCutscene"/> named <paramref name="name"/> under the scene's Story object, hooked to the
+        /// StageDirector's <paramref name="directorField"/> ("openingScene" or "bossOutro"). Skips it if one exists.
+        /// </summary>
+        public static LinesCutscene AddLinesCutscene(string name, DialogueSequence lines, string directorField)
+        {
+            if (GameObject.Find("Story/" + name) != null)
+            {
+                Debug.Log("[NRB] " + name + " is already in the scene.");
+                return null;
+            }
+            var director = Object.FindAnyObjectByType<StageDirector>(FindObjectsInactive.Include);
+            var go = new GameObject(name);
+            go.transform.SetParent(StoryRoot(), false);
+            var scene = go.AddComponent<LinesCutscene>();
+            WireCutscene(scene, lines);
+            if (director != null) BuilderUtils.SetRef(director, directorField, scene);
+            return scene;
+        }
+
+        public static void WireCutscene(Cutscene scene, DialogueSequence lines)
+        {
+            BuilderUtils.SetRef(scene, "player", Object.FindAnyObjectByType<PlayerController>(FindObjectsInactive.Include));
+            BuilderUtils.SetRef(scene, "dialogue", EnsureDialogueBox());
+            BuilderUtils.SetRef(scene, "lines", lines);
+        }
+
+        /// <summary>
+        /// A boss's pre-fight talk: the boss under <paramref name="fightPath"/> (an Encounter) waits dormant until
+        /// he's 30% into the screen, the lines play, then he wakes and the fight starts (its trigger is switched off).
+        /// </summary>
+        public static BossIntroCutscene AddBossIntro(string fightPath, string name, DialogueSequence lines)
+        {
+            if (GameObject.Find(fightPath + "/" + name) != null)
+            {
+                Debug.Log("[NRB] " + name + " is already in the scene.");
+                return null;
+            }
+            var fightGo = GameObject.Find(fightPath);
+            var fight = fightGo != null ? fightGo.GetComponent<Encounter>() : null;
+            var boss = fightGo != null ? fightGo.GetComponentInChildren<EnemyController>(true) : null;
+            if (fight == null || boss == null)
+            {
+                Debug.LogError("[NRB] Couldn't find " + fightPath + " with its boss under it.");
+                return null;
+            }
+            var dormant = boss.GetComponent<DormantEnemy>();
+            if (dormant == null) dormant = boss.gameObject.AddComponent<DormantEnemy>();
+            BuilderUtils.SetRef(dormant, "visual", boss.transform.Find("Visual"));
+            var fightSo = new SerializedObject(fight);
+            fightSo.FindProperty("beginOnEnter").boolValue = false;
+            fightSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var go = new GameObject(name);
+            go.transform.SetParent(fightGo.transform, false);
+            var intro = go.AddComponent<BossIntroCutscene>();
+            WireCutscene(intro, lines);
+            BuilderUtils.SetRef(intro, "boss", dormant);
+            BuilderUtils.SetRef(intro, "fight", fight);
+            return intro;
         }
 
         public static void Save(UnityEngine.SceneManagement.Scene scene, string path)

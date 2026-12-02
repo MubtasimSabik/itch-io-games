@@ -28,6 +28,14 @@ namespace NeonRhythmBrawl.Level
 
         public enum Arrival { DropIn, WalkIn }
 
+        [Header("Story (optional)")]
+        [Tooltip("Played right after the player arrives (e.g. Stage 2's opening line).")]
+        [SerializeField] private Story.Cutscene openingScene;
+        [Tooltip("Played once the last fight (the boss) is won, before STAGE CLEAR and the exit opening.")]
+        [SerializeField] private Story.Cutscene bossOutro;
+        [Tooltip("Seconds between the boss going down and the outro (let the death play).")]
+        [SerializeField] private float outroDelay = 1.2f;
+
         [Header("Arrival")]
         [Tooltip("DropIn: he falls from where the Player is placed (Stage 1, after the tutorial's hop down). WalkIn: he " +
                  "walks from where the Player is placed (e.g. a door) to Walk In To X with controls locked (developer, " +
@@ -67,7 +75,16 @@ namespace NeonRhythmBrawl.Level
                 bool last = i == encounters.Length - 1;
                 encounters[i].Cleared += last ? (System.Action)OnStageCleared : OnFightCleared;
             }
-            if (player != null) StartCoroutine(Arrive());
+            if (player != null) StartCoroutine(ArriveThenOpen());
+        }
+
+        private IEnumerator ArriveThenOpen()
+        {
+            yield return Arrive();
+            if (openingScene == null) yield break;
+            yield return null;
+            openingScene.Play();
+            while (openingScene.Playing) yield return null;
         }
 
         private IEnumerator Arrive()
@@ -109,8 +126,16 @@ namespace NeonRhythmBrawl.Level
 
         private void OnFightCleared() => ShowPrompt(goPrompt);
 
-        private void OnStageCleared()
+        private void OnStageCleared() => StartCoroutine(StageCleared());
+
+        private IEnumerator StageCleared()
         {
+            if (bossOutro != null)
+            {
+                yield return new WaitForSeconds(outroDelay);
+                bossOutro.Play();
+                while (bossOutro.Playing) yield return null;
+            }
             ShowPrompt(clearPrompt);
             if (exit != null) exit.SetActive(true);
         }

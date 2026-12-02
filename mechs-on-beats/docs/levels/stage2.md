@@ -25,8 +25,10 @@ lit magenta, behind him.
 - *Two routes:* gaps 2 and 4 have a floating kit slab in the middle (two short walking jumps) as well as the running
   jump.
 
-**Narrative beat:** Mike carried Chez this way; Chez waits in a cage on the last roof. The rescue and Mike's lines come
-with the dialogue pass.
+**Narrative beat:** Mike carried Chez this way; Chez waits in a cage on the last roof. Ze arrives wondering "Are
+rooftops a cool hangout zone for mechs?"; Mike won't give up "this little cheese" ("My name is Chez!" / "Master!
+Help!"); once Mike is down the cage bursts, Chez and Ze meet ("They were gonna make me pick up their dirty socks" /
+"(You don't even have hands)" / "Time to find Mackie. Let's go!") (developer script, 2026-12-02).
 
 ## Layout specification
 
