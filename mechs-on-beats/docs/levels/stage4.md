@@ -33,6 +33,7 @@ Music: `tense` (the tutorial's villain track) until Leela's intro ends, then `St
 | Tier drop | from 24 m up, 0.8 s each, 0.5 s apart, lowest first | `LeelaFinale` → Tiers |
 
 ## Notes
+- The top level stays locked from its fight through Leela's last round and the ending.
 - Each level locks when Kruft lands on it (end walls + solid floor) until its grunts are down; its grunts never leave it. The step up to the next level only appears once it's cleared.
 - Tiers are built in place (edit them in the scene); `LeelaFinale` hides them 24 m up at load and drops them.
 - Tier fights have no gates; the boss fight's gate (22) and camera lock (20-70) hold the arena the whole time.
