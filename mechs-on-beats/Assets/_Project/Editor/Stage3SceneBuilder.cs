@@ -44,7 +44,7 @@ namespace NeonRhythmBrawl.Editor
             var level = new GameObject("Level").transform;
 
             // ---- Placeholder layout: one factory hall ----
-            IndoorHall(level, MinX, MaxX, "FactoryWall", Backdrop, BackdropMat, new Color(1f, 0.85f, 0.65f));
+            IndoorHall(level, MinX, MaxX, "FactoryWall", Backdrop, BackdropMat, new Color(1f, 0.85f, 0.65f), floorFromTop: 0.733f, tint: 1.25f, beatPulse: 0.25f);
             var props = Group("Props", level);
             Prop("Tank", props, new Vector3(10f, 0.7f, 2.3f), new Vector3(0f, 0f, 0f));
             Prop("Lootbox", props, new Vector3(18f, 0f, 2.2f), new Vector3(0f, 170f, 0f));

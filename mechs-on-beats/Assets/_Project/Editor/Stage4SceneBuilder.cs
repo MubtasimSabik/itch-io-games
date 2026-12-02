@@ -45,7 +45,7 @@ namespace NeonRhythmBrawl.Editor
             var level = new GameObject("Level").transform;
 
             // ---- The foundry hall ----
-            IndoorHall(level, MinX, MaxX, "FoundryWall", Backdrop, BackdropMat, new Color(1f, 0.6f, 0.45f));
+            IndoorHall(level, MinX, MaxX, "FoundryWall", Backdrop, BackdropMat, new Color(1f, 0.6f, 0.45f), floorFromTop: 0.885f, tint: 1.3f, beatPulse: 0.3f);
             var props = Group("Props", level);
             Prop("Tank", props, new Vector3(8f, 0.7f, 2.3f), new Vector3(0f, 0f, 0f));
             Prop("AC_Side", props, new Vector3(14f, 0f, 2.5f), new Vector3(0f, 180f, 0f));
@@ -53,7 +53,10 @@ namespace NeonRhythmBrawl.Editor
             // Furnace glow spilling across the floor (the picture's furnaces are behind it).
             var glow = Group("FurnaceGlow", level);
             for (float x = 6f; x < MaxX; x += 16f)
+            {
                 PointLight(glow, new Vector3(x, 1.2f, 2.6f), new Color(1f, 0.35f, 0.15f), 9f, 5f);
+                glow.GetChild(glow.childCount - 1).gameObject.AddComponent<NeonRhythmBrawl.FX.LightFlicker>();
+            }
 
             // ---- Leela's arena ----
             var platforms = Group("Platforms", level);
