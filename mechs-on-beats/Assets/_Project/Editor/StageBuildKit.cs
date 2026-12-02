@@ -220,6 +220,36 @@ namespace NeonRhythmBrawl.Editor
             Prop("Sign_Corner_Hazard", root, new Vector3(x1 + 0.8f, farEdgeY + 0.02f, 0.6f), new Vector3(0f, 270f, 0f));
         }
 
+        /// <summary>
+        /// An indoor hall (Stages 3-4, developer 2026-12-02: industrial interiors): tiled floor (4 m deep, fills the
+        /// bottom of the frame) from minX to maxX, tall end walls, the developer's graded picture as the back wall
+        /// (<see cref="SkylineBuilder.BuildBackdrop"/> at z 30: close enough to read as the hall's far wall, far enough
+        /// to drift a little), and kit work lights hanging every ~14 m. Returns the backdrop for tweaking.
+        /// </summary>
+        public static GameObject IndoorHall(Transform level, float minX, float maxX, string backdropName,
+            string texturePath, string materialPath, Color lightColor)
+        {
+            var structure = Group("Structure", level);
+            Solid("Floor", structure, minX, maxX, -4f, 0f);
+            SandboxSceneBuilder.Decor("Strip_FloorEdge", structure, new Vector3((minX + maxX) / 2f, 0.02f, -FloorDepth / 2f - 0.01f),
+                new Vector3(maxX - minX, 0.05f, 0.05f), CyanStrip);
+            Solid("Wall_Left", structure, minX - 1f, minX, 0f, 18f);
+            Solid("Wall_Right", structure, maxX, maxX + 1f, 0f, 18f);
+
+            var backdrop = Group("Backdrop", level);
+            var picture = SkylineBuilder.BuildBackdrop(backdropName, texturePath, materialPath,
+                new Vector3((minX + maxX) / 2f, 5.5f, 30f), new Vector2(maxX - minX + 44f, 18f));
+            picture.transform.SetParent(backdrop, true);
+
+            var lights = Group("WorkLights", level);
+            for (float x = minX + 8f; x < maxX - 4f; x += 14f)
+            {
+                var lamp = Prop("Light_Square", lights, new Vector3(x, 9.5f, 1.5f), new Vector3(0f, 0f, 0f));
+                PointLight(lamp != null ? lamp.transform : lights, new Vector3(x, 8.6f, 0.5f), lightColor, 12f, 6f);
+            }
+            return picture;
+        }
+
         // ---------- Fights ----------
 
         /// <summary>

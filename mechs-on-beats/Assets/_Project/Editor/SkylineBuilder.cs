@@ -29,15 +29,23 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>Creates the skyline quad at <paramref name="centre"/>, <paramref name="size"/> metres (width, height).</summary>
-        public static GameObject Build(Vector3 centre, Vector2 size)
+        public static GameObject Build(Vector3 centre, Vector2 size) =>
+            BuildBackdrop("Skyline", TexturePath, MaterialPath, centre, size);
+
+        /// <summary>
+        /// A backdrop quad like the skyline for any picture (the indoor stages' factory and foundry walls): a world
+        /// quad you move and scale by hand, its picture repeating (mirrored) instead of stretching. The material is
+        /// made once per picture (URP Unlit, white tint: lower the tint on the material to darken it).
+        /// </summary>
+        public static GameObject BuildBackdrop(string name, string texturePath, string materialPath, Vector3 centre, Vector2 size)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = "Skyline";
+            go.name = name;
             Object.DestroyImmediate(go.GetComponent<Collider>());
             go.transform.position = centre;
             go.transform.localScale = new Vector3(size.x, size.y, 1f);
             var renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = GetOrCreateMaterial();
+            renderer.sharedMaterial = GetOrCreateMaterial(texturePath, materialPath);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.lightProbeUsage = LightProbeUsage.Off;
@@ -46,24 +54,24 @@ namespace NeonRhythmBrawl.Editor
             return go;
         }
 
-        private static Material GetOrCreateMaterial()
+        private static Material GetOrCreateMaterial(string texturePath, string materialPath)
         {
             // Mirrored repeat: the picture continues as its own mirror image, so the sideways repeat has no seam.
-            var importer = AssetImporter.GetAtPath(TexturePath) as TextureImporter;
+            var importer = AssetImporter.GetAtPath(texturePath) as TextureImporter;
             if (importer != null && importer.wrapMode != TextureWrapMode.Mirror)
             {
                 importer.wrapMode = TextureWrapMode.Mirror;
                 importer.SaveAndReimport();
             }
 
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (mat == null)
             {
                 mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-                AssetDatabase.CreateAsset(mat, MaterialPath);
+                AssetDatabase.CreateAsset(mat, materialPath);
+                mat.SetColor("_BaseColor", Color.white); // tuned values stay on the asset after this
             }
-            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath));
-            mat.SetColor("_BaseColor", Color.white);
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
             EditorUtility.SetDirty(mat);
             AssetDatabase.SaveAssets();
             return mat;
