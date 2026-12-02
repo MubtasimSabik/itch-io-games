@@ -17,6 +17,7 @@ namespace NeonRhythmBrawl.Level
     [RequireComponent(typeof(Collider))]
     public class Encounter : MonoBehaviour
     {
+        [Tooltip("Enemies in this fight. Any enemy placed under this object counts too, listed or not.")]
         [SerializeField] private EnemyController[] enemies = Array.Empty<EnemyController>();
         [Tooltip("Walls switched on during the fight (Ground layer, so they stop the player and enemies alike).")]
         [SerializeField] private GameObject[] gates = Array.Empty<GameObject>();
@@ -51,6 +52,16 @@ namespace NeonRhythmBrawl.Level
 
         private void Awake()
         {
+            // Every enemy placed under this fight counts, listed or not (developer 2026-12-02: added grunts by
+            // dropping them in; the fight must not clear while they're standing).
+            var placed = GetComponentsInChildren<EnemyController>(true);
+            if (placed.Length > 0)
+            {
+                var all = new System.Collections.Generic.List<EnemyController>(enemies);
+                foreach (var enemy in placed)
+                    if (!all.Contains(enemy)) all.Add(enemy);
+                enemies = all.ToArray();
+            }
             if (enemiesWaitHidden)
                 foreach (var enemy in enemies)
                     if (enemy != null) enemy.gameObject.SetActive(false);
