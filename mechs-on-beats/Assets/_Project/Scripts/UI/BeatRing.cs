@@ -107,9 +107,40 @@ namespace NeonRhythmBrawl.UI
             wave = 0f;
         }
 
+        // Fades the ring out while a track marked Hide Beat Hud plays. Done on its children's own canvas groups,
+        // so it stacks with any fade a director puts on this object (the tutorial fades the ring in).
+        private CanvasGroup[] musicGroups;
+        private float musicAlpha = 1f;
+        [Tooltip("Seconds to fade in or out when the music hides/shows the ring.")]
+        [SerializeField] private float musicFadeTime = 0.6f;
+
+        private void UpdateMusicVisibility(BeatClock clock, float dt)
+        {
+            var map = clock != null ? clock.Map : null;
+            float target = map != null && map.HideBeatHud ? 0f : 1f;
+            if (musicGroups == null)
+            {
+                musicGroups = new CanvasGroup[transform.childCount];
+                for (int i = 0; i < musicGroups.Length; i++)
+                {
+                    var child = transform.GetChild(i).gameObject;
+                    var group = child.GetComponent<CanvasGroup>();
+                    if (group == null) group = child.AddComponent<CanvasGroup>();
+                    group.blocksRaycasts = false;
+                    group.interactable = false;
+                    musicGroups[i] = group;
+                }
+                musicAlpha = target; // no fade on the first frame
+            }
+            musicAlpha = musicFadeTime > 0f ? Mathf.MoveTowards(musicAlpha, target, dt / musicFadeTime) : target;
+            foreach (var group in musicGroups)
+                if (group != null) group.alpha = musicAlpha;
+        }
+
         private void Update()
         {
             TrySubscribeClock();
+            UpdateMusicVisibility(BeatClock.Instance, Time.unscaledDeltaTime);
             float dt = Time.unscaledDeltaTime;
             pulse = pulseFade > 0f ? Mathf.Max(0f, pulse - dt / pulseFade) : 0f;
             flare = hitFade > 0f ? Mathf.Max(0f, flare - dt / hitFade) : 0f;
