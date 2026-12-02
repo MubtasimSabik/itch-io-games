@@ -27,9 +27,11 @@ namespace NeonRhythmBrawl.Editor
         private const string BackdropMat = "Assets/_Project/Art/Materials/M_Backdrop_Foundry.mat";
         private const string BossLeela = "Assets/_Project/Prefabs/Boss_Leela.prefab";
 
-        private const float MinX = -4f;
-        private const float MaxX = 70f;
-        private const float EntranceX = -2.6f;
+        // The developer's layout (2026-12-02): a shorter hall, door at 13.8, walls at 10.4 / 64.8.
+        private const float MinX = 10.89f;
+        private const float MaxX = 64.29f;
+        private const float EntranceX = 13.79f;
+        private const float WalkInToX = 19.4f;
 
         [MenuItem("NRB/Build Stage 4 Scene")]
         public static void BuildOnce()
@@ -58,11 +60,11 @@ namespace NeonRhythmBrawl.Editor
                 foreach (var light in workLights.GetComponentsInChildren<Light>(true)) light.range = 22f;
             }
             var props = Group("Props", level);
-            Prop("Tank", props, new Vector3(8f, 0.7f, 2.3f), new Vector3(0f, 0f, 0f));
-            Prop("AC_Side", props, new Vector3(14f, 0f, 2.5f), new Vector3(0f, 180f, 0f));
+            Prop("Tank", props, new Vector3(21.35f, 0.7f, 4.94f), new Vector3(0f, 0f, 0f));
+            Prop("AC_Side", props, new Vector3(32.7f, 0.45f, 2.5f), new Vector3(0f, 180f, 0f));
             // Furnace glow spilling across the floor (the picture's furnaces are behind it).
             var glow = Group("FurnaceGlow", level);
-            for (float x = 6f; x < MaxX; x += 16f)
+            foreach (float x in new[] { 22f, 33.92f, 44.82f, 54f })
             {
                 PointLight(glow, new Vector3(x, 1.2f, 2.6f), new Color(1f, 0.35f, 0.15f), 9f, 5f);
                 glow.GetChild(glow.childCount - 1).gameObject.AddComponent<NeonRhythmBrawl.FX.LightFlicker>();
@@ -85,17 +87,17 @@ namespace NeonRhythmBrawl.Editor
 
             // ---- Phase 2: the tower (built in place; LeelaFinale hides it above the hall until it drops) ----
             var tower = Group("Tower", level);
-            var t1 = Tier(tower, 1, Tier1Y, StepLeftX, new[] { 32f, 39f, 46f, 53f });
-            var t2 = Tier(tower, 2, Tier2Y, StepRightX, new[] { 30f, 37f, 44f, 51f });
-            var t3 = Tier(tower, 3, TopY, StepLeftX, new[] { 33f, 40f, 47f, 52f });
+            var t1 = Tier(tower, 1, Tier1Y, Step1X, new[] { 32f, 39f, 46f, 53f });
+            var t2 = Tier(tower, 2, Tier2Y, Step2X, new[] { 30f, 37f, 44f, 51f });
+            var t3 = Tier(tower, 3, TopY, Step3X, new[] { 33f, 40f, 47f, 52f });
             // These move at runtime: static batching would leave their meshes behind.
             foreach (var moving in new[] { tower, lift })
                 foreach (var t in moving.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
 
             // Final stage: no exit (Mackie's rescue and the ending come later).
-            Systems(MinX, MaxX, 3.6f, 16.5f, new Vector3(4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
+            Systems(MinX, MaxX, 3.6f, 16.5f, new Vector3(EntranceX + 4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
                 new[] { t1.fight, t2.fight, t3.fight, boss }, null, Title);
-            WalkInEntrance(EntranceX, 0f, 3f);
+            WalkInEntrance(EntranceX, 0f, WalkInToX);
 
             var chez = FriendBot(level, "FriendBot_Legs", new Vector3(EntranceX - 0.8f, 0f, 0.6f), 1);
             AddFollower(chez, true);
@@ -234,8 +236,10 @@ namespace NeonRhythmBrawl.Editor
         // 4.4 m apart: more than a jump (3.2), so each climb is by its step 2.2 m below the tier, and an enemy's
         // sight (3 m up or down) stays on its own tier until Kruft gets there.
         private const float Tier1Y = 4.4f, Tier2Y = 8.8f, TopY = 13.2f;
-        private const float StepLeftX = 25f, StepRightX = 55.5f;
-        private const float LiftX = 65f, LiftZ = 3.8f;
+        // Each step's left end (3.5 m wide): level 1's in the middle and level 2's on the right (the developer's
+        // placement 2026-12-02), the top's on the left.
+        private const float Step1X = 43.85f, Step2X = 55.29f, Step3X = 25f;
+        private const float LiftX = 57.92f, LiftZ = 3.8f;
         private static readonly string[] Mechs = { "Stan", "Mike", "George", "Leela" };
 
         /// <summary>

@@ -7,16 +7,18 @@ The last fight should feel like a gauntlet. You think you're beating Leela, she 
 
 ## Flow
 ```
-[Walk in] → approach (x 0-22) → Leela 30% into the screen: her intro talk (Stage4_Leela_Intro) → gate 22 → PHASE 1: Leela on the floor (x 26-64), Mackie caged on the lift (x 65, back)
+[Walk in through the door at 13.8 to 19.4] → approach (to 22) → Leela 30% into the screen: her intro talk (Stage4_Leela_Intro) → gate 22 → PHASE 1: Leela on the floor (x 26-64), Mackie caged on the lift (x 57.9, back)
    Leela < 200 HP → cutscene: "*Huff Huff*" / "I need a break..", she runs to the lift, hoists the cage, rides up; tiers drop (level 1, 2, top)
-   → Level 1 (y 4.4): Stan's/Mike's/George's/Leela's Grunt 1   ← step up at the LEFT  (x 25-28.5, y 2.2)
-   → Level 2 (y 8.8): the four Grunt 2s                         ← step up at the RIGHT (x 55.5-59, y 6.6)
+   → Level 1 (y 4.4): Stan's/Mike's/George's/Leela's Grunt 1   ← step up in the MIDDLE (x 43.85-47.35, y 2.2)
+   → Level 2 (y 8.8): the four Grunt 2s                         ← step up at the RIGHT (x 55.3-58.8, y 6.6)
    → Top    (y 13.2): the four Grunt 3s                         ← step up at the LEFT  (x 25-28.5, y 11)
    all 12 down → cutscene: "Alright! I have healed enough!" / "Time to get back into this!", she sets the cage down and leaps onto the top tier with 2× Leela's Grunt 3, 300 HP
    → PHASE 2 on the top tier → all three down → ending: her last words, the cage bursts, Mackie flies down,
      the three talk and walk home as the camera rises and fades to black → "THANK YOU FOR PLAYING THIS DEMO",
      any key → main menu (story completed). From her defeat on: background_2 plays, the HUD fades out.
 ```
+
+Hall: walls at 10.4 / 64.8 (inside 10.9-64.3), the developer's layout 2026-12-02; camera and fight locks follow it.
 
 ## Numbers
 | Thing | Value | Where |
