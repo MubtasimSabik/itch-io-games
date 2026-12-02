@@ -25,6 +25,10 @@ namespace NeonRhythmBrawl.Level
             if (!Application.CanStreamedLevelBeLoaded(nextScene))
             {
                 Debug.LogWarning($"[StageExit] Scene '{nextScene}' isn't in the build yet.");
+                // Hold the player here instead of letting him fall forever until the next stage exists.
+                used = true;
+                body.linearVelocity = Vector3.zero;
+                body.isKinematic = true;
                 return;
             }
             used = true;

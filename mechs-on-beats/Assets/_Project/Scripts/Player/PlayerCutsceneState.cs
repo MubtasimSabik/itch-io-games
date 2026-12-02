@@ -18,6 +18,20 @@ namespace NeonRhythmBrawl.Player
 
         /// <summary>Walking to a spot (<see cref="WalkTo"/>).</summary>
         public bool Walking { get; private set; }
+        /// <summary>In a scripted jump (<see cref="Leap"/>): physics carries him, Jump then Fall plays.</summary>
+        public bool Leaping { get; private set; }
+        private bool falling;
+
+        /// <summary>A scripted jump with <paramref name="velocity"/> (e.g. hopping off a ledge).</summary>
+        public void Leap(Vector2 velocity)
+        {
+            Walking = false;
+            Leaping = true;
+            falling = false;
+            Owner.SetFacing(velocity.x >= 0f ? 1 : -1);
+            Owner.Body.linearVelocity = new Vector3(velocity.x, velocity.y, 0f);
+            Play("Jump", 0.05f);
+        }
 
         public PlayerCutsceneState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
 
@@ -54,6 +68,7 @@ namespace NeonRhythmBrawl.Player
         public override void Enter()
         {
             Walking = false;
+            Leaping = false;
             Owner.Hitbox.Deactivate();
             var v = Owner.Body.linearVelocity;
             v.x = 0f;
@@ -62,6 +77,17 @@ namespace NeonRhythmBrawl.Player
 
         public override void FixedTick(float dt)
         {
+            if (Leaping)
+            {
+                // Keep the jump's sideways speed; gravity does the rest.
+                Owner.ApplyGravity(dt);
+                if (!falling && Owner.Body.linearVelocity.y < 0f)
+                {
+                    falling = true;
+                    Play("Fall", 0.15f);
+                }
+                return;
+            }
             var v = Owner.Body.linearVelocity;
             v.x = 0f;
             if (Walking)

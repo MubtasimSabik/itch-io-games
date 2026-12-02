@@ -3274,7 +3274,7 @@ Transform:
   m_GameObject: {fileID: 906823538}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.76, y: 0, z: 0.8684823}
+  m_LocalPosition: {x: 6.194, y: 0, z: 0.8684823}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4326,8 +4326,8 @@ Transform:
   m_GameObject: {fileID: 1168648257}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 12, y: -3, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 13.480925, y: -3, z: 0}
+  m_LocalScale: {x: 2, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1699763906}
@@ -8144,6 +8144,9 @@ MonoBehaviour:
   chasmRespawn: {fileID: 2135117232}
   runBackPrompt: Double tap <color=#00F0FF>A</color> to run back
   runJumpPrompt: Double tap <color=#00F0FF>D</color> to get a running jump
+  beatdown: {fileID: 11400000, guid: 50f03848b02d2844e939f3e137036498, type: 2}
+  dropEdgeX: 10.130924
+  dropLeap: {x: 2.5, y: 7}
 --- !u!4 &2033926412
 Transform:
   m_ObjectHideFlags: 0
