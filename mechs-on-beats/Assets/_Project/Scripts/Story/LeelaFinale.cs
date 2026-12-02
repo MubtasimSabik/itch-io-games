@@ -263,18 +263,7 @@ namespace NeonRhythmBrawl.Story
             yield return RideLift();
             yield return drop;
 
-            // Her escorts were waiting up there.
-            for (int i = 0; i < escorts.Length; i++)
-            {
-                var escort = escorts[i];
-                if (escort == null) continue;
-                escort.gameObject.SetActive(true);
-                Act(escort);
-                float x = i < escortsOnLift.Length ? escortsOnLift[i] : 0f;
-                Place(escort, lift.position + new Vector3(x, 0f, 0f));
-                Face(escort, -1);
-                Play(escort, "Idle");
-            }
+            PlaceEscortsOnLift(); // they were waiting up there
 
             yield return Wait(0.6f);
             if (waves.Count > 0)
@@ -286,6 +275,112 @@ namespace NeonRhythmBrawl.Story
                 cam.SetShot(0f, Vector2.zero);
             }
             ReleasePlayer();
+        }
+
+        private void PlaceEscortsOnLift()
+        {
+            for (int i = 0; i < escorts.Length; i++)
+            {
+                var escort = escorts[i];
+                if (escort == null) continue;
+                escort.gameObject.SetActive(true);
+                Act(escort);
+                float x = i < escortsOnLift.Length ? escortsOnLift[i] : 0f;
+                Place(escort, lift.position + new Vector3(x, 0f, 0f));
+                Face(escort, -1);
+                Play(escort, "Idle");
+            }
+        }
+
+        // ---------- Debug skip (editor + development builds) ----------
+
+        private bool skipped;
+
+        /// <summary>Offered until the finale starts (not during her intro talk or any other scene).</summary>
+        private bool CanSkip => Debug.isDebugBuild && !skipped && !retreating && !Playing && !StoryLock.Active && leela != null;
+
+        private void Update()
+        {
+            if (!CanSkip) return;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.f5Key.wasPressedThisFrame) SkipToLastRound();
+        }
+
+        private void OnGUI()
+        {
+            if (!CanSkip) return;
+            if (GUI.Button(new Rect(Screen.width - 290, 10, 280, 34), "SKIP TO LEELA'S LAST ROUND (F5)")) SkipToLastRound();
+        }
+
+        /// <summary>
+        /// Jumps to her return (developer 2026-12-02, for testing the last round): her fight started and the music
+        /// switched as if her intro had played, the tower down with every tier grunt gone, her and her escorts up on the
+        /// lift, Kruft on the top level (locked in), then her "Alright! I have healed enough!" scene plays.
+        /// </summary>
+        public void SkipToLastRound()
+        {
+            if (!CanSkip) return;
+            skipped = true;
+            retreating = true;
+            if (leelaHealth != null) leelaHealth.Changed -= OnLeelaHealth;
+            StartCoroutine(SkipRoutine());
+        }
+
+        private IEnumerator SkipRoutine()
+        {
+            // Her intro, as if it had played.
+            BossIntroCutscene intro = null;
+            foreach (var candidate in FindObjectsByType<BossIntroCutscene>(FindObjectsSortMode.None))
+                if (candidate.Boss != null && candidate.Boss.Enemy == leela) intro = candidate;
+            if (intro != null)
+            {
+                intro.enabled = false;
+                if (intro.FightSong != null && BeatClock.Instance != null) BeatClock.Instance.PlaySong(intro.FightSong);
+            }
+            var dormant = leela.GetComponent<Level.DormantEnemy>();
+            if (dormant != null && dormant.Dormant) dormant.Wake();
+            var fight = intro != null ? intro.Fight : null;
+            if (fight != null && !fight.Started) fight.Begin();
+            // Let her controller run its first Start before taking her over (it would reset her later otherwise).
+            yield return null;
+            yield return null;
+            Act(leela);
+
+            // The tower down, every tier grunt gone, the steps out.
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                if (tiers[i] == null) continue;
+                tiers[i].gameObject.SetActive(true);
+                tiers[i].position = tierHome[i];
+                ShowStep(i, true);
+            }
+            foreach (var enemy in tierEnemies)
+                if (enemy != null) enemy.gameObject.SetActive(false);
+            tierEnemies.Clear();
+            foreach (var wave in waves) wave.Clear();
+
+            // Her and the escorts up on the lift (the cage rides it).
+            lift.position = new Vector3(lift.position.x, liftTopY, lift.position.z);
+            Place(leela, lift.position + new Vector3(leelaOnLift, 0f, 0f));
+            Face(leela, -1);
+            Play(leela, "Idle");
+            PlaceEscortsOnLift();
+
+            // Kruft on the top level, locked in.
+            var top = tierFights.Length > 0 ? tierFights[tierFights.Length - 1] : null;
+            if (top != null)
+            {
+                top.HoldGates(true);
+                var area = top.GetComponent<Collider>().bounds;
+                var spot = new Vector3(area.center.x - 4f, area.min.y + 0.1f, 0f);
+                player.Body.linearVelocity = Vector3.zero;
+                player.Body.position = spot;
+                player.transform.position = spot;
+            }
+            var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
+            if (cam != null) cam.Retarget(player.transform);
+            yield return null;
+            PlayFrom(Return());
         }
 
         private IEnumerator RideLift()

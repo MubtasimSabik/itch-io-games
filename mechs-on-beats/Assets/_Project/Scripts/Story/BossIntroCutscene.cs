@@ -29,6 +29,10 @@ namespace NeonRhythmBrawl.Story
 
         private bool started;
 
+        public DormantEnemy Boss => boss;
+        public Encounter Fight => fight;
+        public Core.BeatMap FightSong => fightSong;
+
         // Never plays on load: Update starts it when the boss comes into view.
         protected override void Start() { }
 
