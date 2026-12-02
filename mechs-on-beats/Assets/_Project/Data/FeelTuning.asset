@@ -19,6 +19,7 @@ MonoBehaviour:
   lostIcon: {fileID: 2800000, guid: c70c2601694abcd489c0540087b9cf72, type: 3}
   fightingIcon: {fileID: 2800000, guid: 4504b193b786de649befbdc89c0bc018, type: 3}
   lowHealthIcon: {fileID: 2800000, guid: 8d449b12df49bdc4c80eac7bbd5f43d9, type: 3}
+  stunnedIcon: {fileID: 2800000, guid: cdd8859a70a27f44fa6e85218ecc5522, type: 3}
   spottedIconTime: 1
   lostIconTime: 1.5
   lowHealthFraction: 0.3
@@ -41,9 +42,11 @@ MonoBehaviour:
   playerHitstun: 0.35
   playerInvulnerability: 0.9
   parryWindow: 0.25
+  guardTapTime: 0.15
   blockDamageMultiplier: 0.3
   blockPushback: 2.5
   parryStun: 1.2
+  parryKnockback: 7
   onBeatParryStunMultiplier: 1.5
   parryHitStop: 0.12
   parryShake: 0.35
@@ -53,3 +56,10 @@ MonoBehaviour:
   parryDuration: 0.43
   hitFlashDuration: 0.08
   slowMoScale: 0.25
+  maxStamina: 70
+  punchStaminaCost: 15
+  kickStaminaCost: 10
+  jumpStaminaCost: 5
+  blockStaminaCost: 1
+  staminaRegen: 3
+  staminaRegenDelay: 0.5

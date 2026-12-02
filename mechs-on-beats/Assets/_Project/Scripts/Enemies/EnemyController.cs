@@ -161,7 +161,8 @@ namespace NeonRhythmBrawl.Enemies
             {
                 float height = telegraph != null ? telegraph.transform.position.y - transform.position.y - 0.35f
                     : GetComponent<CapsuleCollider>().height + 0.3f;
-                stunStars = StunStars.Create(transform, height, visual);
+                // The stun shows as a spinning star on the status indicator; keep only the recoil lean here.
+                stunStars = StunStars.Create(transform, height, visual, showStars: false);
             }
             HomeX = Body.position.x;
             Machine.ChangeState(Patrol);
@@ -352,6 +353,11 @@ namespace NeonRhythmBrawl.Enemies
             if (!tuning.ShowStatusIcon || feel == null || health.IsDead)
             {
                 telegraph.Hide();
+                return;
+            }
+            if (Machine.CurrentState == Stagger && feel.StunnedIcon != null)
+            {
+                telegraph.SetIcon(feel.StunnedIcon, tuning.HudColor, spin: true);
                 return;
             }
             Texture2D icon = null;

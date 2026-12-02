@@ -135,12 +135,49 @@ namespace NeonRhythmBrawl.Player
             Input.RunTapWindow = tuning.DoubleTapWindow;
             if (hurtbox != null && hurtbox.Invulnerable && Time.time >= invulnerableUntil) hurtbox.Invulnerable = false;
             Machine.Tick(Time.deltaTime);
+            UpdateStamina(Time.deltaTime);
             UpdateVisualFacing();
             if (stunStars == null) stunStars = FX.StunStars.Create(transform, 2.25f, visual);
             stunStars.Shown = Machine.CurrentState == Hitstun;
         }
 
         private FX.StunStars stunStars;
+
+        // ---------- Stamina (developer design 2026-12-02) ----------
+
+        /// <summary>Punches, kicks and jumps cost it; it refills while he stands, walks or runs.</summary>
+        public StaminaPool Stamina { get; private set; }
+        /// <summary>Unscaled time an action was last refused for lack of stamina (the bar flashes red).</summary>
+        public float StaminaRefusedAt { get; private set; } = -10f;
+        private float lastSpendTime = -10f;
+
+        private bool HasStamina(float cost) => Stamina == null || Stamina.Has(cost);
+        public float PunchCost => feel.PunchStaminaCost;
+        public float KickCost => feel.KickStaminaCost;
+
+        /// <summary>Charges an action that's starting (the Wants checks already made sure there's enough).</summary>
+        public void SpendStamina(float cost)
+        {
+            if (Stamina == null) return;
+            Stamina.TrySpend(cost);
+            lastSpendTime = Time.time;
+        }
+
+        private void UpdateStamina(float dt)
+        {
+            if (Stamina == null) Stamina = new StaminaPool(feel.MaxStamina);
+            else if (!Mathf.Approximately(Stamina.Max, feel.MaxStamina)) Stamina.SetMax(feel.MaxStamina); // tuned in play
+
+            // A press that found too little stamina: flash the bar (once per press, while the press is buffered).
+            bool refused = (Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime) && !Stamina.Has(feel.PunchStaminaCost))
+                           || (Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime) && !Stamina.Has(feel.KickStaminaCost))
+                           || (Input.JumpPressed.IsOpen(Time.time, tuning.JumpBufferTime) && !Stamina.Has(feel.JumpStaminaCost));
+            if (refused && Time.unscaledTime - StaminaRefusedAt > 0.4f) StaminaRefusedAt = Time.unscaledTime;
+
+            var state = Machine.CurrentState;
+            bool resting = state == Idle || state == Walk || state == Run;
+            if (resting && Time.time - lastSpendTime >= feel.StaminaRegenDelay) Stamina.Regenerate(feel.StaminaRegen * dt);
+        }
 
         private void FixedUpdate()
         {
@@ -151,14 +188,16 @@ namespace NeonRhythmBrawl.Player
 
         // ---------- Queries used by states ----------
 
-        public bool WantsJump => Input.JumpPressed.IsOpen(Time.time, tuning.JumpBufferTime);
+        public bool WantsJump => Input.JumpPressed.IsOpen(Time.time, tuning.JumpBufferTime) && HasStamina(feel.JumpStaminaCost);
         public bool CanJump => IsGrounded || Coyote.IsOpen(Time.time, tuning.CoyoteTime);
 
 
         public bool WantsAttack => combo != null && combo.Length > 0
-                                   && Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime);
+                                   && Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime)
+                                   && HasStamina(feel.PunchStaminaCost);
 
-        public bool WantsKick => kick != null && Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime);
+        public bool WantsKick => kick != null && Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime)
+                                 && HasStamina(feel.KickStaminaCost);
         /// <summary>Guard (L): a fresh press (tap = parry window) or the button held (block).</summary>
         public bool WantsGuard => Input.GuardPressed.IsOpen(Time.time, feel.AttackBufferTime) || Input.BlockHeld;
 
@@ -183,6 +222,7 @@ namespace NeonRhythmBrawl.Player
         public void StartCombo()
         {
             int grace = TakeComboGrace();
+            SpendStamina(feel.PunchStaminaCost);
             Attack.PrepareCombo(grace > 0 ? grace : 0);
             Machine.ChangeState(Attack);
         }
@@ -190,6 +230,7 @@ namespace NeonRhythmBrawl.Player
         public void StartKick()
         {
             Input.KickPressed.Clear();
+            SpendStamina(feel.KickStaminaCost);
             int grace = TakeComboGrace();
             if (grace > 0 && grace == kickComboStep) Attack.PrepareComboKick(grace);
             else Attack.PrepareSingle(kick);
@@ -202,11 +243,13 @@ namespace NeonRhythmBrawl.Player
             Input.AttackPressed.Clear();
             if (Input.DownHeld && diveStomp != null)
             {
+                SpendStamina(feel.KickStaminaCost); // the dive stomp counts as a kick
                 Machine.ChangeState(DiveStomp);
                 return;
             }
             var attack = Input.UpHeld && airUppercut != null ? airUppercut : airPunch;
             if (attack == null) return;
+            SpendStamina(feel.PunchStaminaCost);
             AirAttack.Prepare(attack);
             Machine.ChangeState(AirAttack);
         }
@@ -216,6 +259,7 @@ namespace NeonRhythmBrawl.Player
         {
             Input.KickPressed.Clear();
             if (airKick == null) return;
+            SpendStamina(feel.KickStaminaCost);
             AirAttack.Prepare(airKick);
             Machine.ChangeState(AirAttack);
         }
@@ -231,7 +275,8 @@ namespace NeonRhythmBrawl.Player
             IsGrounded = false;
         }
 
-        public bool WantsDropThrough => IsOnOneWayPlatform && Input.DownHeld && WantsJump;
+        // Dropping through isn't a jump: it costs nothing.
+        public bool WantsDropThrough => IsOnOneWayPlatform && Input.DownHeld && Input.JumpPressed.IsOpen(Time.time, tuning.JumpBufferTime);
 
         public bool IsRunning => Input.Running;
 
@@ -242,6 +287,7 @@ namespace NeonRhythmBrawl.Player
 
         public void StartJump()
         {
+            SpendStamina(feel.JumpStaminaCost);
             var v = Body.linearVelocity;
             v.y = tuning.JumpVelocity;
             Body.linearVelocity = v;
@@ -349,6 +395,8 @@ namespace NeonRhythmBrawl.Player
             }
             if (result == HitResult.Blocked)
             {
+                // Guarding costs stamina per blocked hit (developer 2026-12-02); it can't go below empty.
+                if (Stamina != null) SpendStamina(Mathf.Min(feel.BlockStaminaCost, Stamina.Current));
                 if (health != null) health.Damage(info.Damage * feel.BlockDamageMultiplier);
                 // Slide back a little but keep guarding.
                 SetVelocity(new Vector2(-Facing * feel.BlockPushback, Body.linearVelocity.y));
