@@ -98,6 +98,7 @@ namespace NeonRhythmBrawl.Player
             Input = GetComponent<PlayerInputReader>();
             Body = GetComponent<Rigidbody>();
             capsule = GetComponent<CapsuleCollider>();
+            if (hitbox != null) hitbox.HitLanded += OnStrikeLanded; // punches and kicks pay when they connect
 
             // Movement lives on the XY plane; gravity is ours so it can differ rising vs falling.
             Body.useGravity = false;
@@ -160,7 +161,19 @@ namespace NeonRhythmBrawl.Player
         public float PunchCost => feel.PunchStaminaCost;
         public float KickCost => feel.KickStaminaCost;
 
-        /// <summary>Charges an action that's starting (the Wants checks already made sure there's enough).</summary>
+        /// <summary>
+        /// Punches and kicks pay only when they connect (developer 2026-12-02: a whiff is free); you still need
+        /// enough to throw one. One charge per swing, however many it hits. Kicks: standalone, combo kick, flying
+        /// kick, dive stomp; everything else the hitbox swings is a punch.
+        /// </summary>
+        private void OnStrikeLanded(DamageInfo info)
+        {
+            if (hitbox == null || hitbox.LastSwingHits != 1) return;
+            bool isKick = info.Attack != null && (info.Attack == kick || info.Attack == airKick || info.Attack == diveStomp);
+            SpendStamina(isKick ? feel.KickStaminaCost : feel.PunchStaminaCost);
+        }
+
+        /// <summary>Charges an action (the Wants checks already made sure there's enough).</summary>
         public void SpendStamina(float cost)
         {
             if (Stamina == null || !UsesStamina) return;
@@ -230,7 +243,6 @@ namespace NeonRhythmBrawl.Player
         public void StartCombo()
         {
             int grace = TakeComboGrace();
-            SpendStamina(feel.PunchStaminaCost);
             Attack.PrepareCombo(grace > 0 ? grace : 0);
             Machine.ChangeState(Attack);
         }
@@ -238,7 +250,6 @@ namespace NeonRhythmBrawl.Player
         public void StartKick()
         {
             Input.KickPressed.Clear();
-            SpendStamina(feel.KickStaminaCost);
             int grace = TakeComboGrace();
             if (grace > 0 && grace == kickComboStep) Attack.PrepareComboKick(grace);
             else Attack.PrepareSingle(kick);
@@ -251,13 +262,11 @@ namespace NeonRhythmBrawl.Player
             Input.AttackPressed.Clear();
             if (Input.DownHeld && diveStomp != null)
             {
-                SpendStamina(feel.KickStaminaCost); // the dive stomp counts as a kick
                 Machine.ChangeState(DiveStomp);
                 return;
             }
             var attack = Input.UpHeld && airUppercut != null ? airUppercut : airPunch;
             if (attack == null) return;
-            SpendStamina(feel.PunchStaminaCost);
             AirAttack.Prepare(attack);
             Machine.ChangeState(AirAttack);
         }
@@ -267,7 +276,6 @@ namespace NeonRhythmBrawl.Player
         {
             Input.KickPressed.Clear();
             if (airKick == null) return;
-            SpendStamina(feel.KickStaminaCost);
             AirAttack.Prepare(airKick);
             Machine.ChangeState(AirAttack);
         }
