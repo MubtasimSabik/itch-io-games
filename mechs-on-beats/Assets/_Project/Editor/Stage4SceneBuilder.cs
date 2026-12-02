@@ -1,15 +1,18 @@
 using UnityEditor;
+using NeonRhythmBrawl.Enemies;
+using NeonRhythmBrawl.Level;
 using UnityEngine;
 using static NeonRhythmBrawl.Editor.StageBuildKit;
 
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Builds Scenes/Stage4.unity as a DUMMY (developer, 2026-12-02: "generate a dummy Stage 4 so I can see how it
-    /// looks"): the final stage, indoors in a foundry with the developer's foundry picture (Art/Background/
-    /// bg_foundry.png, graded from _SourcePacks/foundry.png) as its back wall and furnace glow on the floor. Kruft walks
-    /// in with Chez following; a short approach, then Boss Leela's arena (the final boss; spawning grunts mid-fight,
-    /// her dialogue and Mackie's rescue come later). Music: neon_pump_130bpm_loop (the plan's Stage 4 track).
+    /// Builds Scenes/Stage4.unity, the final stage (developer design 2026-12-02; docs/levels/stage4.md): a foundry hall
+    /// (the developer's foundry picture far behind, furnace glow on the floor). Kruft walks in with Chez following, then
+    /// Boss Leela on the floor with Mackie caged on a lift in the right corner. Below half health she rides the lift up
+    /// with the cage and a three-tier tower crashes down (each tier: the four mechs' grunts of that stage); she watches
+    /// from the top until they're beaten, then leaps down with two of her stage 3 grunts (Story/LeelaFinale).
+    /// Dialogue, Mackie's rescue and the ending come later. Music: neon_pump_130bpm_loop.
     /// Created ONCE: "NRB/Build Stage 4 Scene" refuses to overwrite it; the "(overwrite)" item does.
     /// </summary>
     public static class Stage4SceneBuilder
@@ -46,10 +49,16 @@ namespace NeonRhythmBrawl.Editor
 
             // ---- The foundry hall ----
             IndoorHall(level, MinX, MaxX, "FoundryWall", Backdrop, BackdropMat, new Color(1f, 0.6f, 0.45f), floorFromTop: 0.885f, tint: 1.3f, beatPulse: 0f);
+            // The tower reaches 15 m: hang the work lights above it instead of in the middle of level 2.
+            var workLights = level.Find("WorkLights");
+            if (workLights != null)
+            {
+                foreach (Transform lamp in workLights) lamp.position += Vector3.up * 8f;
+                foreach (var light in workLights.GetComponentsInChildren<Light>(true)) light.range = 22f;
+            }
             var props = Group("Props", level);
             Prop("Tank", props, new Vector3(8f, 0.7f, 2.3f), new Vector3(0f, 0f, 0f));
             Prop("AC_Side", props, new Vector3(14f, 0f, 2.5f), new Vector3(0f, 180f, 0f));
-            Prop("Pipe_2", props, new Vector3(64f, 0.3f, 2.6f), new Vector3(0f, 180f, 0f));
             // Furnace glow spilling across the floor (the picture's furnaces are behind it).
             var glow = Group("FurnaceGlow", level);
             for (float x = 6f; x < MaxX; x += 16f)
@@ -58,23 +67,138 @@ namespace NeonRhythmBrawl.Editor
                 glow.GetChild(glow.childCount - 1).gameObject.AddComponent<NeonRhythmBrawl.FX.LightFlicker>();
             }
 
-            // ---- Leela's arena ----
-            var platforms = Group("Platforms", level);
-            Platform("Arena_Perch_L", platforms, 30f, 34f, 2.6f);
-            Platform("Arena_Perch_R", platforms, 52f, 56f, 2.6f);
+            // ---- Phase 1: Leela on the floor, Mackie caged on the lift in the right corner ----
+            var lift = BuildLift(level);
+            var cage = BuildCage(lift);
             var fights = Group("Fights", level);
-            var boss = Fight("E1_BossLeela", fights, 0f, new[] { 22f }, 20f, MaxX, 26f, 64f,
-                (BossLeela, new Vector3(58f, 0f, 0f)));
+            var boss = Fight("E1_BossLeela", fights, 0f, new[] { ArenaGateX }, 20f, MaxX, 26f, 64f,
+                (BossLeela, new Vector3(58f, 0f, 0f)),
+                (Grunts + "Leela's Grunt 3.prefab", lift.position + new Vector3(-2.2f, 0f, 0f)),
+                (Grunts + "Leela's Grunt 3.prefab", lift.position + new Vector3(2.0f, 0f, 0f)));
+            var bossEnemies = boss.GetComponentsInChildren<EnemyController>(true);
+            var leela = bossEnemies[0];
+            var escorts = new[] { bossEnemies[1], bossEnemies[2] };
+            escorts[0].name = "Escort_Leela's Grunt 3 (1)";
+            escorts[1].name = "Escort_Leela's Grunt 3 (2)";
+            foreach (var escort in escorts) escort.gameObject.SetActive(false);
 
-            // Final stage: no exit yet (Mackie's rescue and the ending come later).
-            Systems(MinX, MaxX, 3.6f, 8f, new Vector3(4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
-                new[] { boss }, null, Title);
+            // ---- Phase 2: the tower (built in place; LeelaFinale hides it above the hall until it drops) ----
+            var tower = Group("Tower", level);
+            var t1 = Tier(tower, 1, Tier1Y, StepLeftX, new[] { 32f, 39f, 46f, 53f });
+            var t2 = Tier(tower, 2, Tier2Y, StepRightX, new[] { 30f, 37f, 44f, 51f });
+            var t3 = Tier(tower, 3, TopY, StepLeftX, new[] { 33f, 40f, 47f, 52f });
+            // These move at runtime: static batching would leave their meshes behind.
+            foreach (var moving in new[] { tower, lift })
+                foreach (var t in moving.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+
+            // Final stage: no exit (Mackie's rescue and the ending come later).
+            Systems(MinX, MaxX, 3.6f, 16.5f, new Vector3(4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
+                new[] { t1.fight, t2.fight, t3.fight, boss }, null, Title);
             WalkInEntrance(EntranceX, 0f, 3f);
 
             var chez = FriendBot(level, "FriendBot_Legs", new Vector3(EntranceX - 0.8f, 0f, 0.6f), 1);
             AddFollower(chez, true);
 
+            // ---- The finale's script ----
+            var go = new GameObject("LeelaFinale");
+            go.transform.SetParent(StoryRoot(), false);
+            var finale = go.AddComponent<NeonRhythmBrawl.Story.LeelaFinale>();
+            BuilderUtils.SetRef(finale, "player", Object.FindAnyObjectByType<NeonRhythmBrawl.Player.PlayerController>());
+            BuilderUtils.SetRef(finale, "dialogue", EnsureDialogueBox());
+            BuilderUtils.SetRef(finale, "leela", leela);
+            BuilderUtils.SetRef(finale, "lift", lift);
+            BuilderUtils.SetRef(finale, "cage", cage);
+            BuilderUtils.SetRefArray(finale, "tiers", new Object[] { t1.root, t2.root, t3.root });
+            BuilderUtils.SetRefArray(finale, "escorts", escorts);
+            BuilderUtils.SetRef(finale, "landSound", AssetDatabase.LoadAssetAtPath<AudioClip>(LandSoundPath));
+            var focus = new GameObject("DropFocus").transform;
+            focus.SetParent(go.transform, false);
+            focus.position = new Vector3(44f, 7.5f, 0f);
+            BuilderUtils.SetRef(finale, "dropFocus", focus);
+            var so = new SerializedObject(finale);
+            so.FindProperty("liftTopY").floatValue = TopY + 1.4f;
+            so.FindProperty("leelaLanding").vector3Value = new Vector3(56f, TopY, 0f);
+            var landings = so.FindProperty("escortLandings");
+            landings.arraySize = 2;
+            landings.GetArrayElementAtIndex(0).vector3Value = new Vector3(52.5f, TopY, 0f);
+            landings.GetArrayElementAtIndex(1).vector3Value = new Vector3(58.5f, TopY, 0f);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
             Save(scene, ScenePath);
+        }
+
+        // ---------- Layout ----------
+
+        private const string Grunts = "Assets/_Project/Prefabs/Grunts/";
+        private const string LandSoundPath = "Assets/_Project/Audio/SFX/SciFi/explosionCrunch_000.ogg";
+        private const float ArenaGateX = 22f;
+        private const float TowerMinX = 24f, TowerMaxX = 60f;
+        // 4.4 m apart: more than a jump (3.2), so each climb is by its step 2.2 m below the tier, and an enemy's
+        // sight (3 m up or down) stays on its own tier until Kruft gets there.
+        private const float Tier1Y = 4.4f, Tier2Y = 8.8f, TopY = 13.2f;
+        private const float StepLeftX = 25f, StepRightX = 55.5f;
+        private const float LiftX = 65f, LiftZ = 3.8f;
+        private static readonly string[] Mechs = { "Stan", "Mike", "George", "Leela" };
+
+        /// <summary>
+        /// One tier: a one-way floor from TowerMinX to TowerMaxX in 6 m slabs with a violet front edge, the step up to
+        /// it (2.2 m below, at one end; the steps alternate ends so the climb zig-zags) with a cyan lamp, and its fight:
+        /// the four mechs' stage-N grunts, which patrol the tier once it lands and fight when Kruft gets up there.
+        /// No gates: the boss fight's gate and camera lock already hold the arena.
+        /// </summary>
+        private static (Transform root, Encounter fight) Tier(Transform tower, int n, float y, float stepX, float[] gruntXs)
+        {
+            var root = Group("Tier_" + n, tower);
+            for (float x = TowerMinX; x < TowerMaxX - 0.01f; x += 6f)
+                Platform("Floor_" + x, root, x, Mathf.Min(x + 6f, TowerMaxX), y, struts: Mathf.Approximately((x - TowerMinX) % 12f, 0f));
+            SandboxSceneBuilder.Decor("Strip_Edge", root, new Vector3((TowerMinX + TowerMaxX) / 2f, y - 0.06f, -0.8f),
+                new Vector3(TowerMaxX - TowerMinX, 0.06f, 0.05f), VioletStrip);
+            float stepY = y - 2.2f;
+            Platform("Step_Up", root, stepX, stepX + 3.5f, stepY, struts: false);
+            PointLight(root, new Vector3(stepX + 1.75f, stepY + 1.2f, -0.5f), LampCyan, 5f, 4f);
+
+            var enemies = new (string, Vector3)[gruntXs.Length];
+            for (int i = 0; i < gruntXs.Length; i++)
+                enemies[i] = (Grunts + Mechs[i % Mechs.Length] + "'s Grunt " + n + ".prefab", new Vector3(gruntXs[i], y, 0f));
+            var fight = Fight("Fight_Level" + n, root, y, new float[0], 20f, MaxX, TowerMinX, TowerMaxX, enemies);
+            return (root, fight);
+        }
+
+        /// <summary>The lift in the right corner, behind the play plane: a deck on two neon rails up to the top.</summary>
+        private static Transform BuildLift(Transform level)
+        {
+            var root = Group("Lift", level);
+            root.position = new Vector3(LiftX, 0f, LiftZ);
+            SandboxSceneBuilder.Decor("Deck", root, new Vector3(LiftX, -0.15f, LiftZ), new Vector3(5.4f, 0.3f, 1.8f), PanelDark);
+            SandboxSceneBuilder.Decor("Deck_Strip", root, new Vector3(LiftX, 0f, LiftZ - 0.92f), new Vector3(5.4f, 0.05f, 0.04f), MagentaStrip);
+            var rails = Group("LiftRails", level);
+            foreach (float dx in new[] { -2.9f, 2.9f })
+                SandboxSceneBuilder.Decor("Rail", rails, new Vector3(LiftX + dx, 9f, LiftZ + 0.6f), new Vector3(0.12f, 18f, 0.12f), CyanStrip);
+            return root;
+        }
+
+        /// <summary>Mackie (FriendBot_Arms) in a small bar cage standing on the lift, lit magenta.</summary>
+        private static Transform BuildCage(Transform lift)
+        {
+            var root = Group("Cage_Mackie", lift);
+            root.position = lift.position + new Vector3(0.6f, 0f, 0f);
+            Vector3 c = root.position;
+            const float half = 0.8f, height = 1.7f, spacing = 0.27f;
+            var barMat = BuilderUtils.GetOrCreateMaterial("M_Cage_Bars", BuilderUtils.Hex("#3A3D48"), BuilderUtils.Hex("#FF2BD6") * 0.25f);
+            FriendBot(root, "FriendBot_Arms", c + new Vector3(0f, 0.1f, 0f), -1);
+            var bars = Group("Bars", root);
+            for (float b = -half; b <= half + 0.001f; b += spacing)
+            {
+                SandboxSceneBuilder.Decor("Front", bars, c + new Vector3(b, height / 2f, -half), new Vector3(0.05f, height, 0.05f), barMat);
+                SandboxSceneBuilder.Decor("Back", bars, c + new Vector3(b, height / 2f, half), new Vector3(0.05f, height, 0.05f), barMat);
+                SandboxSceneBuilder.Decor("Side", bars, c + new Vector3(-half, height / 2f, b), new Vector3(0.05f, height, 0.05f), barMat);
+                SandboxSceneBuilder.Decor("Side", bars, c + new Vector3(half, height / 2f, b), new Vector3(0.05f, height, 0.05f), barMat);
+            }
+            SandboxSceneBuilder.Decor("Base", root, c + new Vector3(0f, 0.05f, 0f), new Vector3(1.7f, 0.1f, 1.7f), PanelDark);
+            SandboxSceneBuilder.Decor("Lid", root, c + new Vector3(0f, height + 0.06f, 0f), new Vector3(1.7f, 0.12f, 1.7f), PanelDark);
+            SandboxSceneBuilder.Decor("LidStrip", root, c + new Vector3(0f, height, -half - 0.06f), new Vector3(1.7f, 0.05f, 0.04f), MagentaStrip);
+            PointLight(root, c + new Vector3(0f, 1.2f, -1.2f), BuilderUtils.Hex("#FF2BD6"), 4f, 4f);
+            return root;
         }
     }
 }
