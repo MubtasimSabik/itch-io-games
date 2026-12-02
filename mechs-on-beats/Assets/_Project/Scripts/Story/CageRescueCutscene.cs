@@ -1,0 +1,95 @@
+using System.Collections;
+using NeonRhythmBrawl.Friends;
+using NeonRhythmBrawl.FX;
+using NeonRhythmBrawl.Level;
+using UnityEngine;
+
+namespace NeonRhythmBrawl.Story
+{
+    /// <summary>
+    /// Stage 2's rescue (developer script 2026-12-02), played by the StageDirector once Mike is beaten: the cage bursts
+    /// apart (bars and lid fly off, bounce and shrink away like the punching bag's pieces), Chez steps out of it and he
+    /// and Ze walk to each other, then they talk. Controls are locked throughout.
+    /// </summary>
+    public class CageRescueCutscene : LinesCutscene
+    {
+        [SerializeField] private FriendBot chez;
+        [Tooltip("Everything under these flies apart (the bars group, the lid...). Chez must not be under them.")]
+        [SerializeField] private Transform[] cageParts = new Transform[0];
+        [SerializeField] private Light cageLight;
+
+        [Header("Break")]
+        [SerializeField] private float breakDelay = 0.8f;
+        [SerializeField] private Vector2 burstSpeed = new Vector2(3f, 7f);
+        [SerializeField] private float shake = 0.5f;
+        [SerializeField] private AudioClip breakSound;
+
+        [Header("Meeting")]
+        [Tooltip("Gap left between Ze and Chez when they meet.")]
+        [SerializeField] private float meetGap = 1.4f;
+        [SerializeField] private float chezSpeed = 2.2f;
+        [SerializeField] private float zeSpeed = 3f;
+
+        protected override IEnumerator Run()
+        {
+            yield return Wait(breakDelay);
+            BreakCage();
+            yield return Wait(0.6f);
+
+            // Meet in the middle, on the play plane (Chez steps forward out of the cage, which sat behind it).
+            float zeX = player.transform.position.x;
+            float chezX = chez != null ? chez.transform.position.x : zeX + 3f;
+            int side = chezX >= zeX ? 1 : -1;
+            float mid = (zeX + chezX) * 0.5f;
+            float zeTarget = mid - side * meetGap * 0.5f;
+            float chezTarget = mid + side * meetGap * 0.5f;
+            player.CutsceneWalkTo(zeTarget, zeSpeed);
+            if (chez != null) yield return WalkChez(chezTarget, -side);
+            while (player.CutsceneWalking) yield return null;
+
+            yield return base.Run();
+        }
+
+        private IEnumerator WalkChez(float x, int faceAfter)
+        {
+            var t = chez.transform;
+            chez.Face(x >= t.position.x ? 1 : -1);
+            chez.Play("Walk");
+            var target = new Vector3(x, t.position.y, 0f);
+            while ((t.position - target).sqrMagnitude > 0.0004f)
+            {
+                t.position = Vector3.MoveTowards(t.position, target, chezSpeed * Time.deltaTime);
+                yield return null;
+            }
+            chez.Play("Idle");
+            chez.Face(faceAfter);
+        }
+
+        private void BreakCage()
+        {
+            var debris = new GameObject("CageDebris").AddComponent<BreakDebris>();
+            debris.Setup(LayerMask.GetMask("Ground", "OneWay"), 20f, 0.35f, 1.5f, 0.6f);
+            Vector3 centre = chez != null ? chez.transform.position : transform.position;
+            foreach (var root in cageParts)
+            {
+                if (root == null) continue;
+                // Collect first: Add() reparents each piece.
+                var pieces = root.GetComponentsInChildren<Renderer>();
+                foreach (var r in pieces)
+                {
+                    var piece = r.transform;
+                    Vector3 away = piece.position - centre;
+                    away.y = 0f;
+                    if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere;
+                    away.Normalize();
+                    float speed = Random.Range(burstSpeed.x, burstSpeed.y);
+                    var velocity = new Vector3(away.x * speed, Random.Range(4f, 7f), away.z * speed * 0.4f);
+                    debris.Add(piece, velocity, Random.insideUnitSphere * 540f);
+                }
+            }
+            if (cageLight != null) cageLight.enabled = false;
+            if (ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(shake);
+            if (breakSound != null) AudioSource.PlayClipAtPoint(breakSound, centre, Core.GameSettings.FxVolume);
+        }
+    }
+}

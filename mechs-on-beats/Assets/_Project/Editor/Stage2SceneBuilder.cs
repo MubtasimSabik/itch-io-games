@@ -21,6 +21,7 @@ namespace NeonRhythmBrawl.Editor
         private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/section2_BeatMap.asset";
         private const string Grunts = "Assets/_Project/Prefabs/Grunts/";
         private const string BossMike = "Assets/_Project/Prefabs/Boss_Mike.prefab";
+        private const string BreakSoundPath = "Assets/_Project/Audio/SFX/SciFi/explosionCrunch_000.ogg";
 
         private const float MinX = -4f;
         private const float MaxX = 162f;
@@ -148,12 +149,63 @@ namespace NeonRhythmBrawl.Editor
             Systems(MinX, MaxX, 3.6f, 8f, new Vector3(6f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(2f, 9f, 0f),
                 new[] { e1, e2, e3, e4 }, exit, Title);
             WalkInEntrance(EntranceX, 0f, WalkInToX);
+            AddStory();
             Save(scene, ScenePath);
         }
 
         // Ze walks in through a door on the left wall (developer, 2026-12-02: no drop into Stage 2).
         private const float EntranceX = -2.6f;
         private const float WalkInToX = 3f;
+
+        /// <summary>
+        /// Stage 2's script (developer, 2026-12-02): Ze's opening line after walking in; Mike's pre-fight talk with
+        /// Chez; after Mike falls, the cage bursts, Chez and Ze meet and talk. Adds only what's missing to the open scene.
+        /// </summary>
+        [MenuItem("NRB/Stage 2/Add Story")]
+        public static void AddStoryMenu()
+        {
+            AddStory();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
+        }
+
+        internal static void AddStory()
+        {
+            AddLinesCutscene("Opening", Lines("Stage2_Opening",
+                ("Speaker_Player", "Are rooftops a cool hangout zone for mechs?")), "openingScene");
+
+            AddBossIntro("Level/Fights/E4_BossMike", "BossIntro_Mike", Lines("Stage2_Mike_Intro",
+                ("Speaker_Mike", "I am never giving up this little cheese!"),
+                ("Speaker_LeggedBot", "My name is Chez!"),
+                ("Speaker_LeggedBot", "Master! Help!")));
+
+            if (GameObject.Find("Story/Rescue_Chez") != null) return;
+            var cage = GameObject.Find("Level/Cage_Chez");
+            if (cage == null)
+            {
+                Debug.LogError("[NRB] No Level/Cage_Chez in the scene; the rescue needs it.");
+                return;
+            }
+            var rescueLines = Lines("Stage2_Rescue",
+                ("Speaker_LeggedBot", "Master! They were gonna make me pick up their dirty socks"),
+                ("Speaker_Player", "(You don't even have hands)"),
+                ("Speaker_Player", "Time to find Mackie. Let's go!"));
+            var go = new GameObject("Rescue_Chez");
+            go.transform.SetParent(StoryRoot(), false);
+            var rescue = go.AddComponent<NeonRhythmBrawl.Story.CageRescueCutscene>();
+            WireCutscene(rescue, rescueLines);
+            BuilderUtils.SetRef(rescue, "chez", cage.GetComponentInChildren<NeonRhythmBrawl.Friends.FriendBot>(true));
+            var parts = new System.Collections.Generic.List<Object>();
+            foreach (var partName in new[] { "Bars", "Lid", "LidStrip" })
+            {
+                var part = cage.transform.Find(partName);
+                if (part != null) parts.Add(part);
+            }
+            BuilderUtils.SetRefArray(rescue, "cageParts", parts.ToArray());
+            BuilderUtils.SetRef(rescue, "cageLight", cage.GetComponentInChildren<Light>(true));
+            BuilderUtils.SetRef(rescue, "breakSound", AssetDatabase.LoadAssetAtPath<AudioClip>(BreakSoundPath));
+            var director = Object.FindAnyObjectByType<NeonRhythmBrawl.Level.StageDirector>(FindObjectsInactive.Include);
+            if (director != null) BuilderUtils.SetRef(director, "bossOutro", rescue);
+        }
 
         [MenuItem("NRB/Stage 2/Use Walk-In Entrance")]
         public static void WalkInEntranceMenu()
