@@ -32,7 +32,7 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private float maxPortraitWidth = 520f;
 
         [Header("Sides")]
-        [Tooltip("Ze's lines sit in the bottom-left corner, everyone else's in the bottom-right (developer, 2026-12-02). " +
+        [Tooltip("Kruft's lines sit in the bottom-left corner, everyone else's in the bottom-right (developer, 2026-12-02). " +
                  "Off = the box stays where the prefab puts it.")]
         [SerializeField] private bool sideBySpeaker = true;
         [Tooltip("Gap between the box and the screen edge, in reference pixels (1920x1080).")]
@@ -138,7 +138,7 @@ namespace NeonRhythmBrawl.UI
         }
 
         /// <summary>
-        /// Slides the box into the bottom-left (Ze) or bottom-right (others) corner; the speaker's portrait moves by
+        /// Slides the box into the bottom-left (Kruft) or bottom-right (others) corner; the speaker's portrait moves by
         /// the same amount so it stays on its corner of the box. Name plates and the key cap are children of the box.
         /// </summary>
         private void PlaceOnSide(bool left)

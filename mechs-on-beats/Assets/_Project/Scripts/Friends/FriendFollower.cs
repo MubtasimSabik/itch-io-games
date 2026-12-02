@@ -6,7 +6,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Friends
 {
     /// <summary>
-    /// A rescued friend bot tagging along (developer design 2026-12-02: Chez follows Ze and hides during fights).
+    /// A rescued friend bot tagging along (developer design 2026-12-02: Chez follows Kruft and hides during fights).
     /// Moved by script (no physics body, so it never blocks anyone): it trails <see cref="followDistance"/> behind
     /// the player just behind the play plane, walks or runs to keep up, hops up/down steps and across chasms once the
     /// player is past them, and pops back beside him if it falls too far behind. While a fight is on it hides at the

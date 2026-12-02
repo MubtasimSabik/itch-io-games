@@ -397,7 +397,7 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// Makes the open stage start with Ze walking in through a door (kit Door, lit cyan) at <paramref name="doorX"/>
+        /// Makes the open stage start with Kruft walking in through a door (kit Door, lit cyan) at <paramref name="doorX"/>
         /// on <paramref name="floorY"/>: the Player (and the PlayerSpawn marker) move into the doorway and the director
         /// walks him to <paramref name="walkToX"/> once the title card starts fading.
         /// </summary>

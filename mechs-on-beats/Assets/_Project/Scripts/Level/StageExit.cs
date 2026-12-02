@@ -6,7 +6,7 @@ namespace NeonRhythmBrawl.Level
     /// <summary>
     /// Trigger that takes the player to the next stage scene (the tutorial's drop into Stage 1) through
     /// <see cref="SceneTransition"/>: fade to black, switch, fade in. <see cref="Preload"/> it a few seconds early
-    /// (the tutorial does while Ze walks to the drop) so the switch is instant. The next scene starts the player at
+    /// (the tutorial does while Kruft walks to the drop) so the switch is instant. The next scene starts the player at
     /// full health. Warns and holds the player instead of failing if that scene isn't built yet.
     /// </summary>
     [RequireComponent(typeof(Collider))]

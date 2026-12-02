@@ -156,7 +156,7 @@ namespace NeonRhythmBrawl.Editor
             // ---- Exit: the only lit door on Roof C (opens after the boss) ----
             var exit = Exit(level, "Stage2", new Vector3(151.5f, RoofC, 0f));
 
-            // ---- Systems; Ze drops in from above the view (the tutorial's hop down lands here) ----
+            // ---- Systems; Kruft drops in from above the view (the tutorial's hop down lands here) ----
             Systems(MinX, MaxX, 3.6f, 14f, new Vector3(6f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(2f, 9f, 0f),
                 new[] { e1, e2, e3, e4 }, exit, Title);
             AddGeorgeIntro();
@@ -166,7 +166,7 @@ namespace NeonRhythmBrawl.Editor
 
         // ---------- Features added to the open scene ----------
 
-        /// <summary>The stage's name on black before the level is revealed; Ze is held above the level until it fades.</summary>
+        /// <summary>The stage's name on black before the level is revealed; Kruft is held above the level until it fades.</summary>
         [MenuItem("NRB/Stage 1/Add Title Card")]
         public static void AddTitleCardMenu()
         {
@@ -184,7 +184,7 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// George waits dormant until he's 30% into the screen, then "Soo, you got through our grunts?" / "It's just
-        /// level 1 bruh!" / Ze "..." (developer lines 2026-12-02), then the fight starts.
+        /// level 1 bruh!" / Kruft "..." (developer lines 2026-12-02), then the fight starts.
         /// </summary>
         internal static bool AddGeorgeIntro()
         {

@@ -18,16 +18,16 @@ door (resolution).
 lit magenta, behind him.
 
 **Mechanics, taught by space:**
-- *Chasms:* falling in costs 10 health and puts Ze back at the edge he jumped from (`FallRespawn.damage`); if the
+- *Chasms:* falling in costs 10 health and puts Kruft back at the edge he jumped from (`FallRespawn.damage`); if the
   fall would kill him, the stage restarts. Hazard stripes mark both edges of every gap.
 - *Ring-outs:* grunts that fall into a chasm die (`FallRespawn` kills enemies). Fights 1-3 sit right at a chasm edge
   with no gate on that side, so knocking them off is always an option.
 - *Two routes:* gaps 2 and 4 have a floating kit slab in the middle (two short walking jumps) as well as the running
   jump.
 
-**Narrative beat:** Mike carried Chez this way; Chez waits in a cage on the last roof. Ze arrives wondering "Are
+**Narrative beat:** Mike carried Chez this way; Chez waits in a cage on the last roof. Kruft arrives wondering "Are
 rooftops a cool hangout zone for mechs?"; Mike won't give up "this little cheese" ("My name is Chez!" / "Master!
-Help!"); once Mike is down ("So many socks..") the cage bursts, Chez and Ze meet ("They were gonna make me pick up their dirty socks" /
+Help!"); once Mike is down ("So many socks..") the cage bursts, Chez and Kruft meet ("They were gonna make me pick up their dirty socks" /
 "(You don't even have hands)" / "Time to find Mackie. Let's go!") (developer script, 2026-12-02).
 
 ## Layout specification
