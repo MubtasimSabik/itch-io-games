@@ -51,6 +51,8 @@ namespace NeonRhythmBrawl.Level
 
         private readonly List<EnemyController> spawned = new List<EnemyController>();
         private int nextSpawnPoint;
+        private int currentRound;
+        private bool usedSkip; // a skipped run never counts as a best
 
         private void Start()
         {
@@ -62,23 +64,25 @@ namespace NeonRhythmBrawl.Level
                 return;
             }
             int startRound = StageDirector.IsRetry ? Mathf.Clamp(checkpointRound, 0, run.Rounds.Length - 1) : 0;
-            StartCoroutine(Run(startRound));
+            StartCoroutine(Run(startRound, false));
         }
 
-        private IEnumerator Run(int startRound)
+        private IEnumerator Run(int startRound, bool skipped)
         {
-            SetLayout(startRound, false);
+            currentRound = startRound;
+            SetLayout(startRound, skipped);
             PlayMusic(startRound);
             // Let the StageDirector's arrival finish (title card, landing).
             yield return new WaitForSeconds(0.5f);
             while (player.Input.Allowed == PlayerControls.None || !player.IsGrounded) yield return null;
 
-            if (startRound == 0 && GameProgress.BestGauntletWave > 0)
+            if (!skipped && startRound == 0 && GameProgress.BestGauntletWave > 0)
                 yield return Card("BEST: WAVE " + GameProgress.BestGauntletWave);
 
             for (int r = startRound; r < run.Rounds.Length; r++)
             {
                 checkpointRound = r;
+                currentRound = r;
                 if (r != startRound)
                 {
                     SetLayout(r, true);
@@ -91,7 +95,7 @@ namespace NeonRhythmBrawl.Level
                 for (int w = 0; w < round.waves.Length; w++, waveNumber++)
                 {
                     var wave = round.waves[w];
-                    GameProgress.RecordGauntletWave(waveNumber);
+                    if (!usedSkip) GameProgress.RecordGauntletWave(waveNumber);
                     yield return Card(wave.boss ? "BOSS" : "WAVE " + waveNumber);
                     yield return SpawnWave(wave);
                     while (AliveCount() > 0) yield return null;
@@ -109,11 +113,42 @@ namespace NeonRhythmBrawl.Level
                 }
             }
 
-            GameProgress.RecordGauntletWave(run.FirstWaveNumber(run.Rounds.Length) - 1);
+            if (!usedSkip) GameProgress.RecordGauntletWave(run.FirstWaveNumber(run.Rounds.Length) - 1);
             checkpointRound = 0;
             if (prompt != null) prompt.Show("GAUNTLET CLEAR");
             yield return new WaitForSeconds(4f);
             SceneTransition.Go(clearScene);
+        }
+
+        // ---------- Debug skip (editor + development builds) ----------
+
+        private void Update()
+        {
+            if (!Debug.isDebugBuild || run == null) return;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.f5Key.wasPressedThisFrame) SkipToNextRound();
+        }
+
+        private void OnGUI()
+        {
+            if (!Debug.isDebugBuild || run == null) return;
+            if (GUI.Button(new Rect(Screen.width - 230, 10, 220, 34), "NEXT ROUND (F5)")) SkipToNextRound();
+        }
+
+        /// <summary>
+        /// Clears the field and starts the next round (its layout and music), wrapping after the last, so the
+        /// developer can see every layout (2026-12-03). Not saved as the best wave.
+        /// </summary>
+        public void SkipToNextRound()
+        {
+            usedSkip = true;
+            StopAllCoroutines();
+            ClearBodies();
+            if (prompt != null) prompt.Hide();
+            int next = (currentRound + 1) % run.Rounds.Length;
+            checkpointRound = next;
+            PlayMusic(next);
+            StartCoroutine(Run(next, true));
         }
 
         private IEnumerator SpawnWave(GauntletRun.Wave wave)
