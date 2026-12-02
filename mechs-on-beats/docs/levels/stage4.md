@@ -39,4 +39,4 @@ Music: `tense` (the tutorial's villain track) until Leela's intro ends, then `ne
 - A grunt's sight is 3 m up/down, so each tier wakes up as Kruft reaches it (its fight trigger, or spotting him). Enemies can still jump between tiers (jump height 4.5).
 - Phase 2 waits for all 12 tier grunts to be dead, not for the tier fights' triggers.
 - Chez climbs the tower with Kruft and cowers on whichever tier the fight is on.
-- To come: a credits screen, a stage name ("STAGE 4" placeholder). No health packs are placed on the tiers yet (on-beat finishers still drop them).
+- To come: a credits screen, a stage name ("STAGE 4" placeholder). The steps up to level 2 and to the top each hold a health pack that also fills stamina.

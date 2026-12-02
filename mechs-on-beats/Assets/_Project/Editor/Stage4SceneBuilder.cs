@@ -271,6 +271,7 @@ namespace NeonRhythmBrawl.Editor
                 new Vector3(TowerMaxX - TowerMinX, 0.06f, 0.05f), VioletStrip);
             float stepY = y - 2.2f;
             Platform("Step_Up", root, stepX, stepX + 3.5f, stepY, struts: false);
+            if (n > 1) StepPack(root.Find("Step_Up"), stepX + 1.75f, stepY);
             PointLight(root, new Vector3(stepX + 1.75f, stepY + 1.2f, -0.5f), LampCyan, 5f, 4f);
 
             var enemies = new (string, Vector3)[gruntXs.Length];
@@ -279,6 +280,37 @@ namespace NeonRhythmBrawl.Editor
             var fight = Fight("Fight_Level" + n, root, y, new float[0], 20f, MaxX, TowerMinX, TowerMaxX, enemies);
             AddLevelLock(fight, y);
             return (root, fight);
+        }
+
+        /// <summary>
+        /// A health pack that also fills stamina, on the step up out of a cleared level (developer 2026-12-02). It's under
+        /// the step, which LeelaFinale shows only once the level below is cleared, so the pack appears with it.
+        /// </summary>
+        private static void StepPack(Transform step, float x, float stepY)
+        {
+            var go = new GameObject("HealthAndStaminaPack");
+            go.transform.SetParent(step, false);
+            go.transform.position = new Vector3(x, stepY + 0.6f, 0f);
+            go.AddComponent<PlacedHealthPack>();
+            var so = new SerializedObject(go.GetComponent<PlacedHealthPack>());
+            so.FindProperty("refillsStamina").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        [MenuItem("NRB/Stage 4/Add Step Packs")]
+        public static void AddStepPacksMenu()
+        {
+            int added = 0;
+            for (int n = 2; n <= 3; n++)
+            {
+                var step = GameObject.Find("Level/Tower/Tier_" + n + "/Step_Up");
+                if (step == null || step.transform.Find("HealthAndStaminaPack") != null) continue;
+                var b = step.transform.Find("Collider").GetComponent<Collider>().bounds;
+                StepPack(step.transform, b.center.x, b.max.y);
+                added++;
+            }
+            if (added > 0) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            Debug.Log("[NRB] Step packs added: " + added);
         }
 
         /// <summary>Adds the level locks to the open Stage 4 scene's tiers (skips tiers that have them).</summary>
