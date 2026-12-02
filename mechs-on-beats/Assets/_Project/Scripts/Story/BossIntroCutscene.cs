@@ -49,8 +49,12 @@ namespace NeonRhythmBrawl.Story
         {
             int towardPlayer = player.transform.position.x < boss.transform.position.x ? -1 : 1;
             boss.Face(towardPlayer);
-            yield return Wait(pauseBefore);
-            yield return Say(lines);
+            // A retry after dying skips the talk (developer 2026-12-02): straight into the fight.
+            if (!StageDirector.IsRetry)
+            {
+                yield return Wait(pauseBefore);
+                yield return Say(lines);
+            }
             if (fightSong != null && Core.BeatClock.Instance != null) Core.BeatClock.Instance.PlaySong(fightSong);
 
             // Wake first: waking runs the controller's Start (an unaware patrol) and re-marks it aware a frame later;
