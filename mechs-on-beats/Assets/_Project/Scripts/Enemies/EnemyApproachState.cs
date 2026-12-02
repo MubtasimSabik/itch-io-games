@@ -7,6 +7,9 @@ namespace NeonRhythmBrawl.Enemies
     /// Close in on the player. When in range and off cooldown, ask for an attack token; without one,
     /// hover at hold distance so only token holders crowd the player. Closing the gap uses the chase speed
     /// (EnemyTuning.chaseSpeedMultiplier) with either a sped-up walk or the Run animation (runWhenChasing).
+    /// Crowds (developer request 2026-12-02): bodies don't collide, so enemies on the same side of the player keep
+    /// <c>crowdSpacing</c> behind a nearer ally, and when a nearer ally already holds this side while the other side is
+    /// empty, this one walks through the player to the other side (flanks), so he can't herd them all one way.
     /// </summary>
     public class EnemyApproachState : State<EnemyController>
     {
@@ -20,6 +23,8 @@ namespace NeonRhythmBrawl.Enemies
         private float desiredSpeed;
         private bool chasing;
         private Gait gait = Gait.Walk;
+        private float nextFlankTime;
+        private const float SameLevel = 2f; // allies further above/below than this aren't in the same crowd
 
         // Must match the animator state name.
         public override string Name => "Approach";
@@ -30,6 +35,8 @@ namespace NeonRhythmBrawl.Enemies
         {
             gait = Gait.Walk; // the driver just played "Approach"
         }
+
+        public override void Exit() => Owner.FlankSide = 0;
 
         public override void Tick(float dt)
         {
@@ -43,10 +50,36 @@ namespace NeonRhythmBrawl.Enemies
             var t = Owner.Tuning;
             float distance = Mathf.Abs(Owner.TargetDx);
             bool reachable = Mathf.Abs(Owner.TargetDy) <= t.MaxVerticalReach;
-            bool ready = Time.time >= Owner.NextAttackTime;
 
             var move = Owner.NextAttack;
             float range = move != null ? move.Range : 0f;
+            int side = Owner.TargetDx > 0f ? -1 : 1; // which side of the player we're on (+1 = right)
+
+            // Flanking: head for the other side, straight through the player; attack once there.
+            if (Owner.FlankSide != 0)
+            {
+                bool arrived = side == Owner.FlankSide && distance >= Mathf.Min(range, t.HoldDistance) * 0.6f;
+                if (!arrived || !reachable)
+                {
+                    float targetX = Owner.TargetX + Owner.FlankSide * Mathf.Max(range * 0.85f, 1f);
+                    float toTarget = targetX - Owner.Body.position.x;
+                    chasing = Mathf.Abs(toTarget) > 0.3f;
+                    desiredSpeed = chasing ? Mathf.Sign(toTarget) * t.MoveSpeed * t.ChaseSpeedMultiplier : 0f;
+                    UpdateGait(t);
+                    return;
+                }
+                Owner.FlankSide = 0;
+            }
+
+            CountCrowd(side, distance, out int nearerSameSide, out int otherSide, out float furthestAhead);
+            if (t.Flanks && reachable && nearerSameSide > 0 && otherSide == 0 && Time.time >= nextFlankTime)
+            {
+                Owner.FlankSide = -side;
+                nextFlankTime = Time.time + t.FlankCooldown;
+                return;
+            }
+
+            bool ready = Time.time >= Owner.NextAttackTime;
             if (move != null && reachable && ready && distance <= range && Owner.IsGrounded && Owner.TryAcquireToken())
             {
                 Machine.ChangeState(Owner.TelegraphState);
@@ -54,13 +87,47 @@ namespace NeonRhythmBrawl.Enemies
             }
 
             // Ready (and a token may be free): close to striking range. Otherwise keep a respectful distance.
+            // Never closer than spacing behind a nearer ally on this side (bodies pass through each other).
             float stop = move != null && ready && reachable ? range * 0.85f : t.HoldDistance;
+            if (nearerSameSide > 0) stop = Mathf.Max(stop, furthestAhead + t.CrowdSpacing);
             float direction = Mathf.Sign(Owner.TargetDx);
             chasing = distance > stop + 0.25f;
             if (chasing) desiredSpeed = direction * t.MoveSpeed * t.ChaseSpeedMultiplier;
             else if (distance < stop - 0.75f) desiredSpeed = -direction * t.MoveSpeed * 0.6f; // back off
             else desiredSpeed = 0f;
+            UpdateGait(t);
+        }
 
+        /// <summary>
+        /// Aware allies around the same player: how many are nearer to him on our side (and the distance of the
+        /// furthest of those, which we queue behind), and how many are on (or heading for) the other side.
+        /// </summary>
+        private void CountCrowd(int side, float distance, out int nearerSameSide, out int otherSide, out float furthestAhead)
+        {
+            nearerSameSide = 0;
+            otherSide = 0;
+            furthestAhead = 0f;
+            float playerX = Owner.TargetX;
+            float y = Owner.Body.position.y;
+            var all = EnemyController.Active;
+            for (int i = 0; i < all.Count; i++)
+            {
+                var other = all[i];
+                if (other == Owner || other.IsDead || !other.Aware || Mathf.Abs(other.Body.position.y - y) > SameLevel) continue;
+                float dx = other.Body.position.x - playerX;
+                int otherSideOf = other.FlankSide != 0 ? other.FlankSide : (dx >= 0f ? 1 : -1);
+                if (otherSideOf != side) { otherSide++; continue; }
+                float d = Mathf.Abs(dx);
+                if (d < distance)
+                {
+                    nearerSameSide++;
+                    if (d > furthestAhead) furthestAhead = d;
+                }
+            }
+        }
+
+        private void UpdateGait(EnemyTuning t)
+        {
             // Swap between idle, walk and run without leaving the state, only when it changes.
             bool moving = Mathf.Abs(Owner.Body.linearVelocity.x) > 0.3f;
             Gait next = !moving ? Gait.Idle : chasing && t.RunWhenChasing ? Gait.Run : Gait.Walk;

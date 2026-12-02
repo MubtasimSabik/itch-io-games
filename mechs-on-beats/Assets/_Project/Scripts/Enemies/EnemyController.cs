@@ -93,6 +93,8 @@ namespace NeonRhythmBrawl.Enemies
             // enemies from snagging on platform undersides.
             int oneWay = LayerMask.NameToLayer("OneWay");
             if (oneWay >= 0) Physics.IgnoreLayerCollision(gameObject.layer, oneWay, true);
+            // Enemies pass through each other: crowds spread by their AI (spacing, flanking), not by shoving bodies.
+            Physics.IgnoreLayerCollision(gameObject.layer, gameObject.layer, true);
 
             health.SetMax(tuning.MaxHealth);
             health.Died += OnDied;
@@ -124,13 +126,20 @@ namespace NeonRhythmBrawl.Enemies
         private Collider ownCollider;
         private Collider playerCollider;
 
-        /// <summary>Leaps pass over the player instead of landing on their head.</summary>
+        /// <summary>
+        /// Leaps pass over the player instead of landing on their head. Unless the tuning makes this enemy solid to the
+        /// player, it never collides with him anyway (so it can't be pinned), and restoring keeps it that way.
+        /// </summary>
         public void SetIgnorePlayerCollision(bool ignore)
         {
             if (ownCollider == null) ownCollider = GetComponent<Collider>();
             if (playerCollider == null && targetPlayer != null) playerCollider = targetPlayer.GetComponent<Collider>();
-            if (ownCollider != null && playerCollider != null) Physics.IgnoreCollision(ownCollider, playerCollider, ignore);
+            if (ownCollider != null && playerCollider != null)
+                Physics.IgnoreCollision(ownCollider, playerCollider, ignore || !tuning.SolidToPlayer);
         }
+
+        /// <summary>The side of the player this enemy is heading for while flanking (+1 right, -1 left), 0 when not flanking.</summary>
+        public int FlankSide { get; set; }
 
         public float TargetX => target != null ? target.position.x : Body.position.x;
 
@@ -139,6 +148,7 @@ namespace NeonRhythmBrawl.Enemies
             var player = FindAnyObjectByType<PlayerController>();
             targetPlayer = player;
             if (player != null) target = player.transform;
+            SetIgnorePlayerCollision(false); // applies SolidToPlayer
             HomeX = Body.position.x;
             Machine.ChangeState(Patrol);
         }
