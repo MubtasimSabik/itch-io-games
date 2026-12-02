@@ -20,7 +20,7 @@ The last fight should feel like a gauntlet. You think you're beating Leela, she 
 
 Hall: walls at 10.4 / 64.8 (inside 10.9-64.3), the developer's layout 2026-12-02; camera and fight locks follow it.
 
-Music: `tense` (the tutorial's villain track) until Leela's intro ends, then `neon_pump_130bpm_loop`; `background_2` for the ending.
+Music: `tense` (the tutorial's villain track) until Leela's intro ends, then `Stage_4`; `background_2` for the ending.
 
 ## Numbers
 | Thing | Value | Where |

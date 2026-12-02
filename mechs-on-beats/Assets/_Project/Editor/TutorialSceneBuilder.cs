@@ -21,7 +21,7 @@ namespace NeonRhythmBrawl.Editor
     public static class TutorialSceneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Tutorial.unity";
-        private const string MusicPath = "Assets/_Project/Audio/Music/neon_pump_130bpm_loop.wav";
+        private const string MusicPath = "Assets/_Project/Audio/Music/tutorial_section1.mp3";
         private const string Kit = "Assets/_Project/Art/Props/Kit/";
         public const float PropScale = 1.6f;
 

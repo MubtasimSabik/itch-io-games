@@ -13,7 +13,7 @@ namespace NeonRhythmBrawl.Editor
     /// Boss Leela on the floor with Mackie caged on a lift in the right corner. Below half health she rides the lift up
     /// with the cage and a three-tier tower crashes down (each tier: the four mechs' grunts of that stage); she watches
     /// from the top until they're beaten, then leaps down with two of her stage 3 grunts (Story/LeelaFinale).
-    /// Dialogue, Mackie's rescue and the ending come later. Music: neon_pump_130bpm_loop.
+    /// Dialogue, Mackie's rescue and the ending come later. Music: tense (the tutorial villain track) until her intro ends, then Stage_4; background_2 for the ending.
     /// Created ONCE: "NRB/Build Stage 4 Scene" refuses to overwrite it; the "(overwrite)" item does.
     /// </summary>
     public static class Stage4SceneBuilder
@@ -25,7 +25,7 @@ namespace NeonRhythmBrawl.Editor
         // (developer 2026-12-02).
         private const string MusicPath = "Assets/_Project/Audio/Music/tense.mp3";
         private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/tense_BeatMap.asset";
-        private const string FightBeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/neon_pump_130bpm_loop_BeatMap.asset";
+        private const string FightBeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/Stage_4_BeatMap.asset";
         private const string Backdrop = "Assets/_Project/Art/Background/bg_foundry.png";
         private const string BackdropMat = "Assets/_Project/Art/Materials/M_Backdrop_Foundry.mat";
         private const string BossLeela = "Assets/_Project/Prefabs/Boss_Leela.prefab";

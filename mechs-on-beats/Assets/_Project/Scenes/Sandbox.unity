@@ -1611,9 +1611,21 @@ MonoBehaviour:
   offset: {x: 0, y: 3, z: -18}
   smoothTimeX: 0.12
   smoothTimeY: 0.25
+  framing: {x: 0, y: 0}
+  facingLead: 1
+  facingLeadSmoothTime: 0.7
   lookAhead: 2.5
   lookAheadSpeedForFull: 9
   lookAheadSmoothTime: 0.4
+  airRiseBand: 2.2
+  airFallBand: 0.8
+  combatRange: 7
+  combatBias: 0.3
+  combatPullBack: 2.5
+  combatSmoothTime: 0.6
+  punchIn: 0.7
+  punchInTime: 0.22
+  zoomSmoothTime: 0.9
   arenaMinX: -20.5
   arenaMaxX: 20.5
   minY: 4
@@ -1784,7 +1796,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.SongStarter
   beatClock: {fileID: 902362693}
-  prompt: PRESS ANY KEY
 --- !u!114 &902362693
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1797,6 +1808,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6073908d0aa010946ac67b1501cbc6a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.BeatClock
+  beatMap: {fileID: 11400000, guid: d1661f27ec2010549ab590b2f070085b, type: 2}
   bpm: 130
   firstBeatOffset: 0
   beatsPerBar: 4
@@ -1817,7 +1829,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: bf84e0cafd963b4479e61ac0a9055df2, type: 3}
+  m_Resource: {fileID: 8300000, guid: a241eaf0cd290014681f634e4d899fa2, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
