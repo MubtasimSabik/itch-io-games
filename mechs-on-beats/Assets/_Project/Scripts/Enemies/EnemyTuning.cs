@@ -17,6 +17,9 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField] private bool showStatusIcon = true;
         [Tooltip("Drops a health pack when killed by an on-beat finisher. Off for bosses.")]
         [SerializeField] private bool dropsHealthPack = true;
+        [Tooltip("Chance (0-1) it drops a health pack however it dies, on top of the sure drop for an on-beat finisher " +
+                 "(developer 2026-12-02: stage 1-2 grunts 0.15, stage 3 grunts 0.2). Needs Drops Health Pack.")]
+        [SerializeField, Range(0f, 1f)] private float healthPackDropChance;
 
         [Header("Awareness / patrol")]
         [Tooltip("Spots the player in FRONT of it within this horizontal distance (and Sight Height vertically) while patrolling.")]
@@ -125,6 +128,7 @@ namespace NeonRhythmBrawl.Enemies
         public string DisplayName => displayName;
         public bool ShowStatusIcon => showStatusIcon;
         public bool DropsHealthPack => dropsHealthPack;
+        public float HealthPackDropChance => healthPackDropChance;
         public float SightRange => sightRange;
         public float RearSightRange => rearSightRange;
         public float SightHeight => sightHeight;
