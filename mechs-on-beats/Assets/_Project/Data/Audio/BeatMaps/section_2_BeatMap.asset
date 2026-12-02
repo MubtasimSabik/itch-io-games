@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: section_2_BeatMap
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Core.BeatMap
   clip: {fileID: 8300000, guid: 83f8c619e6fb9f849a6325356df7fad3, type: 3}
-  offsetMs: 0
+  offsetMs: -70
   bpmHint: 0
   downbeatShift: 0
   steadiness: 400
