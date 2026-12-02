@@ -20,6 +20,8 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private EnemyController[] enemies = Array.Empty<EnemyController>();
         [Tooltip("Walls switched on during the fight (Ground layer, so they stop the player and enemies alike).")]
         [SerializeField] private GameObject[] gates = Array.Empty<GameObject>();
+        [Tooltip("Start the fight when the player walks into the trigger. Off: only a script starts it (a boss intro calls Begin after its talk).")]
+        [SerializeField] private bool beginOnEnter = true;
         [Tooltip("Off: the enemies patrol the level from the start. On: they stay switched off until the fight starts, then come in (an ambush).")]
         [SerializeField] private bool enemiesWaitHidden;
         [Tooltip("Ambush only: seconds between enemies coming in, so they don't all land at once.")]
@@ -52,7 +54,7 @@ namespace NeonRhythmBrawl.Level
 
         private void OnTriggerEnter(Collider other)
         {
-            if (Started) return;
+            if (Started || !beginOnEnter) return;
             var body = other.attachedRigidbody;
             if (body == null || !body.TryGetComponent(out PlayerController _)) return;
             Begin();

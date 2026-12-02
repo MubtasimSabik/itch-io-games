@@ -25,7 +25,8 @@ skyline filling the screen behind them.
   air-attack from (grunts can't reach more than 1.5 m up).
 
 **Narrative beat:** the villains' trail. Tipped-over crates and a smashed fence where Ze lands, George's grunts
-holding the streets, George waiting on his roof. No boss intro yet (developer, 2026-12-02).
+holding the streets, George waiting on his roof. When George is 30% into the screen he talks (George: "Soo, you got
+through our grunts?" / "It's just level 1 bruh!", Ze: "...") and the fight starts (developer lines, 2026-12-02).
 
 ## Layout specification
 

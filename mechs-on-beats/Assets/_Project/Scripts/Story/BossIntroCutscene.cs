@@ -1,0 +1,57 @@
+using System.Collections;
+using NeonRhythmBrawl.Level;
+using UnityEngine;
+
+namespace NeonRhythmBrawl.Story
+{
+    /// <summary>
+    /// A boss's pre-fight talk (developer design 2026-12-02, Stage 1's George): the boss waits dormant (idle, no AI,
+    /// can't be hurt) until he is <see cref="screenFraction"/> of the way into the screen from the right edge and the
+    /// player is on the ground; then the controls lock, the boss turns to the player, the lines play, and the boss
+    /// wakes and its <see cref="fight"/> begins (gates close, camera locks). The fight's own trigger is switched off
+    /// (<c>Encounter.beginOnEnter</c>), so only this starts it.
+    /// </summary>
+    public class BossIntroCutscene : Cutscene
+    {
+        [SerializeField] private DormantEnemy boss;
+        [SerializeField] private Encounter fight;
+        [SerializeField] private DialogueSequence lines;
+        [Tooltip("How far into the screen (from the right edge) the boss must be before the talk starts. 0.3 = 30%.")]
+        [SerializeField, Range(0f, 1f)] private float screenFraction = 0.3f;
+        [Tooltip("Beat between the controls locking and the first line.")]
+        [SerializeField] private float pauseBefore = 0.4f;
+
+        private bool started;
+
+        // Never plays on load: Update starts it when the boss comes into view.
+        protected override void Start() { }
+
+        private void Update()
+        {
+            if (started || boss == null || player == null) return;
+            var cam = Camera.main;
+            if (cam == null) return;
+            Vector3 v = cam.WorldToViewportPoint(boss.transform.position);
+            bool inView = v.z > 0f && v.x <= 1f - screenFraction && v.y > 0f && v.y < 1f;
+            // Lock only on the ground: a cutscene that grabs him mid-jump would leave him hanging.
+            if (!inView || !player.IsGrounded) return;
+            started = true;
+            Play();
+        }
+
+        protected override IEnumerator Run()
+        {
+            int towardPlayer = player.transform.position.x < boss.transform.position.x ? -1 : 1;
+            boss.Face(towardPlayer);
+            yield return Wait(pauseBefore);
+            yield return Say(lines);
+
+            // Wake first: waking runs the controller's Start (an unaware patrol) and re-marks it aware a frame later;
+            // begin the fight after that so the gates close on a boss that's already coming.
+            boss.Wake();
+            yield return null;
+            yield return null;
+            if (fight != null) fight.Begin();
+        }
+    }
+}
