@@ -3,7 +3,11 @@ using UnityEngine;
 
 namespace NeonRhythmBrawl.Enemies
 {
-    /// <summary>Plays the death, tells spawners, then deactivates for pooling.</summary>
+    /// <summary>
+    /// Plays the death, tells spawners, then deactivates for pooling; or, with <c>EnemyTuning.keepBody</c> (bosses),
+    /// leaves the body lying where it landed: the controller switches off (no AI, out of the active-enemy list the
+    /// camera and crowds read) and the body is held still, the animator staying on the death pose.
+    /// </summary>
     public class EnemyDeadState : State<EnemyController>
     {
         // Must match the animator state name.
@@ -23,7 +27,17 @@ namespace NeonRhythmBrawl.Enemies
 
         public override void Tick(float dt)
         {
-            if (Machine.TimeInState >= Owner.Tuning.DeathLinger) Owner.gameObject.SetActive(false);
+            if (Machine.TimeInState < Owner.Tuning.DeathLinger) return;
+            if (!Owner.Tuning.KeepBody)
+            {
+                Owner.gameObject.SetActive(false);
+                return;
+            }
+            // Keep the body, once it has come down (a launched one is still flying).
+            if (!Owner.IsGrounded) return;
+            Owner.Body.linearVelocity = Vector3.zero;
+            Owner.Body.isKinematic = true;
+            Owner.enabled = false;
         }
 
         public override void FixedTick(float dt)

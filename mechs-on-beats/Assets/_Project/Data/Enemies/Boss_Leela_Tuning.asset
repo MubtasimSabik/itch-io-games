@@ -18,6 +18,7 @@ MonoBehaviour:
   showStatusIcon: 0
   dropsHealthPack: 0
   sightRange: 9
+  rearSightRange: 2
   sightHeight: 3
   loseRange: 13
   loseHeight: 5
@@ -32,6 +33,10 @@ MonoBehaviour:
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  solidToPlayer: 0
+  flanks: 1
+  flankCooldown: 3
+  crowdSpacing: 1.4
   attacks:
   - name: Kick
     clip: Kick
@@ -60,10 +65,12 @@ MonoBehaviour:
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4
+  knockbackImmune: 0
   launchThreshold: 6
   getUpTime: 0.8
   knockdownInvulnerable: 0
   deathLinger: 1.5
+  keepBody: 1
   pushTolerance: 1
   pushContactDistance: 1.2055352
   shoveVelocity: {x: 9, y: 3}

@@ -89,6 +89,8 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Invulnerable from landing until it's back up (stops pinning, but swallows follow-up hits).")]
         [SerializeField] private bool knockdownInvulnerable;
         [SerializeField] private float deathLinger = 1.5f;
+        [Tooltip("The body stays where it fell instead of vanishing after Death Linger (on for the bosses, developer 2026-12-02).")]
+        [SerializeField] private bool keepBody;
 
         [Header("Shove (player walking into it)")]
         [Tooltip("The player can push this enemy by walking/running into it for this long before it shoves back.")]
@@ -140,6 +142,7 @@ namespace NeonRhythmBrawl.Enemies
         public float GetUpTime => getUpTime;
         public bool KnockdownInvulnerable => knockdownInvulnerable;
         public float DeathLinger => deathLinger;
+        public bool KeepBody => keepBody;
         public float PushTolerance => pushTolerance;
         public float PushContactDistance => pushContactDistance;
         public Vector2 ShoveVelocity => shoveVelocity;
