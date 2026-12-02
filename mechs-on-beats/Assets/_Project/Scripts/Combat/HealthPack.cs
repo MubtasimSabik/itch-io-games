@@ -27,6 +27,8 @@ namespace NeonRhythmBrawl.Combat
         private Renderer[] renderers;
 
         public bool IsActive => gameObject.activeSelf;
+        /// <summary>Also fills the player's stamina when picked up (Stage 4's packs between levels). Reset on every launch.</summary>
+        public bool RefillsStamina { get; set; }
 
         private void Awake()
         {
@@ -38,6 +40,7 @@ namespace NeonRhythmBrawl.Combat
         public void Launch(HealthPackSpawner spawner, Vector3 position, Vector3 launchVelocity, float lifetime, float blinkTime)
         {
             owner = spawner;
+            RefillsStamina = false;
             transform.position = position;
             velocity = launchVelocity;
             landed = false;
@@ -85,6 +88,7 @@ namespace NeonRhythmBrawl.Combat
             if (body == null || !body.TryGetComponent(out PlayerController player)) return;
             if (player.Health == null || player.Health.IsDead) return;
             owner.OnCollected(this, player.Health);
+            if (RefillsStamina && player.Stamina != null) player.Stamina.Refill();
             Release();
         }
 
