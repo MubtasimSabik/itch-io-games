@@ -157,6 +157,12 @@ namespace NeonRhythmBrawl.Enemies
             targetPlayer = player;
             if (player != null) target = player.transform;
             SetIgnorePlayerCollision(false); // applies SolidToPlayer
+            if (stunStars == null)
+            {
+                float height = telegraph != null ? telegraph.transform.position.y - transform.position.y - 0.35f
+                    : GetComponent<CapsuleCollider>().height + 0.3f;
+                stunStars = StunStars.Create(transform, height, visual);
+            }
             HomeX = Body.position.x;
             Machine.ChangeState(Patrol);
         }
@@ -165,6 +171,13 @@ namespace NeonRhythmBrawl.Enemies
         public static readonly System.Collections.Generic.List<EnemyController> Active = new System.Collections.Generic.List<EnemyController>();
 
         public bool IsDead => health != null && health.IsDead;
+
+        private int staggersInRow;
+        private float lastStaggerTime = -10f;
+        private float armorUntil;
+        private StunStars stunStars;
+        /// <summary>Shrugging hits off after breaking free of a stun-lock.</summary>
+        public bool Armored => Time.time < armorUntil;
 
         private void OnEnable()
         {
@@ -226,6 +239,7 @@ namespace NeonRhythmBrawl.Enemies
                 return;
             }
             if (heldForStory) ResumeAfterStory();
+            if (stunStars != null) stunStars.Shown = Machine.CurrentState == Stagger;
             UpdateAwareness(Time.deltaTime);
             Machine.Tick(Time.deltaTime);
             UpdatePushBack(Time.deltaTime);
@@ -407,11 +421,28 @@ namespace NeonRhythmBrawl.Enemies
                 return result;
             }
 
+            // A trade: its own strike is out in the same instant, so it lands too (both get staggered).
+            if (hitbox != null && hitbox.IsActive) hitbox.ForceCheck();
+
             LastKnockback = tuning.KnockbackImmune ? Vector2.zero : info.Knockback;
             DeathLaunch = KillLaunchFor(info);
             health.Damage(info.Damage);
             StunDuration = tuning.StaggerTime;
             if (health.IsDead) return HitResult.Hit; // OnDied switched to Dead
+
+            // Armoured (just broke free of a stun-lock): it takes the damage but doesn't flinch, so it can strike back.
+            if (Time.time < armorUntil) return HitResult.Hit;
+            // Poise: enough staggers in a row and it breaks free instead of flinching again.
+            staggersInRow = Time.time - lastStaggerTime <= tuning.PoiseWindow ? staggersInRow + 1 : 1;
+            lastStaggerTime = Time.time;
+            bool grounded = IsGrounded && info.Knockback.y < tuning.LaunchThreshold;
+            if (staggersInRow > tuning.Poise && grounded)
+            {
+                staggersInRow = 0;
+                armorUntil = Time.time + tuning.ArmorTime;
+                NextAttackTime = Time.time; // strike back right away
+                return HitResult.Hit;
+            }
 
             // Face the attacker so stagger/launch read as a reaction to the hit.
             float dx = info.Attacker.position.x - Body.position.x;

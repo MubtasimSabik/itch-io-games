@@ -48,6 +48,14 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Ignore the player if they're more than this far above/below (e.g. up on a platform).")]
         [SerializeField] private float maxVerticalReach = 1.5f;
 
+        [Header("Poise (developer 2026-12-02: on-beat combos stun-locked them, they never punched back)")]
+        [Tooltip("Staggers it takes in a row before it breaks free (then it shrugs hits off for Armor Time and strikes back).")]
+        [SerializeField, Min(1)] private int poise = 3;
+        [Tooltip("Staggers further apart than this don't add up.")]
+        [SerializeField] private float poiseWindow = 1.8f;
+        [Tooltip("Seconds it ignores flinching after breaking free (it still takes damage).")]
+        [SerializeField] private float armorTime = 1.1f;
+
         [Header("Jumping (developer 2026-12-02: every bot can follow the player up and across)")]
         [Tooltip("Jumps up onto platforms/ledges the player stands on, and across gaps to reach him.")]
         [SerializeField] private bool canJump = true;
@@ -135,6 +143,9 @@ namespace NeonRhythmBrawl.Enemies
         public float Gravity => gravity;
         public float HoldDistance => holdDistance;
         public float MaxVerticalReach => maxVerticalReach;
+        public int Poise => poise;
+        public float PoiseWindow => poiseWindow;
+        public float ArmorTime => armorTime;
         public bool CanJump => canJump;
         public float JumpHeight => jumpHeight;
         public float JumpRange => jumpRange;

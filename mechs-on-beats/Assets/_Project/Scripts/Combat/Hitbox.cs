@@ -69,6 +69,15 @@ namespace NeonRhythmBrawl.Combat
             Check();
         }
 
+        /// <summary>
+        /// If the strike is out, land it now: the owner is being hit in the same instant, so both hits connect (a trade)
+        /// instead of the first one cancelling the other.
+        /// </summary>
+        public void ForceCheck()
+        {
+            if (IsActive) Check();
+        }
+
         public void Deactivate()
         {
             IsActive = false;
