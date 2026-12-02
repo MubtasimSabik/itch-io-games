@@ -4185,6 +4185,8 @@ MonoBehaviour:
   enemies:
   - {fileID: 435514631}
   - {fileID: 2052488850}
+  - {fileID: 1309503805}
+  - {fileID: 2045760237}
   gates:
   - {fileID: 261707984}
   - {fileID: 2124949680}
@@ -10724,6 +10726,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8279097028306610229, guid: 07590ad6984ca184885859a1e64366ad, type: 3}
   m_PrefabInstance: {fileID: 1309503803}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1309503805 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4653610231822879877, guid: 07590ad6984ca184885859a1e64366ad, type: 3}
+  m_PrefabInstance: {fileID: 1309503803}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b574507c963423648b1e64d0af9451a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyController
 --- !u!1001 &1310539528
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11896,6 +11909,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8723167656897284426, guid: 63932fef8385106469a7ad523828dea7, type: 3}
   m_PrefabInstance: {fileID: 1429486337}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1429486339 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5353079808471907323, guid: 63932fef8385106469a7ad523828dea7, type: 3}
+  m_PrefabInstance: {fileID: 1429486337}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b574507c963423648b1e64d0af9451a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyController
 --- !u!1 &1431545603
 GameObject:
   m_ObjectHideFlags: 0
@@ -13300,6 +13324,7 @@ MonoBehaviour:
   enemies:
   - {fileID: 1581077579}
   - {fileID: 2046804227}
+  - {fileID: 1429486339}
   gates:
   - {fileID: 842563354}
   - {fileID: 1498455056}
@@ -16840,6 +16865,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8279097028306610229, guid: 07590ad6984ca184885859a1e64366ad, type: 3}
   m_PrefabInstance: {fileID: 2045760235}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2045760237 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4653610231822879877, guid: 07590ad6984ca184885859a1e64366ad, type: 3}
+  m_PrefabInstance: {fileID: 2045760235}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b574507c963423648b1e64d0af9451a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyController
 --- !u!1001 &2046804225
 PrefabInstance:
   m_ObjectHideFlags: 0
