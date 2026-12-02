@@ -33,8 +33,10 @@ namespace NeonRhythmBrawl.Level
             {
                 Debug.LogWarning($"[StageExit] Scene '{nextScene}' isn't in the build yet.");
                 // Hold the player here instead of letting him fall forever until the next stage exists.
+                // Freeze instead of going kinematic: the player controller keeps setting velocity every step, which
+                // a kinematic body warns about each frame.
                 body.linearVelocity = Vector3.zero;
-                body.isKinematic = true;
+                body.constraints = RigidbodyConstraints.FreezeAll;
                 return;
             }
             SceneTransition.Go(nextScene);
