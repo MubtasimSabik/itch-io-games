@@ -1,5 +1,7 @@
 using NeonRhythmBrawl.Combat;
+using NeonRhythmBrawl.Enemies;
 using NeonRhythmBrawl.Friends;
+using NeonRhythmBrawl.Level;
 using NeonRhythmBrawl.Player;
 using NeonRhythmBrawl.Story;
 using NeonRhythmBrawl.UI;
@@ -75,6 +77,19 @@ namespace NeonRhythmBrawl.Editor
                     (flying, "J-J-J"),
                 }),
                 tryJKJ = Sequence("Tutorial_5_TryJKJ", new[] { (flying, "J-K-J") }),
+                afterBreak = Sequence("Tutorial_6_Medpack", new[]
+                {
+                    (chez, "Eeeek!"),
+                    (flying, "Oof! You punched it too hard master.."),
+                    (player, "It dropped my old medpack"),
+                }),
+                oldMech = Sequence("Tutorial_7_OldMech", new[]
+                {
+                    (flying, "No worries.. Chez and I found this old mech the other day."),
+                    (flying, "Should work the same, it might attack back though."),
+                }),
+                canBlock = Sequence("Tutorial_8_Block", new[] { (flying, "Master! You can block it's attacks.") }),
+                parryCall = Sequence("Tutorial_9_Parry", new[] { (chez, "Parry! Parry!") }),
             };
 
             if (AssetDatabase.LoadAssetAtPath<GameObject>(DialogueBoxPrefabPath) == null) BuildDialogueBoxPrefab();
@@ -89,6 +104,7 @@ namespace NeonRhythmBrawl.Editor
         {
             public DialogueSequence wakeUp, conversation, chezCheer, zeThought, atTheBag;
             public DialogueSequence feelsWeak, syncAbove, firstOnBeat, tryJKJ;
+            public DialogueSequence afterBreak, oldMech, canBlock, parryCall;
         }
 
         // ---------- Data ----------
@@ -384,6 +400,24 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(director, "firstOnBeat", lines.firstOnBeat);
             BuilderUtils.SetRef(director, "tryJKJ", lines.tryJKJ);
             BuilderUtils.SetRef(director, "healthPacks", Object.FindAnyObjectByType<HealthPackSpawner>());
+            BuilderUtils.SetRef(director, "afterBreak", lines.afterBreak);
+            BuilderUtils.SetRef(director, "oldMech", lines.oldMech);
+            BuilderUtils.SetRef(director, "canBlock", lines.canBlock);
+            BuilderUtils.SetRef(director, "parryCall", lines.parryCall);
+            BuilderUtils.SetRef(director, "flyingBot", flying);
+            BuilderUtils.SetRef(director, "leggyBot", leggy);
+
+            // The old mech (Leela playing a training dummy): her own weak, stationary tuning; the bots stand around
+            // her like at the bag (marks created once, for the developer to drag; only X is used).
+            var leela = Object.FindAnyObjectByType<DormantEnemy>();
+            BuilderUtils.SetRef(director, "leela", leela);
+            if (leela != null)
+            {
+                BuilderUtils.SetRef(leela.GetComponent<EnemyController>(), "tuning", TutorialLeelaTuning());
+                float lx = leela.transform.position.x;
+                BuilderUtils.SetRef(director, "mackieMechMark", Mark("Mark_Mackie_AtMech", lx + 1.4f, flying));
+                BuilderUtils.SetRef(director, "chezMechMark", Mark("Mark_Chez_AtMech", lx - 1.4f, leggy));
+            }
             var hud = Object.FindAnyObjectByType<PlayerHealthHUD>();
             if (hud != null)
             {
@@ -405,6 +439,53 @@ namespace NeonRhythmBrawl.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[NRB] Intro cutscene + tutorial director wired in " + scene.path);
+        }
+
+        private const string TutorialLeelaTuningPath = "Assets/_Project/Data/Enemies/Tutorial_Leela_Tuning.asset";
+        private const string TutorialLeelaKickPath = "Assets/_Project/Data/Attacks/Tutorial/Tutorial_Leela_Kick.asset";
+
+        /// <summary>
+        /// Leela as the tutorial's training dummy (developer script 2026-12-02): a copy of her boss tuning that only
+        /// does slow, weak kicks, never walks or guards, and shows as "OLD MECH". Created once; edit the assets.
+        /// </summary>
+        private static EnemyTuning TutorialLeelaTuning()
+        {
+            var tuning = AssetDatabase.LoadAssetAtPath<EnemyTuning>(TutorialLeelaTuningPath);
+            if (tuning != null) return tuning;
+
+            BuilderUtils.EnsureFolder("Assets/_Project/Data/Attacks/Tutorial");
+            AssetDatabase.CopyAsset("Assets/_Project/Data/Attacks/Bosses/Boss_Leela_Kick.asset", TutorialLeelaKickPath);
+            var kick = AssetDatabase.LoadAssetAtPath<NeonRhythmBrawl.Combat.AttackData>(TutorialLeelaKickPath);
+            var ks = new SerializedObject(kick);
+            ks.FindProperty("damage").floatValue = 5f;
+            ks.FindProperty("knockback").vector2Value = new Vector2(3f, 1.5f);
+            ks.ApplyModifiedPropertiesWithoutUndo();
+
+            AssetDatabase.CopyAsset("Assets/_Project/Data/Enemies/Boss_Leela_Tuning.asset", TutorialLeelaTuningPath);
+            tuning = AssetDatabase.LoadAssetAtPath<EnemyTuning>(TutorialLeelaTuningPath);
+            var so = new SerializedObject(tuning);
+            so.FindProperty("displayName").stringValue = "OLD MECH";
+            so.FindProperty("moveSpeed").floatValue = 0f;
+            so.FindProperty("attackCooldown").floatValue = 2.2f;
+            so.FindProperty("minWindup").floatValue = 0.9f;
+            so.FindProperty("reactiveGuardChance").floatValue = 0f;
+            so.FindProperty("dropsHealthPack").boolValue = false;
+            so.FindProperty("showStatusIcon").boolValue = false;
+            so.FindProperty("pushTolerance").floatValue = 9999f;
+            // Kicks only (drop the jump-stomp).
+            var attacks = so.FindProperty("attacks");
+            for (int i = attacks.arraySize - 1; i >= 0; i--)
+                if (attacks.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue != "Kick")
+                    attacks.DeleteArrayElementAtIndex(i);
+            if (attacks.arraySize > 0)
+            {
+                var k = attacks.GetArrayElementAtIndex(0);
+                k.FindPropertyRelative("attack").objectReferenceValue = kick;
+                k.FindPropertyRelative("weight").floatValue = 1f;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            return tuning;
         }
 
         private static Transform Mark(string name, float x, FriendBot bot)

@@ -4,17 +4,26 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Player
 {
     /// <summary>
-    /// Block button (hold). Idle legs, IK fists in front of the face; frontal hits do reduced damage and
-    /// don't stagger. Parrying is its own button and state.
+    /// Guard button (L). Idle legs, IK fists in front of the face. Every guard starts here (block pose first, so
+    /// neither animation looks odd on its own): a frontal hit in the first ParryWindow is parried (PlayerController
+    /// then plays <see cref="ParryState"/> as the deflect), later ones are blocked (reduced damage, no stagger).
+    /// A tap holds the guard for the parry window; holding keeps blocking.
     /// </summary>
     public class BlockState : State<PlayerController>
     {
         public BlockState(PlayerController owner, StateMachine<PlayerController> machine) : base(owner, machine) { }
 
+        private float startedAt;
+
         public override string Name => "Block";
+
+        /// <summary>Seconds since the guard went up.</summary>
+        public float Age => Time.time - startedAt;
 
         public override void Enter()
         {
+            startedAt = Time.time;
+            Owner.Input.GuardPressed.Clear();
             Owner.SetFacing(Owner.HasMoveInput ? (Owner.Input.MoveX > 0f ? 1 : -1) : Owner.Facing);
             if (Owner.Animation != null) Owner.Animation.SetGuardHands(true);
         }
@@ -26,7 +35,8 @@ namespace NeonRhythmBrawl.Player
                 Machine.ChangeState(Owner.Fall);
                 return;
             }
-            if (!Owner.Input.BlockHeld) Machine.ChangeState(Owner.GroundedState);
+            // A tap still covers the whole parry window; after it, the guard lasts as long as the button is held.
+            if (!Owner.Input.BlockHeld && Age >= Owner.Feel.ParryWindow) Machine.ChangeState(Owner.GroundedState);
         }
 
         public override void FixedTick(float dt)

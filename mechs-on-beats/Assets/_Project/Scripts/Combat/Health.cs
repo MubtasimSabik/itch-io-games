@@ -12,6 +12,8 @@ namespace NeonRhythmBrawl.Combat
         public float Current { get; private set; }
         public bool IsDead => Current <= 0f;
         public float Normalized => max > 0f ? Current / max : 0f;
+        /// <summary>Takes damage but never drops below 1 HP (the tutorial's dummy mech, the player in the tutorial).</summary>
+        public bool CannotDie { get; set; }
 
         /// <summary>(current, max)</summary>
         public event Action<float, float> Changed;
@@ -32,7 +34,7 @@ namespace NeonRhythmBrawl.Combat
         public void Damage(float amount)
         {
             if (IsDead || amount <= 0f) return;
-            Current = Mathf.Max(0f, Current - amount);
+            Current = Mathf.Max(CannotDie ? Mathf.Min(1f, Current) : 0f, Current - amount);
             Changed?.Invoke(Current, max);
             if (IsDead) Died?.Invoke();
         }

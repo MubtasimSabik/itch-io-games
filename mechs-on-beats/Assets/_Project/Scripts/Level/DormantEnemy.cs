@@ -6,7 +6,8 @@ namespace NeonRhythmBrawl.Level
 {
     /// <summary>
     /// Keeps an enemy switched off (standing in Idle, can't be hurt, no AI, no status icon) until a script calls
-    /// <see cref="Wake"/>. The tutorial's Leela waits like this until her lesson.
+    /// <see cref="Wake"/>. The tutorial's Leela waits like this until her lesson; <see cref="Arm"/> makes her hittable
+    /// but still passive, and the first hit wakes her. <see cref="SetPaused"/> freezes her AI during dialogue.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
     public class DormantEnemy : MonoBehaviour
@@ -18,6 +19,8 @@ namespace NeonRhythmBrawl.Level
         private EnemyController enemy;
 
         public bool Dormant { get; private set; } = true;
+        public EnemyController Enemy => enemy;
+        private bool armed;
 
         private void Awake()
         {
@@ -28,8 +31,37 @@ namespace NeonRhythmBrawl.Level
             if (visual != null) visual.localRotation = Quaternion.Euler(0f, facing > 0 ? 90f : -90f, 0f);
         }
 
+        /// <summary>Hittable from now on; the first hit that lands wakes her up.</summary>
+        public void Arm()
+        {
+            if (!Dormant || armed) return;
+            armed = true;
+            if (TryGetComponent(out Hurtbox hurtbox)) hurtbox.Invulnerable = false;
+            // Her FixedUpdate is off while passive, so the ground check never ran: without it the first hit reads
+            // as an airborne hit and launches her.
+            enemy.RefreshGround();
+            NeonRhythmBrawl.Core.GameEvents.OnHit += OnHit;
+        }
+
+        private void OnHit(DamageInfo info)
+        {
+            if (info.Target == null || info.Target.GetComponentInParent<DormantEnemy>() != this) return;
+            Wake();
+        }
+
+        private void OnDestroy() => NeonRhythmBrawl.Core.GameEvents.OnHit -= OnHit;
+
+        /// <summary>Freeze (true) or resume her AI once awake, e.g. while the tutorial talks.</summary>
+        public void SetPaused(bool paused)
+        {
+            if (Dormant) return;
+            enemy.enabled = !paused;
+            if (paused && enemy.Hitbox != null) enemy.Hitbox.Deactivate();
+        }
+
         public void Wake()
         {
+            NeonRhythmBrawl.Core.GameEvents.OnHit -= OnHit;
             if (!Dormant) return;
             Dormant = false;
             if (TryGetComponent(out Hurtbox hurtbox)) hurtbox.Invulnerable = false;

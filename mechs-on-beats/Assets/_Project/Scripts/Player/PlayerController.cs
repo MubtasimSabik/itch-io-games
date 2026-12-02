@@ -155,8 +155,8 @@ namespace NeonRhythmBrawl.Player
                                    && Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime);
 
         public bool WantsKick => kick != null && Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime);
-        public bool WantsParry => Input.ParryPressed.IsOpen(Time.time, feel.AttackBufferTime);
-        public bool WantsBlock => Input.BlockHeld;
+        /// <summary>Guard (L): a fresh press (tap = parry window) or the button held (block).</summary>
+        public bool WantsGuard => Input.GuardPressed.IsOpen(Time.time, feel.AttackBufferTime) || Input.BlockHeld;
 
         private int comboGraceStep = -1;
         private float comboGraceUntil;
@@ -316,11 +316,28 @@ namespace NeonRhythmBrawl.Player
         public HitResult ReceiveHit(in DamageInfo info)
         {
             comboGraceStep = -1; // getting hit breaks the combo
+            // One guard button (developer design 2026-12-02): the guard always starts in block pose; a hit in its
+            // first ParryWindow is parried (if parrying is unlocked) and plays the parry swing as the deflect,
+            // later hits are blocked while the button is held. The swing itself keeps deflecting.
             var current = Machine.CurrentState;
-            var mode = current == Parry ? GuardMode.Parry : current == Block ? GuardMode.Block : GuardMode.None;
+            var mode = GuardMode.None;
+            float age = 0f;
+            if (current == Block)
+            {
+                age = Block.Age;
+                mode = Input.ParryAllowed && age <= feel.ParryWindow ? GuardMode.Parry : GuardMode.Block;
+            }
+            else if (current == Parry)
+            {
+                mode = GuardMode.Parry;
+            }
             float dx = info.Attacker.position.x - Body.position.x;
-            var result = GuardRules.Resolve(mode, Facing, dx, mode == GuardMode.Parry ? Parry.Age : 0f, feel.ParryWindow);
-            if (result == HitResult.Parried) return result; // no damage; the attacker gets stunned
+            var result = GuardRules.Resolve(mode, Facing, dx, age, feel.ParryWindow);
+            if (result == HitResult.Parried)
+            {
+                if (current != Parry) Machine.ChangeState(Parry);
+                return result; // no damage; the attacker gets stunned
+            }
             if (result == HitResult.Blocked)
             {
                 if (health != null) health.Damage(info.Damage * feel.BlockDamageMultiplier);
@@ -362,6 +379,14 @@ namespace NeonRhythmBrawl.Player
             if (InCutscene) Cutscene.Play(pose, blend);
         }
 
+        /// <summary>Cutscene only: walk to <paramref name="x"/> (Walk animation), then stand in Idle. Call again to retarget.</summary>
+        public void CutsceneWalkTo(float x, float speed)
+        {
+            if (InCutscene) Cutscene.WalkTo(x, speed);
+        }
+
+        public bool CutsceneWalking => InCutscene && Cutscene.Walking;
+
         /// <summary>Hands control back (input pressed during the cutscene is discarded).</summary>
         public void ExitCutscene()
         {
@@ -370,7 +395,7 @@ namespace NeonRhythmBrawl.Player
             Input.AttackPressed.Clear();
             Input.KickPressed.Clear();
             Input.JumpPressed.Clear();
-            Input.ParryPressed.Clear();
+            Input.GuardPressed.Clear();
             Machine.ChangeState(IsGrounded ? GroundedState : Fall);
         }
 

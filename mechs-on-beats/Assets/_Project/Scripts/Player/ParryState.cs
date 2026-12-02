@@ -4,9 +4,9 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Player
 {
     /// <summary>
-    /// Parry button (tap). Plays the Attack 2 backhand swing on the arms-only layer over idle legs and
-    /// deflects any frontal hit in its first ParryWindow, stunning the attacker. Mistimed, it's a commitment:
-    /// hits land in full.
+    /// The deflect after a successful parry (entered from <see cref="BlockState"/> by PlayerController when a hit
+    /// lands in the guard's parry window). Plays the Attack 2 backhand swing on the arms-only layer over idle legs;
+    /// frontal hits during the swing are deflected too.
     /// </summary>
     public class ParryState : State<PlayerController>
     {
@@ -24,8 +24,6 @@ namespace NeonRhythmBrawl.Player
         public override void Enter()
         {
             startedAt = Time.time;
-            Owner.Input.ParryPressed.Clear();
-            Owner.SetFacing(Owner.HasMoveInput ? (Owner.Input.MoveX > 0f ? 1 : -1) : Owner.Facing);
             // Start the arms at the configured slice start; legs stay on idle.
             if (Owner.Animation != null) Owner.Animation.PlayAt(ParryHash, 0.05f, Owner.Feel.ParryClipStart);
         }
