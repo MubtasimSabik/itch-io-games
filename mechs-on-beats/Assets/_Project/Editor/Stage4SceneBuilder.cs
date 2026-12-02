@@ -126,7 +126,64 @@ namespace NeonRhythmBrawl.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
 
             AddLeelaIntro();
+            AddStory();
             Save(scene, ScenePath);
+        }
+
+        /// <summary>Adds the finale's lines and the ending to the open Stage 4 scene without touching anything else.</summary>
+        [MenuItem("NRB/Stage 4/Add Story")]
+        public static void AddStoryMenu()
+        {
+            if (AddStory()) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        /// <summary>
+        /// Developer script 2026-12-02: Leela's lines when she retreats and when she comes back (on LeelaFinale), and
+        /// the ending (Story/Ending, the director's boss outro): her last words, Mackie's cage bursts, the three talk,
+        /// then walk home as the camera rises and the screen fades to black (back to the main menu, story completed).
+        /// </summary>
+        internal static bool AddStory()
+        {
+            var finale = Object.FindAnyObjectByType<NeonRhythmBrawl.Story.LeelaFinale>(FindObjectsInactive.Include);
+            var cage = GameObject.Find("Level/Lift/Cage_Mackie");
+            if (finale == null || cage == null)
+            {
+                Debug.LogError("[NRB] Needs Story/LeelaFinale and Level/Lift/Cage_Mackie (NRB/Build Stage 4 Scene).");
+                return false;
+            }
+            BuilderUtils.SetRef(finale, "retreatLines", Lines("Stage4_Leela_Retreat",
+                ("Speaker_Leela", "*Huff Huff*"),
+                ("Speaker_Leela", "I need a break..")));
+            BuilderUtils.SetRef(finale, "returnLines", Lines("Stage4_Leela_Return",
+                ("Speaker_Leela", "Alright! I have healed enough!"),
+                ("Speaker_Leela", "Time to get back into this!")));
+
+            if (GameObject.Find("Story/Ending") != null)
+            {
+                Debug.Log("[NRB] Story/Ending is already in the scene.");
+                return true;
+            }
+            var go = new GameObject("Ending");
+            go.transform.SetParent(StoryRoot(), false);
+            var ending = go.AddComponent<NeonRhythmBrawl.Story.FinaleEndingCutscene>();
+            WireCutscene(ending, Lines("Stage4_Ending",
+                ("Speaker_FlyingBot", "Sure glad it's over.."),
+                ("Speaker_LeggedBot", "They were gonna be so mean to us"),
+                ("Speaker_Player", "Okay bots.. let's get back to the workshop"),
+                ("Speaker_Player", "We got work to do")));
+            BuilderUtils.SetRef(ending, "bossLines", Lines("Stage4_Leela_Defeated",
+                ("Speaker_Leela", "Nooooooo!"),
+                ("Speaker_Leela", "We were so close to being lazy!")));
+            BuilderUtils.SetRef(ending, "mackie", cage.GetComponentInChildren<NeonRhythmBrawl.Friends.FriendBot>(true));
+            var parts = new System.Collections.Generic.List<Object>();
+            foreach (Transform child in cage.transform)
+                if (child.GetComponent<NeonRhythmBrawl.Friends.FriendBot>() == null && child.GetComponent<Light>() == null) parts.Add(child);
+            BuilderUtils.SetRefArray(ending, "cageParts", parts.ToArray());
+            BuilderUtils.SetRef(ending, "cageLight", cage.GetComponentInChildren<Light>(true));
+            BuilderUtils.SetRef(ending, "breakSound", AssetDatabase.LoadAssetAtPath<AudioClip>(LandSoundPath));
+            var director = Object.FindAnyObjectByType<StageDirector>(FindObjectsInactive.Include);
+            if (director != null) BuilderUtils.SetRef(director, "bossOutro", ending);
+            return true;
         }
 
         /// <summary>Adds Leela's pre-fight talk to the open Stage 4 scene without touching anything else.</summary>

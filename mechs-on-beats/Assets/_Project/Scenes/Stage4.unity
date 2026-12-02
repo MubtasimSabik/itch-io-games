@@ -654,7 +654,7 @@ MonoBehaviour:
   exit: {fileID: 0}
   titleCard: {fileID: 584234828}
   openingScene: {fileID: 0}
-  bossOutro: {fileID: 0}
+  bossOutro: {fileID: 746467967}
   outroDelay: 1.2
   arrival: 1
   walkInToX: 3
@@ -1630,6 +1630,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 691056349}
+  - {fileID: 746467966}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &267528593
@@ -4621,6 +4622,8 @@ MonoBehaviour:
   retreatBelow: 200
   returnHealth: 300
   runSpeed: 7
+  retreatLines: {fileID: 11400000, guid: 9bd0848cd4ae3884e99ab78fd6a92e01, type: 2}
+  returnLines: {fileID: 11400000, guid: 8e9015a2f5d2df84dab93d6ffebbd4e7, type: 2}
   lift: {fileID: 1277769233}
   liftTopY: 14.599999
   liftTime: 3.2
@@ -5259,6 +5262,75 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 35d88aef72aa9ea4b933aaaf909a5e3c, type: 3}
   m_PrefabInstance: {fileID: 741342832}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &746467965
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 746467966}
+  - component: {fileID: 746467967}
+  m_Layer: 0
+  m_Name: Ending
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &746467966
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 746467965}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 256654959}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &746467967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 746467965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ebcac30749f8fa46b3f6035c6ab375f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.FinaleEndingCutscene
+  player: {fileID: 2028842496}
+  dialogue: {fileID: 1112733985}
+  playOnStart: 1
+  lines: {fileID: 11400000, guid: 743e415feba14714fb1c92a242a319f6, type: 2}
+  pauseBefore: 0.3
+  bossLines: {fileID: 11400000, guid: e65a9748ab27eb242967a8a28cb83158, type: 2}
+  mackie: {fileID: 860190966}
+  cageParts:
+  - {fileID: 1697453372}
+  - {fileID: 546660439}
+  - {fileID: 1716527123}
+  - {fileID: 1387484833}
+  cageLight: {fileID: 1705197188}
+  breakSound: {fileID: 8300000, guid: 687767ec8e6c64541956f457e9551e0c, type: 3}
+  breakDelay: 0.6
+  mackieSpeed: 5
+  mackieGap: 1.5
+  mackieHover: 0.4
+  botZ: 0.6
+  walkDirection: -1
+  walkDistance: 14
+  walkSpeed: 2.6
+  cameraRise: 9
+  fadeAfter: 2.2
+  nextScene: MainMenu
 --- !u!1 &753183370
 GameObject:
   m_ObjectHideFlags: 0
@@ -6024,6 +6096,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 764568440894788433, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
   m_PrefabInstance: {fileID: 860190964}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &860190966 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1183601196622373612, guid: 069a7f6e97978134ab24cecf39beabdb, type: 3}
+  m_PrefabInstance: {fileID: 860190964}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b4866423581c2645a189a5c04f1abda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Friends.FriendBot
 --- !u!114 &872126481
 MonoBehaviour:
   m_ObjectHideFlags: 0
