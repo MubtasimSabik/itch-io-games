@@ -30,7 +30,7 @@ namespace NeonRhythmBrawl.Level
 
         [Header("Camera")]
         [SerializeField] private bool lockCamera = true;
-        [Tooltip("World X the view stays inside during the fight (usually the gates).")]
+        [Tooltip("World X the view stays inside during the fight. It's stretched automatically to take in the gates and the trigger area, so these only need setting to show MORE than that.")]
         [SerializeField] private float cameraMinX;
         [SerializeField] private float cameraMaxX;
 
@@ -97,7 +97,8 @@ namespace NeonRhythmBrawl.Level
                 {
                     savedMinX = cameraFollow.ArenaMinX;
                     savedMaxX = cameraFollow.ArenaMaxX;
-                    cameraFollow.SetArenaX(cameraMinX, cameraMaxX);
+                    GetLockRange(out float lockMin, out float lockMax);
+                    cameraFollow.SetArenaX(lockMin, lockMax);
                 }
             }
             Began?.Invoke();
@@ -147,6 +148,30 @@ namespace NeonRhythmBrawl.Level
             Cleared?.Invoke();
         }
 
+        /// <summary>
+        /// The camera lock: Camera Min/Max X stretched to take in the gates and this fight's trigger area, so moving a
+        /// gate or widening the trigger in the editor never leaves part of the fight off-screen (developer 2026-12-02:
+        /// fight 1's gate moved from 42 to 56 while the lock stayed at 42).
+        /// </summary>
+        public void GetLockRange(out float min, out float max)
+        {
+            min = cameraMinX;
+            max = cameraMaxX;
+            foreach (var gate in gates)
+            {
+                if (gate == null) continue;
+                float x = gate.transform.position.x;
+                min = Mathf.Min(min, x);
+                max = Mathf.Max(max, x);
+            }
+            if (TryGetComponent(out Collider trigger))
+            {
+                var b = trigger.bounds;
+                min = Mathf.Min(min, b.min.x);
+                max = Mathf.Max(max, b.max.x);
+            }
+        }
+
         private void SetGates(bool on)
         {
             foreach (var gate in gates)
@@ -156,10 +181,12 @@ namespace NeonRhythmBrawl.Level
         private void OnDrawGizmos()
         {
             if (!lockCamera) return;
+            // The lock the camera will actually use (stretched to the gates and trigger).
+            GetLockRange(out float min, out float max);
             Gizmos.color = new Color(1f, 0.17f, 0.84f, 0.6f);
             Vector3 p = transform.position;
-            Gizmos.DrawLine(new Vector3(cameraMinX, p.y - 1f, 0f), new Vector3(cameraMinX, p.y + 8f, 0f));
-            Gizmos.DrawLine(new Vector3(cameraMaxX, p.y - 1f, 0f), new Vector3(cameraMaxX, p.y + 8f, 0f));
+            Gizmos.DrawLine(new Vector3(min, p.y - 3f, 0f), new Vector3(min, p.y + 8f, 0f));
+            Gizmos.DrawLine(new Vector3(max, p.y - 3f, 0f), new Vector3(max, p.y + 8f, 0f));
         }
     }
 }
