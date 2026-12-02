@@ -113,3 +113,12 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Lesson:** an event raised mid-operation (here, damage before reaction) must not start work that reads the half-updated state synchronously; defer a frame.
 - **Verified:** compiled; developer play-test pending.
 
+## Web build: the beat clock could drift off the music (2026-12-03 audit)
+- **Symptom:** in the last web upload the beat "wasn't working" (beat ring and on-beat judging off the music); fine in the editor.
+- **Causes found (top-to-bottom audit against Unity's "Audio in Web" docs):**
+  1. The web clock read `AudioSource.timeSamples` and divided by `clip.frequency`. Browsers decode audio with `decodeAudioData` at the AudioContext's rate (often 48 kHz) while the clip reports its serialized 44.1 kHz, so the clock ran ~9% fast and kept snapping back. Unity's docs recommend `AudioSource.time` on the web.
+  2. All music was imported as **Streaming**, which isn't a supported Web load type (only Compressed In Memory and Decompress On Load are), so playback depended on an undocumented fallback.
+  3. The loop length came from `samples / frequency` (same rate problem), and the clock free-ran before the browser had actually started the song.
+- **Fix:** `BeatClock` web path uses `AudioSource.time` and `clip.length`, holds still while the source isn't playing yet; every music track set to Compressed In Memory.
+- **Verified:** 77/77 EditMode tests; editor play unaffected (desktop uses dspTime). Needs a web build check: in a development web build, F1 shows the clock and the tap tool (T) measures the offset; the +60 ms platform latency was measured on the old path and may need re-measuring.
+
