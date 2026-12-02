@@ -610,8 +610,8 @@ namespace NeonRhythmBrawl.Editor
             var so = new SerializedObject(tuning);
             so.FindProperty("displayName").stringValue = "OLD MECH";
             so.FindProperty("moveSpeed").floatValue = 0f;
-            so.FindProperty("attackCooldown").floatValue = 1.6f;
-            so.FindProperty("minWindup").floatValue = 0.65f;
+            so.FindProperty("attackCooldown").floatValue = 1.21f;
+            so.FindProperty("minWindup").floatValue = 0.49f;
             so.FindProperty("reactiveGuardChance").floatValue = 0f;
             so.FindProperty("dropsHealthPack").boolValue = false;
             so.FindProperty("showStatusIcon").boolValue = false;

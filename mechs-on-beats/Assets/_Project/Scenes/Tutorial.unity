@@ -3274,7 +3274,7 @@ Transform:
   m_GameObject: {fileID: 906823538}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.5, y: 0, z: 0.8684823}
+  m_LocalPosition: {x: 5.76, y: 0, z: 0.8684823}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8133,10 +8133,11 @@ MonoBehaviour:
   mechPrompt: 
   canBlock: {fileID: 11400000, guid: c4aaed58c26cc5743b4c4067c3da10bd, type: 2}
   blockPrompt: Press and hold <color=#00F0FF>L</color> to block
-  blocksNeeded: 3
+  blocksNeeded: 2
   parryCall: {fileID: 11400000, guid: 7288de0709b2f4b4486027ea3d654700, type: 2}
   parryPrompt: Tap <color=#00F0FF>L</color> at the exact time of the enemy's attack
     to parry
+  parriesNeeded: 2
   kidnap: {fileID: 1599406383}
   jumpPrompt: Press <color=#00F0FF>Space</color> to jump
   ledgeX: 6.4790754

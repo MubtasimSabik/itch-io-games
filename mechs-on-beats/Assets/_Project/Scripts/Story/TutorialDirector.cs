@@ -86,11 +86,13 @@ namespace NeonRhythmBrawl.Story
         [Header("8. Block")]
         [SerializeField] private DialogueSequence canBlock;
         [TextArea] [SerializeField] private string blockPrompt = "Press and hold <color=#00F0FF>L</color> to block";
-        [SerializeField, Min(1)] private int blocksNeeded = 3;
+        [SerializeField, Min(1)] private int blocksNeeded = 2;
 
         [Header("9. Parry")]
         [SerializeField] private DialogueSequence parryCall;
         [TextArea] [SerializeField] private string parryPrompt = "Tap <color=#00F0FF>L</color> at the exact time of the enemy's attack to parry";
+        [Tooltip("Successful parries before the mech goes down.")]
+        [SerializeField, Min(1)] private int parriesNeeded = 2;
 
         [Header("10. The kidnapping, then jump")]
         [SerializeField] private KidnapCutscene kidnap;
@@ -110,7 +112,8 @@ namespace NeonRhythmBrawl.Story
         // Lesson progress, fed by the bag's hits.
         private bool landedPunch, landedKick, landedOnBeat, comboJJJ, comboJKJ;
         // Lesson progress against the mech, fed by GameEvents.
-        private bool hurtByMech, parried;
+        private bool hurtByMech;
+        private int parries;
         private int blocks;
         private readonly string[] chain = new string[3];
         private int chainLength;
@@ -241,9 +244,9 @@ namespace NeonRhythmBrawl.Story
             // 9. Parry: the same button, tapped as the kick lands.
             yield return MechTalk(parryCall);
             Allow(PlayerControls.Move | PlayerControls.Punch | PlayerControls.Kick | PlayerControls.Block | PlayerControls.Parry);
-            parried = false;
+            parries = 0;
             prompt.Show(parryPrompt);
-            while (!parried) yield return null;
+            while (parries < parriesNeeded) yield return null;
             prompt.Hide();
 
             // 10. The old mech was Leela all along: the kidnapping, then everything unlocks and Ze jumps the chasm.
@@ -347,7 +350,7 @@ namespace NeonRhythmBrawl.Story
 
         private void OnAnyParry(DamageInfo info, bool onBeat)
         {
-            if (info.Target != null && info.Target.GetComponentInParent<PlayerController>() == player) parried = true;
+            if (info.Target != null && info.Target.GetComponentInParent<PlayerController>() == player) parries++;
         }
 
         /// <summary>Dialogue while the mech is awake: her AI waits too, so she doesn't kick a frozen Ze.</summary>
