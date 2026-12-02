@@ -151,7 +151,10 @@ namespace NeonRhythmBrawl.Player
         public float StaminaRefusedAt { get; private set; } = -10f;
         private float lastSpendTime = -10f;
 
-        private bool HasStamina(float cost) => Stamina == null || Stamina.Has(cost);
+        /// <summary>Off in the tutorial (stamina starts in Stage 1): actions are free and the bar is hidden.</summary>
+        public bool UsesStamina { get; set; } = true;
+
+        private bool HasStamina(float cost) => !UsesStamina || Stamina == null || Stamina.Has(cost);
         /// <summary>Enough stamina to hold a guard (one blocked hit's worth).</summary>
         public bool CanGuard => HasStamina(feel.BlockStaminaCost);
         public float PunchCost => feel.PunchStaminaCost;
@@ -160,7 +163,7 @@ namespace NeonRhythmBrawl.Player
         /// <summary>Charges an action that's starting (the Wants checks already made sure there's enough).</summary>
         public void SpendStamina(float cost)
         {
-            if (Stamina == null) return;
+            if (Stamina == null || !UsesStamina) return;
             Stamina.TrySpend(cost);
             lastSpendTime = Time.time;
         }
@@ -170,6 +173,7 @@ namespace NeonRhythmBrawl.Player
             if (Stamina == null) Stamina = new StaminaPool(feel.MaxStamina);
             else if (!Mathf.Approximately(Stamina.Max, feel.MaxStamina)) Stamina.SetMax(feel.MaxStamina); // tuned in play
 
+            if (!UsesStamina) return;
             // A press that found too little stamina: flash the bar (once per press, while the press is buffered).
             bool refused = (Input.AttackPressed.IsOpen(Time.time, feel.AttackBufferTime) && !Stamina.Has(feel.PunchStaminaCost))
                            || (Input.KickPressed.IsOpen(Time.time, feel.AttackBufferTime) && !Stamina.Has(feel.KickStaminaCost))
