@@ -68,7 +68,8 @@ namespace NeonRhythmBrawl.Level
         {
             if (player == null) player = FindFirstObjectByType<PlayerController>();
             Combat.BeatBonus.Enabled = true; // the tutorial switches it off until the beat lesson; stages always judge
-            if (exit != null) exit.SetActive(false);
+            // No fights to win (a placeholder stage): the way on is open from the start.
+            if (exit != null) exit.SetActive(encounters.Length == 0);
             for (int i = 0; i < encounters.Length; i++)
             {
                 if (encounters[i] == null) continue;
