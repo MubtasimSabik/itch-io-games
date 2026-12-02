@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using static NeonRhythmBrawl.Editor.StageBuildKit;
 
@@ -112,7 +113,27 @@ namespace NeonRhythmBrawl.Editor
 
             var chez = FriendBot(level, "FriendBot_Legs", new Vector3(EntranceX - 0.8f, 0f, 0.6f), 1);
             AddFollower(chez, true);
+            AddStanIntro();
             Save(scene, ScenePath);
+        }
+
+        /// <summary>Adds Stan's pre-fight talk to the open Stage 3 scene without touching anything else.</summary>
+        [MenuItem("NRB/Stage 3/Add Stan Intro")]
+        public static void AddStanIntroMenu()
+        {
+            if (AddStanIntro()) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        /// <summary>
+        /// Stan waits dormant until he's 30% into the screen, then "Huh! So you already got through George and Mike?" /
+        /// "Doesn't matter.. this is where you'll respawn 50 times!" (developer lines 2026-12-02), then the fight starts.
+        /// </summary>
+        internal static bool AddStanIntro()
+        {
+            var lines = Lines("Stage3_Stan_Intro",
+                ("Speaker_Stan", "Huh! So you already got through George and Mike?"),
+                ("Speaker_Stan", "Doesn't matter.. this is where you'll respawn 50 times!"));
+            return AddBossIntro("Level/Fights/E4_BossStan", "BossIntro_Stan", lines) != null;
         }
     }
 }
