@@ -198,11 +198,19 @@ namespace NeonRhythmBrawl.Story
             // So no new attack starts (she's untouchable too), and she's taken over once she's back on her feet
             // just walking: her leap, kick, stagger or knockdown plays out with its own animation.
             leela.NextAttackTime = Time.time + 60f;
-            for (float t = 0f; t < settleTimeout; t += Time.deltaTime)
+            // This runs from inside the hit that took her below the line (her health changed before the hit's
+            // reaction was applied). Checking her state right away saw her still walking, took her over, and the
+            // knockdown applied after froze her lying down until the last round (developer's screenshot 2026-12-02).
+            // So wait a frame for the reaction to land, then for her to be standing and walking two frames running.
+            yield return null;
+            int freeFrames = 0;
+            for (float t = 0f; t < settleTimeout && freeFrames < 2; t += Time.deltaTime)
             {
+                // Untouchable throughout (leaving a knockdown makes her hittable again).
+                if (leela.Hurtbox != null) leela.Hurtbox.Invulnerable = true;
                 var state = leela.Machine.CurrentState;
                 bool free = state == leela.Approach || state == leela.Patrol;
-                if (free && leela.IsGrounded) break;
+                freeFrames = free && leela.IsGrounded ? freeFrames + 1 : 0;
                 yield return null;
             }
             StoryLock.Acquire(); // nobody else attacks from here (released once the cutscene holds the player)
