@@ -10,10 +10,10 @@ namespace NeonRhythmBrawl.Story
     /// <summary>
     /// Stage 4's final fight (developer design 2026-12-02). Phase 1: Leela fights Kruft on the foundry floor with Mackie
     /// caged on a lift in the right corner. When her health drops below <see cref="retreatBelow"/> she breaks off:
-    /// controls lock, she runs to the lift, hoists the cage onto her head and rides the lift up to the top right corner
-    /// at the back, while the three tiers crash down into place (level 1 with the four stage 1 grunts, level 2 with the
+    /// controls lock, she runs to the lift and rides it up (Mackie's cage beside her) to the top right corner at the
+    /// back, while the three tiers crash down into place (level 1 with the four stage 1 grunts, level 2 with the
     /// stage 2 grunts, the top with the stage 3 grunts). Kruft climbs and fights them while she watches, out of reach.
-    /// Once every tier grunt is down she sets the cage down and leaps onto the top tier with <see cref="escorts"/>
+    /// Once every tier grunt is down she leaps onto the top tier with <see cref="escorts"/>
     /// (two of her stage 3 grunts) and <see cref="returnHealth"/> health. Her fight (the director's last Encounter)
     /// clears when she and the escorts are beaten.
     /// The AI is switched off while a character is moved by script here (kinematic, can't be hurt).
@@ -37,11 +37,10 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private Transform lift;
         [SerializeField] private float liftTopY = 14.6f;
         [SerializeField] private float liftTime = 3.2f;
-        [Tooltip("Mackie's cage (a child of the lift until she takes it).")]
+        [Tooltip("Mackie's cage (a child of the lift: it rides up beside her).")]
         [SerializeField] private Transform cage;
-        [Tooltip("Where on the lift (x from its centre) she stands; the cage goes back down at Cage On Lift.")]
+        [Tooltip("Where on the lift (x from its centre) she stands, beside the cage.")]
         [SerializeField] private float leelaOnLift = -1.1f;
-        [SerializeField] private float cageOnLift = 0.6f;
 
         [Header("Tiers")]
         [Tooltip("Level 1, level 2, top: built in place, hidden above the hall until they crash down.")]
@@ -142,15 +141,8 @@ namespace NeonRhythmBrawl.Story
             yield return MoveTo(leela, new Vector3(onLift.x, leela.transform.position.y, 0f), runSpeed);
             yield return MoveTo(leela, onLift, runSpeed * 0.5f);
             Play(leela, "Idle");
-            Face(leela, 1);
-
-            // Hoist the cage onto her head (she has no arms).
-            yield return Wait(0.3f);
-            float head = HeadHeight(leela);
-            cage.SetParent(leela.transform, true);
-            yield return Glide(cage, cage.localPosition, new Vector3(0f, head, 0f), 0.45f, true);
             Face(leela, -1);
-            yield return Wait(0.3f);
+            yield return Wait(0.4f);
 
             // Up she goes while the tiers come down.
             foreach (var tier in tiers)
@@ -249,9 +241,6 @@ namespace NeonRhythmBrawl.Story
             yield return Wait(0.5f);
             yield return Say(returnLines);
 
-            // Sets Mackie down on the lift.
-            cage.SetParent(lift, true);
-            yield return Glide(cage, cage.localPosition, new Vector3(cageOnLift, 0f, 0f), 0.5f, true);
             if (leelaHealth != null) leelaHealth.SetMax(returnHealth);
             yield return Wait(0.4f);
 
@@ -304,6 +293,10 @@ namespace NeonRhythmBrawl.Story
             {
                 enemy.Body.linearVelocity = Vector3.zero;
                 enemy.Body.isKinematic = true;
+                // Interpolation would keep writing the body's last physics pose back onto the transform, so a grunt
+                // riding a dropping tier stayed hovering up where the tier started, then fell from there straight
+                // through the thin tier floors when released.
+                enemy.Body.interpolation = RigidbodyInterpolation.None;
             }
         }
 
@@ -316,8 +309,11 @@ namespace NeonRhythmBrawl.Story
             if (enemy == null || enemy.IsDead) return;
             if (enemy.Body != null)
             {
+                Physics.SyncTransforms();
+                enemy.Body.position = enemy.transform.position;
                 enemy.Body.isKinematic = false;
                 enemy.Body.linearVelocity = Vector3.zero;
+                enemy.Body.interpolation = RigidbodyInterpolation.Interpolate;
             }
             if (enemy.Hurtbox != null) enemy.Hurtbox.Invulnerable = false;
             if (enemy.Telegraph != null) enemy.Telegraph.gameObject.SetActive(enemy.Tuning == null || enemy.Tuning.ShowStatusIcon);
@@ -347,24 +343,7 @@ namespace NeonRhythmBrawl.Story
             }
         }
 
-        private static IEnumerator Glide(Transform t, Vector3 from, Vector3 to, float time, bool local)
-        {
-            for (float e = 0f; e < time; e += Time.deltaTime)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, e / time);
-                Vector3 p = Vector3.Lerp(from, to, k);
-                p.y += Mathf.Sin(k * Mathf.PI) * 0.5f; // a little lift on the way
-                if (local) t.localPosition = p; else t.position = p;
-                yield return null;
-            }
-            if (local) t.localPosition = to; else t.position = to;
-        }
 
-        private static float HeadHeight(EnemyController enemy)
-        {
-            var col = enemy.GetComponent<Collider>();
-            return col != null ? col.bounds.max.y - enemy.transform.position.y : 2f;
-        }
 
         private static void Face(EnemyController enemy, int direction)
         {

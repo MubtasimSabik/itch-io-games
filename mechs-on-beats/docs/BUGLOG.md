@@ -99,3 +99,10 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Cause:** `Boss_Stan_Tuning`'s moves still pointed at the first test grunt's `Grunt_Punch` / `Grunt_Kick` AttackData, which were deleted when the grunt attack data was pruned to stages 1-3 (commit `910d82e`). The references went missing silently, so his attacks had no AttackData behind them; his own `Boss_Stan_Punch` / `Boss_Stan_Kick` assets existed but were never linked.
 - **Fix:** Relinked each move by name to `Data/Attacks/Bosses/Boss_Stan_{Move}` (punch 14, kick 18) through the editor; scanned every `EnemyTuning` for moves without AttackData (none left).
 - **Verified by:** The overview shows Stan's damage; the scan reports no missing attack links. Lesson: the overview's empty damage cell is a quick check for broken links after deleting assets.
+
+## Stage 4's tier grunts fell to the floor instead of staying on their tiers (2026-12-02)
+- **Symptom:** after Leela's retreat the three tiers crashed down, but their twelve grunts all ended up on the ground floor.
+- **Cause:** the grunts ride their tier down as children while kinematic (AI off). Their Rigidbodies use interpolation, which keeps writing the body's last physics pose back onto the transform, so they stayed hovering up where the tier started (24 m higher). Released there, they fell ~24 m and were moving far faster than the 0.25 m tier colliders are thick per physics step, so they tunnelled through every tier.
+- **Fix:** `LeelaFinale.Act` turns interpolation off while a character is scripted; `Release` syncs transforms, puts the body exactly where the model is, then restores interpolation and physics.
+- **Verified:** compiled; developer play-test pending.
+
