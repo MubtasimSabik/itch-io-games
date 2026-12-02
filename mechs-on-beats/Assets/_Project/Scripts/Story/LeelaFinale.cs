@@ -78,6 +78,8 @@ namespace NeonRhythmBrawl.Story
         private readonly List<EnemyController> tierEnemies = new List<EnemyController>();
         private readonly List<List<EnemyController>> waves = new List<List<EnemyController>>();
         private readonly Dictionary<EnemyController, Vector3> spots = new Dictionary<EnemyController, Vector3>();
+        private Level.Encounter[] tierFights;
+        private GameObject[] tierSteps;
         private Vector3[] tierHome;
         private Health leelaHealth;
         private bool retreating;
@@ -92,6 +94,7 @@ namespace NeonRhythmBrawl.Story
                 if (tiers[i] == null) continue;
                 var wave = new List<EnemyController>(tiers[i].GetComponentsInChildren<EnemyController>(true));
                 foreach (var enemy in wave) spots[enemy] = enemy.transform.position; // where it stands once landed
+                foreach (var enemy in wave) enemy.StaysOnLevel = true;
                 waves.Add(wave);
                 tierEnemies.AddRange(wave);
                 tierHome[i] = tiers[i].position;
@@ -100,6 +103,43 @@ namespace NeonRhythmBrawl.Story
             }
             foreach (var escort in escorts)
                 if (escort != null) escort.gameObject.SetActive(false);
+
+            // Each level's fight locks it (gates: end walls + a solid floor) only once Kruft stands on it; the step up
+            // to a level shows only when the level below is cleared (developer 2026-12-02: no leaving a level mid-fight).
+            tierFights = new Level.Encounter[tiers.Length];
+            tierSteps = new GameObject[tiers.Length];
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                if (tiers[i] == null) continue;
+                tierFights[i] = tiers[i].GetComponentInChildren<Level.Encounter>(true);
+                var step = tiers[i].Find("Step_Up");
+                tierSteps[i] = step != null ? step.gameObject : null;
+                if (i > 0) ShowStep(i, false);
+            }
+        }
+
+        private void ShowStep(int tier, bool on)
+        {
+            if (tierSteps[tier] != null) tierSteps[tier].SetActive(on);
+            var lamp = tiers[tier].Find("PointLight");
+            if (lamp != null) lamp.gameObject.SetActive(on);
+        }
+
+        /// <summary>Starts a level's fight (closing it in) once Kruft is standing on it.</summary>
+        private IEnumerator LockLevels()
+        {
+            while (true)
+            {
+                for (int i = 0; i < tierFights.Length; i++)
+                {
+                    var fight = tierFights[i];
+                    if (fight == null || fight.Started || !player.IsGrounded) continue;
+                    var area = fight.GetComponent<Collider>().bounds;
+                    Vector3 p = player.transform.position;
+                    if (Mathf.Abs(p.y - area.min.y) < 0.35f && p.x > area.min.x && p.x < area.max.x) fight.Begin();
+                }
+                yield return null;
+            }
         }
 
         // Played by her health, not on load.
@@ -129,10 +169,12 @@ namespace NeonRhythmBrawl.Story
         {
             yield return Retreat();
             // Kruft climbs and fights; she watches. Each level's grunts come once the level below is cleared.
+            StartCoroutine(LockLevels());
             for (int i = 1; i < waves.Count; i++)
             {
                 while (!AllDown(waves[i - 1])) yield return null;
                 yield return Wait(waveDelay);
+                ShowStep(i, true);
                 yield return DropWave(waves[i]);
             }
             while (!TiersBeaten()) yield return null;
@@ -143,11 +185,26 @@ namespace NeonRhythmBrawl.Story
 
         private IEnumerator Retreat()
         {
-            // Let her finish reeling and land, and let him land, before taking over.
-            for (float t = 0f; t < 2f && !leela.IsGrounded; t += Time.deltaTime) yield return null;
+            // Take her over at once (her AI running on while she couldn't be hurt made her glitch), set her down on
+            // the floor if a hit had her in the air, then wait for him to land before locking the controls.
+            Act(leela);
+            Play(leela, "Idle");
+            Vector3 at = leela.transform.position;
+            if (leela.GroundBelow(at.x, at.y + 0.5f, 30f, out float floorY) && at.y > floorY + 0.02f)
+            {
+                Vector3 down = new Vector3(at.x, floorY, 0f);
+                float fall = Mathf.Clamp(Mathf.Sqrt((at.y - floorY) / 15f), 0.12f, 0.6f);
+                for (float t = 0f; t < fall; t += Time.deltaTime)
+                {
+                    float k = t / fall;
+                    Place(leela, Vector3.Lerp(at, down, k * k));
+                    yield return null;
+                }
+                Place(leela, down);
+            }
+            else Place(leela, new Vector3(at.x, at.y, 0f));
             while (!player.IsGrounded) yield return null;
             LockPlayer();
-            Act(leela);
             var cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
             if (cam != null) cam.Retarget(leela.transform);
             Play(leela, "Idle");
@@ -430,6 +487,9 @@ namespace NeonRhythmBrawl.Story
         {
             var animator = enemy.GetComponentInChildren<Animator>();
             if (animator == null) return;
+            // With the AI off nothing sets the walk's speed: it could sit at 0 (frozen legs while she slides).
+            foreach (var parameter in animator.parameters)
+                if (parameter.name == "LocomotionSpeed") animator.SetFloat("LocomotionSpeed", 1.6f);
             Play(enemy, animator.HasState(0, Animator.StringToHash(state)) ? state : fallback);
         }
     }

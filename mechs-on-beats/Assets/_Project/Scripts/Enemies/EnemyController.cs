@@ -553,8 +553,17 @@ namespace NeonRhythmBrawl.Enemies
         public bool TargetGrounded => targetPlayer != null && targetPlayer.IsGrounded;
         public float TargetY => target != null ? target.position.y : Body.position.y;
 
+        /// <summary>
+        /// Never leaves the level it stands on: no jumping up, no dropping through, no walking off a ledge (Stage 4's tier
+        /// grunts, developer 2026-12-02: they came down after Kruft like normal grunts).
+        /// </summary>
+        public bool StaysOnLevel { get; set; }
+
         /// <summary>Fall through the one-way platform it stands on (the player is below).</summary>
-        public void DropThrough() => dropThroughUntil = Time.time + 0.35f;
+        public void DropThrough()
+        {
+            if (!StaysOnLevel) dropThroughUntil = Time.time + 0.35f;
+        }
 
         /// <summary>
         /// Solid from above only: a one-way platform near the body collides only while the feet are on or above its
@@ -600,7 +609,7 @@ namespace NeonRhythmBrawl.Enemies
         /// </summary>
         public bool TryJumpToTarget()
         {
-            if (!tuning.CanJump || target == null || !IsGrounded || Time.time < NextJumpTime) return false;
+            if (!tuning.CanJump || StaysOnLevel || target == null || !IsGrounded || Time.time < NextJumpTime) return false;
             Vector3 from = Body.position;
             float dx = TargetX - from.x;
             float dy = TargetY - from.y;

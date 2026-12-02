@@ -263,7 +263,55 @@ namespace NeonRhythmBrawl.Editor
             for (int i = 0; i < gruntXs.Length; i++)
                 enemies[i] = (Grunts + Mechs[i % Mechs.Length] + "'s Grunt " + n + ".prefab", new Vector3(gruntXs[i], y, 0f));
             var fight = Fight("Fight_Level" + n, root, y, new float[0], 20f, MaxX, TowerMinX, TowerMaxX, enemies);
+            AddLevelLock(fight, y);
             return (root, fight);
+        }
+
+        /// <summary>Adds the level locks to the open Stage 4 scene's tiers (skips tiers that have them).</summary>
+        [MenuItem("NRB/Stage 4/Add Level Locks")]
+        public static void AddLevelLocksMenu()
+        {
+            int added = 0;
+            for (int n = 1; n <= 3; n++)
+            {
+                var go = GameObject.Find("Level/Tower/Tier_" + n + "/Fight_Level" + n);
+                var fight = go != null ? go.GetComponent<Encounter>() : null;
+                if (fight == null || go.transform.Find("Gate_Floor") != null) continue;
+                AddLevelLock(fight, go.GetComponent<Collider>().bounds.min.y);
+                foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+                added++;
+            }
+            if (added > 0) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            Debug.Log("[NRB] Level locks added to " + added + " tier(s).");
+        }
+
+        /// <summary>
+        /// Locks a tier while its fight is on (developer 2026-12-02: once on a level, nobody leaves it): magenta walls at
+        /// both ends (up to just under the next tier) and an invisible solid floor just under the one-way top, so
+        /// dropping through lands on it. The fight starts only when Kruft stands on the tier (LeelaFinale), never by
+        /// its trigger (which he'd cross mid-jump, closing the floor on him).
+        /// </summary>
+        private static void AddLevelLock(Encounter fight, float y)
+        {
+            const float wallHeight = 4.1f;
+            var gates = new System.Collections.Generic.List<Object>();
+            foreach (float x in new[] { TowerMinX - 0.15f, TowerMaxX + 0.15f })
+            {
+                var wall = SandboxSceneBuilder.Block(x < 40f ? "Gate_Left" : "Gate_Right", fight.transform,
+                    new Vector3(x, y + wallHeight / 2f, 0.5f), new Vector3(0.3f, wallHeight, 2.5f), GateMat, Ground);
+                wall.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                gates.Add(wall);
+            }
+            var floor = SandboxSceneBuilder.Block("Gate_Floor", fight.transform,
+                new Vector3((TowerMinX + TowerMaxX) / 2f, y - 0.13f, 0.5f), new Vector3(TowerMaxX - TowerMinX, 0.18f, 2.5f), GateMat, Ground);
+            Object.DestroyImmediate(floor.GetComponent<MeshRenderer>());
+            Object.DestroyImmediate(floor.GetComponent<MeshFilter>());
+            gates.Add(floor);
+            foreach (var g in gates) { ((GameObject)g).isStatic = false; ((GameObject)g).SetActive(false); }
+            BuilderUtils.SetRefArray(fight, "gates", gates.ToArray());
+            var so = new SerializedObject(fight);
+            so.FindProperty("beginOnEnter").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>The lift in the right corner, behind the play plane: a deck on two neon rails up to the top.</summary>
