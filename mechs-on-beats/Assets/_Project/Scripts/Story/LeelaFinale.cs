@@ -11,8 +11,8 @@ namespace NeonRhythmBrawl.Story
     /// Stage 4's final fight (developer design 2026-12-02). Phase 1: Leela fights Kruft on the foundry floor with Mackie
     /// caged on a lift in the right corner. When her health drops below <see cref="retreatBelow"/> she breaks off:
     /// controls lock, she runs to the lift and rides it up (Mackie's cage beside her) to the top right corner at the
-    /// back, while the three tiers crash down into place (level 1 with the four stage 1 grunts, level 2 with the
-    /// stage 2 grunts, the top with the stage 3 grunts). Kruft climbs and fights them while she watches, out of reach.
+    /// back, while the three tiers crash down into place. Level 1's four stage 1 grunts ride their tier down; level 2's
+    /// stage 2 grunts drop in once level 1 is cleared, the top's stage 3 grunts once level 2 is. Kruft climbs and fights them while she watches, out of reach.
     /// Once every tier grunt is down she leaps onto the top tier with <see cref="escorts"/>
     /// (two of her stage 3 grunts) and <see cref="returnHealth"/> health. Her fight (the director's last Encounter)
     /// clears when she and the escorts are beaten.
@@ -54,6 +54,16 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private Transform dropFocus;
         [SerializeField] private float dropShotPullBack = 18f;
 
+        [Header("Tier waves")]
+        [Tooltip("Level 1's grunts ride their tier down; each higher level's grunts drop in only once every grunt on the " +
+                 "level below is down (developer 2026-12-02), from this high above their spots.")]
+        [SerializeField] private float waveDropHeight = 7f;
+        [SerializeField] private float waveFallTime = 0.5f;
+        [Tooltip("Seconds between one grunt of a wave and the next landing.")]
+        [SerializeField] private float waveStagger = 0.3f;
+        [Tooltip("Pause after a level is cleared before the next wave drops.")]
+        [SerializeField] private float waveDelay = 1f;
+
         [Header("Her return")]
         [Tooltip("Grunts that wait on the lift with her and leap down with her (switched off until she's up there).")]
         [SerializeField] private EnemyController[] escorts = new EnemyController[0];
@@ -66,6 +76,8 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private float returnDelay = 1.2f;
 
         private readonly List<EnemyController> tierEnemies = new List<EnemyController>();
+        private readonly List<List<EnemyController>> waves = new List<List<EnemyController>>();
+        private readonly Dictionary<EnemyController, Vector3> spots = new Dictionary<EnemyController, Vector3>();
         private Vector3[] tierHome;
         private Health leelaHealth;
         private bool retreating;
@@ -78,7 +90,10 @@ namespace NeonRhythmBrawl.Story
             for (int i = 0; i < tiers.Length; i++)
             {
                 if (tiers[i] == null) continue;
-                tierEnemies.AddRange(tiers[i].GetComponentsInChildren<EnemyController>(true));
+                var wave = new List<EnemyController>(tiers[i].GetComponentsInChildren<EnemyController>(true));
+                foreach (var enemy in wave) spots[enemy] = enemy.transform.position; // where it stands once landed
+                waves.Add(wave);
+                tierEnemies.AddRange(wave);
                 tierHome[i] = tiers[i].position;
                 tiers[i].position = tierHome[i] + Vector3.up * dropHeight;
                 tiers[i].gameObject.SetActive(false);
@@ -113,7 +128,13 @@ namespace NeonRhythmBrawl.Story
         protected override IEnumerator Run()
         {
             yield return Retreat();
-            // Kruft climbs and fights; she watches.
+            // Kruft climbs and fights; she watches. Each level's grunts come once the level below is cleared.
+            for (int i = 1; i < waves.Count; i++)
+            {
+                while (!AllDown(waves[i - 1])) yield return null;
+                yield return Wait(waveDelay);
+                yield return DropWave(waves[i]);
+            }
             while (!TiersBeaten()) yield return null;
             yield return Return();
         }
@@ -147,7 +168,13 @@ namespace NeonRhythmBrawl.Story
             // Up she goes while the tiers come down.
             foreach (var tier in tiers)
                 if (tier != null) tier.gameObject.SetActive(true);
-            foreach (var enemy in tierEnemies) Act(enemy);
+            // Only level 1's grunts ride down; the others wait (switched off) for their wave.
+            for (int i = 0; i < waves.Count; i++)
+                foreach (var enemy in waves[i])
+                {
+                    if (i == 0) Act(enemy);
+                    else enemy.gameObject.SetActive(false);
+                }
             if (cam != null)
             {
                 cam.Retarget(dropFocus);
@@ -171,7 +198,8 @@ namespace NeonRhythmBrawl.Story
             }
 
             yield return Wait(0.6f);
-            foreach (var enemy in tierEnemies) Release(enemy);
+            if (waves.Count > 0)
+                foreach (var enemy in waves[0]) Release(enemy);
             yield return null;
             if (cam != null)
             {
@@ -220,6 +248,45 @@ namespace NeonRhythmBrawl.Story
             tier.position = home;
             if (ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(landShake);
             if (landSound != null) AudioSource.PlayClipAtPoint(landSound, home, Core.GameSettings.FxVolume);
+        }
+
+        /// <summary>A wave drops in: each grunt falls (scripted, so it can't pass through the thin tier) onto its spot.</summary>
+        private IEnumerator DropWave(List<EnemyController> wave)
+        {
+            foreach (var enemy in wave)
+            {
+                if (enemy == null) continue;
+                StartCoroutine(DropIn(enemy, spots[enemy]));
+                yield return Wait(waveStagger);
+            }
+            yield return Wait(waveFallTime);
+        }
+
+        private IEnumerator DropIn(EnemyController enemy, Vector3 spot)
+        {
+            enemy.gameObject.SetActive(true);
+            Act(enemy);
+            Face(enemy, player.transform.position.x >= spot.x ? 1 : -1);
+            Play(enemy, "Jump");
+            Vector3 from = spot + Vector3.up * waveDropHeight;
+            for (float t = 0f; t < waveFallTime; t += Time.deltaTime)
+            {
+                float k = t / waveFallTime;
+                Place(enemy, Vector3.Lerp(from, spot, k * k));
+                yield return null;
+            }
+            Place(enemy, spot);
+            Play(enemy, "Idle");
+            if (ScreenShake.Instance != null) ScreenShake.Instance.AddTrauma(0.15f);
+            yield return null;
+            Release(enemy);
+        }
+
+        private static bool AllDown(List<EnemyController> wave)
+        {
+            foreach (var enemy in wave)
+                if (enemy != null && !enemy.IsDead) return false;
+            return true;
         }
 
         private bool TiersBeaten()
