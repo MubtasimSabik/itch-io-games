@@ -79,6 +79,13 @@ namespace NeonRhythmBrawl.Level
 
         public void Break() => Break(0f);
 
+        /// <summary>Gone without a burst (debug skips past the bag lessons).</summary>
+        public void Remove()
+        {
+            Broken = true;
+            pivot.gameObject.SetActive(false);
+        }
+
         /// <param name="away">Direction the hit came from (-1/1, 0 = both ways): most pieces fly that way.</param>
         public void Break(float away)
         {
