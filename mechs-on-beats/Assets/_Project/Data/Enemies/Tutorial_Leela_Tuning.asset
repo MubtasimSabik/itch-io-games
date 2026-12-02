@@ -33,6 +33,10 @@ MonoBehaviour:
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  solidToPlayer: 1
+  flanks: 1
+  flankCooldown: 3
+  crowdSpacing: 1.4
   attacks:
   - name: Kick
     clip: Kick

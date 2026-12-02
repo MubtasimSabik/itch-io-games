@@ -48,6 +48,16 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Ignore the player if they're more than this far above/below (e.g. up on a platform).")]
         [SerializeField] private float maxVerticalReach = 1.5f;
 
+        [Header("Crowd (developer request 2026-12-02: no pinning them all on one side)")]
+        [Tooltip("Off (default): the player and this enemy walk through each other, so it can't be pinned or herded. On: a solid body (set pieces that must hold their spot).")]
+        [SerializeField] private bool solidToPlayer;
+        [Tooltip("When a nearer ally already holds this side of the player and the other side is free, walk through the player to the other side.")]
+        [SerializeField] private bool flanks = true;
+        [Tooltip("Seconds after a flank before this enemy may flank again (stops them flip-flopping).")]
+        [SerializeField] private float flankCooldown = 3f;
+        [Tooltip("Gap kept to an ally on the same side of the player (enemies don't collide with each other).")]
+        [SerializeField] private float crowdSpacing = 1.4f;
+
         [Header("Moveset (beat-synced)")]
         [Tooltip("Moves picked by weight. Each has its own range, damage and auto-detected impact frame.")]
         [SerializeField] private EnemyAttackOption[] attacks = new EnemyAttackOption[0];
@@ -111,6 +121,10 @@ namespace NeonRhythmBrawl.Enemies
         public float Gravity => gravity;
         public float HoldDistance => holdDistance;
         public float MaxVerticalReach => maxVerticalReach;
+        public bool SolidToPlayer => solidToPlayer;
+        public bool Flanks => flanks;
+        public float FlankCooldown => flankCooldown;
+        public float CrowdSpacing => crowdSpacing;
         public EnemyAttackOption[] Attacks => attacks;
         public float MinWindup => minWindup;
         public float FallbackWindup => fallbackWindup;
