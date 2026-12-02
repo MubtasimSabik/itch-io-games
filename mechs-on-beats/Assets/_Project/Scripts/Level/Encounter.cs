@@ -8,9 +8,11 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Level
 {
     /// <summary>
-    /// A stage fight. Its enemies wait switched off until the player walks into this trigger; then the gates close
-    /// (blocking both ways), the camera locks to the arena, and the enemies come in one after another already aware
-    /// of the player. When every one is dead the gates open, the camera is freed and <see cref="Cleared"/> fires.
+    /// A stage fight. Its enemies patrol their spot in the level (they can spot the player and come for him on their
+    /// own); when the player walks into this trigger the gates close (blocking both ways), the camera locks to the
+    /// arena and every enemy still standing turns on him. With <see cref="enemiesWaitHidden"/> they instead stay
+    /// switched off until then and come in one after another (an ambush: drop them in from above). When every one is
+    /// dead the gates open, the camera is freed and <see cref="Cleared"/> fires.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class Encounter : MonoBehaviour
@@ -18,7 +20,9 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private EnemyController[] enemies = Array.Empty<EnemyController>();
         [Tooltip("Walls switched on during the fight (Ground layer, so they stop the player and enemies alike).")]
         [SerializeField] private GameObject[] gates = Array.Empty<GameObject>();
-        [Tooltip("Seconds between enemies coming in, so they don't all land at once.")]
+        [Tooltip("Off: the enemies patrol the level from the start. On: they stay switched off until the fight starts, then come in (an ambush).")]
+        [SerializeField] private bool enemiesWaitHidden;
+        [Tooltip("Ambush only: seconds between enemies coming in, so they don't all land at once.")]
         [SerializeField] private float enemyInterval = 0.6f;
 
         [Header("Camera")]
@@ -40,8 +44,9 @@ namespace NeonRhythmBrawl.Level
 
         private void Awake()
         {
-            foreach (var enemy in enemies)
-                if (enemy != null) enemy.gameObject.SetActive(false);
+            if (enemiesWaitHidden)
+                foreach (var enemy in enemies)
+                    if (enemy != null) enemy.gameObject.SetActive(false);
             SetGates(false);
         }
 
@@ -58,6 +63,13 @@ namespace NeonRhythmBrawl.Level
         {
             if (Started) return;
             Started = true;
+            if (!enemiesWaitHidden && AllDead())
+            {
+                // Already beaten (they came out to him): nothing to lock in.
+                allIn = true;
+                Clear();
+                return;
+            }
             SetGates(true);
             if (lockCamera)
             {
@@ -76,6 +88,13 @@ namespace NeonRhythmBrawl.Level
 
         private IEnumerator BringIn()
         {
+            if (!enemiesWaitHidden)
+            {
+                foreach (var enemy in enemies)
+                    if (enemy != null && enemy.gameObject.activeInHierarchy && !enemy.IsDead) enemy.BecomeAware();
+                allIn = true;
+                yield break;
+            }
             for (int i = 0; i < enemies.Length; i++)
             {
                 var enemy = enemies[i];
@@ -92,9 +111,14 @@ namespace NeonRhythmBrawl.Level
         private void Update()
         {
             if (!Started || IsCleared || !allIn) return;
+            if (AllDead()) Clear();
+        }
+
+        private bool AllDead()
+        {
             for (int i = 0; i < enemies.Length; i++)
-                if (enemies[i] != null && !enemies[i].IsDead) return;
-            Clear();
+                if (enemies[i] != null && !enemies[i].IsDead) return false;
+            return true;
         }
 
         private void Clear()
