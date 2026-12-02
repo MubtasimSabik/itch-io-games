@@ -4,21 +4,26 @@ using UnityEngine.InputSystem;
 namespace NeonRhythmBrawl.Core
 {
     /// <summary>
-    /// Browsers block audio until a user gesture, so the song waits for the first key, click or pad button.
-    /// Doing the same on desktop keeps both builds behaving identically.
+    /// Starts the level's song. Browsers block audio until a user gesture; the main menu click provides it
+    /// (<see cref="GestureAlreadyHappened"/>), so levels start their music right away. Only a web build opened
+    /// straight on a level waits, silently, for the first key or button (the old "PRESS ANY KEY" prompt was removed
+    /// by the developer, 2026-12-02). Desktop and the editor never wait.
     /// </summary>
     public class SongStarter : MonoBehaviour
     {
         [SerializeField] private BeatClock beatClock;
-        [SerializeField] private string prompt = "PRESS ANY KEY";
-
-        private GUIStyle style;
 
         /// <summary>
         /// Set by the main menu: the player already clicked/pressed something on this page (which unlocks browser
-        /// audio), so the song starts as soon as the level loads instead of asking for a key.
+        /// audio), so the song starts as soon as the level loads.
         /// </summary>
         public static bool GestureAlreadyHappened;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        private const bool NeedsGesture = true;
+#else
+        private const bool NeedsGesture = false;
+#endif
 
         private void Reset()
         {
@@ -28,7 +33,7 @@ namespace NeonRhythmBrawl.Core
         private void Update()
         {
             if (beatClock == null || beatClock.IsPlaying || GamePause.IsPaused) return;
-            if (GestureAlreadyHappened || AnyInputThisFrame()) beatClock.StartSong();
+            if (!NeedsGesture || GestureAlreadyHappened || AnyInputThisFrame()) beatClock.StartSong();
         }
 
         private static bool AnyInputThisFrame()
@@ -48,24 +53,6 @@ namespace NeonRhythmBrawl.Core
                     pad.startButton.wasPressedThisFrame) return true;
             }
             return false;
-        }
-
-        // Temporary prompt until the real title UI exists.
-        private void OnGUI()
-        {
-            if (beatClock == null || beatClock.IsPlaying || GamePause.IsPaused || GestureAlreadyHappened) return;
-            if (UI.TitleCard.AnyShowing) return; // after the chapter title
-            if (style == null)
-            {
-                style = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = Mathf.RoundToInt(Screen.height * 0.05f),
-                    alignment = TextAnchor.MiddleCenter,
-                    fontStyle = FontStyle.Bold
-                };
-                style.normal.textColor = new Color(0f, 0.94f, 1f);
-            }
-            GUI.Label(new Rect(0, 0, Screen.width, Screen.height), prompt, style);
         }
     }
 }
