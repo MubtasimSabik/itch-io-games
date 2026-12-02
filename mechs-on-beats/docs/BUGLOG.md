@@ -106,3 +106,10 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Fix:** `LeelaFinale.Act` turns interpolation off while a character is scripted; `Release` syncs transforms, puts the body exactly where the model is, then restores interpolation and physics.
 - **Verified:** compiled; developer play-test pending.
 
+## Leela froze lying on the floor through her whole retreat (2026-12-02)
+- **Symptom:** sometimes, when Leela dropped below her retreat threshold, she lay in her knocked-down pose while saying "*Huff Huff*", slid to the lift and rode it up lying down, until her last round (developer's screenshot). Earlier reports just said she "glitched".
+- **Cause:** the retreat starts from `Health.Changed`, which fires inside `Health.Damage`, i.e. *during* the hit, before `EnemyController.ReceiveHit` applies the hit's reaction. The coroutine ran synchronously up to its first yield: it saw her still walking, and with the player grounded it took her over (AI off, Idle pose) right there. The hit then finished and switched her FSM to KnockedDown, whose animation played on a body with no AI left to get it back up. Only when the hit both knocked her down/staggered her and the player was standing, hence "sometimes". Two earlier fixes (wait for get-up; don't cut off the leap) treated symptoms.
+- **Fix:** `LeelaFinale.Retreat` yields a frame first so the hit's reaction lands, then waits for two consecutive frames of her standing in Approach/Patrol on the ground, re-asserting her invulnerability each frame (leaving a knockdown clears it).
+- **Lesson:** an event raised mid-operation (here, damage before reaction) must not start work that reads the half-updated state synchronously; defer a frame.
+- **Verified:** compiled; developer play-test pending.
+
