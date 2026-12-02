@@ -20,7 +20,7 @@ rolling down the line in time with the music, while you fight three grunts in it
 
 **New mechanic, taught by space:** the flame vent (`Level/FlameVent`; fire at first, changed to fire by the developer: fire shouldn't hurt robots). The first vent sits alone in the entrance
 corridor, before any enemy: it glows orange on the beat before it fires, then bursts on the beat (8 damage and a
-straight-up launch for whoever stands in it, Kruft or grunt). Then it appears in fights, then in sequences.
+straight-up launch for Kruft; grunts are immune to it, developer 2026-12-02). Then it appears in fights, then in sequences.
 
 **Narrative beat:** deeper into the villains' operation; Chez tags along and hides in corners during fights.
 
