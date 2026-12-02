@@ -19,9 +19,9 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private Text gauntletLockNote;
         [SerializeField] private Button optionsButton;
         [SerializeField] private Button exit;
-        [Tooltip("Scenes to load. Story starts with the tutorial (the house); Gauntlet uses the test arena until it exists.")]
+        [Tooltip("Scenes to load. Story starts with the tutorial (the house); Gauntlet loads its wave arena.")]
         [SerializeField] private string storyScene = "Tutorial";
-        [SerializeField] private string gauntletScene = "Sandbox";
+        [SerializeField] private string gauntletScene = "Gauntlet";
 
         private void Awake()
         {

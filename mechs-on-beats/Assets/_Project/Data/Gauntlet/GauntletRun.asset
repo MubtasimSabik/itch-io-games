@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ed70ab979913594dad6fa46485bdb9c, type: 3}
+  m_Name: GauntletRun
+  m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Level.GauntletRun
+  rounds:
+  - music: {fileID: 11400000, guid: 9f7069bb2e0ead342ae682744cf37c38, type: 2}
+    waves:
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 2293079561039114594, guid: 4e21c6b71b8c3f24eaa693a8bfde3f7f, type: 3}
+        count: 2
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 2054834543326393102, guid: 1d4eb88cdfd5f2848863c2974c62a00c, type: 3}
+        count: 2
+      - prefab: {fileID: 7134998824022949127, guid: 63932fef8385106469a7ad523828dea7, type: 3}
+        count: 1
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 5718039791388124431, guid: 07590ad6984ca184885859a1e64366ad, type: 3}
+        count: 2
+      - prefab: {fileID: 2293079561039114594, guid: 4e21c6b71b8c3f24eaa693a8bfde3f7f, type: 3}
+        count: 2
+    - boss: 1
+      enemies:
+      - prefab: {fileID: 3195749644391089819, guid: 00bab2b61034d4d4dbb0e6372ce92fb8, type: 3}
+        count: 1
+      - prefab: {fileID: 7134998824022949127, guid: 63932fef8385106469a7ad523828dea7, type: 3}
+        count: 2
+  - music: {fileID: 11400000, guid: 09f180e273ef0fa49a8de6e16800d0a7, type: 2}
+    waves:
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 6934775781494787021, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
+        count: 2
+      - prefab: {fileID: 6457791277158569149, guid: 8a1e86c581ab3ff45b139edd2bc2997a, type: 3}
+        count: 1
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 4409791890987557211, guid: 125c5bd9588a7dc4da4814e2f843a926, type: 3}
+        count: 2
+      - prefab: {fileID: 5331225656504055590, guid: 3f096c5732fab9f40a69ce1c9f5e183e, type: 3}
+        count: 2
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 6457791277158569149, guid: 8a1e86c581ab3ff45b139edd2bc2997a, type: 3}
+        count: 3
+      - prefab: {fileID: 4409791890987557211, guid: 125c5bd9588a7dc4da4814e2f843a926, type: 3}
+        count: 2
+    - boss: 1
+      enemies:
+      - prefab: {fileID: 5415568312547128604, guid: 21c4ed63e554c1d48b88a9914898e921, type: 3}
+        count: 1
+      - prefab: {fileID: 3413329887865061157, guid: a69d5c841011bf6419b31f792fd9e791, type: 3}
+        count: 1
+      - prefab: {fileID: 6457791277158569149, guid: 8a1e86c581ab3ff45b139edd2bc2997a, type: 3}
+        count: 1
+  - music: {fileID: 11400000, guid: 4b1e37ecca2ea4f478b9882768729f8c, type: 2}
+    waves:
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 1614415495458485878, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+        count: 2
+      - prefab: {fileID: 3413329887865061157, guid: a69d5c841011bf6419b31f792fd9e791, type: 3}
+        count: 2
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 1906019466311577454, guid: a41642a83cfecc0479891c6f7fdc23dc, type: 3}
+        count: 2
+      - prefab: {fileID: 6554261505943924251, guid: 87bcad165bf87b340a3cf6bb868ed0c8, type: 3}
+        count: 2
+      - prefab: {fileID: 1614415495458485878, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+        count: 1
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 1614415495458485878, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+        count: 2
+      - prefab: {fileID: 3413329887865061157, guid: a69d5c841011bf6419b31f792fd9e791, type: 3}
+        count: 2
+      - prefab: {fileID: 6554261505943924251, guid: 87bcad165bf87b340a3cf6bb868ed0c8, type: 3}
+        count: 2
+    - boss: 1
+      enemies:
+      - prefab: {fileID: 6913808301852861144, guid: a3849597a5f1bb64bbadd23869405dae, type: 3}
+        count: 1
+      - prefab: {fileID: 1614415495458485878, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+        count: 2
+  - music: {fileID: 11400000, guid: d1661f27ec2010549ab590b2f070085b, type: 2}
+    waves:
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 1906019466311577454, guid: a41642a83cfecc0479891c6f7fdc23dc, type: 3}
+        count: 2
+      - prefab: {fileID: 3413329887865061157, guid: a69d5c841011bf6419b31f792fd9e791, type: 3}
+        count: 2
+      - prefab: {fileID: 6554261505943924251, guid: 87bcad165bf87b340a3cf6bb868ed0c8, type: 3}
+        count: 1
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 1614415495458485878, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+        count: 2
+      - prefab: {fileID: 1906019466311577454, guid: a41642a83cfecc0479891c6f7fdc23dc, type: 3}
+        count: 2
+      - prefab: {fileID: 6554261505943924251, guid: 87bcad165bf87b340a3cf6bb868ed0c8, type: 3}
+        count: 2
+    - boss: 0
+      enemies:
+      - prefab: {fileID: 1614415495458485878, guid: c83cf548456288f418681dee6074d9ac, type: 3}
+        count: 2
+      - prefab: {fileID: 3413329887865061157, guid: a69d5c841011bf6419b31f792fd9e791, type: 3}
+        count: 2
+      - prefab: {fileID: 1906019466311577454, guid: a41642a83cfecc0479891c6f7fdc23dc, type: 3}
+        count: 2
+      - prefab: {fileID: 6554261505943924251, guid: 87bcad165bf87b340a3cf6bb868ed0c8, type: 3}
+        count: 1
+    - boss: 1
+      enemies:
+      - prefab: {fileID: 4498609043817202008, guid: 2089899d07a384a428115a213b636bab, type: 3}
+        count: 1
+      - prefab: {fileID: 6554261505943924251, guid: 87bcad165bf87b340a3cf6bb868ed0c8, type: 3}
+        count: 2
