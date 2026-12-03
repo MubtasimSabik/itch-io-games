@@ -54,12 +54,26 @@ namespace NeonRhythmBrawl.Story
         private IEnumerator PlayRoutine(IEnumerator body)
         {
             Playing = true;
+            FindMissingRefs();
             if (LocksAtStart) LockPlayer(StartPose);
             yield return body;
             if (dialogue != null) dialogue.Hide();
             if (locked) ReleasePlayer();
             Playing = false;
             Finished?.Invoke();
+        }
+
+        /// <summary>
+        /// A scene whose player or dialogue box link is missing finds them itself (2026-12-03: Stan's defeat line was
+        /// wired from another open scene, Unity dropped the cross-scene links on save, and the line silently never
+        /// played in the build).
+        /// </summary>
+        private void FindMissingRefs()
+        {
+            if (player == null) player = FindFirstObjectByType<PlayerController>();
+            if (dialogue == null) dialogue = FindFirstObjectByType<DialogueBox>(FindObjectsInactive.Include);
+            if (player == null || dialogue == null)
+                Debug.LogWarning($"[Cutscene] '{name}' is missing its {(player == null ? "player" : "dialogue box")}.", this);
         }
 
         private bool locked;

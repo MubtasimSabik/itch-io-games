@@ -29,6 +29,10 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private float shake = 0.5f;
         [SerializeField] private AudioClip breakSound;
 
+        [Header("In front of the cage")]
+        [Tooltip("Before the cage breaks, Kruft walks up to stand this far left of it (developer 2026-12-03).")]
+        [SerializeField] private float zeAtCage = -1.6f;
+
         [Header("Meeting")]
         [Tooltip("Gap left between Kruft and Chez when they meet.")]
         [SerializeField] private float meetGap = 1.4f;
@@ -38,6 +42,13 @@ namespace NeonRhythmBrawl.Story
         protected override IEnumerator Run()
         {
             if (bossLines != null) yield return Say(bossLines, ZeTalks);
+            // Kruft walks up in front of the cage first, then it breaks.
+            if (chez != null)
+            {
+                player.CutsceneWalkTo(chez.transform.position.x + zeAtCage, zeSpeed);
+                while (player.CutsceneWalking) yield return null;
+                player.SetFacing(chez.transform.position.x >= player.transform.position.x ? 1 : -1);
+            }
             yield return Wait(breakDelay);
             BreakCage();
             yield return Wait(0.6f);
