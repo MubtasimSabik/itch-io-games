@@ -69,7 +69,7 @@ namespace NeonRhythmBrawl.UI
         private void ShowMain()
         {
             mainPanel.SetActive(true);
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(resume.gameObject);
+            MenuSelect.Select(resume.gameObject);
         }
 
         private void OpenOptions()

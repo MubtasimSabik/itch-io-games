@@ -33,6 +33,12 @@ namespace NeonRhythmBrawl.UI
             Apply(0f);
         }
 
+        private void OnEnable()
+        {
+            // Already the selection when its panel reappears: light up without waiting for a new select.
+            lit = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject;
+        }
+
         private void OnDisable()
         {
             lit = false;

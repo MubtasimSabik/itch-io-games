@@ -20,7 +20,7 @@ namespace NeonRhythmBrawl.Editor
     {
         public const string ScenePath = "Assets/_Project/Scenes/Stage4.unity";
         /// <summary>Placeholder title until the stage is named.</summary>
-        public const string Title = "STAGE 4";
+        public const string Title = "THE FOUNDRY"; // developer 2026-12-03
         // The level opens on the tutorial's tense villain music; the Stage 4 track starts when Leela's intro ends
         // (developer 2026-12-02).
         private const string MusicPath = "Assets/_Project/Audio/Music/tense.mp3";

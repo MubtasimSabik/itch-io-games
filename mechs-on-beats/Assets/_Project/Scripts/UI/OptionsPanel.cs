@@ -29,6 +29,9 @@ namespace NeonRhythmBrawl.UI
             fxVolume.onValueChanged.AddListener(v => { GameSettings.SetFxVolume(Floor(fxVolume, v)); Refresh(); });
             back.onClick.AddListener(Close);
             AddControlsButton();
+            // Visible pad / keyboard highlight on the volume rows (their own tint didn't show).
+            foreach (var slider in new[] { mainVolume, musicVolume, fxVolume })
+                if (slider != null && slider.GetComponent<SliderGlow>() == null) slider.gameObject.AddComponent<SliderGlow>();
         }
 
         // ---------- Controls (developer 2026-12-03: a control map with Keyboard | Gamepad tabs) ----------
@@ -64,7 +67,7 @@ namespace NeonRhythmBrawl.UI
             musicVolume.SetValueWithoutNotify(GameSettings.MusicVolume);
             fxVolume.SetValueWithoutNotify(GameSettings.FxVolume);
             Refresh();
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(mainVolume.gameObject);
+            MenuSelect.Select(mainVolume.gameObject);
         }
 
         public void Close()
