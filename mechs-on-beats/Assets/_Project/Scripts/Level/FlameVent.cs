@@ -62,6 +62,18 @@ namespace NeonRhythmBrawl.Level
             closed = startsClosed;
         }
 
+        /// <summary>Shuts the vent: stops any fire, sparks and glow at once; nothing more until <see cref="Open"/>.</summary>
+        public void Close()
+        {
+            closed = true;
+            if (hitbox != null) hitbox.Deactivate();
+            if (plume != null) plume.Clear(true);
+            if (sparks != null) sparks.Clear(true);
+            glowLevel = 0f;
+            fading = false;
+            if (glow != null) glow.intensity = 0f;
+        }
+
         /// <summary>Starts the vent's cycle; its first burst comes after a warning beat.</summary>
         public void Open()
         {
