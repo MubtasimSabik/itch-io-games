@@ -318,11 +318,13 @@ namespace NeonRhythmBrawl.Story
             if (kb != null && kb.f5Key.wasPressedThisFrame) SkipToMech();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void OnGUI()
         {
             if (!Debug.isDebugBuild || skipped) return;
             if (GUI.Button(new Rect(Screen.width - 190, 10, 180, 34), "SKIP TO LEELA (F5)")) SkipToMech();
         }
+#endif
 
         /// <summary>
         /// Jumps past the intro and the bag lessons to the old-mech part, with everything those leave behind:

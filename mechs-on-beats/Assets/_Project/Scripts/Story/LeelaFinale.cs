@@ -314,11 +314,13 @@ namespace NeonRhythmBrawl.Story
             if (kb != null && kb.f5Key.wasPressedThisFrame) SkipToLastRound();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void OnGUI()
         {
             if (!CanSkip) return;
             if (GUI.Button(new Rect(Screen.width - 290, 10, 280, 34), "SKIP TO LEELA'S LAST ROUND (F5)")) SkipToLastRound();
         }
+#endif
 
         /// <summary>
         /// Jumps to her return (developer 2026-12-02, for testing the last round): her fight started and the music

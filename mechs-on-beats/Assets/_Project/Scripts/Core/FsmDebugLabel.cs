@@ -12,6 +12,12 @@ namespace NeonRhythmBrawl.Core
 
         private void Awake()
         {
+            // Release builds have no debug overlay: switched off, so Unity never calls its OnGUI (one per character).
+            if (!Debug.isDebugBuild)
+            {
+                enabled = false;
+                return;
+            }
             source = GetComponent<IDebugStateSource>();
         }
 

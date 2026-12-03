@@ -129,11 +129,13 @@ namespace NeonRhythmBrawl.Level
             if (kb != null && kb.f5Key.wasPressedThisFrame) SkipToNextRound();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void OnGUI()
         {
             if (!Debug.isDebugBuild || run == null) return;
             if (GUI.Button(new Rect(Screen.width - 230, 10, 220, 34), "NEXT ROUND (F5)")) SkipToNextRound();
         }
+#endif
 
         /// <summary>
         /// Clears the field and starts the next round (its layout and music), wrapping after the last, so the
