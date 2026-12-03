@@ -2,7 +2,7 @@
 
 Built by `NRB/Build Stage 3 Scene` (`Assets/_Project/Editor/Stage3SceneBuilder.cs`). This document is the design; the
 builder is the blockout. Title on the card: `Stage3SceneBuilder.Title` (placeholder until the developer names it).
-Boss Stan's intro (developer, 2026-12-02): "Huh! So you already got through George and Mike?" / "Doesn't matter.. this is where you'll respawn 50 times!". His defeat line comes later.
+Boss Stan's intro (developer, 2026-12-02): "Huh! So you already got through George and Mike?" / "Doesn't matter.. this is where you'll respawn 50 times!". Defeat line (a thought): "(Is Chez a type of French cheese..??)".
 
 ## Intent
 
