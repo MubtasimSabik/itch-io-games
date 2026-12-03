@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSequence
   lines:
   - speaker: {fileID: 11400000, guid: 410e48c06871bec409e82b08d93126f5, type: 2}
-    text: Are rooftops a cool hangout zone for mechs?
+    text: (Are rooftops a cool hangout zone for mechs??..)

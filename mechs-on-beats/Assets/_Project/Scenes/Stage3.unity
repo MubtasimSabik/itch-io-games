@@ -252,6 +252,7 @@ MonoBehaviour:
   plume: {fileID: 114996353}
   sparks: {fileID: 880555292}
   glow: {fileID: 864178177}
+  startsClosed: 0
   everyBeats: 8
   phase: 4
   activeTime: 0.3
@@ -534,6 +535,7 @@ MonoBehaviour:
   plume: {fileID: 1550532820}
   sparks: {fileID: 1762964383}
   glow: {fileID: 1797738249}
+  startsClosed: 0
   everyBeats: 8
   phase: 0
   activeTime: 0.3
@@ -17060,6 +17062,7 @@ MonoBehaviour:
   plume: {fileID: 957043404}
   sparks: {fileID: 811649076}
   glow: {fileID: 688364567}
+  startsClosed: 0
   everyBeats: 4
   phase: 2
   activeTime: 0.3
@@ -17307,6 +17310,8 @@ MonoBehaviour:
   lines: {fileID: 11400000, guid: d48c9ab4b513a6e4b881cf63d1b7f3f0, type: 2}
   screenFraction: 0.3
   fightSong: {fileID: 0}
+  ventsToOpen: []
+  closeArenaVents: 1
   pauseBefore: 0.4
 --- !u!1 &452731838
 GameObject:
@@ -34424,7 +34429,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.59
+      value: 1.62
       objectReference: {fileID: 0}
     - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
       propertyPath: m_LocalPosition.y
@@ -34880,6 +34885,7 @@ MonoBehaviour:
   plume: {fileID: 1879293467}
   sparks: {fileID: 538960551}
   glow: {fileID: 242400149}
+  startsClosed: 0
   everyBeats: 2
   phase: 1
   activeTime: 0.3
@@ -50473,6 +50479,7 @@ MonoBehaviour:
   plume: {fileID: 260784839}
   sparks: {fileID: 672377147}
   glow: {fileID: 113164539}
+  startsClosed: 0
   everyBeats: 4
   phase: 1
   activeTime: 0.3
@@ -58632,6 +58639,7 @@ MonoBehaviour:
   plume: {fileID: 2051585714}
   sparks: {fileID: 1482734641}
   glow: {fileID: 1255412668}
+  startsClosed: 0
   everyBeats: 4
   phase: 0
   activeTime: 0.3
@@ -58857,7 +58865,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.7
+      value: 7.49
       objectReference: {fileID: 0}
     - target: {fileID: 7926878841391375553, guid: c83cf548456288f418681dee6074d9ac, type: 3}
       propertyPath: m_LocalPosition.y
@@ -75674,7 +75682,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.81
+      value: 5.41
       objectReference: {fileID: 0}
     - target: {fileID: 2174850761601927563, guid: db27890635b73eb4cb5ad6ce62ba59fb, type: 3}
       propertyPath: m_LocalPosition.y
@@ -75981,6 +75989,7 @@ MonoBehaviour:
   plume: {fileID: 350665855}
   sparks: {fileID: 1758910475}
   glow: {fileID: 2137934349}
+  startsClosed: 0
   everyBeats: 4
   phase: 0
   activeTime: 0.3
@@ -91820,6 +91829,7 @@ MonoBehaviour:
   plume: {fileID: 1850311500}
   sparks: {fileID: 607885323}
   glow: {fileID: 2146477570}
+  startsClosed: 0
   everyBeats: 4
   phase: 2
   activeTime: 0.3
@@ -98053,6 +98063,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   hideZ: 2.4
+  fightDistance: 3
+  fightSlack: 1
+  obstacleMargin: 0.35
+  bodyHalfSize: {x: 0.4, y: 0.45}
+  bodyHeight: 1.1
   platformHideZ: 1
   levelGap: 2.5
   levelFollowDelay: 0.6
@@ -103308,6 +103323,7 @@ MonoBehaviour:
   plume: {fileID: 1581242130}
   sparks: {fileID: 799757577}
   glow: {fileID: 916365612}
+  startsClosed: 0
   everyBeats: 2
   phase: 0
   activeTime: 0.3

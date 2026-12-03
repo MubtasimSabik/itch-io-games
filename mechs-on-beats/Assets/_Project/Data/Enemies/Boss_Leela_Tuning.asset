@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: LEELA
   hudColor: {r: 0.7882353, g: 0.8117647, b: 0.85490197, a: 1}
-  maxHealth: 400
+  maxHealth: 450
   showStatusIcon: 0
   dropsHealthPack: 0
   healthPackDropChance: 0
@@ -65,7 +65,7 @@ MonoBehaviour:
     clipLength: 1.0833334
     leapAirTime: 0.55
     leapMaxDistance: 7
-  minWindup: 0.18
+  minWindup: 0.15
   fallbackWindup: 0.6
   attackCooldown: 0.4
   blockDuration: 0.6

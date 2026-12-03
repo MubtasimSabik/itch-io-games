@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.DialogueSequence
   lines:
   - speaker: {fileID: 11400000, guid: ea5fa6af5846bda4a920e61d89fb69ce, type: 2}
-    text: J-K-J
+    text: Punch-Kick-Punch

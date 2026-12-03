@@ -65,7 +65,7 @@ MonoBehaviour:
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  minWindup: 0.16
+  minWindup: 0.13
   fallbackWindup: 0.6
   attackCooldown: 0.45
   blockDuration: 0.6
