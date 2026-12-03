@@ -28,6 +28,33 @@ namespace NeonRhythmBrawl.UI
             musicVolume.onValueChanged.AddListener(v => { GameSettings.SetMusicVolume(Floor(musicVolume, v)); Refresh(); });
             fxVolume.onValueChanged.AddListener(v => { GameSettings.SetFxVolume(Floor(fxVolume, v)); Refresh(); });
             back.onClick.AddListener(Close);
+            AddControlsButton();
+        }
+
+        // ---------- Controls (developer 2026-12-03: a control map with Keyboard | Gamepad tabs) ----------
+
+        private ControlsOverlay controls;
+        private Button controlsButton;
+
+        /// <summary>A CONTROLS button (a copy of Back, placed just above it) that opens the control map.</summary>
+        private void AddControlsButton()
+        {
+            var canvas = GetComponentInParent<Canvas>(true);
+            if (canvas == null) return;
+            controlsButton = Instantiate(back.gameObject, back.transform.parent).GetComponent<Button>();
+            controlsButton.name = "Controls";
+            controlsButton.transform.SetSiblingIndex(back.transform.GetSiblingIndex());
+            controlsButton.onClick.RemoveAllListeners();
+            var label = controlsButton.GetComponentInChildren<Text>(true);
+            if (label != null) label.text = "CONTROLS";
+            // Without a layout group the copy would sit on Back: lift it one button-height up.
+            if (back.transform.parent.GetComponent<LayoutGroup>() == null)
+            {
+                var brt = (RectTransform)controlsButton.transform;
+                brt.anchoredPosition += new Vector2(0f, brt.rect.height + 16f);
+            }
+            controls = ControlsOverlay.Build(canvas, back);
+            controlsButton.onClick.AddListener(() => controls.Open(controlsButton));
         }
 
         public void Open()
@@ -42,6 +69,12 @@ namespace NeonRhythmBrawl.UI
 
         public void Close()
         {
+            // Back on the control map returns to Options first.
+            if (controls != null && controls.IsOpen)
+            {
+                controls.Close();
+                return;
+            }
             GameSettings.Save();
             gameObject.SetActive(false);
             Closed?.Invoke();

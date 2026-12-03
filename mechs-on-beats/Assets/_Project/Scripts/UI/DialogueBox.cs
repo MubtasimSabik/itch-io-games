@@ -64,6 +64,17 @@ namespace NeonRhythmBrawl.UI
         /// Swaps the diamond arrow for a key cap showing <see cref="continueKey"/> at the same spot, so players see
         /// which key advances. Built here rather than in the prefab so the hand-made box layout stays untouched.
         /// </summary>
+        // The key cap's label: the keyboard key, or the pad's A when the gamepad is in use.
+        private Text continueKeyText;
+        private int keyGlyphVersion = -1;
+
+        private void LateUpdate()
+        {
+            if (continueKeyText == null || keyGlyphVersion == ControlGlyphs.Version) return;
+            keyGlyphVersion = ControlGlyphs.Version;
+            continueKeyText.text = ControlGlyphs.UsingGamepad ? "A" : continueKey;
+        }
+
         private void BuildContinueKey()
         {
             if (string.IsNullOrEmpty(continueKey) || continueArrow == null) return;
@@ -97,6 +108,7 @@ namespace NeonRhythmBrawl.UI
             text.color = Color.white;
             text.raycastTarget = false;
             text.text = continueKey;
+            continueKeyText = text;
 
             arrow.gameObject.SetActive(false);
             continueArrow = plate;

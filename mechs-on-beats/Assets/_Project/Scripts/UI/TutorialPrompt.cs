@@ -23,9 +23,15 @@ namespace NeonRhythmBrawl.UI
             target = 0f;
         }
 
+        // The text as written (keyboard keys); shown translated for the device in use, redrawn when it changes.
+        private string raw;
+        private int glyphVersion = -1;
+
         public void Show(string text)
         {
-            label.text = text;
+            raw = text;
+            glyphVersion = ControlGlyphs.Version;
+            label.text = ControlGlyphs.ForDevice(text);
             target = 1f;
         }
 
@@ -33,6 +39,11 @@ namespace NeonRhythmBrawl.UI
 
         private void Update()
         {
+            if (raw != null && glyphVersion != ControlGlyphs.Version)
+            {
+                glyphVersion = ControlGlyphs.Version;
+                label.text = ControlGlyphs.ForDevice(raw);
+            }
             float step = fadeTime > 0f ? Time.unscaledDeltaTime / fadeTime : 1f;
             group.alpha = Mathf.MoveTowards(group.alpha, target, step);
         }
