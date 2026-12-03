@@ -202,6 +202,7 @@ MonoBehaviour:
   dialogue: {fileID: 2008279207}
   deathLineTime: 2.2
   restartDelay: 0.4
+  storyCheckpoint: 0
 --- !u!4 &16211564
 Transform:
   m_ObjectHideFlags: 0
@@ -5008,6 +5009,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.HitboxDebugView
   visibleInEditor: 1
+  startVisible: 0
   linger: 0.4
 --- !u!4 &1095263474
 Transform:

@@ -61,6 +61,10 @@ namespace NeonRhythmBrawl.Level
         [Tooltip("Seconds after the line before the fade and restart.")]
         [SerializeField] private float restartDelay = 0.4f;
 
+        [Header("Save")]
+        [Tooltip("A story stage: starting it saves it as the main menu's CONTINUE point (off for the Gauntlet).")]
+        [SerializeField] private bool storyCheckpoint = true;
+
         private bool restarting;
         // Set just before a death restart reloads the scene: the reloaded stage skips its title card.
         private static bool skipTitleOnce;
@@ -90,6 +94,7 @@ namespace NeonRhythmBrawl.Level
             if (retryScene != SceneManager.GetActiveScene().name) retryScene = null; // a new stage: a fresh run
             if (player == null) player = FindFirstObjectByType<PlayerController>();
             if (player != null) player.RespawnsInPlace = false; // he goes down; this director restarts the stage
+            if (storyCheckpoint) GameProgress.SaveStoryScene(SceneManager.GetActiveScene().name);
             Combat.BeatBonus.Enabled = true; // the tutorial switches it off until the beat lesson; stages always judge
             // No fights to win (a placeholder stage): the way on is open from the start.
             if (exit != null) exit.SetActive(encounters.Length == 0);

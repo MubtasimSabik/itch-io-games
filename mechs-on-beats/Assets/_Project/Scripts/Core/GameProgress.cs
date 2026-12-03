@@ -11,6 +11,23 @@ namespace NeonRhythmBrawl.Core
         public static bool GauntletUnlocked => StoryCompleted;
 
         private const string GauntletBestKey = "NRB.GauntletBestWave";
+        private const string StorySceneKey = "NRB.StoryScene";
+
+        /// <summary>The story stage to continue from (empty = no story in progress). Saved as each stage starts.</summary>
+        public static string SavedStoryScene => PlayerPrefs.GetString(StorySceneKey, "");
+
+        public static void SaveStoryScene(string scene)
+        {
+            if (string.IsNullOrEmpty(scene) || scene == SavedStoryScene) return;
+            PlayerPrefs.SetString(StorySceneKey, scene);
+            PlayerPrefs.Save();
+        }
+
+        public static void ClearStoryScene()
+        {
+            PlayerPrefs.DeleteKey(StorySceneKey);
+            PlayerPrefs.Save();
+        }
 
         /// <summary>The highest Gauntlet wave reached (0 = never played).</summary>
         public static int BestGauntletWave => PlayerPrefs.GetInt(GauntletBestKey, 0);
@@ -27,6 +44,7 @@ namespace NeonRhythmBrawl.Core
         public static void MarkStoryCompleted()
         {
             PlayerPrefs.SetInt(StoryKey, 1);
+            PlayerPrefs.DeleteKey(StorySceneKey); // finished: nothing to continue
             PlayerPrefs.Save();
         }
 
@@ -39,6 +57,7 @@ namespace NeonRhythmBrawl.Core
         {
             PlayerPrefs.DeleteKey(StoryKey);
             PlayerPrefs.DeleteKey(GauntletBestKey);
+            PlayerPrefs.DeleteKey(StorySceneKey);
             PlayerPrefs.Save();
         }
 #endif

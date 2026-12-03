@@ -80,6 +80,9 @@ namespace NeonRhythmBrawl.Editor
             var director = new GameObject("StageDirector").AddComponent<StageDirector>();
             BuilderUtils.SetRef(director, "player", player);
             BuilderUtils.SetRef(director, "prompt", prompt);
+            var directorSo = new SerializedObject(director);
+            directorSo.FindProperty("storyCheckpoint").boolValue = false; // the Gauntlet isn't a story save point
+            directorSo.ApplyModifiedPropertiesWithoutUndo();
             StageBuildKit.EnsureDialogueBox();
             StageBuildKit.AddTitleCard(Title);
             StageBuildKit.AddDeathLine();
