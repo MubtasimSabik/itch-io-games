@@ -27,6 +27,9 @@ namespace NeonRhythmBrawl.Story
         [Tooltip("Flame vents in the arena that stay shut through the talk and open as the fight starts (Stage 3's boss " +
                  "vents, developer 2026-12-03). Mark them Starts Closed.")]
         [SerializeField] private FlameVent[] ventsToOpen = new FlameVent[0];
+        [Tooltip("Also shut every flame vent inside this fight's arena (its camera lock range) until the fight starts, " +
+                 "without listing them above.")]
+        [SerializeField] private bool closeArenaVents = true;
         [Tooltip("Beat between the controls locking and the first line.")]
         [SerializeField] private float pauseBefore = 0.4f;
 
@@ -36,8 +39,22 @@ namespace NeonRhythmBrawl.Story
         public Encounter Fight => fight;
         public Core.BeatMap FightSong => fightSong;
 
-        // Never plays on load: Update starts it when the boss comes into view.
-        protected override void Start() { }
+        private readonly System.Collections.Generic.List<FlameVent> closedVents = new System.Collections.Generic.List<FlameVent>();
+
+        // Never plays on load: Update starts it when the boss comes into view. Shuts the arena's vents meanwhile
+        // (developer 2026-12-03: Stage 3's boss vents stay quiet through Stan's talk and open with the fight).
+        protected override void Start()
+        {
+            foreach (var vent in ventsToOpen)
+                if (vent != null && !closedVents.Contains(vent)) closedVents.Add(vent);
+            if (closeArenaVents && fight != null)
+            {
+                fight.GetLockRange(out float min, out float max);
+                foreach (var vent in FindObjectsByType<FlameVent>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (vent.CenterX >= min && vent.CenterX <= max && !closedVents.Contains(vent)) closedVents.Add(vent);
+            }
+            foreach (var vent in closedVents) vent.Close();
+        }
 
         private void Update()
         {
@@ -72,8 +89,7 @@ namespace NeonRhythmBrawl.Story
             yield return null;
             yield return null;
             if (fight != null) fight.Begin();
-            foreach (var vent in ventsToOpen)
-                if (vent != null) vent.Open();
+            foreach (var vent in closedVents) vent.Open();
         }
     }
 }
