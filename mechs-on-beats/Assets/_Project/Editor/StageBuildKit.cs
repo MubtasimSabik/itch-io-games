@@ -736,9 +736,24 @@ namespace NeonRhythmBrawl.Editor
 
         public static void WireCutscene(Cutscene scene, DialogueSequence lines)
         {
-            BuilderUtils.SetRef(scene, "player", Object.FindAnyObjectByType<PlayerController>(FindObjectsInactive.Include));
-            BuilderUtils.SetRef(scene, "dialogue", EnsureDialogueBox());
+            // Only objects from the cutscene's own scene: with several scenes open, a link to another scene's player or
+            // dialogue box is dropped on save and the cutscene silently does nothing (Stan's defeat line, 2026-12-03).
+            var home = scene.gameObject.scene;
+            BuilderUtils.SetRef(scene, "player", InScene<PlayerController>(home));
+            var box = InScene<DialogueBox>(home);
+            BuilderUtils.SetRef(scene, "dialogue", box != null ? box : EnsureDialogueBox());
             BuilderUtils.SetRef(scene, "lines", lines);
+        }
+
+        /// <summary>The first <typeparamref name="T"/> in <paramref name="scene"/> (inactive included), or null.</summary>
+        public static T InScene<T>(UnityEngine.SceneManagement.Scene scene) where T : Component
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var found = root.GetComponentInChildren<T>(true);
+                if (found != null) return found;
+            }
+            return null;
         }
 
         /// <summary>

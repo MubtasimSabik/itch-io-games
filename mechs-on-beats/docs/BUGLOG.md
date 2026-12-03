@@ -141,3 +141,10 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Lesson:** the "recommended" setting for web background music is wrong for a game that needs the music's position; verify the exact API the game depends on, not the general advice.
 - **Verified:** 77/77 EditMode tests; needs the web dev build re-test.
 
+## Stan's defeat line never played in the build (2026-12-03)
+- **Symptom:** in the web build, beating Stan went straight to GO! with no line; the cutscene object existed and was the director's boss outro.
+- **Cause:** the line was added by an editor helper while Stage 3 was open **additively** next to the Gauntlet. `WireCutscene` found the player and dialogue box with `FindAnyObjectByType`, which returned the Gauntlet's; Unity drops cross-scene references on save, so both links were saved empty. `Say()` with no dialogue box returns at once, so the line silently did nothing.
+- **Fix:** relinked Stan's cutscene to Stage 3's own Kruft and dialogue box; `WireCutscene` now only takes objects from the cutscene's own scene (`StageBuildKit.InScene`); every `Cutscene` finds a missing player / dialogue box itself when it plays, with a warning. A scan of every cutscene in every scene found no other broken links.
+- **Lesson:** editor tools that wire references must search the target scene, not "any loaded object", once scenes are opened additively.
+- **Verified:** links re-read after save; compiled; developer play-test pending.
+

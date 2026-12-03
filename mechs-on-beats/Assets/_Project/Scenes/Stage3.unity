@@ -34761,6 +34761,7 @@ MonoBehaviour:
   dialogue: {fileID: 264342595}
   deathLineTime: 2.2
   restartDelay: 0.6
+  storyCheckpoint: 1
 --- !u!4 &751852879
 Transform:
   m_ObjectHideFlags: 0
@@ -50314,8 +50315,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99b647642076c2a48a511c17c37c5e94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Story.LinesCutscene
-  player: {fileID: 0}
-  dialogue: {fileID: 0}
+  player: {fileID: 1178215912}
+  dialogue: {fileID: 264342595}
   playOnStart: 1
   lines: {fileID: 11400000, guid: 14b308a3251c9b74797a3b18c1466c9c, type: 2}
   pauseBefore: 0.3
@@ -57114,7 +57115,6 @@ MonoBehaviour:
   useSampleClock: 0
   smoothing: 0.1
   snapThreshold: 0.1
-  webDefaultCalibrationMs: 60
 --- !u!82 &1190629485
 AudioSource:
   m_ObjectHideFlags: 0
@@ -65012,6 +65012,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.HitboxDebugView
   visibleInEditor: 1
+  startVisible: 0
   linger: 0.4
 --- !u!4 &1528491837
 Transform:
