@@ -27,6 +27,14 @@ namespace NeonRhythmBrawl.Level
                  "start once the boss's talk ends (Stage 3, developer 2026-12-03).")]
         [SerializeField] private bool startsClosed;
 
+        [Header("Opening (vents that start closed)")]
+        [Tooltip("The grate swings up on its back edge to this angle when the vent opens (developer 2026-12-03: a shut " +
+                 "vent's grate stayed flat when it started firing). 90 = straight up.")]
+        [SerializeField] private float lidOpenAngle = 105f;
+        [SerializeField] private float lidOpenTime = 0.35f;
+        [Tooltip("Colour of the glowing vent mouth the open grate reveals (HDR).")]
+        [SerializeField, ColorUsage(false, true)] private Color mouthGlow = new Color(1f, 0.42f, 0.08f) * 3f;
+
         [Header("Rhythm")]
         [Tooltip("Bursts every this many beats (4 = once a bar at 4/4).")]
         [SerializeField, Min(1)] private int everyBeats = 4;
@@ -80,6 +88,53 @@ namespace NeonRhythmBrawl.Level
             if (!closed) return;
             closed = false;
             warned = false;
+            OpenGrate();
+        }
+
+        /// <summary>The builder's "Grate" plate hinges up on its back edge, uncovering a glowing mouth.</summary>
+        private void OpenGrate()
+        {
+            var grate = transform.Find("Grate");
+            if (grate == null || !grate.TryGetComponent(out Renderer grateRenderer)) return;
+            var b = grateRenderer.bounds;
+
+            var mouth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(mouth.GetComponent<Collider>());
+            mouth.name = "Mouth";
+            mouth.transform.SetParent(transform, true);
+            mouth.transform.position = new Vector3(b.center.x, b.min.y + 0.005f, b.center.z);
+            mouth.transform.localScale = new Vector3(b.size.x * 0.95f, 0.02f, b.size.z * 0.95f);
+            var mouthRenderer = mouth.GetComponent<Renderer>();
+            mouthRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var source = grateRenderer.sharedMaterial;
+            if (source != null)
+            {
+                var glowMat = new Material(source);
+                glowMat.SetColor("_BaseColor", Color.black);
+                glowMat.EnableKeyword("_EMISSION");
+                glowMat.SetColor("_EmissionColor", mouthGlow);
+                mouthRenderer.sharedMaterial = glowMat;
+            }
+
+            var hinge = new GameObject("GrateHinge").transform;
+            hinge.SetParent(transform, false);
+            hinge.position = new Vector3(b.center.x, b.max.y, b.max.z);
+            hinge.rotation = Quaternion.identity;
+            grate.SetParent(hinge, true);
+            StartCoroutine(SwingOpen(hinge));
+        }
+
+        private System.Collections.IEnumerator SwingOpen(Transform hinge)
+        {
+            for (float t = 0f; t < lidOpenTime; t += Time.deltaTime)
+            {
+                // Eased out with a little overshoot, like a heavy hatch thrown open.
+                float k = t / lidOpenTime;
+                float e = 1f + 2.2f * Mathf.Pow(k - 1f, 3f) + 1.2f * Mathf.Pow(k - 1f, 2f);
+                hinge.localRotation = Quaternion.Euler(lidOpenAngle * e, 0f, 0f);
+                yield return null;
+            }
+            hinge.localRotation = Quaternion.Euler(lidOpenAngle, 0f, 0f);
         }
 
         private void OnEnable()
