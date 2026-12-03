@@ -134,3 +134,10 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Fix:** out of reach while he stands somewhere: no flanking, close in to 0.8 m (jump / drop distance) instead of hold distance; if a direct jump fails, `EnemyController.TryClimbToward` jumps onto the reachable surface that gets highest towards him (a lower platform or ledge, landing spot clear above), and tries again from there. The ballistic part is shared (`JumpTo`).
 - **Verified:** compiled; developer play-test pending.
 
+## Web build: beat clock frozen at song time 0 (2026-12-03, dev build test)
+- **Symptom (developer's screenshot, development web build):** F1 showed the clock "playing" but Song 0.011 s and Beat -1 forever; no beat ring pulse.
+- **Cause:** the earlier audit set the music to Compressed In Memory (per Unity's docs for web music). On the web that plays through a media element, and `AudioSource.time` never advanced, so the clock (now reading `time`) stood still. The previous upload's Streaming music very likely hit the same media-element path, which explains its broken beat. The 2026-12-02 web tap test that worked used fully decoded audio.
+- **Fix:** music back to **Decompress On Load** (Web Audio buffers: precise position; costs browser memory, ~20-25 MB per minute of music). `BeatClock` gets a safety net: on the web, if the song's position stops advancing for 1 s while it should be playing (after its audio finished loading), the clock times the song from real time since it started, pauses excluded, carrying on from the last reported position; F1 shows "(realtime fallback)" when that happens.
+- **Lesson:** the "recommended" setting for web background music is wrong for a game that needs the music's position; verify the exact API the game depends on, not the general advice.
+- **Verified:** 77/77 EditMode tests; needs the web dev build re-test.
+

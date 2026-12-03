@@ -107,6 +107,23 @@ namespace NeonRhythmBrawl.Core
         private double smoothedElapsed;
         private int sampleLoops;
         private double lastSourceTime;
+
+        // Safety net (web, 2026-12-03: a dev build's clock sat at song time 0 because the browser reported no
+        // position): if AudioSource.time stops advancing while the song should be playing, time the song ourselves
+        // from real time since it started (pauses excluded), carrying on from where the audio clock left off.
+        private const double StallSeconds = 1.0;
+        private double startRealtime;
+        private double pausedRealtime;
+        private double pauseStartedRealtime;
+        private double lastProgressRealtime;
+        private double lastRawSourceTime;
+        private bool usingRealtime;
+        private double realtimeOffset;
+
+        /// <summary>The song is being timed from real time because the audio position stopped updating.</summary>
+        public bool UsingRealtimeFallback => usingRealtime;
+
+        private static double Now => Time.realtimeSinceStartupAsDouble;
         private bool paused;
         private double pausedAtDsp;
 
@@ -193,6 +210,12 @@ namespace NeonRhythmBrawl.Core
 
             sampleLoops = 0;
             lastSourceTime = 0;
+            startRealtime = Now;
+            pausedRealtime = 0;
+            lastProgressRealtime = Now;
+            lastRawSourceTime = 0;
+            usingRealtime = false;
+            realtimeOffset = 0;
             CurrentBeat = -1;
             IsPlaying = true;
         }
@@ -202,11 +225,11 @@ namespace NeonRhythmBrawl.Core
             if (!IsPlaying || paused) return;
             if (clipLength <= 0) RefreshClipInfo();
 
-            double raw = useSampleClock ? RawElapsedFromSourceTime() : AudioSettings.dspTime - dspStart;
+            double raw = useSampleClock ? RawElapsedWeb() : AudioSettings.dspTime - dspStart;
 
             // Web: the browser may still be decoding / starting the song; don't let the clock run ahead of audio
             // that isn't playing yet (it would race off and then snap back, firing a burst of wrong beats).
-            if (useSampleClock && !source.isPlaying) smoothedElapsed = raw;
+            if (useSampleClock && !usingRealtime && raw <= 0.0001) smoothedElapsed = raw;
             else smoothedElapsed += Time.unscaledDeltaTime;
             double error = raw - smoothedElapsed;
             if (Math.Abs(error) > snapThreshold) smoothedElapsed = raw;
@@ -253,13 +276,52 @@ namespace NeonRhythmBrawl.Core
             if (paused)
             {
                 pausedAtDsp = AudioSettings.dspTime;
+                pauseStartedRealtime = Now;
                 source.Pause();
             }
             else
             {
                 if (!useSampleClock) dspStart += AudioSettings.dspTime - pausedAtDsp;
+                double pausedFor = Now - pauseStartedRealtime;
+                pausedRealtime += pausedFor;
+                lastProgressRealtime += pausedFor; // a pause isn't a stall
                 source.UnPause();
             }
+        }
+
+        /// <summary>
+        /// The web clock: the song's own position (AudioSource.time), or real time since the song started if that
+        /// position stops moving for StallSeconds while the song should be playing.
+        /// </summary>
+        private double RawElapsedWeb()
+        {
+            // Still decoding (the browser decodes the song after the scene loads): nothing is playing yet, so neither
+            // the clock nor the stall timer may run; real time starts counting once the audio is ready.
+            if (!usingRealtime && lastRawSourceTime <= 0 && source.clip != null
+                && source.clip.loadState != AudioDataLoadState.Loaded)
+            {
+                startRealtime = Now;
+                pausedRealtime = 0;
+                lastProgressRealtime = Now;
+                return 0;
+            }
+            double real = Now - startRealtime - pausedRealtime;
+            if (usingRealtime) return real + realtimeOffset;
+            double fromSource = RawElapsedFromSourceTime();
+            if (fromSource > lastRawSourceTime + 0.0001)
+            {
+                lastRawSourceTime = fromSource;
+                lastProgressRealtime = Now;
+            }
+            else if (Now - lastProgressRealtime > StallSeconds)
+            {
+                usingRealtime = true;
+                // Carry on from the last position the audio reported (0 if it never reported one).
+                realtimeOffset = fromSource > 0.0001 ? fromSource - real : 0;
+                Debug.LogWarning($"[BeatClock] Audio position stopped at {fromSource:0.000}s; timing the song from real time.", this);
+                return real + realtimeOffset;
+            }
+            return fromSource;
         }
 
         private double RawElapsedFromSourceTime()
