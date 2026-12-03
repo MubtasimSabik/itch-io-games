@@ -404,6 +404,8 @@ namespace NeonRhythmBrawl.Player
             var result = GuardRules.Resolve(mode, Facing, dx, age, feel.ParryWindow);
             if (result == HitResult.Parried)
             {
+                // A parry pays back stamina (developer 2026-12-03).
+                if (UsesStamina && Stamina != null) Stamina.Regenerate(feel.ParryStaminaGain);
                 if (current != Parry)
                 {
                     Parry.Prepare(Time.time + feel.ParryWindow); // the deflect swing covers a follow-up hit

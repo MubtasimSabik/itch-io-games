@@ -116,6 +116,8 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float jumpStaminaCost = 5f;
         [Tooltip("Each hit blocked while guarding (a parry is free). Guarding needs at least this much; with less, a hit breaks through.")]
         [SerializeField] private float blockStaminaCost = 1f;
+        [Tooltip("Stamina given back for each successful parry (developer 2026-12-03).")]
+        [SerializeField] private float parryStaminaGain = 5f;
         [Tooltip("Stamina per second while standing, walking or running.")]
         [SerializeField] private float staminaRegen = 3f;
         [Tooltip("Seconds after spending before it starts refilling.")]
@@ -126,6 +128,7 @@ namespace NeonRhythmBrawl.Combat
         public float KickStaminaCost => kickStaminaCost;
         public float JumpStaminaCost => jumpStaminaCost;
         public float BlockStaminaCost => blockStaminaCost;
+        public float ParryStaminaGain => parryStaminaGain;
         public float StaminaRegen => staminaRegen;
         public float StaminaRegenDelay => staminaRegenDelay;
 
