@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: 'MIKE''S GRUNT '
   hudColor: {r: 1, g: 0.5368928, b: 0.80645394, a: 1}
-  maxHealth: 100
+  maxHealth: 125
   showStatusIcon: 1
   dropsHealthPack: 1
+  healthPackDropChance: 0.15
   sightRange: 9
   rearSightRange: 2
   sightHeight: 3
@@ -26,13 +27,21 @@ MonoBehaviour:
   patrolRadius: 3
   patrolSpeedScale: 0.45
   patrolPause: {x: 0.8, y: 2}
-  moveSpeed: 2.43
+  moveSpeed: 2.1
   chaseSpeedMultiplier: 1.5
   runWhenChasing: 0
   acceleration: 30
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  poise: 3
+  poiseWindow: 1.8
+  armorTime: 1.2
+  canJump: 1
+  jumpHeight: 4.5
+  jumpRange: 7
+  jumpCooldown: 1.2
+  jumpArc: 0.9
   solidToPlayer: 0
   flanks: 1
   flankCooldown: 3
@@ -42,7 +51,7 @@ MonoBehaviour:
     clip: Punch
     attack: {fileID: 11400000, guid: abe16c8716acc3649981cce3e229d36c, type: 2}
     weight: 0.85
-    range: 1.6453823
+    range: 1.65
     impactNormalized: 0.6333333
     clipLength: 0.7083334
     leapAirTime: 0
@@ -51,17 +60,17 @@ MonoBehaviour:
     clip: Kick
     attack: {fileID: 11400000, guid: 7e39475387aeea9499bd00e5b93cc55a, type: 2}
     weight: 0.15
-    range: 1.8921896
+    range: 1.89
     impactNormalized: 0.28333333
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  minWindup: 0.45
+  minWindup: 0.22
   fallbackWindup: 0.6
-  attackCooldown: 1.2
+  attackCooldown: 0.75
   blockDuration: 0.6
-  reactiveGuardChance: 0.2
-  reactiveParryShare: 0.5
+  reactiveGuardChance: 0.7
+  reactiveParryShare: 0.65
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4
@@ -70,6 +79,7 @@ MonoBehaviour:
   getUpTime: 0.8
   knockdownInvulnerable: 0
   deathLinger: 1.5
+  keepBody: 0
   pushTolerance: 1
   pushContactDistance: 1.0694984
   shoveVelocity: {x: 9.6, y: 2.8}

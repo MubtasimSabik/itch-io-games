@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: GEORGE
   hudColor: {r: 0.43529412, g: 0.8392157, b: 0.5568628, a: 1}
-  maxHealth: 280
+  maxHealth: 250
   showStatusIcon: 0
   dropsHealthPack: 0
+  healthPackDropChance: 0
   sightRange: 9
   rearSightRange: 2
   sightHeight: 3
@@ -26,13 +27,21 @@ MonoBehaviour:
   patrolRadius: 3
   patrolSpeedScale: 0.45
   patrolPause: {x: 0.8, y: 2}
-  moveSpeed: 3
+  moveSpeed: 1.5
   chaseSpeedMultiplier: 1
   runWhenChasing: 0
   acceleration: 30
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  poise: 3
+  poiseWindow: 1.8
+  armorTime: 1.4
+  canJump: 1
+  jumpHeight: 4.5
+  jumpRange: 7
+  jumpCooldown: 1.2
+  jumpArc: 0.9
   solidToPlayer: 0
   flanks: 1
   flankCooldown: 3
@@ -42,7 +51,7 @@ MonoBehaviour:
     clip: Kick
     attack: {fileID: 11400000, guid: bab6b877ea4c833459ad9b273afd9b9c, type: 2}
     weight: 0.6
-    range: 2.8696198
+    range: 2.87
     impactNormalized: 0.6666667
     clipLength: 0.6
     leapAirTime: 0
@@ -51,7 +60,7 @@ MonoBehaviour:
     clip: Punch
     attack: {fileID: 11400000, guid: d416165371195d9459569618b7afebee, type: 2}
     weight: 0.1
-    range: 2.180911
+    range: 2.18
     impactNormalized: 0.6
     clipLength: 0.5666667
     leapAirTime: 0
@@ -60,27 +69,27 @@ MonoBehaviour:
     clip: Jump
     attack: {fileID: 11400000, guid: 98a60bbcf1317bd4aad668e4b39d129e, type: 2}
     weight: 0.3
-    range: 6.8870873
+    range: 6.89
     impactNormalized: 0.6333333
     clipLength: 0.86666673
     leapAirTime: 0.6
     leapMaxDistance: 7
-  minWindup: 0.45
+  minWindup: 0.12
   fallbackWindup: 0.6
-  attackCooldown: 1.2
+  attackCooldown: 0.45
   blockDuration: 0.6
-  reactiveGuardChance: 0
-  reactiveParryShare: 0.5
+  reactiveGuardChance: 0.7
+  reactiveParryShare: 0.85
   guardReactRange: 3
   guardCooldown: 1.5
-  staggerTime: 0.4
-  knockbackImmune: 0
+  staggerTime: 0.2
+  knockbackImmune: 1
   launchThreshold: 6
-  getUpTime: 0.8
+  getUpTime: 0.5
   knockdownInvulnerable: 0
   deathLinger: 1.5
   keepBody: 1
   pushTolerance: 1
-  pushContactDistance: 1.4922022
-  shoveVelocity: {x: 12, y: 3.5}
+  pushContactDistance: 1
+  shoveVelocity: {x: 16, y: 3.5}
   shoveStun: 0.35

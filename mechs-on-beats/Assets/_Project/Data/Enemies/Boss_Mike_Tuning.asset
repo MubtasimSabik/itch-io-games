@@ -17,6 +17,7 @@ MonoBehaviour:
   maxHealth: 300
   showStatusIcon: 0
   dropsHealthPack: 0
+  healthPackDropChance: 0
   sightRange: 9
   rearSightRange: 2
   sightHeight: 3
@@ -26,13 +27,21 @@ MonoBehaviour:
   patrolRadius: 3
   patrolSpeedScale: 0.45
   patrolPause: {x: 0.8, y: 2}
-  moveSpeed: 2.7
+  moveSpeed: 1.9
   chaseSpeedMultiplier: 1
   runWhenChasing: 0
   acceleration: 30
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  poise: 3
+  poiseWindow: 1.8
+  armorTime: 1.4
+  canJump: 1
+  jumpHeight: 4.5
+  jumpRange: 7
+  jumpCooldown: 1.2
+  jumpArc: 0.9
   solidToPlayer: 0
   flanks: 1
   flankCooldown: 3
@@ -42,7 +51,7 @@ MonoBehaviour:
     clip: Punch
     attack: {fileID: 11400000, guid: d68fdf985abd12e499e4fdf6c3e1a66c, type: 2}
     weight: 0.85
-    range: 1.8804369
+    range: 1.88
     impactNormalized: 0.6333333
     clipLength: 0.7083334
     leapAirTime: 0
@@ -51,17 +60,17 @@ MonoBehaviour:
     clip: Kick
     attack: {fileID: 11400000, guid: 5ac78c8ac96a62e4185d7975a790506d, type: 2}
     weight: 0.15
-    range: 2.1625023
+    range: 2
     impactNormalized: 0.28333333
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  minWindup: 0.45
+  minWindup: 0.16
   fallbackWindup: 0.6
-  attackCooldown: 1.2
+  attackCooldown: 0.45
   blockDuration: 0.6
-  reactiveGuardChance: 0.3
-  reactiveParryShare: 0.5
+  reactiveGuardChance: 0.8
+  reactiveParryShare: 0.75
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4

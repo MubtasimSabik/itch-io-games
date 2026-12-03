@@ -17,6 +17,7 @@ MonoBehaviour:
   maxHealth: 100
   showStatusIcon: 1
   dropsHealthPack: 1
+  healthPackDropChance: 0.15
   sightRange: 9
   rearSightRange: 2
   sightHeight: 3
@@ -33,6 +34,14 @@ MonoBehaviour:
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  poise: 3
+  poiseWindow: 1.8
+  armorTime: 1.1
+  canJump: 1
+  jumpHeight: 4.5
+  jumpRange: 7
+  jumpCooldown: 1.2
+  jumpArc: 0.9
   solidToPlayer: 0
   flanks: 1
   flankCooldown: 3
@@ -42,7 +51,7 @@ MonoBehaviour:
     clip: Punch
     attack: {fileID: 11400000, guid: c46f286b2240edd40a430fa8322f0b7d, type: 2}
     weight: 0.85
-    range: 1.6453823
+    range: 1.65
     impactNormalized: 0.6333333
     clipLength: 0.7083334
     leapAirTime: 0
@@ -51,12 +60,12 @@ MonoBehaviour:
     clip: Kick
     attack: {fileID: 11400000, guid: 1ecf76252880e204bb96f71f3a85d8ee, type: 2}
     weight: 0.15
-    range: 1.8921896
+    range: 1.89
     impactNormalized: 0.28333333
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  minWindup: 0.25
+  minWindup: 0.22
   fallbackWindup: 0.6
   attackCooldown: 0.8
   blockDuration: 0.6

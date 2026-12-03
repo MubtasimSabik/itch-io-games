@@ -33,6 +33,9 @@ MonoBehaviour:
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  poise: 3
+  poiseWindow: 1.8
+  armorTime: 1.1
   canJump: 0
   jumpHeight: 4.5
   jumpRange: 7
@@ -47,14 +50,14 @@ MonoBehaviour:
     clip: Kick
     attack: {fileID: 11400000, guid: 16b2b6cf2c46ec342a8fd3d7e9496c4f, type: 2}
     weight: 1
-    range: 2.2256036
+    range: 2.23
     impactNormalized: 0.6666667
     clipLength: 0.75
     leapAirTime: 0
     leapMaxDistance: 7
-  minWindup: 0.4945055
+  minWindup: 0.495
   fallbackWindup: 0.6
-  attackCooldown: 1.2087914
+  attackCooldown: 1.209
   blockDuration: 0.6
   reactiveGuardChance: 0
   reactiveParryShare: 0.5

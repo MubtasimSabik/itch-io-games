@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Enemies.EnemyTuning
   displayName: LEELA
   hudColor: {r: 0.7882353, g: 0.8117647, b: 0.85490197, a: 1}
-  maxHealth: 200
+  maxHealth: 400
   showStatusIcon: 0
   dropsHealthPack: 0
+  healthPackDropChance: 0
   sightRange: 9
   rearSightRange: 2
   sightHeight: 3
@@ -26,13 +27,21 @@ MonoBehaviour:
   patrolRadius: 3
   patrolSpeedScale: 0.45
   patrolPause: {x: 0.8, y: 2}
-  moveSpeed: 2.1
-  chaseSpeedMultiplier: 1
+  moveSpeed: 1.6
+  chaseSpeedMultiplier: 2
   runWhenChasing: 0
   acceleration: 30
   gravity: 40
   holdDistance: 4
   maxVerticalReach: 1.5
+  poise: 3
+  poiseWindow: 1.8
+  armorTime: 1.5
+  canJump: 1
+  jumpHeight: 4.5
+  jumpRange: 7
+  jumpCooldown: 1.2
+  jumpArc: 0.9
   solidToPlayer: 0
   flanks: 1
   flankCooldown: 3
@@ -42,7 +51,7 @@ MonoBehaviour:
     clip: Kick
     attack: {fileID: 11400000, guid: ab96746bdef40c847ab4cfd9d3ffb4ec, type: 2}
     weight: 0.6
-    range: 2.2256036
+    range: 2.23
     impactNormalized: 0.6666667
     clipLength: 0.75
     leapAirTime: 0
@@ -51,17 +60,17 @@ MonoBehaviour:
     clip: Jump
     attack: {fileID: 11400000, guid: cfc04babccfdd364e85a71c9f7f249aa, type: 2}
     weight: 0.4
-    range: 5.5640087
+    range: 5.56
     impactNormalized: 0.6333333
     clipLength: 1.0833334
     leapAirTime: 0.55
     leapMaxDistance: 7
-  minWindup: 0.45
+  minWindup: 0.18
   fallbackWindup: 0.6
-  attackCooldown: 1.2
+  attackCooldown: 0.4
   blockDuration: 0.6
   reactiveGuardChance: 0
-  reactiveParryShare: 0.5
+  reactiveParryShare: 0.8
   guardReactRange: 3
   guardCooldown: 1.5
   staggerTime: 0.4

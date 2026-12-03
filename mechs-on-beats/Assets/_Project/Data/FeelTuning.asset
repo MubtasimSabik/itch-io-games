@@ -56,10 +56,10 @@ MonoBehaviour:
   parryDuration: 0.43
   hitFlashDuration: 0.08
   slowMoScale: 0.25
-  maxStamina: 70
-  punchStaminaCost: 15
-  kickStaminaCost: 10
-  jumpStaminaCost: 5
+  maxStamina: 100
+  punchStaminaCost: 7
+  kickStaminaCost: 7.5
+  jumpStaminaCost: 3
   blockStaminaCost: 1
-  staminaRegen: 7
-  staminaRegenDelay: 0.5
+  staminaRegen: 8
+  staminaRegenDelay: 0.1
