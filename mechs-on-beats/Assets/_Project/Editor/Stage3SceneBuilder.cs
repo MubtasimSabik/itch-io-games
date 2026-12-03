@@ -1,4 +1,6 @@
 using UnityEditor;
+using NeonRhythmBrawl.Level;
+using NeonRhythmBrawl.Story;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using static NeonRhythmBrawl.Editor.StageBuildKit;
@@ -114,6 +116,7 @@ namespace NeonRhythmBrawl.Editor
             var chez = FriendBot(level, "FriendBot_Legs", new Vector3(EntranceX - 0.8f, 0f, 0.6f), 1);
             AddFollower(chez, true);
             AddStanIntro();
+            CloseBossVents();
             AddStanDefeat();
             Save(scene, ScenePath);
         }
@@ -129,6 +132,46 @@ namespace NeonRhythmBrawl.Editor
         {
             var lines = Lines("Stage3_Stan_Defeated", ("Speaker_Stan", "(Is Chez a type of French cheese..??)"));
             return AddLinesCutscene("Stan_Defeated", lines, "bossOutro") != null;
+        }
+
+        /// <summary>
+        /// The boss arena's vents (V8, V9) stay shut until Stan's talk ends, then open as the fight starts
+        /// (developer 2026-12-03). Edits the open Stage 3 scene only; safe to run again.
+        /// </summary>
+        [MenuItem("NRB/Stage 3/Close Boss Vents Until Fight")]
+        public static void CloseBossVentsMenu()
+        {
+            if (CloseBossVents()) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        internal static bool CloseBossVents()
+        {
+            var introGo = GameObject.Find("Level/Fights/E4_BossStan/BossIntro_Stan");
+            var intro = introGo != null ? introGo.GetComponent<BossIntroCutscene>() : null;
+            if (intro == null)
+            {
+                Debug.LogError("[NRB] Couldn't find Stan's intro (Level/Fights/E4_BossStan/BossIntro_Stan). Run NRB/Stage 3/Add Stan Intro first.");
+                return false;
+            }
+            var vents = new System.Collections.Generic.List<FlameVent>();
+            foreach (var path in new[] { "Level/FlameVents/V8_Boss", "Level/FlameVents/V9_Boss" })
+            {
+                var go = GameObject.Find(path);
+                var vent = go != null ? go.GetComponent<FlameVent>() : null;
+                if (vent == null) { Debug.LogWarning("[NRB] No vent at " + path + "."); continue; }
+                var vso = new SerializedObject(vent);
+                vso.FindProperty("startsClosed").boolValue = true;
+                vso.ApplyModifiedProperties();
+                vents.Add(vent);
+            }
+            if (vents.Count == 0) return false;
+            var so = new SerializedObject(intro);
+            var list = so.FindProperty("ventsToOpen");
+            list.arraySize = vents.Count;
+            for (int i = 0; i < vents.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = vents[i];
+            so.ApplyModifiedProperties();
+            Debug.Log("[NRB] Boss vents closed until Stan's fight starts (" + vents.Count + ").");
+            return true;
         }
 
         /// <summary>Adds Stan's pre-fight talk to the open Stage 3 scene without touching anything else.</summary>
