@@ -99,7 +99,8 @@ namespace NeonRhythmBrawl.Editor
 
             // Final stage: no exit (Mackie's rescue and the ending come later).
             Systems(MinX, MaxX, 3.6f, 16.5f, new Vector3(EntranceX + 4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
-                new[] { t1.fight, t2.fight, t3.fight, boss }, null, Title);
+                // Only her fight: the levels clearing don't show GO! (developer 2026-12-03).
+                new[] { boss }, null, Title);
             WalkInEntrance(EntranceX, 0f, WalkInToX);
 
             var chez = FriendBot(level, "FriendBot_Legs", new Vector3(EntranceX - 0.8f, 0f, 0.6f), 1);

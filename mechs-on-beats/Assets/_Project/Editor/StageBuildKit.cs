@@ -582,7 +582,7 @@ namespace NeonRhythmBrawl.Editor
                 packSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            var promptPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(StoryBuilder.PromptPrefabPath);
+            var promptPrefab = StagePromptBuilder.Ensure(); // the stages' own prompt box (the tutorial's is wider)
             TutorialPrompt prompt = null;
             if (promptPrefab != null) prompt = ((GameObject)PrefabUtility.InstantiatePrefab(promptPrefab)).GetComponent<TutorialPrompt>();
 
