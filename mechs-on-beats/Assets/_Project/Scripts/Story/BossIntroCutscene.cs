@@ -24,6 +24,9 @@ namespace NeonRhythmBrawl.Story
         [Tooltip("Switched to when the talk ends, as the fight starts (Stage 4: the level opens on the tutorial's tense " +
                  "villain music and the real Stage 4 track starts with Leela's fight). Empty = the music carries on.")]
         [SerializeField] private Core.BeatMap fightSong;
+        [Tooltip("Flame vents in the arena that stay shut through the talk and open as the fight starts (Stage 3's boss " +
+                 "vents, developer 2026-12-03). Mark them Starts Closed.")]
+        [SerializeField] private FlameVent[] ventsToOpen = new FlameVent[0];
         [Tooltip("Beat between the controls locking and the first line.")]
         [SerializeField] private float pauseBefore = 0.4f;
 
@@ -69,6 +72,8 @@ namespace NeonRhythmBrawl.Story
             yield return null;
             yield return null;
             if (fight != null) fight.Begin();
+            foreach (var vent in ventsToOpen)
+                if (vent != null) vent.Open();
         }
     }
 }

@@ -23,6 +23,10 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private ParticleSystem sparks;
         [SerializeField] private Light glow;
 
+        [Tooltip("Stays shut (no warning glow, no fire) until Open() is called, e.g. a boss arena's vents that only " +
+                 "start once the boss's talk ends (Stage 3, developer 2026-12-03).")]
+        [SerializeField] private bool startsClosed;
+
         [Header("Rhythm")]
         [Tooltip("Bursts every this many beats (4 = once a bar at 4/4).")]
         [SerializeField, Min(1)] private int everyBeats = 4;
@@ -46,6 +50,25 @@ namespace NeonRhythmBrawl.Level
         private float activeUntil;
         private float glowLevel;
         private bool fading;
+        private bool closed;
+        // After Open(), the first burst waits for its warning beat, so a vent never fires unannounced.
+        private bool warned = true;
+
+        /// <summary>Shut: no warning, no fire, and enemies don't avoid it.</summary>
+        public bool Closed => closed;
+
+        private void Awake()
+        {
+            closed = startsClosed;
+        }
+
+        /// <summary>Starts the vent's cycle; its first burst comes after a warning beat.</summary>
+        public void Open()
+        {
+            if (!closed) return;
+            closed = false;
+            warned = false;
+        }
 
         private void OnEnable()
         {
@@ -85,6 +108,7 @@ namespace NeonRhythmBrawl.Level
         public bool BurstsWithin(float seconds)
         {
             if (hitbox != null && hitbox.IsActive) return true;
+            if (closed) return false;
             if (clock == null || !clock.IsPlaying) return false;
             int next = clock.CurrentBeat + 1;
             int k = ((next - phase) % everyBeats + everyBeats) % everyBeats;
@@ -94,10 +118,15 @@ namespace NeonRhythmBrawl.Level
 
         private void HandleBeat(int beat)
         {
+            if (closed) return;
             int k = ((beat - phase) % everyBeats + everyBeats) % everyBeats;
-            if (k == 0) Burst();
+            if (k == 0)
+            {
+                if (warned || everyBeats == 1) Burst();
+            }
             else if (k == everyBeats - 1)
             {
+                warned = true;
                 // The beat before: warn, and hold it until the burst.
                 glowLevel = Mathf.Max(glowLevel, warnIntensity);
                 fading = false;
