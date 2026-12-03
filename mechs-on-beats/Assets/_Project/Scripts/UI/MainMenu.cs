@@ -7,7 +7,8 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// Title screen: Story, Gauntlet (locked until Story has been finished once, see <see cref="GameProgress"/>),
+    /// Title screen: Story (CONTINUE + NEW GAME when a story is in progress, see <see cref="GameProgress"/>), Gauntlet
+    /// (locked until Story has been finished once),
     /// Options, Exit (hidden on the web, where a page can't quit).
     /// </summary>
     public class MainMenu : MonoBehaviour
@@ -25,7 +26,7 @@ namespace NeonRhythmBrawl.UI
 
         private void Awake()
         {
-            story.onClick.AddListener(() => Load(storyScene));
+            SetUpStory();
             gauntlet.onClick.AddListener(() => Load(gauntletScene));
             optionsButton.onClick.AddListener(OpenOptions);
             exit.onClick.AddListener(Quit);
@@ -42,6 +43,52 @@ namespace NeonRhythmBrawl.UI
         }
 
         private void Start() => ShowMain();
+
+        /// <summary>
+        /// A story in progress (developer 2026-12-03): the Story button becomes CONTINUE (to the saved stage) and a
+        /// NEW GAME button (a copy of it, so it looks the same) appears right below it. Otherwise Story starts the tutorial.
+        /// </summary>
+        private void SetUpStory()
+        {
+            string saved = GameProgress.SavedStoryScene;
+            bool canContinue = !string.IsNullOrEmpty(saved) && saved != storyScene && Application.CanStreamedLevelBeLoaded(saved);
+            if (!canContinue)
+            {
+                story.onClick.AddListener(() => Load(storyScene));
+                return;
+            }
+            var newGame = Instantiate(story.gameObject, story.transform.parent).GetComponent<Button>();
+            newGame.name = "NewGame";
+            newGame.transform.SetSiblingIndex(story.transform.GetSiblingIndex() + 1);
+            newGame.onClick.RemoveAllListeners();
+            newGame.onClick.AddListener(() =>
+            {
+                GameProgress.ClearStoryScene();
+                Load(storyScene);
+            });
+            SetLabel(newGame, "NEW GAME");
+            SetLabel(story, "CONTINUE");
+            story.onClick.AddListener(() => Load(saved));
+        }
+
+        private static void SetLabel(Button button, string text)
+        {
+            var label = button.GetComponentInChildren<Text>(true);
+            if (label != null) label.text = text;
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Testing (editor + development builds): jump straight into any scene, e.g. to check a stage's music.
+        private static readonly string[] DebugScenes = { "Tutorial", "Stage1", "Stage2", "Stage3", "Stage4", "Gauntlet" };
+
+        private void OnGUI()
+        {
+            if (!Debug.isDebugBuild) return;
+            GUI.Label(new Rect(10, 6, 300, 22), "DEV: load scene");
+            for (int i = 0; i < DebugScenes.Length; i++)
+                if (GUI.Button(new Rect(10 + i * 110, 28, 104, 32), DebugScenes[i].ToUpperInvariant())) Load(DebugScenes[i]);
+        }
+#endif
 
         private void OnDestroy()
         {
