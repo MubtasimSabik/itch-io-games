@@ -122,3 +122,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Fix:** `BeatClock` web path uses `AudioSource.time` and `clip.length`, holds still while the source isn't playing yet; every music track set to Compressed In Memory.
 - **Verified:** 77/77 EditMode tests; editor play unaffected (desktop uses dspTime). Needs a web build check: in a development web build, F1 shows the clock and the tap tool (T) measures the offset; the +60 ms platform latency was measured on the old path and may need re-measuring.
 
+## Enemies jumped onto one-way platforms and fell straight through (2026-12-03)
+- **Symptom:** in the Gauntlet, grunts jumped up to Kruft on a platform, landed, and dropped through it.
+- **Cause:** `EnemyController.UpdateOneWayCollisions` makes each one-way platform solid only while the feet are on or above its top, with a 0.05 m margin. Landing at ~8 m/s, the body sinks ~0.15-0.25 m into the 0.3 m slab during the physics step before the contact pushes it out, so the next FixedUpdate read the feet as "below the platform" and switched the collision off, mid-landing.
+- **Fix:** the margin is now `LandingSink` (0.3 m). Anything legitimately underneath a platform is metres below its top (platforms are >= 2.2 m above the surface below), and rising/dropping-through still pass through as before.
+- **Verified:** compiled; developer play-test pending (also affects stage perches and Stage 4's tiers).
+

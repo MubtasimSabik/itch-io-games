@@ -586,6 +586,8 @@ namespace NeonRhythmBrawl.Enemies
         // ---------- One-way platforms and jumping ----------
 
         private int oneWayLayer = -1;
+        // How far below a one-way platform's top the feet may be and still count as standing on it (see UpdateOneWayCollisions).
+        private const float LandingSink = 0.3f;
         private int oneWayMask;
         private float dropThroughUntil;
         private readonly Collider[] nearbyPlatforms = new Collider[8];
@@ -628,7 +630,11 @@ namespace NeonRhythmBrawl.Enemies
             {
                 var platform = nearbyPlatforms[i];
                 float top = platform.bounds.max.y;
-                bool ignore = dropping || rising || pos.y < top - 0.05f;
+                // Landing at speed sinks the feet ~0.15-0.25 m into the slab for a step before the contact pushes
+                // them out; a 0.05 m margin then read that as "below it" and let them fall through (developer
+                // 2026-12-03: Gauntlet enemies jumped onto platforms and dropped straight through). Anything walking
+                // underneath is metres below the top, so a generous margin is safe.
+                bool ignore = dropping || rising || pos.y < top - LandingSink;
                 Physics.IgnoreCollision(ownCollider, platform, ignore);
             }
         }
