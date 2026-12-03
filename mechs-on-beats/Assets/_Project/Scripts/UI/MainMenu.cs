@@ -45,6 +45,7 @@ namespace NeonRhythmBrawl.UI
             bool unlocked = GameProgress.GauntletUnlocked;
             gauntlet.interactable = unlocked;
             gauntletLockNote.gameObject.SetActive(!unlocked);
+            if (!unlocked) PutLockNoteOnButton();
             if (gauntlet.TryGetComponent(out NeonButton neon)) neon.Refresh();
 #if UNITY_WEBGL && !UNITY_EDITOR
             exit.gameObject.SetActive(false);
@@ -54,6 +55,24 @@ namespace NeonRhythmBrawl.UI
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => noticeShown = false;
+
+        /// <summary>
+        /// Locked Gauntlet (developer 2026-12-03): the note sits on the greyed-out button itself, under its label, instead
+        /// of hanging below it. Once the story is beaten the note is hidden and the label stays centred.
+        /// </summary>
+        private void PutLockNoteOnButton()
+        {
+            var label = gauntlet.GetComponentInChildren<Text>(true);
+            if (label != null && label != gauntletLockNote) label.rectTransform.anchoredPosition += new Vector2(0f, 11f);
+            gauntletLockNote.text = "BEAT STORY TO UNLOCK";
+            gauntletLockNote.fontSize = 17;
+            gauntletLockNote.color = new Color(0.72f, 0.72f, 0.82f);
+            var shadow = gauntletLockNote.GetComponent<Shadow>();
+            if (shadow != null) shadow.enabled = false;
+            var rt = gauntletLockNote.rectTransform;
+            rt.anchoredPosition = new Vector2(0f, -17f);
+            rt.sizeDelta = new Vector2(440f, 24f);
+        }
 
         private void Start()
         {
