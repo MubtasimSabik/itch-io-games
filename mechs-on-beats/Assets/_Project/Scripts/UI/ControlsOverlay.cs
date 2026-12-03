@@ -17,8 +17,8 @@ namespace NeonRhythmBrawl.UI
             { "Movement", "← A D →", "← LS →" },
             { "Punch", "J", "X" },
             { "Kick", "K", "Y" },
-            { "Block", "Hold L", "Hold B" },
-            { "Parry", "Tap L", "Tap B" },
+            { "Block", "Hold L", "Hold B or RT" },
+            { "Parry", "Tap L", "Tap B or RT" },
             { "Jump", "Space", "A" },
         };
 
