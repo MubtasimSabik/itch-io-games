@@ -5,70 +5,61 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// The control map (developer 2026-12-03): a CONTROLS button in Options opens a screen with KEYBOARD | GAMEPAD tabs
-    /// listing every action. Built at runtime by <see cref="OptionsPanel"/> (its buttons are copies of the panel's Back
-    /// button, so they match the menu's style), so the menu scene and pause prefab stay untouched. Opens on the tab of
-    /// the device in use.
+    /// The control map (developer's layout, 2026-12-03: "a page like this, no more, no less"): a keyboard and a gamepad
+    /// icon over two columns, six rows (Movement, Punch, Kick, Block, Parry, Jump). Opened from Options → CONTROLS; closed
+    /// by Back (Esc / pad B, through OptionsPanel.Close) or a click anywhere. Built at runtime by <see cref="OptionsPanel"/>;
+    /// the icons are Resources/ControlIcons (drawn by Tools/draw_control_icons.py).
     /// </summary>
     public class ControlsOverlay : MonoBehaviour
     {
-        // Action, keyboard, gamepad (Xbox names). Keep in step with PlayerInputReader's bindings.
         private static readonly string[,] Rows =
         {
-            { "Move", "A / D  or  ← / →", "Left stick / D-pad" },
-            { "Run", "Double-tap a direction", "Double-tap a direction" },
-            { "Jump", "Space", "A" },
+            { "Movement", "← A D →", "← LS →" },
             { "Punch", "J", "X" },
             { "Kick", "K", "Y" },
-            { "Guard: tap = parry, hold = block", "L", "B  or  RT" },
-            { "Uppercut (in the air)", "W + J", "Up + X" },
-            { "Dive stomp (in the air)", "S + J", "Down + X" },
-            { "Flying kick (in the air)", "K", "Y" },
-            { "Drop through a platform", "S + Space", "Down + A" },
-            { "Next line (dialogue)", "J / Space / Enter", "A" },
-            { "Pause", "Esc / P", "Start" },
+            { "Block", "Hold L", "Hold B" },
+            { "Parry", "Tap L", "Tap B" },
+            { "Jump", "Space", "A" },
         };
 
-        private Button keyboardTab, gamepadTab, back;
-        private Text actions, bindings;
-        private bool showingGamepad;
+        private const float LabelX = -380f, KeyboardX = 0f, GamepadX = 380f;
+        private const int TextSize = 52;
+        private static readonly Color Ink = new Color(0.91f, 0.93f, 0.97f);
+
+        private Button closeArea;
         private Selectable returnTo;
 
         public bool IsOpen => gameObject.activeSelf;
 
-        /// <summary>Builds the overlay over <paramref name="canvas"/>; buttons are copies of <paramref name="buttonTemplate"/>.</summary>
+        /// <summary>Builds the page over <paramref name="canvas"/> (the button template is no longer used).</summary>
         public static ControlsOverlay Build(Canvas canvas, Button buttonTemplate)
         {
             var root = new GameObject("ControlsOverlay", typeof(RectTransform));
             var rt = (RectTransform)root.transform;
             rt.SetParent(canvas.transform, false);
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            var dim = root.AddComponent<Image>();
-            dim.color = new Color(0.02f, 0.02f, 0.06f, 0.94f);
+            Stretch(rt);
+            var bg = root.AddComponent<Image>();
+            bg.color = new Color(0.04f, 0.04f, 0.12f, 0.97f);
 
             var overlay = root.AddComponent<ControlsOverlay>();
-            var title = Label(rt, "CONTROLS", 52, FontStyle.Bold, new Color(0.62f, 0.96f, 1f), TextAnchor.MiddleCenter);
-            Place(title.rectTransform, new Vector2(0f, 330f), new Vector2(900f, 70f));
+            // A click anywhere closes it; it also holds the selection so a pad press can't reach Options behind it.
+            overlay.closeArea = root.AddComponent<Button>();
+            overlay.closeArea.transition = Selectable.Transition.None;
+            overlay.closeArea.navigation = new Navigation { mode = Navigation.Mode.None };
+            overlay.closeArea.onClick.AddListener(overlay.Close);
 
-            overlay.keyboardTab = Copy(buttonTemplate, rt, "KEYBOARD", new Vector2(-170f, 240f));
-            overlay.gamepadTab = Copy(buttonTemplate, rt, "GAMEPAD", new Vector2(170f, 240f));
-            overlay.back = Copy(buttonTemplate, rt, "BACK", new Vector2(0f, -340f));
-            overlay.keyboardTab.onClick.AddListener(() => overlay.ShowTab(false));
-            overlay.gamepadTab.onClick.AddListener(() => overlay.ShowTab(true));
-            overlay.back.onClick.AddListener(overlay.Close);
+            Icon(rt, "ControlIcons/keyboard", new Vector2(KeyboardX, 325f), new Vector2(205f, 120f)); // 256x150 source
+            Icon(rt, "ControlIcons/gamepad", new Vector2(GamepadX, 325f), new Vector2(190f, 134f)); // 256x180 source
+            Label(rt, "Keyboard", new Vector2(KeyboardX, 205f));
+            Label(rt, "Gamepad", new Vector2(GamepadX, 205f));
 
-            overlay.actions = Label(rt, "", 30, FontStyle.Normal, new Color(0.85f, 0.88f, 0.95f), TextAnchor.UpperRight);
-            Place(overlay.actions.rectTransform, new Vector2(-230f, -40f), new Vector2(520f, 500f));
-            overlay.bindings = Label(rt, "", 30, FontStyle.Bold, Color.white, TextAnchor.UpperLeft);
-            Place(overlay.bindings.rectTransform, new Vector2(250f, -40f), new Vector2(440f, 500f));
-            overlay.actions.lineSpacing = overlay.bindings.lineSpacing = 1.15f;
-
-            // Keyboard/pad navigation: tabs left-right, down to Back.
-            Link(overlay.keyboardTab, right: overlay.gamepadTab, down: overlay.back);
-            Link(overlay.gamepadTab, left: overlay.keyboardTab, down: overlay.back);
-            Link(overlay.back, up: overlay.keyboardTab);
+            for (int i = 0; i < Rows.GetLength(0); i++)
+            {
+                float y = 100f - i * 92f;
+                Label(rt, Rows[i, 0], new Vector2(LabelX, y));
+                Label(rt, Rows[i, 1], new Vector2(KeyboardX, y));
+                Label(rt, Rows[i, 2], new Vector2(GamepadX, y));
+            }
 
             root.SetActive(false);
             return overlay;
@@ -79,9 +70,7 @@ namespace NeonRhythmBrawl.UI
             returnTo = returnFocusTo;
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
-            ShowTab(ControlGlyphs.UsingGamepad);
-            if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject((showingGamepad ? gamepadTab : keyboardTab).gameObject);
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(closeArea.gameObject);
         }
 
         public void Close()
@@ -90,69 +79,31 @@ namespace NeonRhythmBrawl.UI
             if (EventSystem.current != null && returnTo != null) EventSystem.current.SetSelectedGameObject(returnTo.gameObject);
         }
 
-        private void ShowTab(bool gamepad)
+        private static void Icon(RectTransform parent, string resource, Vector2 position, Vector2 size)
         {
-            showingGamepad = gamepad;
-            SetText(keyboardTab, gamepad ? "KEYBOARD" : "> KEYBOARD <");
-            SetText(gamepadTab, gamepad ? "> GAMEPAD <" : "GAMEPAD");
-            var a = new System.Text.StringBuilder();
-            var b = new System.Text.StringBuilder();
-            for (int i = 0; i < Rows.GetLength(0); i++)
-            {
-                a.AppendLine(Rows[i, 0]);
-                // Keys in cyan; pad face buttons as [A] [B] [X] [Y] in their own colours.
-                b.AppendLine(gamepad ? ControlGlyphs.Buttons(Rows[i, 2]) : "<color=#00F0FF>" + Rows[i, 1] + "</color>");
-            }
-            actions.text = a.ToString();
-            bindings.text = b.ToString();
+            var texture = Resources.Load<Texture2D>(resource);
+            if (texture == null) return;
+            var go = new GameObject("Icon", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var image = go.AddComponent<RawImage>();
+            image.texture = texture;
+            image.raycastTarget = false;
+            Place(image.rectTransform, position, size);
         }
 
-        private static Button Copy(Button template, RectTransform parent, string text, Vector2 position)
-        {
-            var go = Instantiate(template.gameObject, parent);
-            go.name = text;
-            var button = go.GetComponent<Button>();
-            button.onClick.RemoveAllListeners();
-            // Out of any layout group the template sat in: place it ourselves.
-            var layout = go.GetComponent<LayoutElement>();
-            if (layout != null) layout.ignoreLayout = true;
-            var brt = (RectTransform)go.transform;
-            brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f);
-            brt.pivot = new Vector2(0.5f, 0.5f);
-            brt.anchoredPosition = position;
-            if (brt.sizeDelta.x < 200f) brt.sizeDelta = new Vector2(300f, Mathf.Max(brt.sizeDelta.y, 60f));
-            SetText(button, text);
-            return button;
-        }
-
-        private static void SetText(Button button, string text)
-        {
-            var label = button.GetComponentInChildren<Text>(true);
-            if (label != null) label.text = text;
-        }
-
-        private static void Link(Selectable s, Selectable left = null, Selectable right = null, Selectable up = null, Selectable down = null)
-        {
-            var nav = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = left, selectOnRight = right, selectOnUp = up, selectOnDown = down };
-            s.navigation = nav;
-        }
-
-        private static Text Label(RectTransform parent, string content, int size, FontStyle style, Color color, TextAnchor anchor)
+        private static void Label(RectTransform parent, string content, Vector2 position)
         {
             var go = new GameObject("Text", typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<Text>();
             t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            t.fontSize = size;
-            t.fontStyle = style;
-            t.color = color;
-            t.alignment = anchor;
-            t.supportRichText = true;
-            t.raycastTarget = false;
+            t.fontSize = TextSize;
+            t.color = Ink;
+            t.alignment = TextAnchor.MiddleCenter;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.raycastTarget = false;
             t.text = content;
-            return t;
+            Place(t.rectTransform, position, new Vector2(360f, 80f));
         }
 
         private static void Place(RectTransform rt, Vector2 position, Vector2 size)
@@ -161,6 +112,13 @@ namespace NeonRhythmBrawl.UI
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = position;
             rt.sizeDelta = size;
+        }
+
+        private static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
     }
 }
