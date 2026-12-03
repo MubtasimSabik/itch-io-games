@@ -39,13 +39,13 @@ namespace NeonRhythmBrawl.Core
         [Tooltip("If the smoothed clock drifts further than this from audio, snap instead of easing.")]
         [SerializeField] private float snapThreshold = 0.1f;
 
-        [Header("Platform latency")]
-        [Tooltip("Browsers play audio later than the sample clock reports (measured +61 ms mean in Chrome, " +
-                 "2026-12-02), so web builds shift every beat by this much. Desktop uses 0. Per-song timing lives " +
-                 "in each BeatMap's offset, not here.")]
-#pragma warning disable CS0414 // only read in web builds
-        [SerializeField] private float webDefaultCalibrationMs = 60f;
-#pragma warning restore CS0414
+        /// <summary>
+        /// Browsers play audio later than the audio clock reports, so web builds shift every beat by this much (one
+        /// value for every song and scene; desktop uses 0; per-song timing lives in each BeatMap's offset). Measured in
+        /// a development web build with the F1 tap tool: +61 ms on 2026-12-02 (old sample clock), then 2026-12-03 with
+        /// the time-based clock and decoded music the taps averaged -17 ms across four songs, so 60 - 17 = 43.
+        /// </summary>
+        public const float WebLatencyMs = 43f;
 
         public event Action<int> OnBeat;
         public event Action<int> OnBar;
@@ -88,7 +88,7 @@ namespace NeonRhythmBrawl.Core
             get
             {
 #if UNITY_WEBGL && !UNITY_EDITOR
-                return webDefaultCalibrationMs;
+                return WebLatencyMs;
 #else
                 return 0f;
 #endif
