@@ -138,6 +138,14 @@ namespace NeonRhythmBrawl.Editor
 
             AddLeelaIntro();
             AddStory();
+            // The final stage: nothing after Leela (the ending takes over).
+            var stageDirector = Object.FindAnyObjectByType<StageDirector>();
+            if (stageDirector != null)
+            {
+                var dso = new SerializedObject(stageDirector);
+                dso.FindProperty("clearPrompt").stringValue = "";
+                dso.ApplyModifiedPropertiesWithoutUndo();
+            }
             Save(scene, ScenePath);
         }
 
