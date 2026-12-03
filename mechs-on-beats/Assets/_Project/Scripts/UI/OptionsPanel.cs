@@ -58,6 +58,26 @@ namespace NeonRhythmBrawl.UI
             }
             controls = ControlsOverlay.Build(canvas, back);
             controlsButton.onClick.AddListener(() => controls.Open(controlsButton));
+            LinkVertically(mainVolume, musicVolume, fxVolume, controlsButton, back);
+        }
+
+        /// <summary>
+        /// Up / down through the panel in order (developer 2026-12-03: the pad skipped CONTROLS, because the rows had
+        /// fixed links FX → Back from the builder). Left / right stay free, so the sliders still change the volume.
+        /// </summary>
+        private static void LinkVertically(params Selectable[] items)
+        {
+            for (int i = 0; i < items.Length; i++)
+            {
+                if (items[i] == null) continue;
+                var nav = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = i > 0 ? items[i - 1] : null,
+                    selectOnDown = i < items.Length - 1 ? items[i + 1] : null,
+                };
+                items[i].navigation = nav;
+            }
         }
 
         public void Open()
