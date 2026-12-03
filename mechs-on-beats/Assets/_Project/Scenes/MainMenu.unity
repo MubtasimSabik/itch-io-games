@@ -4656,6 +4656,9 @@ MonoBehaviour:
   exit: {fileID: 646193107}
   storyScene: Tutorial
   gauntletScene: Gauntlet
+  menuMusic: {fileID: 8300000, guid: 2fd11bc48d12c8045bd8e559b004cf80, type: 3}
+  controlsNotice: This game allows both Gamepad and Keyboard controls
+  noticeTime: 3.5
 --- !u!114 &1894523042
 MonoBehaviour:
   m_ObjectHideFlags: 0

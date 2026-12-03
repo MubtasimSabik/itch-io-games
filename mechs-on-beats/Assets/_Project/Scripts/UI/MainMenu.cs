@@ -24,6 +24,16 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private string storyScene = "Tutorial";
         [SerializeField] private string gauntletScene = "Gauntlet";
 
+        [Header("Title screen")]
+        [Tooltip("Loops on the title screen (developer 2026-12-03: the tutorial's track).")]
+        [SerializeField] private AudioClip menuMusic;
+        [Tooltip("Shown once per session after the loading screen, before the menu.")]
+        [SerializeField] private string controlsNotice = "This game allows both Gamepad and Keyboard controls";
+        [SerializeField] private float noticeTime = 3.5f;
+
+        private static bool noticeShown;
+        private AudioSource music;
+
         private void Awake()
         {
             SetUpStory();
@@ -42,7 +52,102 @@ namespace NeonRhythmBrawl.UI
             options.gameObject.SetActive(false);
         }
 
-        private void Start() => ShowMain();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => noticeShown = false;
+
+        private void Start()
+        {
+            PlayMenuMusic();
+            if (!noticeShown && !string.IsNullOrEmpty(controlsNotice))
+            {
+                noticeShown = true;
+                StartCoroutine(ShowNoticeThenMenu());
+                return;
+            }
+            ShowMain();
+        }
+
+        private void PlayMenuMusic()
+        {
+            if (menuMusic == null) return;
+            music = gameObject.AddComponent<AudioSource>();
+            music.clip = menuMusic;
+            music.loop = true;
+            music.playOnAwake = false;
+            music.spatialBlend = 0f;
+            music.volume = GameSettings.MusicVolume;
+            music.Play(); // on the web the browser holds it until the first key / click, then it plays
+        }
+
+        /// <summary>
+        /// The controls notice on black after the loading screen (developer 2026-12-03); any key or button skips it.
+        /// The menu stays hidden meanwhile, so that press can't also press a menu button.
+        /// </summary>
+        private System.Collections.IEnumerator ShowNoticeThenMenu()
+        {
+            mainPanel.SetActive(false);
+            var card = BuildNotice();
+            yield return null;
+            for (float t = 0f; t < noticeTime && !SongStarter.AnyInputThisFrame(); t += Time.unscaledDeltaTime)
+            {
+                card.alpha = Mathf.Clamp01(t / 0.5f);
+                yield return null;
+            }
+            yield return null; // let the skipping press end before the menu can see it
+            for (float t = 0f; t < 0.4f; t += Time.unscaledDeltaTime)
+            {
+                card.alpha = 1f - t / 0.4f;
+                yield return null;
+            }
+            Destroy(card.gameObject);
+            ShowMain();
+        }
+
+        private CanvasGroup BuildNotice()
+        {
+            var canvasGo = new GameObject("ControlsNotice", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 300;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            var group = canvasGo.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            var bg = new GameObject("Black", typeof(RectTransform)).AddComponent<Image>();
+            bg.transform.SetParent(canvasGo.transform, false);
+            bg.color = new Color(0.02f, 0.02f, 0.06f, 1f);
+            Stretch(bg.rectTransform);
+            NoticeText(canvasGo.transform, controlsNotice, 44, FontStyle.Bold, new Color(0.62f, 0.96f, 1f), 30f);
+            NoticeText(canvasGo.transform, "Keyboard  |  Gamepad", 30, FontStyle.Normal, new Color(1f, 0.17f, 0.84f), -40f);
+            return group;
+        }
+
+        private static void NoticeText(Transform parent, string content, int size, FontStyle style, Color color, float y)
+        {
+            var t = new GameObject("Text", typeof(RectTransform)).AddComponent<Text>();
+            t.transform.SetParent(parent, false);
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.fontSize = size;
+            t.fontStyle = style;
+            t.color = color;
+            t.alignment = TextAnchor.MiddleCenter;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.raycastTarget = false;
+            t.text = content;
+            var rt = t.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(1700f, 80f);
+            rt.anchoredPosition = new Vector2(0f, y);
+        }
+
+        private static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
 
         /// <summary>
         /// A story in progress (developer 2026-12-03): the Story button becomes CONTINUE (to the saved stage) and a
@@ -97,6 +202,7 @@ namespace NeonRhythmBrawl.UI
 
         private void Update()
         {
+            if (music != null) music.volume = GameSettings.MusicVolume; // follows the Options slider
             if (options.gameObject.activeSelf && MenuInput.BackPressed()) options.Close();
             // Mouse users can click empty space and lose the selection; bring it back for keyboard/pad.
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && mainPanel.activeSelf
