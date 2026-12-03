@@ -2,7 +2,7 @@
 
 A 2.5D neon rhythm beat-'em-up made in Unity 6 (URP) in four days, 30 Nov – 3 Dec 2026, as a portfolio piece for a Junior Gameplay Programmer application. Playable as a WebGL build on itch.io.
 
-**How it was made:** one developer owning design, feel and art direction, with an AI coding agent (Claude Code) writing most of the code against a written rulebook (`AGENTS.md`). The developer playtested every change, tuned feel in the editor and made every design call; the agent implemented, explained what to try, kept the docs and the bug log, and never shipped without a compile check. 223 commits on feature branches, each merged with `--no-ff`.
+**How it was made:** one developer owning design, feel and art direction, with an AI coding agent (Claude Code) writing most of the code against a written rulebook (`AGENTS.md`). The developer playtested every change, tuned feel in the editor and made every design call; the agent implemented, explained what to try, kept the docs and the bug log, and never shipped without a compile check. 224 commits on feature branches, each merged with `--no-ff`.
 
 **The pitch:** you're Kruft, a scrappy mech whose two robot friends get kidnapped by four mech bosses. You fight to the music: everything still works off the beat, but hits **on** the beat hit harder, pop brighter and juggle further, and every enemy attack lands on the beat, so you can learn to read the fight by ear.
 
@@ -97,7 +97,7 @@ It produced a run of bugs, each logged:
 | | |
 |---|---|
 | Days | 4 |
-| Commits | 223 (feature branches, `--no-ff` merges) |
+| Commits | 224 (feature branches, `--no-ff` merges) |
 | Scenes | Main menu, Tutorial, 4 stages, Gauntlet |
 | Enemies | 4 bosses, 12 grunts (4 mechs × 3 stages) |
 | Player moves | 3-hit combo, two combo routes, kick, air punch / uppercut / flying kick, dive stomp, block, parry, run, jump |

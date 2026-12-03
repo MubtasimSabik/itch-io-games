@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechs on Beats devlog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday / portfolio: a game studio's postmortem, readable by an interviewer
+   IDEA the game's own beat track: four days drawn as a rhythm lane, every commit a beat
+   PICTURE the beat lane (223 commits at true time) with the milestones called out
+   COLOUR the game's arena navy #0B0A1F, cyan #00F0FF, magenta #FF2BD6, violet #8A5CFF
+   TYPE Chakra Petch (the HUD's techy lettering) + Inter
+   LAYOUT title and figures over a full-width lane; day sections and diagrams below, one column, phone stacks */
+:root{color-scheme:dark;--bg:#0b0a1f;--panel:#14123a;--line:#2a2760;--ink:#e9ecf6;--mute:#a5acc8;--cyan:#00f0ff;--mag:#ff2bd6;--vio:#8a5cff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,56px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:.6em}
+h3{font-size:20px;margin:1.6em 0 .4em;color:var(--cyan)}
+p{margin:.6em 0;max-width:72ch}
+a{color:var(--cyan)}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;color:#c9f9ff;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lede{font-size:18px;color:var(--mute);max-width:66ch;margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px;margin:26px 0 8px}
+.fig-n{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fig-n b{display:block;font:700 clamp(26px,4vw,36px)/1 "Chakra Petch",sans-serif;color:var(--cyan)}
+.fig-n span{font-size:14px;color:var(--mute)}
+.lane{position:relative;height:250px;margin-top:18px}
+.lane>svg{position:absolute;inset:0;width:100%;height:100%}
+.lane text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.cap{font-size:14px;color:var(--mute);margin-top:6px}
+nav.scroll{display:flex;gap:8px;flex-wrap:wrap;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:#0e0d28}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--cyan);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.day{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;border-top:1px solid var(--line)}
+.day .when{font:700 15px "Chakra Petch",sans-serif;color:var(--mag)}
+.day .when small{display:block;font:400 14px Inter,sans-serif;color:var(--mute);margin-top:4px}
+ul{padding-left:1.2em;max-width:72ch}
+li{margin:.35em 0}
+.bug{background:var(--panel);border-left:3px solid var(--mag);padding:10px 14px;margin:12px 0;max-width:72ch;border-radius:0 8px 8px 0}
+.bug b{color:var(--mag)}
+.dia{background:#0f0e2c;border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0 22px;overflow-x:auto}
+.dia pre{margin:0;white-space:pre;color:var(--mute);font:13px ui-monospace,Consolas,monospace}
+.dia svg{max-width:none;height:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 28px}
+table{border-collapse:collapse;width:100%;max-width:760px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--mute);width:38%}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:700px){.day{grid-template-columns:minmax(0,1fr);gap:6px}.lane{height:300px}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <h1>Mechs on Beats: four days, one beat</h1>
+  <p class="lede">A 2.5D neon rhythm beat-'em-up in Unity 6, built 30 Nov – 3 Dec 2026 as a portfolio piece. Everything works off the beat; hits <em>on</em> the beat hit harder, and every enemy attack lands on the beat. One developer owned design, feel and art; an AI coding agent wrote most of the code against a written rulebook, with every change playtested.</p>
+  <div class="figs">
+   <div class="fig-n"><b>4</b><span>days</span></div>
+   <div class="fig-n"><b>224</b><span>commits</span></div>
+   <div class="fig-n"><b>7</b><span>scenes</span></div>
+   <div class="fig-n"><b>16</b><span>enemies</span></div>
+   <div class="fig-n"><b>77</b><span>tests passing</span></div>
+   <div class="fig-n"><b>22</b><span>logged bugs</span></div>
+  </div>
+  <div class="lane" id="lane"><svg id="laneSvg" role="img" aria-label="Commit beat lane: 224 commits across four days, grouped into four work sessions, with milestones from the first state machine to the web beat clock fix"></svg></div>
+  <p class="cap">Every tick is a commit, placed at its real time, from 30 Nov 16:17 to 3 Dec 02:47. Gaps are sleep.</p>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#day1">Day 1 · foundations</a><a href="#day2">Day 2 · juice and bosses</a><a href="#day3">Day 3 · the whole game</a><a href="#day4">Day 4 · finale and shipping</a><a href="#fsm">State machines</a><a href="#numbers">Numbers</a>
+</nav>
+
+<main>
+<section class="band" id="day1"><div class="wrap day">
+ <div class="when">Day 1<small>Sun 30 Nov · 46 commits</small></div>
+ <div>
+  <h2>Foundations, movement, the first punch</h2>
+  <p><b>Setup.</b> Unity 6 LTS with URP for the web. Runtime, editor and test assemblies; Git with LFS; MCP for Unity so the agent could drive the editor. Rule one: never hand-edit scene or prefab YAML. Anything reproducible gets an editor builder under <code>NRB/…</code>.</p>
+  <p><b>The spine: one generic state machine.</b> <code>StateMachine&lt;TOwner&gt;</code> with class-based states that own their exits, written first, with tests. The player and every enemy run on it. The Animator holds no transitions: an <code>AnimationDriver</code> hears "state changed" and cross-fades to the Animator state with the same name.</p>
+  <p><b>The beat clock.</b> It runs on the audio clock, not game time, so hit-stop (which freezes <code>Time.timeScale</code>) can never desync the beat. A smoothed estimate follows the chunky audio clock and answers what combat needs: how far am I from the nearest beat, and how long until the next.</p>
+  <p><b>Movement and pipeline.</b> A physics character on the XY plane with coyote time, a jump buffer, variable jump height and one-way platforms. Characters come through an <code>AssetPostprocessor</code> with import rules and a code-generated Animator. Attack timing is data: frame counts in <code>AttackData</code> assets, written into animation events by a tool.</p>
+  <p><b>Combat.</b> A 3-hit combo with an input buffer, free-flow targeting, hit-stop, knockback, flash and shake. An uppercut, a kick button, air attacks and a bouncing dive stomp. Block and parry share rules between player and enemies. The first enemy, a mech grunt, times its wind-up so the strike lands exactly on the next beat, and attack tokens cap how many enemies swing at once.</p>
+  <div class="bug"><b>First bug:</b> an air dash onto a one-way platform slid the player in and dropped them through. Fixed with a ledge assist, the first of 22 bug-log entries.</div>
+ </div>
+</div></section>
+
+<section class="band" id="day2"><div class="wrap day">
+ <div class="when">Day 2<small>Mon 1 Dec · 74 commits</small></div>
+ <div>
+  <h2>Juice, the web, the bosses</h2>
+  <p><b>A design reversal.</b> A hit-count health model was built and scrapped within the hour: the game is beat-driven, so on-beat damage has to matter. Continuous HP came back, with on-beat hits doing ×1.5.</p>
+  <div class="bug"><b>Web build, blank screen after the first punch:</b> the browser decodes audio late, so the clip reported zero length, the loop maths divided by zero, and NaN spread from the beat clock into the camera. Fixed by waiting for a real length.</div>
+  <p><b>Feel.</b> Warm metal sparks, pooled flying scrap, a hand-written URP shader with a beat-driven glow, and bloom with a chromatic kick on on-beat hits. A second combo route (punch, kick, uppercut), combo grace, and lighter early knockback so finishers connect. On-beat or combo kills launch the body; both together send it flying in a burst of scrap. An F2 hitbox view found the next bug straight away: staggers popped enemies up, so the next hit "launched" them.</p>
+  <p><b>Bosses and grunts.</b> Four boss mechs: Stan, Mike, George and Leela. Leela's and George's leap attacks land on the beat. Twelve colour-variant grunts, each mech at three strengths. Patrol and awareness, with a mood icon over each head: ! when spotting you, anger, a gear when hurt, ? when they lose you.</p>
+  <p><b>Story and the real beat.</b> The developer wrote the story that evening: the tutorial is Kruft's house, and the villains steal his two robot friends. Each song got a <b>beat map</b>: an offline analysis that stores every beat's timestamp in an asset that ships, so the beat follows the real song rather than a fixed BPM. Players never calibrate: each song has its own offset, plus one web latency.</p>
+ </div>
+</div></section>
+
+<section class="band" id="day3"><div class="wrap day">
+ <div class="when">Day 3<small>Tue 2 Dec · 81 commits</small></div>
+ <div>
+  <h2>The whole game</h2>
+  <p><b>The tutorial, end to end.</b> A soft beat ring with an approach ring closing in on each beat. On-beat is judged at the button press, with a ±120 ms window. Lessons: move, punch and kick the bag, hit on the beat, two combos that burst the bag, the medpack, then Leela posing as an "old mech" to teach block and parry. Then the kidnapping cutscene, the chasm jump, and the hop down into Stage 1.</p>
+  <p><b>Four stages,</b> each with a level-design doc and a builder that is the blockout:</p>
+  <ul>
+   <li><b>Stage 1, The Streets:</b> gated fights, a stage director, faded scene changes and George's intro.</li>
+   <li><b>Stage 2, The Rooftops:</b> chasms, Boss Mike, and Chez in a cage. After the rescue, Chez follows you and cowers during fights.</li>
+   <li><b>Stage 3, The Factory:</b> flame vents that glow on the beat before and burst on the beat, ending in a rolling wave down the assembly line. Boss Stan.</li>
+   <li><b>Stage 4, the foundry:</b> the dummy room that became the finale on Day 4.</li>
+  </ul>
+  <p><b>Enemies grew up.</b> Bodies pass through each other, so enemies spread out by flanking. Every bot can jump: onto platforms, across gaps, down through one-way ones. Poise breaks stun-locks, simultaneous hits trade, and a spinning star shows a stun. Kruft got stamina (paid only when a hit connects) and a death with a line: "ugh.. respawn..". Cutscenes now hold every enemy. An Enemy Overview window put every tuning in one table, which showed at once that Boss Stan did no damage: his attacks pointed at deleted data.</p>
+ </div>
+</div></section>
+
+<section class="band" id="day4"><div class="wrap day">
+ <div class="when">Day 4<small>Wed 3 Dec, through the night · 23 commits</small></div>
+ <div>
+  <h2>The finale, the Gauntlet, shipping</h2>
+  <p><b>Leela's finale.</b> She fights you on the floor. At a threshold she rides a lift up beside Mackie's cage while a three-tier tower crashes down. You clear it level by level, locked onto each level while it fights, and every step up carries a pack that refills health and stamina. Then she leaps back down, fully healed, with two escorts. The ending has the cage break, the friends reunite, a walk home, and "Thank you for playing this demo".</p>
+  <div class="bug"><b>Frozen on the floor:</b> the retreat started from <code>Health.Changed</code>, which fires <em>inside</em> the damage call, before the hit's knockdown is applied. It saw her standing, switched her AI off, and the knockdown then played on a body with nothing left to get it up. Lesson: defer work started from an event raised mid-operation.</div>
+  <div class="bug"><b>Riding grunts hovering in mid-air:</b> Rigidbody interpolation kept writing their old physics pose back over the moving transform, so they stayed at the drop height, then fell 24 m through the thin tiers.</div>
+  <p><b>Smarter enemies.</b> They read each flame vent's beat timing and wait at the edge, burning only if you knock them in. They climb towards you in hops via lower platforms. They no longer fall through a platform they've landed on (a 5 cm margin was too tight for a landing at speed).</p>
+  <p><b>Gauntlet mode:</b> 4 rounds of 3 grunt waves plus a boss, with the platform layout and music changing every round. It unlocks after the story. <b>Polish:</b> retries skip intro talks, Continue / New Game, gamepad-aware prompts, a Keyboard | Gamepad control map, title music.</p>
+  <div class="bug"><b>The web beat, the last boss fight:</b> the web clock divided the audio position in samples by 44.1 kHz while browsers decode at their own rate, so it ran about 9% fast. The docs' advice for web music then made it worse: compressed music plays through a media element whose position never moves, and a dev build showed the clock stuck at 0 s. Fix: music decoded on load, the clock reading seconds, and a fallback that times the song itself if the position ever stalls. Then the developer tap-tested every stage in the browser and the web latency went from 60 to 43 ms.</div>
+  <p><b>Release prep.</b> Development Build was still on and would have shipped every debug button. Also: decompression fallback for itch.io, debug overlays compiled out, and web-only 512 px character textures, cutting about 60 MB.</p>
+ </div>
+</div></section>
+
+<section class="band" id="fsm"><div class="wrap">
+ <h2>State machines</h2>
+ <p>The player and every enemy run on one generic FSM; each state owns its own exits. The rest are flow machines driven by coroutines and flags: the beat clock, fights, stage and Gauntlet directors, the finale, the friend bot and the pickups. They're drawn the same way. Source: <code>docs/fsm.md</code> in the repository.</p>
+ <div id="diagrams"><p class="pulse">Drawing diagrams…</p></div>
+</div></section>
+
+<section class="band" id="numbers"><div class="wrap grid2">
+ <div>
+  <h2>By the numbers</h2>
+  <table>
+   <tr><td>Scenes</td><td>Main menu, Tutorial, Stages 1–4, Gauntlet</td></tr>
+   <tr><td>Enemies</td><td>4 bosses, 12 grunts (4 mechs × 3 strengths)</td></tr>
+   <tr><td>Player states</td><td>12 on the generic FSM</td></tr>
+   <tr><td>Enemy states</td><td>10 on the generic FSM</td></tr>
+   <tr><td>Flow machines</td><td>13 (clock, fights, stages, finale, Gauntlet…)</td></tr>
+   <tr><td>EditMode tests</td><td>77 passing</td></tr>
+   <tr><td>Bug log</td><td>22 entries: symptom, cause, fix, verification</td></tr>
+  </table>
+ </div>
+ <div>
+  <h2>Worth a look</h2>
+  <ul>
+   <li>One generic FSM for very different actors; the Animator only displays.</li>
+   <li>A beat clock on audio time, immune to hit-stop; enemy attacks scheduled in beat space.</li>
+   <li>Data-driven combat: frame data written into animation events by a tool.</li>
+   <li>Editor builders as the level pipeline, plus a tuning overview window.</li>
+   <li>The bug log: the frozen web clock, the mid-hit event, the hovering bodies.</li>
+  </ul>
+ </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Characters, mechs, animations and kit props: Quaternius (CC0). Sound effects: Kenney (CC0) and the developer. 2D art made with Sprite Cook.</div></footer>
+
+<script>
+{
+const commits=[0,11,11,11,26,26,41,43,46,52,73,78,102,109,120,120,122,123,130,137,151,155,156,161,177,185,185,191,202,205,209,215,281,282,396,399,411,415,415,421,430,438,445,453,456,459,480,495,498,519,1208,1225,1229,1231,1235,1261,1262,1278,1280,1292,1295,1337,1344,1348,1353,1356,1364,1370,1374,1376,1379,1403,1406,1407,1413,1422,1434,1438,1441,1447,1461,1463,1464,1478,1478,1484,1488,1490,1493,1496,1501,1507,1511,1518,1531,1543,1544,1545,1548,1549,1557,1647,1651,1656,1656,1660,1662,1666,1667,1683,1690,1692,1701,1804,1814,1847,1848,1859,1876,1891,1908,1909,1918,1922,1926,1940,1950,1967,1968,1995,2108,2116,2119,2123,2129,2135,2143,2148,2151,2158,2158,2628,2640,2640,2647,2647,2657,2663,2674,2688,2688,2711,2718,2727,2779,2819,2822,2823,2835,2853,2857,2902,2913,2913,2918,2931,2937,2944,2963,2970,2972,2985,2985,2996,3012,3015,3018,3019,3023,3038,3053,3117,3130,3135,3141,3203,3207,3213,3233,3242,3252,3258,3260,3266,3282,3301,3314,3322,3327,3336,3340,3342,3349,3355,3366,3366,3393,3396,3399,3403,3409,3416,3423,3428,3432,3437,3437,3439,3444,3457,3495,3499,3506,3509];
+// Minutes from the first commit (30 Nov 16:17).
+const days=[{at:0,label:"30 Nov"},{at:463,label:"1 Dec"},{at:1903,label:"2 Dec"},{at:3343,label:"3 Dec"}];
+const marks=[{at:11,t:"Generic FSM"},{at:130,t:"First combo"},{at:1261,t:"Web blank screen fixed"},{at:1892,t:"Beat maps"},{at:2129,t:"Tutorial done"},{at:2628,t:"Stage 1"},{at:3130,t:"Leela's finale"},{at:3393,t:"Gauntlet"},{at:3495,t:"Web clock fixed"}];
+const end=3509, s=document.getElementById('laneSvg');
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,L=8,R=W-8,mid=H/2,x=m=>L+(R-L)*m/end,narrow=W<560;
+ let o='';
+ days.forEach((d,i)=>{const a=x(d.at),b=i<days.length-1?x(days[i+1].at):R;o+=`<rect x="${a}" y="${mid-34}" width="${b-a}" height="68" fill="${i%2?'#16143f':'#121034'}"/><text x="${a+6}" y="${mid-42}" style="fill:#a5acc8">${esc(d.label)}</text>`;});
+ o+=`<line x1="${L}" y1="${mid}" x2="${R}" y2="${mid}" stroke="#2a2760" stroke-width="2"/>`;
+ commits.forEach((c,i)=>{const X=x(c);o+=`<line x1="${X}" y1="${mid-22}" x2="${X}" y2="${mid+22}" stroke="${i%4===0?'#ff2bd6':'#00f0ff'}" stroke-width="1.4" opacity="${i%4===0?1:.75}"/>`;});
+ const shown=narrow?marks.filter((m,i)=>i%2===0):marks;
+ shown.forEach((m,i)=>{const X=x(m.at),up=i%2===0,y=up?mid-62:mid+78,ty=up?mid-70:mid+94;const anchor=X<80?'start':X>W-80?'end':'middle';
+  o+=`<line x1="${X}" y1="${up?mid-36:mid+36}" x2="${X}" y2="${up?mid-58:mid+60}" stroke="#8a5cff" stroke-width="1.5"/><circle cx="${X}" cy="${up?mid-36:mid+36}" r="3" fill="#8a5cff"/><text x="${X}" y="${ty}" text-anchor="${anchor}">${esc(m.t)}</text>`;});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+{
+const D=[
+["Player","Twelve states on the shared FSM; the grounded trio share one base state. Stamina gates jump, attacks and guard.",`stateDiagram-v2
+    [*] --> Idle
+    state Grounded {
+        Idle --> Walk: move input
+        Walk --> Run: double-tap direction
+        Run --> Walk: let go / reverse
+        Walk --> Idle: no input
+        Run --> Idle: no input
+    }
+    Grounded --> Jump: jump (buffered)
+    Grounded --> Fall: walked off / drop through
+    Grounded --> Attack: punch or kick (buffered)
+    Grounded --> Block: guard pressed
+    Jump --> Fall: falling
+    Fall --> Jump: jump in coyote time
+    Fall --> Grounded: landed
+    Jump --> AirAttack: punch / up+punch / kick
+    Fall --> AirAttack: punch / up+punch / kick
+    Jump --> DiveStomp: down + punch
+    Fall --> DiveStomp: down + punch
+    Attack --> Attack: next combo step
+    Attack --> Grounded: swing done
+    Attack --> Fall: done in the air
+    AirAttack --> Fall: swing done
+    AirAttack --> Grounded: landed
+    DiveStomp --> Fall: connects (bounce)
+    DiveStomp --> Grounded: landed
+    Block --> Parry: tap / hit in parry window
+    Block --> Grounded: released / no stamina
+    Parry --> Grounded: swing done
+    Grounded --> Hitstun: hit / shoved / parried
+    Attack --> Hitstun: hit / parried
+    Block --> Hitstun: guard broken
+    Hitstun --> Grounded: stun over
+    Hitstun --> Fall: stun over in air
+    Grounded --> Cutscene: dialogue, scripted move, death
+    Cutscene --> Grounded: released`],
+["Enemy","Grunts and bosses. Attacks land on the beat; at most two enemies attack at once.",`stateDiagram-v2
+    [*] --> Patrol
+    Patrol --> Approach: spots Kruft / is hit
+    Approach --> Patrol: lost him (not in Gauntlet)
+    Approach --> Telegraph: in range + token
+    Telegraph --> Attack: target beat reached
+    Attack --> Approach: recovery done
+    Approach --> Jump: he's higher / a gap / climb
+    Jump --> Approach: landed
+    Approach --> Parry: react / shove
+    Approach --> Block: react
+    Parry --> Approach: done
+    Block --> Approach: done
+    Approach --> Stagger: clean hit (no armour)
+    Telegraph --> Stagger: hit
+    Attack --> Stagger: hit / parried
+    Approach --> KnockedDown: launched
+    Stagger --> KnockedDown: launched
+    Stagger --> Approach: over
+    KnockedDown --> Approach: got up
+    Approach --> Dead: health 0
+    Stagger --> Dead: health 0
+    KnockedDown --> Dead: health 0
+    Dead --> [*]`],
+["Enemy awareness","The mood icon layered on top of the enemy FSM.",`stateDiagram-v2
+    [*] --> Unaware
+    Unaware --> Spotted: sees or hears him / hit
+    Spotted --> Angry: after a second
+    Angry --> Hurt: low health
+    Angry --> Stunned: staggered
+    Stunned --> Angry: recovered
+    Angry --> Lost: out of sight too long
+    Lost --> Unaware: gave up`],
+["Beat clock","Audio time, never game time: hit-stop can't desync it.",`stateDiagram-v2
+    [*] --> Stopped
+    Stopped --> Waiting: scene loaded
+    Waiting --> Playing: user gesture counted
+    Playing --> Paused: pause menu
+    Paused --> Playing: resume
+    Playing --> Playing: PlaySong (track switch)
+    Playing --> Stopped: StopSong
+    state Playing {
+        [*] --> Desktop
+        [*] --> Web
+        Web --> Decoding: clip still loading
+        Decoding --> Web: loaded
+        Web --> RealtimeFallback: position stalled 1 s
+    }`],
+["Fight (Encounter)","One gated fight; every enemy placed under it counts.",`stateDiagram-v2
+    [*] --> Waiting
+    Waiting --> Fighting: trigger / Begin()
+    Waiting --> Cleared: begun with all dead
+    Fighting --> Cleared: every enemy dead`],
+["Story stage","The StageDirector, from title card to exit; a death restarts with intros skipped.",`stateDiagram-v2
+    [*] --> TitleCard: fresh run
+    [*] --> Arrive: retry
+    TitleCard --> Arrive: card reveals
+    Arrive --> Opening: landed / walked in
+    Arrive --> Play: no opening / retry
+    Opening --> Play: lines done
+    Play --> Play: fight cleared (GO)
+    Play --> BossOutro: boss fight cleared
+    BossOutro --> Exit: lines / rescue done
+    Exit --> [*]: next scene
+    Play --> Dead: Kruft at 0 HP
+    Dead --> Restart: ugh.. respawn..
+    Restart --> [*]: reload`],
+["Boss intro","Bosses wait dormant until they're on screen.",`stateDiagram-v2
+    [*] --> Dormant
+    Dormant --> Talking: 30% on screen, Kruft grounded
+    Dormant --> Waking: same, on a retry
+    Talking --> Waking: lines done
+    Waking --> Fight: wake boss + goons`],
+["Leela's finale","Stage 4.",`stateDiagram-v2
+    [*] --> Phase1
+    Phase1 --> Settling: health below 250
+    Settling --> Retreat: her move finished
+    Retreat --> TowerDrop: runs to the lift
+    TowerDrop --> Level1: tiers crash down
+    Level1 --> Level2: level 1 cleared
+    Level2 --> Top: level 2 cleared
+    Top --> Return: top cleared
+    Return --> Phase2: full health + 2 escorts
+    Phase2 --> Ending: all beaten
+    Ending --> [*]: rescue, walk home, end card`],
+["Gauntlet","Four rounds; death restarts the round.",`stateDiagram-v2
+    [*] --> RoundStart
+    RoundStart --> Wave: layout + music
+    Wave --> Spawning: card
+    Spawning --> Spawning: max 4 alive
+    Spawning --> Breather: wave dead
+    Breather --> Wave: next wave
+    Breather --> RoundClear: boss beaten
+    RoundClear --> RoundStart: pack, new layout
+    RoundClear --> Clear: last round
+    Clear --> [*]
+    Wave --> Dead: Kruft dies
+    Dead --> RoundStart: reload, same round`],
+["Tutorial","Controls unlock lesson by lesson.",`stateDiagram-v2
+    [*] --> Intro
+    Intro --> Move
+    Move --> PunchKick
+    PunchKick --> OnBeat: beat ring appears
+    OnBeat --> ComboJJJ
+    ComboJJJ --> ComboJKJ
+    ComboJKJ --> Medpack: bag bursts
+    Medpack --> OldMech
+    OldMech --> Block
+    Block --> Parry
+    Parry --> Kidnap
+    Kidnap --> Jump
+    Jump --> RunBack: fell
+    RunBack --> RunJump
+    RunJump --> RunBack: fell again
+    Jump --> Beatdown: across
+    RunJump --> Beatdown: across
+    Beatdown --> [*]: hop to Stage 1`],
+["Chez, the friend bot","Follows Kruft and cowers during fights.",`stateDiagram-v2
+    [*] --> Off: caged
+    Off --> Follow: rescued
+    Follow --> Hop: step or gap
+    Hop --> Follow: landed
+    Follow --> Pop: lost or stuck
+    Pop --> Follow: behind Kruft
+    Follow --> Cower: fight on
+    Cower --> JoinLevel: fight on another level
+    JoinLevel --> Cower: arrived
+    Cower --> Follow: fight won`],
+["Flame vent","Stage 3's hazard, on the beat.",`stateDiagram-v2
+    [*] --> Idle
+    Idle --> Warn: beat before its beat
+    Warn --> Burst: its beat
+    Burst --> Fading: fire time over
+    Fading --> Idle: glow gone`],
+["Health pack","Pooled.",`stateDiagram-v2
+    [*] --> Pooled
+    Pooled --> Flying: spawned
+    Flying --> Resting: landed
+    Resting --> Blinking: nearly gone
+    Blinking --> Pooled: expired
+    Resting --> Pooled: picked up
+    Blinking --> Pooled: picked up`],
+["Dormant enemy","Bosses before their talk; the tutorial's Leela.",`stateDiagram-v2
+    [*] --> Dormant
+    Dormant --> Armed: Arm()
+    Armed --> Awake: first hit
+    Dormant --> Awake: Wake()
+    Awake --> Paused: dialogue
+    Paused --> Awake: resumed
+    Dormant --> Actor: cutscene moves it`],
+["Main menu","Title screen.",`stateDiagram-v2
+    [*] --> Notice: first time this session
+    [*] --> Menu
+    Notice --> Menu: 3.5 s / any key
+    Menu --> Options
+    Options --> Controls: Keyboard / Gamepad
+    Controls --> Options: Back
+    Options --> Menu: Back
+    Menu --> Story: Story / Continue / New Game
+    Menu --> Gauntlet: after the story`]
+];
+const host=document.getElementById('diagrams');
+host.innerHTML='<div class="grid2">'+D.map((d,i)=>`<div><h3 id="d${i}"></h3><p class="cap"></p><div class="dia"><pre class="mermaid"></pre></div></div>`).join('')+'</div>';
+host.querySelectorAll('h3').forEach((h,i)=>h.textContent=D[i][0]);
+host.querySelectorAll('p.cap').forEach((p,i)=>p.textContent=D[i][1]);
+host.querySelectorAll('pre.mermaid').forEach((p,i)=>p.textContent=D[i][2]);
+if(window.mermaid){
+ mermaid.initialize({startOnLoad:false,theme:'base',securityLevel:'strict',themeVariables:{darkMode:true,background:'#0f0e2c',primaryColor:'#1b1850',primaryTextColor:'#e9ecf6',primaryBorderColor:'#00f0ff',lineColor:'#8a5cff',secondaryColor:'#14123a',tertiaryColor:'#14123a',fontFamily:'Inter, sans-serif',fontSize:'14px',labelBackgroundColor:'#0f0e2c',transitionColor:'#8a5cff',transitionLabelColor:'#c9cff0',stateLabelColor:'#e9ecf6',compositeBackground:'#121034',compositeTitleBackground:'#1b1850'}});
+ mermaid.run({querySelector:'#diagrams pre.mermaid'}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
