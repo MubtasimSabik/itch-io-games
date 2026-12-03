@@ -212,11 +212,19 @@ namespace NeonRhythmBrawl.Enemies
             return true;
         }
 
+        private const float WalkingSpeedThreshold = 0.3f;
+
         // PLACEHOLDER reaction until the AI pass: sometimes guard when the player swings nearby.
         private void OnPlayerAttackStarted(Vector3 playerPosition)
         {
             if (!Aware || tuning.ReactiveGuardChance <= 0f) return;
             if (Mathf.Abs(playerPosition.x - Body.position.x) > tuning.GuardReactRange) return;
+            // Caught walking in: mostly parries (developer 2026-12-03), so walking up to a grunt and swinging is risky.
+            if (Machine.CurrentState == Approach && IsGrounded && Mathf.Abs(Body.linearVelocity.x) > WalkingSpeedThreshold)
+            {
+                if (Random.value < tuning.WalkingParryChance) TryParry();
+                return;
+            }
             if (Random.value >= tuning.ReactiveGuardChance) return;
             if (Random.value < tuning.ReactiveParryShare) TryParry();
             else TryBlock();
