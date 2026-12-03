@@ -9,7 +9,8 @@ namespace NeonRhythmBrawl.Story
 {
     /// <summary>
     /// The end of the story (developer script 2026-12-02), played by Stage 4's StageDirector once Leela is beaten for
-    /// good: her last words, then Mackie's cage bursts on the lift and Mackie flies down to Kruft, the three of them
+    /// good: her last words, Kruft and Chez walk up in front of the cage, it bursts on the lift and Mackie drops down
+    /// between them, the three of them
     /// talk, and they walk off back towards the workshop while the camera rises and the screen fades to black into the
     /// end card ("Thank you for playing this demo", any key). The music turns chill (<see cref="endSong"/>) and the
     /// HUD (health, stamina, beat ring) fades away as soon as she's beaten. The story counts as finished (Gauntlet
@@ -32,6 +33,16 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private float hudFadeTime = 1f;
         [Tooltip("The last screen (built at runtime if empty).")]
         [SerializeField] private UI.EndCard endCard;
+
+        [Header("In front of the cage")]
+        [Tooltip("Chez (his follower is paused while he's walked into place, and back on for the walk home). " +
+                 "Found in the scene if empty.")]
+        [SerializeField] private FriendFollower chez;
+        [Tooltip("Where Kruft and Chez stand, x from the cage's centre (Kruft left of it, Chez right).")]
+        [SerializeField] private float zeAtCage = -1.1f;
+        [SerializeField] private float chezAtCage = 1.1f;
+        [SerializeField] private float zeWalkSpeed = 3f;
+        [SerializeField] private float chezWalkSpeed = 3.2f;
 
         [Header("Mackie flies down")]
         [SerializeField] private float mackieSpeed = 5f;
@@ -57,25 +68,28 @@ namespace NeonRhythmBrawl.Story
             if (endSong != null && BeatClock.Instance != null) BeatClock.Instance.PlaySong(endSong);
             StartCoroutine(HideHud());
             if (bossLines != null) yield return Say(bossLines, ZeTalks);
+
+            // Kruft and Chez walk up in front of the cage first (developer 2026-12-03), then it breaks.
+            Vector3 centre = mackie != null ? mackie.transform.position : transform.position;
+            yield return GatherAtCage(centre.x);
             yield return Wait(breakDelay);
 
-            Vector3 centre = mackie != null ? mackie.transform.position : transform.position;
             if (mackie != null) mackie.transform.SetParent(null, true);
             CageRescueCutscene.Break(cageParts, centre, cageLight, new Vector2(3f, 7f), 0.5f, breakSound);
             yield return Wait(0.6f);
 
             if (mackie != null)
             {
-                float zeX = player.transform.position.x;
-                int side = mackie.transform.position.x >= zeX ? 1 : -1;
-                var target = new Vector3(zeX + side * mackieGap, player.transform.position.y + mackieHover, botZ);
-                yield return Fly(target, -side);
+                // Straight down from the cage, between Kruft and Chez.
+                var target = new Vector3(centre.x, player.transform.position.y + mackieHover, botZ);
+                yield return Fly(target, -1);
             }
             yield return Wait(0.3f);
 
             yield return base.Run();
 
-            // Home time.
+            // Home time: Chez follows again.
+            if (chez != null) chez.enabled = true;
             GameProgress.MarkStoryCompleted();
             player.CutsceneWalkTo(player.transform.position.x + walkDirection * walkDistance, walkSpeed);
             if (mackie != null) StartCoroutine(MackieTrails());
@@ -109,6 +123,43 @@ namespace NeonRhythmBrawl.Story
                 yield return null;
             }
             foreach (var g in groups) g.alpha = 0f;
+        }
+
+        /// <summary>Kruft walks to the cage's left, Chez (follower paused) to its right; they end facing each other.</summary>
+        private IEnumerator GatherAtCage(float cageX)
+        {
+            if (chez == null) chez = FindAnyObjectByType<FriendFollower>();
+            float y = player.transform.position.y;
+            player.CutsceneWalkTo(cageX + zeAtCage, zeWalkSpeed);
+            Coroutine chezWalk = null;
+            if (chez != null)
+            {
+                chez.enabled = false;
+                var t = chez.transform;
+                // Not on Kruft's level (still down below): pop him in behind Kruft first.
+                if (Mathf.Abs(t.position.y - y) > 1f)
+                    t.position = new Vector3(player.transform.position.x - player.Facing * 1.5f, y, botZ);
+                chezWalk = StartCoroutine(WalkBot(chez.GetComponent<FriendBot>(), new Vector3(cageX + chezAtCage, y, botZ), chezWalkSpeed, -1));
+            }
+            while (player.CutsceneWalking) yield return null;
+            if (chezWalk != null) yield return chezWalk;
+            player.SetFacing(1);
+            yield return Wait(0.3f);
+        }
+
+        private static IEnumerator WalkBot(FriendBot bot, Vector3 target, float speed, int faceAfter)
+        {
+            if (bot == null) yield break;
+            var t = bot.transform;
+            bot.Face(target.x >= t.position.x ? 1 : -1);
+            bot.Play("Walk");
+            while ((t.position - target).sqrMagnitude > 0.0004f)
+            {
+                t.position = Vector3.MoveTowards(t.position, target, speed * Time.deltaTime);
+                yield return null;
+            }
+            bot.Play("Idle");
+            bot.Face(faceAfter);
         }
 
         private IEnumerator Fly(Vector3 target, int faceAfter)
