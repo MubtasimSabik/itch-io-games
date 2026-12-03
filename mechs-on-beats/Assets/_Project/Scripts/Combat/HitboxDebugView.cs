@@ -13,6 +13,8 @@ namespace NeonRhythmBrawl.Combat
     {
         [Tooltip("Start visible in the editor (F2 toggles). Always starts hidden in development builds.")]
         [SerializeField] private bool visibleInEditor = true;
+        [Tooltip("Show the boxes as soon as Play starts (otherwise F2 shows them).")]
+        [SerializeField] private bool startVisible;
         [Tooltip("How long a finished swing's box stays on screen.")]
         [SerializeField] private float linger = 0.4f;
 
@@ -31,7 +33,8 @@ namespace NeonRhythmBrawl.Combat
                 enabled = false;
                 return;
             }
-            visible = Application.isEditor && visibleInEditor;
+            // Off until F2, editor included (developer 2026-12-03); Visible In Editor turns it on at start again.
+            visible = Application.isEditor && visibleInEditor && startVisible;
             var shader = Shader.Find("Hidden/Internal-Colored");
             lineMaterial = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             lineMaterial.SetInt("_ZTest", (int)CompareFunction.Always); // draw on top of the characters
