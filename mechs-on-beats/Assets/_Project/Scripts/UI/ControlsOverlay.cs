@@ -49,7 +49,7 @@ namespace NeonRhythmBrawl.UI
             overlay.closeArea.onClick.AddListener(overlay.Close);
 
             Icon(rt, "ControlIcons/keyboard", new Vector2(KeyboardX, 325f), new Vector2(205f, 120f)); // 256x150 source
-            Icon(rt, "ControlIcons/gamepad", new Vector2(GamepadX, 325f), new Vector2(190f, 134f)); // 256x180 source
+            Icon(rt, "ControlIcons/gamepad", new Vector2(GamepadX, 325f), Vector2.zero); // the developer's picture, sized from its aspect
             Label(rt, "Keyboard", new Vector2(KeyboardX, 205f));
             Label(rt, "Gamepad", new Vector2(GamepadX, 205f));
 
@@ -70,13 +70,13 @@ namespace NeonRhythmBrawl.UI
             returnTo = returnFocusTo;
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(closeArea.gameObject);
+            MenuSelect.Select(closeArea.gameObject);
         }
 
         public void Close()
         {
             gameObject.SetActive(false);
-            if (EventSystem.current != null && returnTo != null) EventSystem.current.SetSelectedGameObject(returnTo.gameObject);
+            if (returnTo != null) MenuSelect.Select(returnTo.gameObject);
         }
 
         private static void Icon(RectTransform parent, string resource, Vector2 position, Vector2 size)
@@ -88,6 +88,12 @@ namespace NeonRhythmBrawl.UI
             var image = go.AddComponent<RawImage>();
             image.texture = texture;
             image.raycastTarget = false;
+            // Zero size: fit 210 x 130 keeping the picture's own proportions.
+            if (size == Vector2.zero)
+            {
+                float aspect = texture.width / (float)texture.height;
+                size = aspect >= 210f / 130f ? new Vector2(210f, 210f / aspect) : new Vector2(130f * aspect, 130f);
+            }
             Place(image.rectTransform, position, size);
         }
 

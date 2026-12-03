@@ -742,6 +742,7 @@ MonoBehaviour:
   dialogue: {fileID: 1112733985}
   deathLineTime: 2.2
   restartDelay: 0.4
+  storyCheckpoint: 1
 --- !u!4 &119382681
 Transform:
   m_ObjectHideFlags: 0
@@ -3205,6 +3206,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.HitboxDebugView
   visibleInEditor: 1
+  startVisible: 0
   linger: 0.4
 --- !u!4 &501345807
 Transform:
@@ -3840,7 +3842,6 @@ MonoBehaviour:
   useSampleClock: 0
   smoothing: 0.1
   snapThreshold: 0.1
-  webDefaultCalibrationMs: 60
 --- !u!82 &558735114
 AudioSource:
   m_ObjectHideFlags: 0
@@ -4417,7 +4418,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 331050d00019f9d4db847e0146535e07, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.UI.TitleCard
-  title: STAGE 4
+  title: THE FOUNDRY
   background: {r: 0, g: 0, b: 0, a: 1}
   titleColor: {r: 0, g: 0.94, b: 1, a: 1}
   barColor: {r: 1, g: 0.17, b: 0.84, a: 1}
@@ -5714,6 +5715,11 @@ MonoBehaviour:
   endSong: {fileID: 11400000, guid: 3d40f23b241da2d46b54d816912d38c5, type: 2}
   hudFadeTime: 1
   endCard: {fileID: 0}
+  chez: {fileID: 0}
+  zeAtCage: -1.1
+  chezAtCage: 1.1
+  zeWalkSpeed: 3
+  chezWalkSpeed: 3.2
   mackieSpeed: 5
   mackieGap: 1.5
   mackieHover: 0.4

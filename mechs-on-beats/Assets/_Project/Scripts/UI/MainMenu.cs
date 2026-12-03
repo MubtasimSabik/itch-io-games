@@ -119,8 +119,7 @@ namespace NeonRhythmBrawl.UI
             bg.transform.SetParent(canvasGo.transform, false);
             bg.color = new Color(0.02f, 0.02f, 0.06f, 1f);
             Stretch(bg.rectTransform);
-            NoticeText(canvasGo.transform, controlsNotice, 44, FontStyle.Bold, new Color(0.62f, 0.96f, 1f), 30f);
-            NoticeText(canvasGo.transform, "Keyboard  |  Gamepad", 30, FontStyle.Normal, new Color(1f, 0.17f, 0.84f), -40f);
+            NoticeText(canvasGo.transform, controlsNotice, 44, FontStyle.Bold, new Color(0.62f, 0.96f, 1f), 0f);
             return group;
         }
 
@@ -216,7 +215,7 @@ namespace NeonRhythmBrawl.UI
         private void ShowMain()
         {
             mainPanel.SetActive(true);
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(story.gameObject);
+            MenuSelect.Select(story.gameObject);
         }
 
         private void OpenOptions()

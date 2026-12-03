@@ -70,5 +70,5 @@ def gamepad():
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     keyboard().save(OUT / "keyboard.png")
-    gamepad().save(OUT / "gamepad.png")
+    # gamepad.png is the developer's own picture (2026-12-03); gamepad() is kept only as a fallback drawing.
     print("wrote", OUT)
