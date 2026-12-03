@@ -114,7 +114,21 @@ namespace NeonRhythmBrawl.Editor
             var chez = FriendBot(level, "FriendBot_Legs", new Vector3(EntranceX - 0.8f, 0f, 0.6f), 1);
             AddFollower(chez, true);
             AddStanIntro();
+            AddStanDefeat();
             Save(scene, ScenePath);
+        }
+
+        /// <summary>Stan, beaten: "(Is Chez a type of French cheese..??)" (developer line 2026-12-03; a thought), before the GO.</summary>
+        [MenuItem("NRB/Stage 3/Add Stan Defeat Line")]
+        public static void AddStanDefeatMenu()
+        {
+            if (AddStanDefeat()) EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        }
+
+        internal static bool AddStanDefeat()
+        {
+            var lines = Lines("Stage3_Stan_Defeated", ("Speaker_Stan", "(Is Chez a type of French cheese..??)"));
+            return AddLinesCutscene("Stan_Defeated", lines, "bossOutro") != null;
         }
 
         /// <summary>Adds Stan's pre-fight talk to the open Stage 3 scene without touching anything else.</summary>
