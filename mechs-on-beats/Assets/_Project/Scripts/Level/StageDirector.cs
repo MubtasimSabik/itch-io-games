@@ -46,7 +46,8 @@ namespace NeonRhythmBrawl.Level
 
         [Header("Prompts (empty = none)")]
         [SerializeField] private string goPrompt = "GO! >>";
-        [SerializeField] private string clearPrompt = "STAGE CLEAR";
+        [Tooltip("Shown after the boss (developer 2026-12-03: GO! >> instead of STAGE CLEAR; empty on the final stage).")]
+        [SerializeField] private string clearPrompt = "GO! >>";
         [SerializeField] private float promptTime = 2f;
 
         [Header("Death")]
