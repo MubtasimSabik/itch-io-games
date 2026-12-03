@@ -128,3 +128,9 @@ Non-trivial bugs, one entry each. These become interview stories.
 - **Fix:** the margin is now `LandingSink` (0.3 m). Anything legitimately underneath a platform is metres below its top (platforms are >= 2.2 m above the surface below), and rising/dropping-through still pass through as before.
 - **Verified:** compiled; developer play-test pending (also affects stage perches and Stage 4's tiers).
 
+## Enemies stood staring at the player on a platform they could reach (2026-12-03)
+- **Symptom (developer's screenshot, story and Gauntlet):** Kruft up on a platform; grunts below in Approach, not moving, never jumping.
+- **Causes:** (1) out of vertical reach, Approach held them at `holdDistance` (4 m) horizontally, a spacing meant for enemies waiting for an attack token, so they never got within jump range; (2) a flanking enemy's branch returned before the height logic and kept heading for a spot on the far side it couldn't reach (stopping at a platform edge); (3) when he was higher than one jump (or further than jump range) there was no plan B, so they waited.
+- **Fix:** out of reach while he stands somewhere: no flanking, close in to 0.8 m (jump / drop distance) instead of hold distance; if a direct jump fails, `EnemyController.TryClimbToward` jumps onto the reachable surface that gets highest towards him (a lower platform or ledge, landing spot clear above), and tries again from there. The ballistic part is shared (`JumpTo`).
+- **Verified:** compiled; developer play-test pending.
+

@@ -671,6 +671,58 @@ namespace NeonRhythmBrawl.Enemies
             if (GroundBelow(landX, TargetY + 1.5f, 3f, out float gy)) landY = gy;
             else landX = TargetX;
 
+            return JumpTo(new Vector3(landX, landY, from.z));
+        }
+
+        /// <summary>
+        /// The player is too high or too far to jump to in one go (developer's screenshot 2026-12-03: grunts stood
+        /// staring at him on a platform they could reach in two hops): jump onto the surface within reach that gets it
+        /// highest towards him (a lower platform, a ledge), from where it tries again. True when it took off.
+        /// </summary>
+        public bool TryClimbToward()
+        {
+            if (!tuning.CanJump || StaysOnLevel || target == null || !IsGrounded || Time.time < NextJumpTime) return false;
+            Vector3 from = Body.position;
+            float dir = Mathf.Abs(TargetX - from.x) > 0.3f ? Mathf.Sign(TargetX - from.x) : Facing;
+            var center = new Vector3(from.x + dir * tuning.JumpRange * 0.5f, from.y + tuning.JumpHeight * 0.5f + 0.5f, from.z);
+            var half = new Vector3(tuning.JumpRange * 0.5f + 0.5f, tuning.JumpHeight * 0.5f, 2f);
+            int count = Physics.OverlapBoxNonAlloc(center, half, climbCandidates, Quaternion.identity, groundMask,
+                QueryTriggerInteraction.Ignore);
+            bool found = false;
+            float bestTop = 0f, bestScore = float.MaxValue;
+            var best = Vector3.zero;
+            for (int i = 0; i < count; i++)
+            {
+                var b = climbCandidates[i].bounds;
+                float top = b.max.y;
+                // A step up (not the floor it's on), within jump height, and not above the player.
+                if (top < from.y + 0.8f || top > from.y + tuning.JumpHeight || top > TargetY + 0.5f) continue;
+                if (b.size.x < 1.2f) continue; // walls / thin edges aren't footing
+                float x = Mathf.Clamp(TargetX, b.min.x + 0.6f, b.max.x - 0.6f);
+                if (Mathf.Abs(x - from.x) > tuning.JumpRange || Mathf.Abs(x - from.x) < 0.3f) continue;
+                // Something solid right above the landing spot (another platform) blocks it.
+                if (Physics.Raycast(new Vector3(x, top + 0.1f, from.z), Vector3.up, 1.7f, groundMask & ~oneWayMask,
+                        QueryTriggerInteraction.Ignore)) continue;
+                // Highest first (closest to his height), then the one nearest to him.
+                float score = -top * 10f + Mathf.Abs(TargetX - x);
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    bestTop = top;
+                    best = new Vector3(x, top, from.z);
+                    found = true;
+                }
+            }
+            return found && bestTop > from.y + 0.8f && JumpTo(best);
+        }
+
+        private readonly Collider[] climbCandidates = new Collider[16];
+
+        /// <summary>A ballistic jump landing at <paramref name="land"/> (its arc peaks JumpArc above the higher end).</summary>
+        private bool JumpTo(Vector3 land)
+        {
+            Vector3 from = Body.position;
+            float landX = land.x, landY = land.y;
             float g = Mathf.Max(1f, tuning.Gravity);
             float rise = Mathf.Max(landY - from.y, 0f) + tuning.JumpArc;
             float vy = Mathf.Sqrt(2f * g * rise);
