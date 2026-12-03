@@ -97,6 +97,9 @@ namespace NeonRhythmBrawl.Enemies
         [SerializeField, Range(0f, 1f)] private float reactiveGuardChance = 0.3f;
         [Tooltip("PLACEHOLDER: of those reactions, the share that are parries (the rest are blocks).")]
         [SerializeField, Range(0f, 1f)] private float reactiveParryShare = 0.5f;
+        [Tooltip("Attacked while walking (closing in, feet moving): chance to parry instead of the roll above " +
+                 "(developer 2026-12-03). Enemies that never guard (Reactive Guard Chance 0) still don't.")]
+        [SerializeField, Range(0f, 1f)] private float walkingParryChance = 0.8f;
         [Tooltip("Only react to attacks started within this horizontal distance.")]
         [SerializeField] private float guardReactRange = 3f;
         [Tooltip("Can't guard again for this long after a guard ends.")]
@@ -166,6 +169,7 @@ namespace NeonRhythmBrawl.Enemies
         public float BlockDuration => blockDuration;
         public float ReactiveGuardChance => reactiveGuardChance;
         public float ReactiveParryShare => reactiveParryShare;
+        public float WalkingParryChance => walkingParryChance;
         public float GuardReactRange => guardReactRange;
         public float GuardCooldown => guardCooldown;
         public float StaggerTime => staggerTime;
