@@ -56,6 +56,8 @@ namespace NeonRhythmBrawl.Enemies
             int side = Owner.TargetDx > 0f ? -1 : 1; // which side of the player we're on (+1 = right)
 
             // Flanking: head for the other side, straight through the player; attack once there.
+            // Out of reach (he's up on a platform or below): no flanking, go after him in height first.
+            if (!reachable) Owner.FlankSide = 0;
             if (Owner.FlankSide != 0)
             {
                 bool arrived = side == Owner.FlankSide && distance >= Mathf.Min(range, t.HoldDistance) * 0.6f;
@@ -75,7 +77,7 @@ namespace NeonRhythmBrawl.Enemies
             // Height: jump up to him, or drop down to him (walking off the edge, or through a one-way platform).
             if (!reachable && Owner.IsGrounded && Owner.TargetGrounded)
             {
-                if (Owner.TargetDy > 0f && Owner.TryJumpToTarget()) return;
+                if (Owner.TargetDy > 0f && (Owner.TryJumpToTarget() || Owner.TryClimbToward())) return;
                 if (Owner.TargetDy < 0f && Owner.OnOneWay && distance < 2.5f) Owner.DropThrough();
             }
 
@@ -96,7 +98,9 @@ namespace NeonRhythmBrawl.Enemies
 
             // Ready (and a token may be free): close to striking range. Otherwise keep a respectful distance.
             // Never closer than spacing behind a nearer ally on this side (bodies pass through each other).
-            float stop = move != null && ready && reachable ? range * 0.85f : t.HoldDistance;
+            // Out of reach while he stands up there / down there, close in to jumping or dropping distance instead of
+            // hanging back at Hold Distance (not while he's just mid-jump).
+            float stop = !reachable && Owner.TargetGrounded ? 0.8f : move != null && ready && reachable ? range * 0.85f : t.HoldDistance;
             if (nearerSameSide > 0) stop = Mathf.Max(stop, furthestAhead + t.CrowdSpacing);
             float direction = Mathf.Sign(Owner.TargetDx);
             chasing = distance > stop + 0.25f;
