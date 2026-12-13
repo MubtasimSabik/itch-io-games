@@ -25,6 +25,11 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private Texture2D lowHealthIcon;
         [Tooltip("Shown (spinning) while an enemy is staggered (developer 2026-12-02: on the indicator, not floating stars).")]
         [SerializeField] private Texture2D stunnedIcon;
+        [Tooltip("Kruft's stun icon (the same spinning star over his head while in hitstun, developer 2026-12-13): tint, " +
+                 "height above his feet and size.")]
+        [SerializeField] private Color playerStunColor = new Color(0f, 0.94f, 1f);
+        [SerializeField] private float playerStunHeight = 2.3f;
+        [SerializeField] private float playerStunScale = 0.6f;
         [Tooltip("How long the ! shows after an enemy spots the player, before the fighting icon.")]
         [SerializeField] private float spottedIconTime = 1f;
         [Tooltip("How long the ? shows after an enemy loses the player.")]
@@ -137,6 +142,9 @@ namespace NeonRhythmBrawl.Combat
         public Texture2D FightingIcon => fightingIcon;
         public Texture2D LowHealthIcon => lowHealthIcon;
         public Texture2D StunnedIcon => stunnedIcon;
+        public Color PlayerStunColor => playerStunColor;
+        public float PlayerStunHeight => playerStunHeight;
+        public float PlayerStunScale => playerStunScale;
         public float SpottedIconTime => spottedIconTime;
         public float LostIconTime => lostIconTime;
         public float LowHealthFraction => lowHealthFraction;

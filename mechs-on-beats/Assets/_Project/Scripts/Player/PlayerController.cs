@@ -138,11 +138,28 @@ namespace NeonRhythmBrawl.Player
             Machine.Tick(Time.deltaTime);
             UpdateStamina(Time.deltaTime);
             UpdateVisualFacing();
-            if (stunStars == null) stunStars = FX.StunStars.Create(transform, 2.25f, visual);
-            stunStars.Shown = Machine.CurrentState == Hitstun;
+            // Hitstun: the recoil lean plus the enemies' spinning stun icon over his head (developer 2026-12-13:
+            // like the enemy HUD, replacing the circling stars).
+            if (stunStars == null) stunStars = FX.StunStars.Create(transform, 2.25f, visual, showStars: false);
+            bool stunned = Machine.CurrentState == Hitstun;
+            stunStars.Shown = stunned;
+            UpdateStunIcon(stunned);
         }
 
         private FX.StunStars stunStars;
+        private FX.TelegraphIndicator stunIcon;
+
+        private void UpdateStunIcon(bool stunned)
+        {
+            if (feel == null || feel.StunnedIcon == null) return;
+            if (stunIcon == null)
+            {
+                if (!stunned) return;
+                stunIcon = FX.TelegraphIndicator.Create(transform, feel.PlayerStunHeight, feel.PlayerStunScale);
+            }
+            if (stunned) stunIcon.SetIcon(feel.StunnedIcon, feel.PlayerStunColor, spin: true);
+            else stunIcon.Hide();
+        }
 
         // ---------- Stamina (developer design 2026-12-02) ----------
 
