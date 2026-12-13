@@ -4,8 +4,9 @@ namespace NeonRhythmBrawl.Combat
     public static class BeatBonus
     {
         /// <summary>
-        /// Off = player hits are never judged on beat (no bonus, no on-beat feedback). The tutorial turns it on when
-        /// it introduces the beat; everything else leaves it on.
+        /// Off = player hits are never judged on beat (no bonus, no on-beat feedback). Back on with every new scene
+        /// (<see cref="Core.GameSession"/>); the tutorial turns it off in its Start and on again when it introduces
+        /// the beat.
         /// </summary>
         public static bool Enabled { get; set; } = true;
 
