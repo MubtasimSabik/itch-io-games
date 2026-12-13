@@ -79,7 +79,7 @@ pattern appears in 6 places), `WalkBot`, `FadeCanvasGroup`, `PlayIfState`. Step 
 list (ScriptableObject or `[SerializeReference]`) so scenes are assembled in the inspector and the coroutine runner
 is shared. Only worth it if more story content is planned.
 
-### 2.4 Pool Gauntlet enemies — S, low risk, before (if the Gauntlet is part of the pitch)
+### 2.4 Pool Gauntlet enemies — S, low risk, before (if the Gauntlet is part of the pitch) — **done 2026-12-13** (`Enemies/EnemyPool`)
 **What.** `GauntletDirector.Spawn` calls `Instantiate` for every enemy and `Destroy` between rounds; each new enemy
 runs `FindAnyObjectByType<PlayerController>()` in `Start`. AGENTS.md says enemies are pooled, and
 `EnemyController.Respawn` already exists for it.
@@ -97,7 +97,7 @@ shared component. While there, only call `Physics.IgnoreCollision` when the answ
 standing on a platform. Not done in this pass because it needs a play test on the Stage 4 tower and the Gauntlet
 layouts.
 
-### 2.6 Make global switches explicit — S, low risk, before
+### 2.6 Make global switches explicit — S, low risk, before — **done 2026-12-13** (`Core/GameSession`: per-scene resets in one place, every flag's lifetime documented)
 **What.** Mutable statics drive behaviour across scenes: `BeatBonus.Enabled` (the tutorial turns it off, the stage
 director back on), `StageDirector.retryScene/skipTitleOnce`, `StoryLock.Count`, `GamePause.IsPaused`,
 `TitleCard.AnyShowing`, `SceneTransition` preload state. Most have `SubsystemRegistration` resets (9 files),

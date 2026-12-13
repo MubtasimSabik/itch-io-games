@@ -15,15 +15,10 @@ namespace NeonRhythmBrawl.Core
         public static void Acquire() => Count++;
         public static void Release() => Count = Mathf.Max(0, Count - 1);
 
+        /// <summary>Released by every holder at once. <see cref="GameSession"/> does this on every scene load.</summary>
+        public static void Reset() => Count = 0;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Count = 0;
-
-        // A scene change mid-cutscene (the tutorial's ending drops into Stage 1 still locked) must not leave it held.
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void HookSceneLoads() =>
-            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, mode) =>
-            {
-                if (mode == UnityEngine.SceneManagement.LoadSceneMode.Single) Count = 0;
-            };
     }
 }

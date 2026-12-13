@@ -101,7 +101,6 @@ namespace NeonRhythmBrawl.Level
             if (player == null) player = FindFirstObjectByType<PlayerController>();
             if (player != null) player.RespawnsInPlace = false; // he goes down; this director restarts the stage
             if (storyCheckpoint) GameProgress.SaveStoryScene(SceneManager.GetActiveScene().name);
-            Combat.BeatBonus.Enabled = true; // the tutorial switches it off until the beat lesson; stages always judge
             // No fights to win (a placeholder stage): the way on is open from the start.
             if (exit != null) exit.SetActive(encounters.Length == 0);
             for (int i = 0; i < encounters.Length; i++)

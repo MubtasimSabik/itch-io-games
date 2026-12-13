@@ -44,6 +44,7 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private string clearScene = "MainMenu";
 
         private readonly List<EnemyController> spawned = new List<EnemyController>();
+        private readonly EnemyPool pool = new EnemyPool();
         private int nextSpawnPoint;
         private int currentRound;
         private bool usedSkip; // a skipped run never counts as a best
@@ -83,7 +84,9 @@ namespace NeonRhythmBrawl.Level
                     SetLayout(r, true);
                     PlayMusic(r);
                 }
+                var prewarm = StartCoroutine(Prewarm(run.Rounds[r]));
                 yield return Card("ROUND " + (r + 1));
+                StopCoroutine(prewarm); // whatever isn't ready yet is made on demand
 
                 var round = run.Rounds[r];
                 int waveNumber = run.FirstWaveNumber(r);
@@ -165,12 +168,30 @@ namespace NeonRhythmBrawl.Level
             Vector3 at = spawnPoints.Length > 0
                 ? spawnPoints[nextSpawnPoint++ % spawnPoints.Length].position
                 : new Vector3(Random.Range(-15f, 15f), 8f, 0f);
-            var go = Instantiate(prefab, at, Quaternion.identity);
-            var enemy = go.GetComponent<EnemyController>();
+            var enemy = pool.Get(prefab, at);
             if (enemy == null) return;
             enemy.NeverLosesTarget = true; // fully aggro: comes for him wherever he is
-            spawned.Add(enemy);
+            if (!spawned.Contains(enemy)) spawned.Add(enemy); // a reused one is already listed (dead)
             StartCoroutine(AwareAfterStart(enemy));
+        }
+
+        /// <summary>
+        /// Makes the round's enemies ahead of time, one per frame (during the ROUND card), so a wave never instantiates
+        /// a mech mid-fight: per prefab, as many as can be on the field at once, plus one when more follow (a fallen one
+        /// lies there for a moment before it can be reused).
+        /// </summary>
+        private IEnumerator Prewarm(GauntletRun.Round round)
+        {
+            foreach (var wave in round.waves)
+            {
+                if (wave == null) continue;
+                foreach (var group in wave.enemies)
+                {
+                    if (group == null || group.prefab == null) continue;
+                    int target = Mathf.Min(group.count, maxAlive + 1);
+                    while (pool.PrewarmOne(group.prefab, target)) yield return null;
+                }
+            }
         }
 
         // The controller's first Start resets it to an unaware patrol: mark it aware the frame after.
@@ -191,11 +212,10 @@ namespace NeonRhythmBrawl.Level
             return alive;
         }
 
-        /// <summary>Clears the beaten enemies (bosses' bodies stay down until the round changes).</summary>
+        /// <summary>Clears the beaten enemies (bosses' bodies stay down until the round changes): back into the pool.</summary>
         private void ClearBodies()
         {
-            foreach (var enemy in spawned)
-                if (enemy != null) Destroy(enemy.gameObject);
+            pool.ReleaseAll();
             spawned.Clear();
         }
 
