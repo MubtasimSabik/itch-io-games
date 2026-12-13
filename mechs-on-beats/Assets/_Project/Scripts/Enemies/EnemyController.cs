@@ -304,11 +304,19 @@ namespace NeonRhythmBrawl.Enemies
         public void Respawn(Vector3 position)
         {
             gameObject.SetActive(true);
+            // A kept body (a boss) was frozen and its AI switched off when it died.
+            enabled = true;
+            Body.isKinematic = false;
             Body.position = position;
             transform.position = position;
             Body.linearVelocity = Vector3.zero;
             health.Refill();
             hurtbox.Invulnerable = false;
+            if (Hitbox != null) Hitbox.Deactivate();
+            staggersInRow = 0;
+            armorUntil = 0f;
+            pushedFor = 0f;
+            FlankSide = 0;
             NextAttackTime = Time.time + tuning.AttackCooldown;
             HomeX = position.x;
             Aware = false;
