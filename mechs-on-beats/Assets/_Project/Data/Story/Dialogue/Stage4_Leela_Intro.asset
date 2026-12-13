@@ -32,4 +32,4 @@ MonoBehaviour:
   - speaker: {fileID: 11400000, guid: fa2196ef3f190b44991ff2a0059725ea, type: 2}
     text: And I'm taking that little cheese back once you're taken down!
   - speaker: {fileID: 11400000, guid: 7625718a44423a0469ff4e83b862d691, type: 2}
-    text: (Makes robotic angry face)
+    text: '**makes angry robotic face**'
