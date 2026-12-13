@@ -42,3 +42,10 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# AI tooling (kept local)
+/graphify-out/
+/.claude/
+/skills-lock.json
+/CLAUDE.md
+/AGENTS.md

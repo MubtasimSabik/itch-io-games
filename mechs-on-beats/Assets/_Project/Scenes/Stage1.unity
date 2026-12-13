@@ -1467,6 +1467,9 @@ MonoBehaviour:
   dialogue: {fileID: 835412430}
   deathLineTime: 2.2
   restartDelay: 0.6
+  retryPrompt: 0
+  menuScene: MainMenu
+  storyCheckpoint: 1
 --- !u!4 &221346754
 Transform:
   m_ObjectHideFlags: 0
@@ -5184,7 +5187,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.FX.CameraFollow
   target: {fileID: 915024187}
-  offset: {x: 0, y: 3, z: -24}
+  offset: {x: 0, y: 5.03, z: -24}
   smoothTimeX: 0.12
   smoothTimeY: 0.25
   framing: {x: 0, y: 0}
@@ -5202,10 +5205,13 @@ MonoBehaviour:
   punchIn: 0.7
   punchInTime: 0.22
   zoomSmoothTime: 0.9
+  dialogueDrop: 1.5
+  dialogueSmoothTime: 0.5
+  dialogueHold: 0.4
   arenaMinX: -4
   arenaMaxX: 154
-  minY: 4.6
-  maxY: 14
+  minY: 5.03
+  maxY: 16
 --- !u!114 &693875750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5291,7 +5297,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 200
-  field of view: 20
+  field of view: 24
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
@@ -5317,8 +5323,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 693875747}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.02617695, y: 0, z: 0, w: 0.99965733}
-  m_LocalPosition: {x: 3.5232844, y: 12, z: -24}
+  m_LocalRotation: {x: 0.043619387, y: 0, z: 0, w: 0.99904823}
+  m_LocalPosition: {x: 3.5232844, y: 14.030001, z: -24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7259,7 +7265,6 @@ MonoBehaviour:
   useSampleClock: 0
   smoothing: 0.1
   snapThreshold: 0.1
-  webDefaultCalibrationMs: 60
 --- !u!82 &920291636
 AudioSource:
   m_ObjectHideFlags: 0
@@ -8670,6 +8675,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.Combat.HitboxDebugView
   visibleInEditor: 1
+  startVisible: 0
   linger: 0.4
 --- !u!4 &1066159935
 Transform:
@@ -15504,6 +15510,8 @@ MonoBehaviour:
   lines: {fileID: 11400000, guid: 2db000fa7d0e6044aa55f4efe4e09666, type: 2}
   screenFraction: 0.3
   fightSong: {fileID: 0}
+  ventsToOpen: []
+  closeArenaVents: 1
   pauseBefore: 0.4
 --- !u!1001 &1805075298
 PrefabInstance:

@@ -742,6 +742,8 @@ MonoBehaviour:
   dialogue: {fileID: 1112733985}
   deathLineTime: 2.2
   restartDelay: 0.4
+  retryPrompt: 0
+  menuScene: MainMenu
   storyCheckpoint: 1
 --- !u!4 &119382681
 Transform:
@@ -3682,8 +3684,8 @@ Transform:
   m_GameObject: {fileID: 553237638}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 33, y: 13.833275, z: 376}
-  m_LocalScale: {x: 317.72958, y: 177.33745, z: 1}
+  m_LocalPosition: {x: 33, y: 3.768219, z: 376}
+  m_LocalScale: {x: 366.16452, y: 204.3709, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1326304334}
@@ -4007,6 +4009,8 @@ MonoBehaviour:
   lines: {fileID: 11400000, guid: 25a41177d8ae42946bccd86cc595c1f7, type: 2}
   screenFraction: 0.3
   fightSong: {fileID: 11400000, guid: d1661f27ec2010549ab590b2f070085b, type: 2}
+  ventsToOpen: []
+  closeArenaVents: 1
   pauseBefore: 0.4
 --- !u!1001 &578415296
 PrefabInstance:
@@ -5349,7 +5353,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.FX.CameraFollow
   target: {fileID: 2028842497}
-  offset: {x: 0, y: 3, z: -24}
+  offset: {x: 0, y: 5.03, z: -24}
   smoothTimeX: 0.12
   smoothTimeY: 0.25
   framing: {x: 0, y: 0}
@@ -5367,10 +5371,13 @@ MonoBehaviour:
   punchIn: 0.7
   punchInTime: 0.22
   zoomSmoothTime: 0.9
+  dialogueDrop: 1.5
+  dialogueSmoothTime: 0.5
+  dialogueHold: 0.4
   arenaMinX: 10.89
   arenaMaxX: 64.29
-  minY: 3.6
-  maxY: 16.5
+  minY: 5.03
+  maxY: 18.5
 --- !u!114 &727823987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5456,7 +5463,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 600
-  field of view: 20
+  field of view: 24
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
@@ -5482,8 +5489,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 727823984}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.02617695, y: 0, z: 0, w: 0.99965733}
-  m_LocalPosition: {x: 18.413284, y: 3.6, z: -24}
+  m_LocalRotation: {x: 0.043619387, y: 0, z: 0, w: 0.99904823}
+  m_LocalPosition: {x: 18.413284, y: 5.63, z: -24}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10175,6 +10182,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   hideZ: 2.4
+  fightDistance: 3
+  fightSlack: 1
+  obstacleMargin: 0.35
+  bodyHalfSize: {x: 0.4, y: 0.45}
+  bodyHeight: 1.1
   platformHideZ: 1
   levelGap: 2.5
   levelFollowDelay: 0.6

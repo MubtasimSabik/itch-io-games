@@ -30,6 +30,28 @@ namespace NeonRhythmBrawl.Tests
         }
 
         [Test]
+        public void TouchFlick_ToHalfway_CountsAsRelease()
+        {
+            // The on-screen stick: threshold 0.5 and a 0.45 s window, so a flick back to 40% between pushes runs.
+            var r = new DoubleTapRun();
+            r.Update(1f, 0.5f, 0.45f, 0.00f);
+            r.Update(0.4f, 0.5f, 0.45f, 0.15f);
+            r.Update(1f, 0.5f, 0.45f, 0.35f);
+            Assert.IsTrue(r.Running);
+        }
+
+        [Test]
+        public void PadFlick_ToHalfway_IsStillOnePush()
+        {
+            // A pad's low threshold: a pull back to 40% never let go, so it isn't a second tap.
+            var r = new DoubleTapRun();
+            r.Update(1f, T, W, 0.00f);
+            r.Update(0.4f, T, W, 0.08f);
+            r.Update(1f, T, W, 0.15f);
+            Assert.IsFalse(r.Running);
+        }
+
+        [Test]
         public void SlowDoubleTap_Walks()
         {
             var r = new DoubleTapRun();

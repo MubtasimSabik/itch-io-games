@@ -36,7 +36,7 @@ namespace NeonRhythmBrawl.Core
             if (!NeedsGesture || GestureAlreadyHappened || AnyInputThisFrame()) beatClock.StartSong();
         }
 
-        /// <summary>Any key, mouse button, or a pad's face/start button pressed this frame.</summary>
+        /// <summary>Any key, mouse button, screen touch, or a pad's face/start button pressed this frame.</summary>
         public static bool AnyInputThisFrame()
         {
             var keyboard = Keyboard.current;
@@ -44,6 +44,9 @@ namespace NeonRhythmBrawl.Core
 
             var mouse = Mouse.current;
             if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) return true;
+
+            var touch = Touchscreen.current;
+            if (touch != null && touch.primaryTouch.press.wasPressedThisFrame) return true;
 
             var pad = Gamepad.current;
             if (pad != null)

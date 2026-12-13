@@ -32,11 +32,20 @@ namespace NeonRhythmBrawl.UI
             InputSystem.onAnyButtonPress.Call(control =>
             {
                 bool pad = control.device is Gamepad;
-                if (control.device is Mouse) return;
+                // Mouse, touch and pen never change the labels (a finger on a phone isn't the keyboard).
+                if (control.device is Pointer) return;
                 if (pad == UsingGamepad) return;
                 UsingGamepad = pad;
                 Version++;
             });
+        }
+
+        /// <summary>Name the pad's buttons from now on (the on-screen touch gamepad is one).</summary>
+        public static void UseGamepad()
+        {
+            if (UsingGamepad) return;
+            UsingGamepad = true;
+            Version++;
         }
 
         // Keyboard key → pad button (Xbox layout names: the most familiar on PC).

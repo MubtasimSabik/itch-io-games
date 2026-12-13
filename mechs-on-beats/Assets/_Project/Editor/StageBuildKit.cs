@@ -24,7 +24,11 @@ namespace NeonRhythmBrawl.Editor
         public const float FloorDepth = 6f;
         public const float GateHeight = 9f;
         public const float CameraDistance = 24f;
-        public const float CameraPitch = 3f;
+        public const float CameraPitch = 5f;
+        public const float CameraFov = 24f;
+        // How high the camera rides above the player, and its lowest height: with the pitch and FOV above, the floor's
+        // front edge (y 0, z -FloorDepth/2) sits 15% above the bottom of the screen, as in the Gauntlet.
+        public const float CameraHeight = 5.03f;
         private const string TilePath = "Assets/_Project/Art/Textures/Level/metal_panel_tile.png";
         private const string Kit = "Assets/_Project/Art/Props/Kit/";
 
@@ -269,8 +273,8 @@ namespace NeonRhythmBrawl.Editor
                 importer.GetSourceTextureWidthAndHeight(out int w, out int h);
                 if (h > 0) aspect = (float)w / h;
             }
-            const float screenAspect = 16f / 9f, cameraY = 3.6f, margin = 8f;
-            float tanHalfFov = Mathf.Tan(10f * Mathf.Deg2Rad); // stage cameras: FOV 20
+            const float screenAspect = 16f / 9f, cameraY = CameraHeight, margin = 8f;
+            float tanHalfFov = Mathf.Tan(CameraFov * 0.5f * Mathf.Deg2Rad);
             float d = FarBackdropDistance;
             float halfWidthNear = CameraDistance * tanHalfFov * screenAspect;
             float halfWidthFar = d * tanHalfFov * screenAspect;
@@ -534,7 +538,8 @@ namespace NeonRhythmBrawl.Editor
         // ---------- Systems ----------
 
         /// <summary>
-        /// Camera (stage framing: distance 24, pitch 3°, clamped to minX..maxX and the height range), sun, music with
+        /// Camera (stage framing: distance 24, pitch 5°, FOV 24, riding CameraHeight above the player, clamped to
+        /// minX..maxX and the height range, never below CameraHeight), sun, music with
         /// its beat map, the player at <paramref name="spawn"/> (he drops in from there), services, HUD, scene FX,
         /// pause menu, prompt, the stage director (fights in order, exit) and the stage's title card.
         /// </summary>
@@ -545,13 +550,15 @@ namespace NeonRhythmBrawl.Editor
             var camera = SandboxSceneBuilder.BuildCamera();
             var follow = camera.GetComponent<CameraFollow>();
             var camSo = new SerializedObject(follow);
-            camSo.FindProperty("offset").vector3Value = new Vector3(0f, 3f, -CameraDistance);
+            camSo.FindProperty("offset").vector3Value = new Vector3(0f, CameraHeight, -CameraDistance);
             camSo.FindProperty("arenaMinX").floatValue = minX;
             camSo.FindProperty("arenaMaxX").floatValue = maxX;
-            camSo.FindProperty("minY").floatValue = minY;
+            camSo.FindProperty("minY").floatValue = Mathf.Max(minY, CameraHeight);
             camSo.FindProperty("maxY").floatValue = maxY;
+            camSo.FindProperty("dialogueDrop").floatValue = 1.5f; // the speakers stand above the dialogue box
             camSo.ApplyModifiedPropertiesWithoutUndo();
             camera.transform.SetPositionAndRotation(new Vector3(cameraStart.x, cameraStart.y, -CameraDistance), Quaternion.Euler(CameraPitch, 0f, 0f));
+            camera.fieldOfView = CameraFov;
             camera.farClipPlane = FarBackdropDistance + 200f; // the indoor halls' pictures hang 400 m away
 
             var sun = new GameObject("Directional Light");

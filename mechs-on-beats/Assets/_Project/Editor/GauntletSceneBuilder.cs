@@ -29,6 +29,9 @@ namespace NeonRhythmBrawl.Editor
         // Smaller than the Sandbox's 40 m (arena too big, camera too close).
         private const float HalfWidth = 14f;
         private const float CameraDistance = 26f;
+        // The camera's lowest height: with its 8° tilt the floor's front edge sits 15% above the bottom of the screen,
+        // so standing on the floor never fills the lower half with the dark under the floor.
+        private const float CameraMinY = 7.75f;
 
         private static readonly Color Cyan = BuilderUtils.Hex("#00F0FF");
         private static readonly Color Magenta = BuilderUtils.Hex("#FF2BD6");
@@ -154,9 +157,10 @@ namespace NeonRhythmBrawl.Editor
             offset.vector3Value = new Vector3(o.x, o.y, -CameraDistance);
             so.FindProperty("arenaMinX").floatValue = -HalfWidth;
             so.FindProperty("arenaMaxX").floatValue = HalfWidth;
+            so.FindProperty("minY").floatValue = CameraMinY;
             so.ApplyModifiedPropertiesWithoutUndo();
             var p = cam.transform.position;
-            cam.transform.position = new Vector3(p.x, p.y, -CameraDistance);
+            cam.transform.position = new Vector3(p.x, Mathf.Max(p.y, CameraMinY), -CameraDistance);
         }
 
         // ---------- Platforms ----------

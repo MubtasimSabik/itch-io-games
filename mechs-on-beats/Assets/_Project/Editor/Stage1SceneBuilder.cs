@@ -157,7 +157,7 @@ namespace NeonRhythmBrawl.Editor
             var exit = Exit(level, "Stage2", new Vector3(151.5f, RoofC, 0f));
 
             // ---- Systems; Kruft drops in from above the view (the tutorial's hop down lands here) ----
-            Systems(MinX, MaxX, 3.6f, 14f, new Vector3(6f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(2f, 9f, 0f),
+            Systems(MinX, MaxX, CameraHeight, 16f, new Vector3(6f, CameraHeight, 0f), MusicPath, BeatMapPath, new Vector3(2f, 9f, 0f),
                 new[] { e1, e2, e3, e4 }, exit, Title);
             AddGeorgeIntro();
             AddGeorgeDefeat();

@@ -147,7 +147,7 @@ namespace NeonRhythmBrawl.Editor
 
             var exit = Exit(level, "Stage3", new Vector3(160.3f, 0f, 0f));
 
-            Systems(MinX, MaxX, 3.6f, 8f, new Vector3(6f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(2f, 9f, 0f),
+            Systems(MinX, MaxX, CameraHeight, 10f, new Vector3(6f, CameraHeight, 0f), MusicPath, BeatMapPath, new Vector3(2f, 9f, 0f),
                 new[] { e1, e2, e3, e4 }, exit, Title);
             WalkInEntrance(EntranceX, 0f, WalkInToX);
             AddStory();
