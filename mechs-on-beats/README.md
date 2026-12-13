@@ -4,6 +4,8 @@
 
 A 2.5D neon beat-'em-up where the fight follows the music. Built in Unity 6 (URP, C#), playable in the browser on itch.io, on desktop and on phones.
 
+**[Play it on itch.io](https://mubtasimsabik.itch.io/mechs-on-beats)**
+
 You play Kruft, a scrappy old mech. Four mech bosses have kidnapped your two robot friends, and you chase them across the city rooftops, a factory and a foundry. There's a story mode (a tutorial and four stages, each ending in a boss) and a Gauntlet wave mode that unlocks once you finish the story.
 
 I made it as a portfolio piece for a gameplay programming job. The first playable build took four days (30 Nov to 3 Dec 2026), and I kept polishing it after that.
