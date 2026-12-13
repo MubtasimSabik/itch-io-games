@@ -1,3 +1,4 @@
+using Managers;
 using UnityEngine;
 using Menu;
 
@@ -18,7 +19,7 @@ namespace Player
 
         void Update()
         {
-            if (!PauseMenu.IsPaused && Input.GetKeyDown(KeyCode.Q))
+            if (!PauseMenu.IsPaused && GameInput.Player.Change.WasPressedThisFrame())
             {
                 CycleToNextAvailableBarrier();
             }

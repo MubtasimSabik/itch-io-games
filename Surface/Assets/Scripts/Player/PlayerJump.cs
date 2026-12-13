@@ -1,101 +1,112 @@
-using UnityEngine;
+using Managers;
 using Menu;
+using UnityEngine;
 
 namespace Player
 {
+    /// <summary>
+    /// Ground check, jumping and gravity. Jumps are forgiving: a press shortly before landing is kept
+    /// (jump buffer), a jump still works shortly after running off a ledge (coyote time), and letting go
+    /// of jump while rising cuts the jump short. Tuning lives in PlayerMovementSettings.
+    /// </summary>
     public class PlayerJump : MonoBehaviour
     {
-        private Rigidbody2D _playerBody;
-        private GameControls _gameControls; 
-        private bool _jumpPressed;
-        
-        public float jumpSpeed;
+        [SerializeField] private PlayerMovementSettings settings;
+        public PlayerMovementSettings Settings => settings;
+
         public bool isGrounded;
         public bool isOnRamp;
 
         public LayerMask groundMask, basicBarrier, reflectBarrier;
         public LayerMask ramp;
-        
-        
-        private float _startingGravity;
 
-        // Gravity is stronger while rising and falling than when standing. PlayerBounce uses the rising value
-        // so a sideways bounce slows down exactly like an upward one.
-        public const float RisingGravityMultiplier = 1.5f;
-        public const float FallingGravityMultiplier = 2f;
-
-        [Header("Gizmos Offset")] 
-        public float xOffset; 
+        [Header("Gizmos Offset")]
+        public float xOffset;
         public float yOffset;
-        [Header("Gizmos Size")] 
-        public float xSize; 
+        [Header("Gizmos Size")]
+        public float xSize;
         public float ySize;
-        [Header("Ramp Gizmo Offset")] 
-        public float rampXOffset; 
+        [Header("Ramp Gizmo Offset")]
+        public float rampXOffset;
         public float rampYOffset;
-        [Header("Ramp Gizmo Size")] 
-        public float rampXSize; 
+        [Header("Ramp Gizmo Size")]
+        public float rampXSize;
         public float rampYSize;
+
+        private Rigidbody2D _playerBody;
+        private float _startingGravity;
+        private float _lastGroundedTime = float.NegativeInfinity;
+        private float _lastJumpPressTime = float.NegativeInfinity;
+        // True from a jump until it starts falling, so letting go only shortens real jumps (not bounces).
+        private bool _jumpRising;
 
         void Awake()
         {
             _playerBody = GetComponent<Rigidbody2D>();
-            _gameControls = new GameControls(); // Initialize input system
-
             _startingGravity = _playerBody.gravityScale;
-            
-            // Bind the Jump action from GameControls
-            _gameControls.Player.Jump.performed += _ => _jumpPressed = true;
         }
-
-        void OnEnable() => _gameControls.Enable(); 
-        void OnDisable() => _gameControls.Disable();
-        void OnDestroy() => _gameControls.Dispose();
-     
 
         void Update()
         {
+            if (PauseMenu.IsPaused) return;
+
+            var jump = GameInput.Player.Jump;
+            if (jump.WasPressedThisFrame()) _lastJumpPressTime = Time.time;
+
             // While hanging on a ledge, PlayerLedgeGrab owns the body (no gravity, no jumping).
-            if (!PauseMenu.IsPaused && !PlayerVariables.IsGrabbing)
+            if (PlayerVariables.IsGrabbing) return;
+
+            UpdateGroundCheck();
+            if (isGrounded) _lastGroundedTime = Time.time;
+
+            var buffered = Time.time - _lastJumpPressTime <= settings.jumpBufferTime;
+            var canJump = Time.time - _lastGroundedTime <= settings.coyoteTime;
+            if (buffered && canJump && !PlayerVariables.IsDead)
             {
-                var position = transform.position;
-                isGrounded = Physics2D.OverlapBox(new Vector2(position.x + xOffset, position.y + yOffset),
-                    new Vector2(xSize, ySize), 0f, groundMask | basicBarrier | reflectBarrier);
+                _playerBody.linearVelocity = new Vector2(_playerBody.linearVelocity.x, settings.jumpSpeed);
+                _lastJumpPressTime = float.NegativeInfinity;
+                _lastGroundedTime = float.NegativeInfinity;
+                _jumpRising = true;
+            }
 
-                isOnRamp = Physics2D.OverlapBox(new Vector2(position.x + rampXOffset, position.y + rampYOffset),
-                    new Vector2(rampXSize, rampYSize), 0f, ramp);
-
-                if (isOnRamp)
+            var velocityY = _playerBody.linearVelocity.y;
+            if (_jumpRising)
+            {
+                if (velocityY <= 0f)
                 {
-                    isGrounded = true;
-                    _playerBody.gravityScale = _startingGravity * 0.2f; // Extra gravity on ramp
+                    _jumpRising = false;
                 }
-
-                // Jump handling for keyboard and controller
-                if (_jumpPressed && isGrounded)
+                else if (!jump.IsPressed())
                 {
-                    
-                    _playerBody.linearVelocity = new Vector2(_playerBody.linearVelocity.x, jumpSpeed);
-                    _jumpPressed = false; // Reset jump flag after jump
-                }
-
-                // Gravity adjustments
-                if (_playerBody.linearVelocity.y > 0)
-                {
-                    _playerBody.gravityScale = _startingGravity * RisingGravityMultiplier;
-                }
-                else if (_playerBody.linearVelocity.y < 0)
-                {
-                    _playerBody.gravityScale = _startingGravity * FallingGravityMultiplier;
-                }
-
-                // Update player state
-                PlayerVariables.IsJumping = !isGrounded;
-                if (isGrounded)
-                {
-                    _playerBody.gravityScale = _startingGravity;
+                    _playerBody.linearVelocity = new Vector2(_playerBody.linearVelocity.x, velocityY * settings.jumpReleaseMultiplier);
+                    _jumpRising = false;
                 }
             }
+
+            UpdateGravity();
+            PlayerVariables.IsJumping = !isGrounded;
+        }
+
+        private void UpdateGroundCheck()
+        {
+            var position = transform.position;
+            isGrounded = Physics2D.OverlapBox(new Vector2(position.x + xOffset, position.y + yOffset),
+                new Vector2(xSize, ySize), 0f, groundMask | basicBarrier | reflectBarrier);
+            isOnRamp = Physics2D.OverlapBox(new Vector2(position.x + rampXOffset, position.y + rampYOffset),
+                new Vector2(rampXSize, rampYSize), 0f, ramp);
+            if (isOnRamp) isGrounded = true;
+        }
+
+        // Stronger gravity on the way up and stronger still on the way down; normal gravity on the ground.
+        private void UpdateGravity()
+        {
+            var velocityY = _playerBody.linearVelocity.y;
+            if (isGrounded)
+                _playerBody.gravityScale = _startingGravity;
+            else if (velocityY > 0f)
+                _playerBody.gravityScale = _startingGravity * settings.risingGravityMultiplier;
+            else if (velocityY < 0f)
+                _playerBody.gravityScale = _startingGravity * settings.fallingGravityMultiplier;
         }
 
         private void OnDrawGizmosSelected()
@@ -109,4 +120,3 @@ namespace Player
         }
     }
 }
-

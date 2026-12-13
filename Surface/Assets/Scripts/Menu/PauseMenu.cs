@@ -26,7 +26,7 @@ namespace Menu
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (GameInput.Player.Pause.WasPressedThisFrame())
             {
                 if (DeathManager.Instance != null && DeathManager.Instance.IsGameOver)
                 {

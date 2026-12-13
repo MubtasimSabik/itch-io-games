@@ -647,7 +647,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33fe7a7b7bc6bfc458ef43080700dfd7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 30
 --- !u!114 &7270039052984411449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -672,7 +671,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b50672132fba2a84191d21409b25fe5f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  jumpSpeed: 20
+  settings: {fileID: 11400000, guid: 21c574d4e43548f46ad9be1bfbad568e, type: 2}
   isGrounded: 0
   isOnRamp: 0
   groundMask:

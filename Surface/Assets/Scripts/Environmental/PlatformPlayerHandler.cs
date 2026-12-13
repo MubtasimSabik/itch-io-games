@@ -7,7 +7,8 @@ namespace Environmental
     {
         private Rigidbody2D _playerRb;
         private Transform _playerTransform;
-        private PlayerJump _playerJump; // Reference to PlayerJump script
+        // Upward speed that means the player jumped rather than being carried up.
+        const float JumpDetachSpeed = 1f;
         private Vector3 _lastPlatformPosition;
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -16,7 +17,6 @@ namespace Environmental
             {
                 _playerRb = other.GetComponent<Rigidbody2D>();
                 _playerTransform = other.transform;
-                _playerJump = other.GetComponent<PlayerJump>(); // Get reference to PlayerJump script
                 _lastPlatformPosition = transform.position; // Store initial platform position
 
             }
@@ -36,13 +36,11 @@ namespace Environmental
                 // Update last position for next frame
                 _lastPlatformPosition = position;
 
-                // Check if Jump button (Space) is pressed and player is grounded
-                if (Input.GetKeyDown(KeyCode.Space) && _playerJump.isGrounded)
+                // PlayerJump does the jumping; once the player is moving up on their own, stop carrying them.
+                if (_playerRb.linearVelocity.y > JumpDetachSpeed)
                 {
-                    //Debug.Log("Player jumped: Detaching from platform.");
-                    _playerTransform.SetParent(null); // Detach from platform
-                    _playerRb.linearVelocity = new Vector2(_playerRb.linearVelocity.x, _playerJump.jumpSpeed); 
-                    _playerRb = null; // Reset reference so Update() stops affecting the player
+                    _playerTransform.SetParent(null);
+                    _playerRb = null;
                 }
             }
         }

@@ -1,3 +1,4 @@
+using Managers;
 using Enemy;
 using Player;
 using UnityEngine;
@@ -138,7 +139,7 @@ namespace Environmental
         {
             if (!_isNearTerminal) return;
 
-            if (Input.GetKey(KeyCode.E))
+            if (GameInput.Player.Action.IsPressed())
             {
                 ShowSpinner(true);
                 _holdTimer += Time.deltaTime;
