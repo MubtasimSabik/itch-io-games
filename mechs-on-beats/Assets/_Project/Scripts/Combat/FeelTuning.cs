@@ -23,7 +23,7 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private Texture2D lostIcon;
         [SerializeField] private Texture2D fightingIcon;
         [SerializeField] private Texture2D lowHealthIcon;
-        [Tooltip("Shown (spinning) while an enemy is staggered (developer 2026-12-02: on the indicator, not floating stars).")]
+        [Tooltip("Shown (spinning) while an enemy is staggered (on the indicator, not floating stars).")]
         [SerializeField] private Texture2D stunnedIcon;
         [Tooltip("How long the ! shows after an enemy spots the player, before the fighting icon.")]
         [SerializeField] private float spottedIconTime = 1f;
@@ -107,7 +107,7 @@ namespace NeonRhythmBrawl.Combat
         public float AttackBufferTime => attackBufferTime;
         public float ComboKickKnockbackScale => comboKickKnockbackScale;
         public float ComboGraceTime => comboGraceTime;
-        [Header("Stamina (developer design 2026-12-02; balance after testing)")]
+        [Header("Stamina (balance after testing)")]
         [SerializeField] private float maxStamina = 70f;
         [Tooltip("Each punch: the combo's punches, air punch, uppercut.")]
         [SerializeField] private float punchStaminaCost = 15f;
@@ -116,7 +116,7 @@ namespace NeonRhythmBrawl.Combat
         [SerializeField] private float jumpStaminaCost = 5f;
         [Tooltip("Each hit blocked while guarding (a parry is free). Guarding needs at least this much; with less, a hit breaks through.")]
         [SerializeField] private float blockStaminaCost = 1f;
-        [Tooltip("Stamina given back for each successful parry (developer 2026-12-03).")]
+        [Tooltip("Stamina given back for each successful parry.")]
         [SerializeField] private float parryStaminaGain = 5f;
         [Tooltip("Stamina per second while standing, walking or running.")]
         [SerializeField] private float staminaRegen = 3f;

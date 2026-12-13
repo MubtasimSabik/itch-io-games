@@ -78,7 +78,7 @@ namespace NeonRhythmBrawl.Player
             jump.AddBinding("<Keyboard>/space");
             jump.AddBinding("<Gamepad>/buttonSouth");
 
-            // Developer mapping (2026-12-02): punch J, kick K, guard L (tap = parry, hold = block).
+            // Mapping: punch J, kick K, guard L (tap = parry, hold = block).
             block = new InputAction("Guard", InputActionType.Button);
             block.AddBinding("<Keyboard>/l");
             block.AddBinding("<Gamepad>/buttonEast");

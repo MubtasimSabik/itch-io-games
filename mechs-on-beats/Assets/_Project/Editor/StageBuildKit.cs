@@ -61,7 +61,7 @@ namespace NeonRhythmBrawl.Editor
             GateMat = BuilderUtils.GetOrCreateMaterial("M_Street_Gate", BuilderUtils.Hex("#3A0B33"), BuilderUtils.Hex("#FF2BD6") * 2f);
         }
 
-        /// <summary>The developer's metal panel tile on NeonTiled (point filtered, repeating), tinted.</summary>
+        /// <summary>The metal panel tile on NeonTiled (point filtered, repeating), tinted.</summary>
         private static Material GetOrCreatePanelMaterial(string name, Color tint, float tileSize)
         {
             var importer = AssetImporter.GetAtPath(TilePath) as TextureImporter;
@@ -221,9 +221,9 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// An indoor hall (Stages 3-4, developer 2026-12-02: industrial interiors): tiled floor (4 m deep, fills the
+        /// An indoor hall (Stages 3-4, industrial interiors): tiled floor (4 m deep, fills the
         /// bottom of the frame) from minX to maxX, tall end walls, kit work lights hanging every ~14 m, and the
-        /// developer's picture as one far-away back wall (<see cref="FarBackdrop"/>: shown once, never repeated,
+        /// picture as one far-away back wall (<see cref="FarBackdrop"/>: shown once, never repeated,
         /// breathing on the beat). <paramref name="floorFromTop"/> is where the picture's own floor line sits (0 top,
         /// 1 bottom). Returns the backdrop for tweaking.
         /// </summary>
@@ -407,7 +407,7 @@ namespace NeonRhythmBrawl.Editor
 
             var hitbox = root.gameObject.AddComponent<Combat.Hitbox>();
             var hso = new SerializedObject(hitbox);
-            // Player and enemies (developer 2026-12-02: grunts were made immune when they kept walking into it; now
+            // Player and enemies (grunts were made immune when they kept walking into it; now
             // they avoid it in time instead, EnemyController.AvoidFire, and it hurts them if they're caught).
             hso.FindProperty("targetMask").intValue = LayerMask.GetMask("Player", "Enemy");
             hso.FindProperty("feel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Combat.FeelTuning>(CombatDataBuilder.FeelPath);
@@ -687,7 +687,7 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// Data/Story/Dialogue/<paramref name="name"/>: made once from <paramref name="lines"/> (speaker asset name,
-        /// text); after that the asset is the developer's to edit and is returned as it is.
+        /// text); after that the asset is edited by hand and is returned as it is.
         /// </summary>
         public static DialogueSequence Lines(string name, params (string speaker, string text)[] lines)
         {
@@ -802,7 +802,7 @@ namespace NeonRhythmBrawl.Editor
             return follower;
         }
 
-        /// <summary>Kruft's line when he dies in a stage ("ugh.. respawn..", developer 2026-12-02), on the director.</summary>
+        /// <summary>Kruft's line when he dies in a stage ("ugh.. respawn.."), on the director.</summary>
         public static void AddDeathLine()
         {
             var director = Object.FindAnyObjectByType<StageDirector>(FindObjectsInactive.Include);

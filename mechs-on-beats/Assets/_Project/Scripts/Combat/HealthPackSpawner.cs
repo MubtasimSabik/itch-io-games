@@ -5,7 +5,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Combat
 {
     /// <summary>
-    /// Health drops (developer design 2026-12-02): a grunt killed by an on-beat finisher (the last combo hit, on the
+    /// Health drops: a grunt killed by an on-beat finisher (the last combo hit, on the
     /// beat) drops a health pack; any other kill drops one with the enemy's EnemyTuning.healthPackDropChance (one roll
     /// per death). Enemies opt out via EnemyTuning.dropsHealthPack (off for bosses). Small pool,
     /// made once in Awake.

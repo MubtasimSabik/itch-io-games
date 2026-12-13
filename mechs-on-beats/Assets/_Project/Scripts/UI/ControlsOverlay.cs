@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// The control map (developer's layout, 2026-12-03: "a page like this, no more, no less"): a keyboard and a gamepad
+    /// The control map ("a page like this, no more, no less"): a keyboard and a gamepad
     /// icon over two columns, six rows (Movement, Punch, Kick, Block, Parry, Jump). Opened from Options → CONTROLS; closed
     /// by Back (Esc / pad B, through OptionsPanel.Close) or a click anywhere. Built at runtime by <see cref="OptionsPanel"/>;
     /// the icons are Resources/ControlIcons (drawn by Tools/draw_control_icons.py).
@@ -49,7 +49,7 @@ namespace NeonRhythmBrawl.UI
             overlay.closeArea.onClick.AddListener(overlay.Close);
 
             Icon(rt, "ControlIcons/keyboard", new Vector2(KeyboardX, 325f), new Vector2(205f, 120f)); // 256x150 source
-            Icon(rt, "ControlIcons/gamepad", new Vector2(GamepadX, 325f), Vector2.zero); // the developer's picture, sized from its aspect
+            Icon(rt, "ControlIcons/gamepad", new Vector2(GamepadX, 325f), Vector2.zero); // the pad picture, sized from its aspect
             Label(rt, "Keyboard", new Vector2(KeyboardX, 205f));
             Label(rt, "Gamepad", new Vector2(GamepadX, 205f));
 

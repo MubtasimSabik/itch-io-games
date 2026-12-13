@@ -6,7 +6,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Enemy jumping (developer 2026-12-02): adds a "Jump" state (the mech's own Jump clip) to the existing grunt and
+    /// Enemy jumping: adds a "Jump" state (the mech's own Jump clip) to the existing grunt and
     /// boss animator controllers without rebuilding them (MechAnimatorBuilder adds it on future builds), and switches
     /// jumping off for the tutorial's dummy Leela (she must hold her spot).
     /// </summary>

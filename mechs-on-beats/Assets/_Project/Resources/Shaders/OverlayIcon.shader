@@ -1,5 +1,5 @@
 // Head-of-character status icons (enemy state, player stun): an unlit tinted sprite drawn after everything and
-// never hidden by level geometry (developer 2026-12-13: platforms covered the icons). Lives in Resources so
+// never hidden by level geometry (platforms covered the icons). Lives in Resources so
 // TelegraphIndicator can load it at runtime and it ships in builds without a material asset.
 Shader "NeonRhythmBrawl/OverlayIcon"
 {

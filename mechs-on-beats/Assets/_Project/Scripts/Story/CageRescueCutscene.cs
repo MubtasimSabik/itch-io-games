@@ -7,7 +7,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// Stage 2's rescue (developer script 2026-12-02), played by the StageDirector once Mike is beaten: Mike's last
+    /// Stage 2's rescue, played by the StageDirector once Mike is beaten: Mike's last
     /// words, then the cage bursts
     /// apart (bars and lid fly off, bounce and shrink away like the punching bag's pieces), Chez steps out of it and he
     /// and Kruft walk to each other, then they talk. Controls are locked throughout. Afterwards Chez follows Kruft.
@@ -30,7 +30,7 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private AudioClip breakSound;
 
         [Header("In front of the cage")]
-        [Tooltip("Before the cage breaks, Kruft walks up to stand this far left of it (developer 2026-12-03).")]
+        [Tooltip("Before the cage breaks, Kruft walks up to stand this far left of it.")]
         [SerializeField] private float zeAtCage = -1.6f;
 
         [Header("Meeting")]

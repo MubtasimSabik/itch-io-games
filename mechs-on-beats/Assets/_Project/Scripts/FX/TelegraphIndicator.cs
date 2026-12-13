@@ -4,12 +4,11 @@ using UnityEngine;
 namespace NeonRhythmBrawl.FX
 {
     /// <summary>
-    /// The icon over an enemy's head showing its state (developer design 2026-12-02): ! when it spots the player,
+    /// The icon over an enemy's head showing its state: ! when it spots the player,
     /// an anger mark while fighting, a gear when low on health, ? when it loses the player. EnemyController picks
     /// the icon and tint (its HUD colour); this only displays it: texture + tint through a property block (one
     /// shared material), a gentle pulse on the beat, always facing the camera. Runs on unscaled time.
-    /// Drawn with the OverlayIcon shader (Resources/Shaders), on top of everything, so platforms never cover it
-    /// (developer 2026-12-13).
+    /// Drawn with the OverlayIcon shader (Resources/Shaders), on top of everything, so platforms never cover it.
     /// </summary>
     public class TelegraphIndicator : MonoBehaviour
     {

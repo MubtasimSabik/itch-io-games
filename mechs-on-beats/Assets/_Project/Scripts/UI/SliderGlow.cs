@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// Highlight for an Options volume row (developer 2026-12-03: with a gamepad the Options menu showed no highlight at
+    /// Highlight for an Options volume row (with a gamepad the Options menu showed no highlight at
     /// all; the sliders' own tint was invisible). When the slider is selected (pad / keyboard) or hovered, a lit plate
     /// appears behind its row and the row's label turns white, matching the NeonButton glow. Added at runtime by
     /// OptionsPanel, so the menu scene and pause prefab stay untouched. Unscaled time: menus run while paused.

@@ -3,7 +3,7 @@ using System;
 namespace NeonRhythmBrawl.Player
 {
     /// <summary>
-    /// Which player controls respond. The tutorial unlocks them one lesson at a time (developer design 2026-12-02);
+    /// Which player controls respond. The tutorial unlocks them one lesson at a time;
     /// everywhere else the player has <see cref="All"/>. Locked buttons are ignored at the input reader, so no state
     /// needs to know about the tutorial.
     /// </summary>

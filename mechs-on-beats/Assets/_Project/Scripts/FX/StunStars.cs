@@ -3,7 +3,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.FX
 {
     /// <summary>
-    /// Cartoon "seeing stars" over a staggered or stunned character (developer 2026-12-02: no stagger indicator):
+    /// Cartoon "seeing stars" over a staggered or stunned character (no stagger indicator):
     /// three yellow stars circling above the head, plus a small recoil tilt of the model so the flinch reads. The owner
     /// sets <see cref="Shown"/> each frame (enemies while staggered, the player while in hitstun). Created at runtime
     /// by <see cref="Create"/>, no prefab or art needed: the star sprite is drawn in code once. No allocations per frame.

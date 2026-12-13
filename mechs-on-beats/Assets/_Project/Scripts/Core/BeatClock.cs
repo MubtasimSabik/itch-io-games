@@ -151,7 +151,7 @@ namespace NeonRhythmBrawl.Core
             useSampleClock = true;
 #endif
             // Players never calibrate: every build uses the fixed platform latency plus each song's BeatMap offset,
-            // which ships with the game (developer decision 2026-12-02: per-machine PlayerPrefs calibration removed).
+            // which ships with the game (per-machine PlayerPrefs calibration removed).
             platformLatencyMs = PlatformLatencyMs;
             if (beatMap != null && beatMap.Clip != null && beatMap.Clip != source.clip)
                 Debug.LogWarning($"[BeatClock] BeatMap '{beatMap.name}' was made for '{beatMap.Clip.name}', not " +

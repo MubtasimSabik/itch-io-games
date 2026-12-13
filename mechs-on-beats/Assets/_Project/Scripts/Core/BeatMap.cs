@@ -5,7 +5,7 @@ namespace NeonRhythmBrawl.Core
     /// <summary>
     /// One song's beats, shipped with the build so every platform plays the same timing.
     /// <see cref="beats"/> come from audio analysis (<c>NRB/Audio/Analyze Music Beats</c>, see BeatTracker);
-    /// <see cref="offsetMs"/> is the developer's per-song fine-tune, written by the F1 tap tool (T taps, C applies
+    /// <see cref="offsetMs"/> is the per-song fine-tune, written by the F1 tap tool (T taps, C applies
     /// and saves into this asset). Re-analysing keeps the offset, the bpm hint and the downbeat shift.
     /// </summary>
     [CreateAssetMenu(menuName = "NRB/Beat Map", fileName = "BeatMap")]
@@ -13,7 +13,7 @@ namespace NeonRhythmBrawl.Core
     {
         [SerializeField] private AudioClip clip;
 
-        [Header("Developer tuning (kept when re-analysed)")]
+        [Header("Hand tuning (kept when re-analysed)")]
         [Tooltip("Shifts every beat later (+) or earlier (-) in milliseconds. Set it by tapping in the editor (F1: T on " +
                  "the beat, C saves the average here).")]
         [SerializeField] private float offsetMs;
@@ -25,8 +25,8 @@ namespace NeonRhythmBrawl.Core
                  "electronic tracks; lower it for songs that really speed up or slow down.")]
         [SerializeField] private float steadiness = 400f;
         [SerializeField] private int beatsPerBar = 4;
-        [Tooltip("A calm track with nothing to fight to (Stage 4's opening on the tense villain music, developer " +
-                 "2026-12-02): the HUD beat ring fades out while it plays.")]
+        [Tooltip("A calm track with nothing to fight to (Stage 4's opening on the tense villain music): " +
+                 "the HUD beat ring fades out while it plays.")]
         [SerializeField] private bool hideBeatHud;
 
         [Header("Analysis (generated)")]

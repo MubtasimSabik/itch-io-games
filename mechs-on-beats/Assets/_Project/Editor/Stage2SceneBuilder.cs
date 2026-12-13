@@ -5,7 +5,7 @@ using static NeonRhythmBrawl.Editor.StageBuildKit;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Builds Scenes/Stage2.unity, the rooftops (developer design 2026-12-02: rooftops only, never the ground, several
+    /// Builds Scenes/Stage2.unity, the rooftops (rooftops only, never the ground, several
     /// chasms you can fall through; Boss Mike with Chez, the legged friend bot, caged behind him; dialogues later).
     /// Design: docs/levels/stage2.md. Roofs at 0 and 2 m over a bottomless street; four chasms (falling in costs 10
     /// health and puts Kruft back at the edge; grunts that fall in die); fights at chasm edges for ring-outs.
@@ -15,9 +15,9 @@ namespace NeonRhythmBrawl.Editor
     public static class Stage2SceneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Stage2.unity";
-        /// <summary>Working title for the card; rename when the developer names the stage.</summary>
+        /// <summary>Working title for the card; rename once the stage is named.</summary>
         public const string Title = "THE ROOFTOPS";
-        // Developer's new Stage 2 track (2026-12-02); replaced section2.mp3.
+        // The Stage 2 track; replaced section2.mp3.
         private const string MusicPath = "Assets/_Project/Audio/Music/section_2.mp3";
         private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/section_2_BeatMap.asset";
         private const string Grunts = "Assets/_Project/Prefabs/Grunts/";
@@ -154,12 +154,12 @@ namespace NeonRhythmBrawl.Editor
             Save(scene, ScenePath);
         }
 
-        // Kruft walks in through a door on the left wall (developer, 2026-12-02: no drop into Stage 2).
+        // Kruft walks in through a door on the left wall (no drop into Stage 2).
         private const float EntranceX = -2.6f;
         private const float WalkInToX = 3f;
 
         /// <summary>
-        /// Stage 2's script (developer, 2026-12-02): Kruft's opening line after walking in; Mike's pre-fight talk with
+        /// Stage 2's script: Kruft's opening line after walking in; Mike's pre-fight talk with
         /// Chez; after Mike falls, the cage bursts, Chez and Kruft meet and talk. Adds only what's missing to the open scene.
         /// </summary>
         [MenuItem("NRB/Stage 2/Add Story")]
@@ -214,7 +214,7 @@ namespace NeonRhythmBrawl.Editor
         private static NeonRhythmBrawl.Story.DialogueSequence MikeDefeatLines() =>
             Lines("Stage2_Mike_Defeated", ("Speaker_Mike", "So many socks.."));
 
-        /// <summary>Mike's last words, "So many socks.." (developer line 2026-12-02), at the start of the rescue.</summary>
+        /// <summary>Mike's last words, "So many socks..", at the start of the rescue.</summary>
         [MenuItem("NRB/Stage 2/Add Mike Defeat Line")]
         public static void AddMikeDefeatMenu()
         {

@@ -6,7 +6,7 @@ namespace NeonRhythmBrawl.Enemies
     /// <summary>
     /// Launched (uppercut, or any hit while airborne): flies, can be juggled in the air (each hit re-enters
     /// this state), then lies briefly and gets up. Can be hit while down unless EnemyTuning.knockdownInvulnerable
-    /// (anti-pinning) is on; the developer turned that off because it ate follow-up hits.
+    /// (anti-pinning) is on; it's off by default because it ate follow-up hits.
     /// </summary>
     public class EnemyKnockedDownState : State<EnemyController>
     {

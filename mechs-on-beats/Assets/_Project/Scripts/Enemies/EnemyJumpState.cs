@@ -4,7 +4,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Enemies
 {
     /// <summary>
-    /// A ballistic jump to a landing spot next to the player (developer 2026-12-02: every bot, bosses too, can jump
+    /// A ballistic jump to a landing spot next to the player (every bot, bosses too, can jump
     /// to follow the player onto platforms and across gaps). The approach state decides and aims it
     /// (<see cref="EnemyController.TryJumpToTarget"/>); here the enemy just flies under gravity, no steering, and goes
     /// back to approaching once it lands. One-way platforms let it pass up through them and catch it on the way down.

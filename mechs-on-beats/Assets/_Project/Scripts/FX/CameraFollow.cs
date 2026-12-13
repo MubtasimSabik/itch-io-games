@@ -7,7 +7,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.FX
 {
     /// <summary>
-    /// Side-on follow camera (hand-rolled instead of Cinemachine, developer call 2026-12-02). On top of an eased
+    /// Side-on follow camera (hand-rolled instead of Cinemachine). On top of an eased
     /// follow clamped to the arena it does:
     /// - <b>Framing</b>: where the target sits on screen (x &lt; 0 moves the view left of him).
     /// - <b>Lead</b>: shows more room in front of the player's facing even standing still, plus velocity look-ahead.

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// Top-centre beat ring (developer design 2026-12-02, replaced the orb-and-track beat bar for being too loud):
+    /// Top-centre beat ring (replaced the orb-and-track beat bar for being too loud):
     /// one small soft-blue circle. A thin approach ring closes in on it over each beat and lands on it exactly on
     /// the beat (the timing cue), the circle gives a gentle pulse on the beat, and flares (bright flash, pop, shockwave) only when the player lands an
     /// on-beat hit or parry. Reads BeatClock (audio time); reactions run on unscaled time so hit-stop can't freeze them.

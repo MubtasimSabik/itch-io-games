@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// The prompt box for the stages and the Gauntlet (developer 2026-12-03: they reused the tutorial's prompt, which the
-    /// developer widened for the tutorial's long instructions). Same TutorialPrompt component (fades in and out), its own
+    /// The prompt box for the stages and the Gauntlet (they reused the tutorial's prompt, which was
+    /// widened for the tutorial's long instructions). Same TutorialPrompt component (fades in and out), its own
     /// prefab: a box sized for short call-outs (GO! >>, WAVE 12, STAGE CLEAR, GAUNTLET CLEAR) with a magenta border, so
     /// combat call-outs read differently from the tutorial's cyan instructions. Edit Prefabs/StagePrompt freely; the
     /// builder only makes it if it's missing (the "Rebuild" item starts it over).

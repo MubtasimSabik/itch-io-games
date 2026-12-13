@@ -34,7 +34,7 @@ namespace NeonRhythmBrawl.UI
                 if (slider != null && slider.GetComponent<SliderGlow>() == null) slider.gameObject.AddComponent<SliderGlow>();
         }
 
-        // ---------- Controls (developer 2026-12-03: a control map with Keyboard | Gamepad tabs) ----------
+        // ---------- Controls (a control map with Keyboard | Gamepad tabs) ----------
 
         private ControlsOverlay controls;
         private Button controlsButton;
@@ -62,7 +62,7 @@ namespace NeonRhythmBrawl.UI
         }
 
         /// <summary>
-        /// Up / down through the panel in order (developer 2026-12-03: the pad skipped CONTROLS, because the rows had
+        /// Up / down through the panel in order (the pad skipped CONTROLS, because the rows had
         /// fixed links FX → Back from the builder). Left / right stay free, so the sliders still change the volume.
         /// </summary>
         private static void LinkVertically(params Selectable[] items)

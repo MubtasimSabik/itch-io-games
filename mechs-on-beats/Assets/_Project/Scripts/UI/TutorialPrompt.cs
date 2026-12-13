@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// The tutorial's instruction banner at the top of the screen (developer design: prompts on top, no tick marks).
+    /// The tutorial's instruction banner at the top of the screen (prompts on top, no tick marks).
     /// Show(text) fades it in, Hide() fades it out; unscaled time. Text is rich text, so keys can be coloured.
     /// </summary>
     public class TutorialPrompt : MonoBehaviour

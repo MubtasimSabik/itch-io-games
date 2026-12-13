@@ -9,7 +9,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// Stage 4's final fight (developer design 2026-12-02). Phase 1: Leela fights Kruft on the foundry floor with Mackie
+    /// Stage 4's final fight. Phase 1: Leela fights Kruft on the foundry floor with Mackie
     /// caged on a lift in the right corner. When her health drops below <see cref="retreatBelow"/> she breaks off:
     /// controls lock, she runs to the lift and rides it up (Mackie's cage beside her) to the top right corner at the
     /// back, while the three tiers crash down into place. Level 1's four stage 1 grunts ride their tier down; level 2's
@@ -25,7 +25,7 @@ namespace NeonRhythmBrawl.Story
         [SerializeField] private EnemyController leela;
         [Tooltip("She retreats when her health drops below this (her tuning's max health is phase 1's).")]
         [SerializeField] private float retreatBelow = 250f;
-        [Tooltip("Her health when she comes back down to fight. 0 = fully healed (her tuning's max; developer 2026-12-02).")]
+        [Tooltip("Her health when she comes back down to fight. 0 = fully healed (her tuning's max).")]
         [SerializeField] private float returnHealth;
         [SerializeField] private float runSpeed = 7f;
         [Tooltip("Longest wait for her to get up (from a knockdown or stagger) before the retreat starts anyway.")]
@@ -59,7 +59,7 @@ namespace NeonRhythmBrawl.Story
 
         [Header("Tier waves")]
         [Tooltip("Level 1's grunts ride their tier down; each higher level's grunts drop in only once every grunt on the " +
-                 "level below is down (developer 2026-12-02), from this high above their spots.")]
+                 "level below is down, from this high above their spots.")]
         [SerializeField] private float waveDropHeight = 7f;
         [SerializeField] private float waveFallTime = 0.5f;
         [Tooltip("Seconds between one grunt of a wave and the next landing.")]
@@ -108,7 +108,7 @@ namespace NeonRhythmBrawl.Story
                 if (escort != null) escort.gameObject.SetActive(false);
 
             // Each level's fight locks it (gates: end walls + a solid floor) only once Kruft stands on it; the step up
-            // to a level shows only when the level below is cleared (developer 2026-12-02: no leaving a level mid-fight).
+            // to a level shows only when the level below is cleared (no leaving a level mid-fight).
             tierFights = new Level.Encounter[tiers.Length];
             tierSteps = new GameObject[tiers.Length];
             for (int i = 0; i < tiers.Length; i++)
@@ -181,7 +181,7 @@ namespace NeonRhythmBrawl.Story
                 yield return DropWave(waves[i]);
             }
             while (!TiersBeaten()) yield return null;
-            // The top level stays closed for her last round and the ending (developer 2026-12-02: she and her escorts
+            // The top level stays closed for her last round and the ending (she and her escorts
             // landed near its open end and got knocked off). Its fight just cleared and opened the gates this frame.
             var top = tierFights.Length > 0 ? tierFights[tierFights.Length - 1] : null;
             if (top != null) top.HoldGates(true);
@@ -192,7 +192,7 @@ namespace NeonRhythmBrawl.Story
 
         private IEnumerator Retreat()
         {
-            // Let her finish whatever she's doing first (developer 2026-12-02: she glitched). Cutting a move off
+            // Let her finish whatever she's doing first (she glitched). Cutting a move off
             // broke her: taken over mid-knockdown she froze lying down then snapped upright, and the story hold
             // stopping her mid-leap-stomp left the leap half done (it restores her collision only when it lands).
             // So no new attack starts (she's untouchable too), and she's taken over once she's back on her feet
@@ -200,7 +200,7 @@ namespace NeonRhythmBrawl.Story
             leela.NextAttackTime = Time.time + 60f;
             // This runs from inside the hit that took her below the line (her health changed before the hit's
             // reaction was applied). Checking her state right away saw her still walking, took her over, and the
-            // knockdown applied after froze her lying down until the last round (developer's screenshot 2026-12-02).
+            // knockdown applied after froze her lying down until the last round.
             // So wait a frame for the reaction to land, then for her to be standing and walking two frames running.
             yield return null;
             int freeFrames = 0;
@@ -323,7 +323,7 @@ namespace NeonRhythmBrawl.Story
 #endif
 
         /// <summary>
-        /// Jumps to her return (developer 2026-12-02, for testing the last round): her fight started and the music
+        /// Jumps to her return (for testing the last round): her fight started and the music
         /// switched as if her intro had played, the tower down with every tier grunt gone, her and her escorts up on the
         /// lift, Kruft on the top level (locked in), then her "Alright! I have healed enough!" scene plays.
         /// </summary>

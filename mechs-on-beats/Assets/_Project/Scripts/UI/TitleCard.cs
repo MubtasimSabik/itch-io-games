@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// Chapter title shown when a story scene starts (developer design 2026-12-02): black screen, the title in the
+    /// Chapter title shown when a story scene starts: black screen, the title in the
     /// web loading screen's style (bold cyan, spaced capitals, a thin magenta bar under it) fades in, holds, then the
     /// whole card fades away to reveal the scene. Cutscenes wait for <see cref="Showing"/> to go false before they
     /// begin. Builds its own overlay canvas, so it only needs this component in the scene. Unscaled time.

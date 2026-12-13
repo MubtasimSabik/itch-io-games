@@ -18,7 +18,7 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Drops a health pack when killed by an on-beat finisher. Off for bosses.")]
         [SerializeField] private bool dropsHealthPack = true;
         [Tooltip("Chance (0-1) it drops a health pack however it dies, on top of the sure drop for an on-beat finisher " +
-                 "(developer 2026-12-02: stage 1-2 grunts 0.15, stage 3 grunts 0.2). Needs Drops Health Pack.")]
+                 "(stage 1-2 grunts 0.15, stage 3 grunts 0.2). Needs Drops Health Pack.")]
         [SerializeField, Range(0f, 1f)] private float healthPackDropChance;
 
         [Header("Awareness / patrol")]
@@ -51,7 +51,7 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Ignore the player if they're more than this far above/below (e.g. up on a platform).")]
         [SerializeField] private float maxVerticalReach = 1.5f;
 
-        [Header("Poise (developer 2026-12-02: on-beat combos stun-locked them, they never punched back)")]
+        [Header("Poise (on-beat combos stun-locked them, they never punched back)")]
         [Tooltip("Staggers it takes in a row before it breaks free (then it shrugs hits off for Armor Time and strikes back).")]
         [SerializeField, Min(1)] private int poise = 3;
         [Tooltip("Staggers further apart than this don't add up.")]
@@ -59,7 +59,7 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Seconds it ignores flinching after breaking free (it still takes damage).")]
         [SerializeField] private float armorTime = 1.1f;
 
-        [Header("Jumping (developer 2026-12-02: every bot can follow the player up and across)")]
+        [Header("Jumping (every bot can follow the player up and across)")]
         [Tooltip("Jumps up onto platforms/ledges the player stands on, and across gaps to reach him.")]
         [SerializeField] private bool canJump = true;
         [Tooltip("Highest it will jump up (metres above its feet).")]
@@ -71,7 +71,7 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Extra height above the landing spot at the top of the arc.")]
         [SerializeField] private float jumpArc = 0.9f;
 
-        [Header("Crowd (developer request 2026-12-02: no pinning them all on one side)")]
+        [Header("Crowd (no pinning them all on one side)")]
         [Tooltip("Off (default): the player and this enemy walk through each other, so it can't be pinned or herded. On: a solid body (set pieces that must hold their spot).")]
         [SerializeField] private bool solidToPlayer;
         [Tooltip("When a nearer ally already holds this side of the player and the other side is free, walk through the player to the other side.")]
@@ -98,7 +98,7 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("PLACEHOLDER: of those reactions, the share that are parries (the rest are blocks).")]
         [SerializeField, Range(0f, 1f)] private float reactiveParryShare = 0.5f;
         [Tooltip("Attacked while walking (closing in, feet moving): chance to parry instead of the roll above " +
-                 "(developer 2026-12-03). Enemies that never guard (Reactive Guard Chance 0) still don't.")]
+                 ". Enemies that never guard (Reactive Guard Chance 0) still don't.")]
         [SerializeField, Range(0f, 1f)] private float walkingParryChance = 0.8f;
         [Tooltip("Only react to attacks started within this horizontal distance.")]
         [SerializeField] private float guardReactRange = 3f;
@@ -115,7 +115,7 @@ namespace NeonRhythmBrawl.Enemies
         [Tooltip("Invulnerable from landing until it's back up (stops pinning, but swallows follow-up hits).")]
         [SerializeField] private bool knockdownInvulnerable;
         [SerializeField] private float deathLinger = 1.5f;
-        [Tooltip("The body stays where it fell instead of vanishing after Death Linger (on for the bosses, developer 2026-12-02).")]
+        [Tooltip("The body stays where it fell instead of vanishing after Death Linger (on for the bosses).")]
         [SerializeField] private bool keepBody;
 
         [Header("Shove (player walking into it)")]

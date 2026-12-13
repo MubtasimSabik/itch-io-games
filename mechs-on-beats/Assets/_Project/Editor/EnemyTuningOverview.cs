@@ -7,7 +7,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Every enemy's tuning in one table (developer request 2026-12-02: tuning the grunts meant clicking between a
+    /// Every enemy's tuning in one table (tuning the grunts meant clicking between a
     /// dozen assets). Rows are grouped by mech (Stan, Mike, George, Leela), stage 1 → 3 grunts then the boss, so the
     /// lesser versions sit right above the tougher ones. The key numbers are edited in place (with undo), each attack's
     /// weight, damage and range included (damage lives on the attack's AttackData). A value that is LOWER than the

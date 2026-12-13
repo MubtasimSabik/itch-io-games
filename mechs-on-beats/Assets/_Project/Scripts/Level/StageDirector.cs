@@ -11,7 +11,7 @@ namespace NeonRhythmBrawl.Level
     /// Runs a fighting stage: the player drops in from above (the tutorial's hop down continues here) with control
     /// locked until he lands, every control unlocked and full health; a short prompt after each cleared fight; the
     /// exit opens once the last fight (the boss) is cleared. Dying restarts the stage through a fade.
-    /// With a <see cref="titleCard"/> (the stage's name, developer design 2026-12-02), the player is held above the
+    /// With a <see cref="titleCard"/> (the stage's name), the player is held above the
     /// level, out of sight, until the card starts fading away, so the reveal shows him landing; a restart after a
     /// death skips the card.
     /// </summary>
@@ -38,15 +38,15 @@ namespace NeonRhythmBrawl.Level
 
         [Header("Arrival")]
         [Tooltip("DropIn: he falls from where the Player is placed (Stage 1, after the tutorial's hop down). WalkIn: he " +
-                 "walks from where the Player is placed (e.g. a door) to Walk In To X with controls locked (developer, " +
-                 "2026-12-02: Stage 2 is walked into).")]
+                 "walks from where the Player is placed (e.g. a door) to Walk In To X with controls locked " +
+                 "(Stage 2 is walked into).")]
         [SerializeField] private Arrival arrival = Arrival.DropIn;
         [SerializeField] private float walkInToX = 3f;
         [SerializeField] private float walkInSpeed = 3.5f;
 
         [Header("Prompts (empty = none)")]
         [SerializeField] private string goPrompt = "GO! >>";
-        [Tooltip("Shown after the boss (developer 2026-12-03: GO! >> instead of STAGE CLEAR; empty on the final stage).")]
+        [Tooltip("Shown after the boss (GO! >> instead of STAGE CLEAR; empty on the final stage).")]
         [SerializeField] private string clearPrompt = "GO! >>";
         [SerializeField] private float promptTime = 2f;
 
@@ -60,8 +60,7 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private float deathLineTime = 2.2f;
         [Tooltip("Seconds after the line before the fade and restart.")]
         [SerializeField] private float restartDelay = 0.4f;
-        [Tooltip("Instead of his line, ask TRY AGAIN? / MAIN MENU (the Gauntlet turns this on itself, developer " +
-                 "2026-12-13).")]
+        [Tooltip("Instead of his line, ask TRY AGAIN? / MAIN MENU (the Gauntlet turns this on itself).")]
         [SerializeField] private bool retryPrompt;
         [SerializeField] private string menuScene = "MainMenu";
 
@@ -87,7 +86,7 @@ namespace NeonRhythmBrawl.Level
         private static string retryScene;
 
         /// <summary>
-        /// This stage was restarted after the player died (developer 2026-12-02: a retry skips the intro talks, opening
+        /// This stage was restarted after the player died (a retry skips the intro talks, opening
         /// line and boss pre-fight dialogue, straight to the fights). Stays true until another scene is loaded.
         /// </summary>
         public static bool IsRetry => retryScene != null && retryScene == SceneManager.GetActiveScene().name;

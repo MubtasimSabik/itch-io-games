@@ -93,7 +93,7 @@ namespace NeonRhythmBrawl.Enemies
             // Enemies fight on the floor; letting them pass through one-way platforms stops launched
             // enemies from snagging on platform undersides.
             // One-way platforms: solid from above only, per platform (UpdateOneWayCollisions), like the player's, so
-            // enemies can stand on them and jump up through them (developer 2026-12-02; they used to ignore them).
+            // enemies can stand on them and jump up through them (they used to ignore them).
             oneWayLayer = LayerMask.NameToLayer("OneWay");
             if (oneWayLayer >= 0)
             {
@@ -219,7 +219,7 @@ namespace NeonRhythmBrawl.Enemies
         {
             if (!Aware || tuning.ReactiveGuardChance <= 0f) return;
             if (Mathf.Abs(playerPosition.x - Body.position.x) > tuning.GuardReactRange) return;
-            // Caught walking in: mostly parries (developer 2026-12-03), so walking up to a grunt and swinging is risky.
+            // Caught walking in: mostly parries, so walking up to a grunt and swinging is risky.
             if (Machine.CurrentState == Approach && IsGrounded && Mathf.Abs(Body.linearVelocity.x) > WalkingSpeedThreshold)
             {
                 if (Random.value < tuning.WalkingParryChance) TryParry();
@@ -410,7 +410,7 @@ namespace NeonRhythmBrawl.Enemies
         }
 
         /// <summary>
-        /// Keeps a walking enemy out of the flame vents (developer 2026-12-02): it waits at the edge rather than step
+        /// Keeps a walking enemy out of the flame vents: it waits at the edge rather than step
         /// into a column that would burst before it's across, and hurries out of one that's about to burst. Returns the
         /// speed to use instead of <paramref name="targetSpeed"/>. Fire still hurts it if it's caught (knocked in,
         /// mid-attack).
@@ -608,7 +608,7 @@ namespace NeonRhythmBrawl.Enemies
 
         /// <summary>
         /// Never leaves the level it stands on: no jumping up, no dropping through, no walking off a ledge (Stage 4's tier
-        /// grunts, developer 2026-12-02: they came down after Kruft like normal grunts).
+        /// grunts, they came down after Kruft like normal grunts).
         /// </summary>
         public bool StaysOnLevel { get; set; }
 
@@ -639,8 +639,8 @@ namespace NeonRhythmBrawl.Enemies
                 var platform = nearbyPlatforms[i];
                 float top = platform.bounds.max.y;
                 // Landing at speed sinks the feet ~0.15-0.25 m into the slab for a step before the contact pushes
-                // them out; a 0.05 m margin then read that as "below it" and let them fall through (developer
-                // 2026-12-03: Gauntlet enemies jumped onto platforms and dropped straight through). Anything walking
+                // them out; a 0.05 m margin then read that as "below it" and let them fall through (Gauntlet
+                // enemies jumped onto platforms and dropped straight through). Anything walking
                 // underneath is metres below the top, so a generous margin is safe.
                 bool ignore = dropping || rising || pos.y < top - LandingSink;
                 Physics.IgnoreCollision(ownCollider, platform, ignore);
@@ -683,7 +683,7 @@ namespace NeonRhythmBrawl.Enemies
         }
 
         /// <summary>
-        /// The player is too high or too far to jump to in one go (developer's screenshot 2026-12-03: grunts stood
+        /// The player is too high or too far to jump to in one go (grunts stood
         /// staring at him on a platform they could reach in two hops): jump onto the surface within reach that gets it
         /// highest towards him (a lower platform, a ledge), from where it tries again. True when it took off.
         /// </summary>

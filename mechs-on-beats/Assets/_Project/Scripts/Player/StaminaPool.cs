@@ -3,7 +3,7 @@ using System;
 namespace NeonRhythmBrawl.Player
 {
     /// <summary>
-    /// The player's stamina (developer design 2026-12-02): actions cost it (punch, kick, jump), it refills over time
+    /// The player's stamina: actions cost it (punch, kick, jump), it refills over time
     /// while he isn't acting. Plain C# so it can be unit tested; PlayerController owns one and decides when to spend
     /// and when to regenerate.
     /// </summary>

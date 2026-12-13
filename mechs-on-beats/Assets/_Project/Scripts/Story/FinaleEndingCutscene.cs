@@ -8,7 +8,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// The end of the story (developer script 2026-12-02), played by Stage 4's StageDirector once Leela is beaten for
+    /// The end of the story, played by Stage 4's StageDirector once Leela is beaten for
     /// good: her last words, Kruft and Chez walk up in front of the cage, it bursts on the lift and Mackie drops down
     /// between them, the three of them
     /// talk, and they walk off back towards the workshop while the camera rises and the screen fades to black into the
@@ -69,7 +69,7 @@ namespace NeonRhythmBrawl.Story
             StartCoroutine(HideHud());
             if (bossLines != null) yield return Say(bossLines, ZeTalks);
 
-            // Kruft and Chez walk up in front of the cage first (developer 2026-12-03), then it breaks.
+            // Kruft and Chez walk up in front of the cage first, then it breaks.
             Vector3 centre = mackie != null ? mackie.transform.position : transform.position;
             yield return GatherAtCage(centre.x);
             yield return Wait(breakDelay);

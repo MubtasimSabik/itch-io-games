@@ -11,7 +11,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Level
 {
     /// <summary>
-    /// Runs Gauntlet mode (developer design 2026-12-03): the <see cref="GauntletRun"/>'s rounds in order, each a few
+    /// Runs Gauntlet mode: the <see cref="GauntletRun"/>'s rounds in order, each a few
     /// grunt waves then a boss wave. Enemies drop in from the sides, at most <see cref="maxAlive"/> at a time (the rest
     /// join as others fall), and come straight at Kruft. Between waves a short breather and a WAVE card; after each boss
     /// a health pack that also refills stamina, the platforms change to the next round's layout and the next round's
@@ -57,7 +57,7 @@ namespace NeonRhythmBrawl.Level
                 Debug.LogWarning("[Gauntlet] No GauntletRun assigned.", this);
                 return;
             }
-            // Dying asks TRY AGAIN? (no death line) and a retry starts the whole run over (developer 2026-12-13).
+            // Dying asks TRY AGAIN? (no death line) and a retry starts the whole run over.
             var director = FindFirstObjectByType<StageDirector>();
             if (director != null) director.RetryPrompt = true;
             StartCoroutine(Run(0, false));
@@ -132,8 +132,8 @@ namespace NeonRhythmBrawl.Level
 #endif
 
         /// <summary>
-        /// Clears the field and starts the next round (its layout and music), wrapping after the last, so the
-        /// developer can see every layout (2026-12-03). Not saved as the best wave.
+        /// Clears the field and starts the next round (its layout and music), wrapping after the last, for
+        /// checking every layout. Not saved as the best wave.
         /// </summary>
         public void SkipToNextRound()
         {

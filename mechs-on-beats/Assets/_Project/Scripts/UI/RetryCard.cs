@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// The Gauntlet's death screen (developer 2026-12-13): the screen dims, "TRY AGAIN?" in the title cards' style and
+    /// The Gauntlet's death screen: the screen dims, "TRY AGAIN?" in the title cards' style and
     /// two choices, TRY AGAIN and MAIN MENU. Keyboard (W/S, arrows, A/D), pad (stick, d-pad) or mouse to pick; Space /
     /// Enter / J / pad A or a click to confirm. Built in code on its own overlay canvas, unscaled time.
     /// <see cref="Play"/> returns once a choice is made; read <see cref="Retry"/>.

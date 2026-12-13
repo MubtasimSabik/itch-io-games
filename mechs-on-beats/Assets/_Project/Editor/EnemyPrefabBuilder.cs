@@ -99,7 +99,7 @@ namespace NeonRhythmBrawl.Editor
         };
 
         /// <summary>
-        /// Boss versions of the four mechs (developer design 2026-12-02): textured, scale 0.32 (grunt is ~0.28),
+        /// Boss versions of the four mechs: textured, scale 0.32 (grunt is ~0.28),
         /// tougher. Roster roles: Stan toughest all-rounder, Mike heavy puncher, George heavy kicker, Leela kicks only
         /// and is slow (the easiest). Stan and Mike keep the humanoid flat rig (guard, hit reactions) wearing the
         /// textured mesh; George and Leela are Generic and use the textured FBX directly.
@@ -107,7 +107,7 @@ namespace NeonRhythmBrawl.Editor
         public static Spec[] BossSpecs()
         {
             var specs = BossSpecList();
-            // The developer keeps boss attacks in their own folder.
+            // Boss attacks live in their own folder.
             foreach (var spec in specs) spec.AttackFolder = "Assets/_Project/Data/Attacks/Bosses";
             return specs;
         }
@@ -117,7 +117,7 @@ namespace NeonRhythmBrawl.Editor
             new Spec
             {
                 Name = "Boss_Stan", RigFbx = AnimationImportPostprocessor.MechsFolder + "Mech_Stan.fbx",
-                // The flat-colour export as-is: one eye, flat red (developer pick; textured looks were tried and dropped).
+                // The flat-colour export as-is: one eye, flat red (textured looks were tried and dropped).
                 DisplayName = "STAN", HudColor = BuilderUtils.Hex("#FF4A3D"), MaxHealth = 250f, MoveSpeed = 3.2f, GuardChance = 0.35f, FixedScale = 0.32f,
                 Moves = new[]
                 {
@@ -166,7 +166,7 @@ namespace NeonRhythmBrawl.Editor
             },
             new Spec
             {
-                // Flat grey metal look (the flat-colour export), developer pick; no texture.
+                // Flat grey metal look (the flat-colour export); no texture.
                 Name = "Boss_Leela", RigFbx = AnimationImportPostprocessor.MechsFolder + "Mech_Leela.fbx",
                 DisplayName = "LEELA", HudColor = BuilderUtils.Hex("#C9CFDA"), MaxHealth = 200f, MoveSpeed = 2.1f, GuardChance = 0f, FixedScale = 0.32f,
                 GenericParryClip = "Kick",
@@ -195,7 +195,7 @@ namespace NeonRhythmBrawl.Editor
             foreach (var spec in BossSpecs()) Build(spec);
         }
 
-        /// <summary>Rebuilds the grunt variants that exist. Deleted ones stay deleted (the developer prunes the roster).</summary>
+        /// <summary>Rebuilds the grunt variants that exist. Deleted ones stay deleted (the roster is pruned by hand).</summary>
         [MenuItem("NRB/Rebuild Grunt Variants")]
         public static void BuildGruntVariants()
         {
@@ -209,7 +209,7 @@ namespace NeonRhythmBrawl.Editor
         private const string GruntTextureFolder = AnimationImportPostprocessor.MechsFolder + "Grunts/Textures/";
 
         /// <summary>
-        /// Regular stage enemies (developer design 2026-12-02): every textured colour variant of each mech that its
+        /// Regular stage enemies: every textured colour variant of each mech that its
         /// boss doesn't wear. Stan and Leela bosses use the flat exports, so their grunts are the main texture plus
         /// variants 1-4 (5 each); Mike and George bosses wear the main texture, so theirs are variants 1-4.
         /// Named "{Mech}'s Grunt N" with tuning "{Mech}'s Grunt_Stage N": N is the intended stage, and the seeded
@@ -251,7 +251,7 @@ namespace NeonRhythmBrawl.Editor
                     }
 
                     string name = mech + "'s Grunt " + stage;
-                    // Stan's grunts use Boss Stan's one-eyed flat model (developer pick) with the variant texture on
+                    // Stan's grunts use Boss Stan's one-eyed flat model with the variant texture on
                     // it: the flat export shares the textured one's UV layout, so the textures fit it directly.
                     // Mike: the flat rig wearing the textured mesh; George/Leela: the textured Generic FBX.
                     bool flatStan = mech == "Stan";
@@ -326,7 +326,7 @@ namespace NeonRhythmBrawl.Editor
             Vector3? keptRootScale = existing != null ? existing.transform.localScale : (Vector3?)null;
             var existingModel = existing != null ? existing.transform.Find("Visual/Model") : null;
             float? keptModelScale = existingModel != null ? existingModel.localScale.x : (float?)null;
-            // ...and its look: the developer renumbers/re-skins grunts by hand, so the spec's texture for a name can
+            // ...and its look: grunts are renumbered/re-skinned by hand, so the spec's texture for a name can
             // differ from what that prefab wears. Keep the existing materials.
             var existingRenderer = existingModel != null ? existingModel.GetComponentInChildren<SkinnedMeshRenderer>() : null;
             Material[] keptMaterials = existingRenderer != null ? existingRenderer.sharedMaterials : null;

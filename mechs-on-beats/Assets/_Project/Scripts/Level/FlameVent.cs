@@ -6,13 +6,13 @@ namespace NeonRhythmBrawl.Level
 {
     /// <summary>
     /// A floor vent that blasts a column of fire and sparks ON THE BEAT (Stage 3's hazard, 2026-12-02; first steam,
-    /// changed to fire by the developer: steam shouldn't hurt robots, fire does): every <see cref="everyBeats"/> beats
+    /// changed to fire: steam shouldn't hurt robots, fire does): every <see cref="everyBeats"/> beats
     /// (shifted by <see cref="phase"/>), it glows on the beat before (the warning), then bursts on the beat: a flame
     /// plume, a spray of sparks and a hitbox (Hazard_Flame AttackData) that launches anyone in it, player and enemies
     /// alike, so it can be crossed in rhythm or used to toss grunts. Driven by BeatClock.OnBeat, so it keeps time with
     /// the music through hit-stop and pauses. Vents in a row with rising phases make a wave.
-    /// Enemies read <see cref="Active"/> and <see cref="BurstsWithin"/> to keep out of the fire in time (developer
-    /// 2026-12-02: the fire hurts them too, but they shouldn't walk or patrol into it).
+    /// Enemies read <see cref="Active"/> and <see cref="BurstsWithin"/> to keep out of the fire in time (the
+    /// fire hurts them too, but they shouldn't walk or patrol into it).
     /// </summary>
     public class FlameVent : MonoBehaviour
     {
@@ -24,7 +24,7 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private Light glow;
 
         [Tooltip("Stays shut (no warning glow, no fire) until Open() is called, e.g. a boss arena's vents that only " +
-                 "start once the boss's talk ends (Stage 3, developer 2026-12-03).")]
+                 "start once the boss's talk ends (Stage 3).")]
         [SerializeField] private bool startsClosed;
 
         [Header("Rhythm")]

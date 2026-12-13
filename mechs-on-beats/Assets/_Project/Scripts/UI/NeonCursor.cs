@@ -3,7 +3,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// The game's mouse cursor (developer 2026-12-13): a neon triangle pointing up-left (cyan glowing edge, dark navy
+    /// The game's mouse cursor: a neon triangle pointing up-left (cyan glowing edge, dark navy
     /// fill, magenta inner rim), drawn in code at startup and set as the hardware cursor, so no scene or asset wiring.
     /// 32 px: browsers ignore larger CSS cursors, and the web build is the one that ships.
     /// </summary>

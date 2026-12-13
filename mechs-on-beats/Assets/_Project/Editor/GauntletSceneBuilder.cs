@@ -10,7 +10,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Builds Scenes/Gauntlet.unity (developer design 2026-12-03): a copy of the Sandbox arena (kept as it is; the
+    /// Builds Scenes/Gauntlet.unity: a copy of the Sandbox arena (kept as it is; the
     /// Sandbox stays the test room) without its test pieces (dummies, debug enemy spawner, friend bots), with neon lights
     /// added, its own platforms turned into round 1's layout plus three more layouts in the same plain neon style (no kit
     /// set pieces), a StageDirector (title card, death line, restart), and the GauntletDirector running the waves from
@@ -26,7 +26,7 @@ namespace NeonRhythmBrawl.Editor
         private const string Bosses = "Assets/_Project/Prefabs/";
         private const string Maps = "Assets/_Project/Data/Audio/BeatMaps/";
         public const string Title = "THE GAUNTLET";
-        // Smaller than the Sandbox's 40 m (developer 2026-12-03: arena too big, camera too close).
+        // Smaller than the Sandbox's 40 m (arena too big, camera too close).
         private const float HalfWidth = 14f;
         private const float CameraDistance = 26f;
 
@@ -246,7 +246,7 @@ namespace NeonRhythmBrawl.Editor
 
         // ---------- The run (approved outline 2026-12-03) ----------
 
-        /// <summary>Creates Data/Gauntlet/GauntletRun.asset once (later rebuilds keep the developer's edits).</summary>
+        /// <summary>Creates Data/Gauntlet/GauntletRun.asset once (later rebuilds keep hand edits).</summary>
         private static GauntletRun EnsureRun()
         {
             var run = AssetDatabase.LoadAssetAtPath<GauntletRun>(RunPath);

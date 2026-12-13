@@ -32,7 +32,7 @@ namespace NeonRhythmBrawl.Friends
             facing = direction >= 0 ? 1 : -1;
             if (visual == null) return;
             // The model's front is +Z. Facing left = world yaw 270 plus the root's own turn and the offset (how the
-            // developer angles the bots towards the camera); facing right mirrors that across the camera axis
+            // bots are angled towards the camera); facing right mirrors that across the camera axis
             // (yaw 180), so the bot shows the same side of its face either way.
             float leftYaw = transform.eulerAngles.y - 90f + yawOffset;
             float worldYaw = facing > 0 ? 360f - leftYaw : leftYaw;

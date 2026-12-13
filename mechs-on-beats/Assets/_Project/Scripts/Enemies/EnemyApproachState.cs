@@ -7,7 +7,7 @@ namespace NeonRhythmBrawl.Enemies
     /// Close in on the player. When in range and off cooldown, ask for an attack token; without one,
     /// hover at hold distance so only token holders crowd the player. Closing the gap uses the chase speed
     /// (EnemyTuning.chaseSpeedMultiplier) with either a sped-up walk or the Run animation (runWhenChasing).
-    /// Crowds (developer request 2026-12-02): bodies don't collide, so enemies on the same side of the player keep
+    /// Crowds: bodies don't collide, so enemies on the same side of the player keep
     /// <c>crowdSpacing</c> behind a nearer ally, and when a nearer ally already holds this side while the other side is
     /// empty, this one walks through the player to the other side (flanks), so he can't herd them all one way.
     /// </summary>

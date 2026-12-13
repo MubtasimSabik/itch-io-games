@@ -5,7 +5,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// The game's opening (developer script 2026-12-02). Kruft sits in his chair, bored, with Chez beside him. Mackie flies
+    /// The game's opening. Kruft sits in his chair, bored, with Chez beside him. Mackie flies
     /// in and talks him into training. Mackie flies off behind the punching bag (to its right), Chez runs to the
     /// bag's left, Kruft wonders why he has a robot butler and gets up. Then the tutorial takes over.
     /// Kruft gestures on his spoken lines and sits still on everyone else's and on thoughts (lines in brackets).

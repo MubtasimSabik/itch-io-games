@@ -7,7 +7,7 @@ namespace NeonRhythmBrawl.UI
 {
     /// <summary>
     /// Which device the player is using (the last one a button was pressed on) and the on-screen names of the controls
-    /// for it (developer 2026-12-03: gamepad players saw only keyboard keys in the tutorial prompts and dialogue).
+    /// for it (gamepad players saw only keyboard keys in the tutorial prompts and dialogue).
     /// Prompt texts are written for the keyboard with each key in a colour tag (<c>&lt;color=#..&gt;J&lt;/color&gt;</c>);
     /// <see cref="ForDevice"/> swaps those keys for the pad's buttons when the gamepad is in use.
     /// </summary>

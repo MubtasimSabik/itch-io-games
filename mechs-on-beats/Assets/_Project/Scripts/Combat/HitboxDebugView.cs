@@ -33,7 +33,7 @@ namespace NeonRhythmBrawl.Combat
                 enabled = false;
                 return;
             }
-            // Off until F2, editor included (developer 2026-12-03); Visible In Editor turns it on at start again.
+            // Off until F2, editor included; Visible In Editor turns it on at start again.
             visible = Application.isEditor && visibleInEditor && startVisible;
             var shader = Shader.Find("Hidden/Internal-Colored");
             lineMaterial = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };

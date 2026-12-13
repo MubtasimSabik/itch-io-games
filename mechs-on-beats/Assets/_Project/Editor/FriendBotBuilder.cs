@@ -9,7 +9,7 @@ namespace NeonRhythmBrawl.Editor
     /// <summary>
     /// NRB/Build Friend Bots: Prefabs/Friends/FriendBot_Legs (Enemy_2Legs) and FriendBot_Arms (Enemy_Flying), the
     /// kidnapped friends. Generic rigs with their own clips in a generated controller (state = clip name, Idle default),
-    /// scaled to ~1.1 m, the kit's own red eyes (developer pick). Existing prefabs keep their scale and materials.
+    /// scaled to ~1.1 m, the kit's own red eyes. Existing prefabs keep their scale and materials.
     /// </summary>
     public static class FriendBotBuilder
     {

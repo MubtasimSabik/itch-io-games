@@ -52,7 +52,7 @@ namespace NeonRhythmBrawl.Level
 
         private void Awake()
         {
-            // Every enemy placed under this fight counts, listed or not (developer 2026-12-02: added grunts by
+            // Every enemy placed under this fight counts, listed or not (added grunts by
             // dropping them in; the fight must not clear while they're standing).
             var placed = GetComponentsInChildren<EnemyController>(true);
             if (placed.Length > 0)
@@ -150,8 +150,7 @@ namespace NeonRhythmBrawl.Level
 
         /// <summary>
         /// The camera lock: Camera Min/Max X stretched to take in the gates and this fight's trigger area, so moving a
-        /// gate or widening the trigger in the editor never leaves part of the fight off-screen (developer 2026-12-02:
-        /// fight 1's gate moved from 42 to 56 while the lock stayed at 42).
+        /// gate or widening the trigger in the editor never leaves part of the fight off-screen (/// fight 1's gate moved from 42 to 56 while the lock stayed at 42).
         /// </summary>
         public void GetLockRange(out float min, out float max)
         {
