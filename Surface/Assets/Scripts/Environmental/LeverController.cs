@@ -65,10 +65,6 @@ namespace Environmental
             if (ePrompt != null) ePrompt.SetActive(false);
 
             // Check if BridgeControllers are assigned
-            if (bridgeController1 == null && bridgeController2 == null)
-            {
-                //Debug.LogWarning("No BridgeControllers are assigned to the LeverController!");
-            }
         }
 
         private void HandleLeverInteraction()

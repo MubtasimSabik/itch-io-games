@@ -57,10 +57,6 @@ namespace Environmental
         {
             SetLeverState(false);
            
-            if (gateController == null)
-            {
-                //Debug.LogWarning("GateController is not assigned to the LeverControllerGate!");
-            }
         }
 
         private void HandleLeverInteraction()

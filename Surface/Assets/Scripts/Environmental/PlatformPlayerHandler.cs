@@ -19,10 +19,6 @@ namespace Environmental
                 _playerJump = other.GetComponent<PlayerJump>(); // Get reference to PlayerJump script
                 _lastPlatformPosition = transform.position; // Store initial platform position
 
-                if (_playerRb != null)
-                {
-                    //Debug.Log("Player entered platform: Enabling vertical sync.");
-                }
             }
         }
 

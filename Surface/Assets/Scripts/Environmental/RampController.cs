@@ -28,10 +28,6 @@ namespace Environmental
 
             // Get the Animator component
             _animator = GetComponent<Animator>();
-            if (_animator == null)
-            {
-                //Debug.LogError("Animator not found on RampController GameObject.");
-            }
         }
 
         // Open the ramp

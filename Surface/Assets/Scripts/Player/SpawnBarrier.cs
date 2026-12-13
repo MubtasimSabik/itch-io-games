@@ -25,10 +25,6 @@ namespace Player
         private int _barrierCount;
         
         
-        public SpawnBarrier(float outlineTimer)
-        {
-            _outlineTimer = outlineTimer;
-        }
         
 
         private void Start()

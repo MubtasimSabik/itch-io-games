@@ -10,6 +10,7 @@ namespace Environmental
         public AudioClip gateClip;
         private AudioSource _gateAudio;
         private bool _gateSoundPlayed;
+        private bool _opening;
 
 
         private void Start()
@@ -20,6 +21,9 @@ namespace Environmental
 
         void Update()
         {
+            // Start opening once; the receiver never switches back off.
+            if (_opening || laserReceiver == null || !laserReceiver.isActivated) return;
+            _opening = true;
             StartCoroutine(OpenGate(1f));
         }
     

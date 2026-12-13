@@ -34,10 +34,6 @@ namespace Managers
             _barrierUI = GameObject.Find("BarrierUI");
             AudioListener.volume = 1f;
 
-            if (_barrierUI == null)
-            {
-                //Debug.LogWarning("⚠ BarrierUI not found at Start! It might be generated later.");
-            }
         }
 
         public void TriggerDeath(string tagString)
@@ -72,10 +68,6 @@ namespace Managers
 
                 Cursor.lockState = CursorLockMode.None;
                 //Cursor.visible = true;
-            }
-            else
-            {
-                //Debug.LogError("Death menu not assigned in DeathManager.");
             }
         }
 

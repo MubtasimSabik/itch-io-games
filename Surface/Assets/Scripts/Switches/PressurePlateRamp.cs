@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Switches
 {
-    public class PressurePadRamp : MonoBehaviour
+    public class PressurePlateRamp : MonoBehaviour
     {
         public RampController rampController; // Reference to the RampController script
         private Animator _animator; // Reference to the Animator component

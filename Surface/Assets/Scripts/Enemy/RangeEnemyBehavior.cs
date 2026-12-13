@@ -65,6 +65,11 @@ namespace Enemy
         private float _stateTimer;
         private Rigidbody2D _rb;
         private Animator _animator;
+        private static readonly int IdleState = Animator.StringToHash("Idle");
+        private static readonly int DeathState = Animator.StringToHash("Death");
+        private static readonly int SlowWalkState = Animator.StringToHash("SlowWalk");
+        private static readonly int AlertState = Animator.StringToHash("Alert");
+        private static readonly int AttackState = Animator.StringToHash("Attack");
 
         void Start()
         {
@@ -130,20 +135,20 @@ namespace Enemy
         public void HandleNeutralState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _animator.Play("Idle");
+            _animator.Play(IdleState);
             //_rb.gravityScale += 10;
         }
 
         private void HandleDeathState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _animator.Play("Death");
+            _animator.Play(DeathState);
         }
 
         private void HandleIdleState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y);
-            _animator.Play("Idle");
+            _animator.Play(IdleState);
             _playedAlertSound = false; 
             _playedAttackSound = false;
 
@@ -172,7 +177,7 @@ namespace Enemy
 
         private void HandleSlowWalkState()
         {
-            _animator.Play("SlowWalk");
+            _animator.Play(SlowWalkState);
             _playedAlertSound = false; 
             _playedAttackSound = false;
             
@@ -219,7 +224,7 @@ namespace Enemy
         private void HandleAlertState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop movement
-            _animator.Play("Alert");
+            _animator.Play(AlertState);
 
             if (!_playedAlertSound)
             {
@@ -242,7 +247,7 @@ namespace Enemy
         private void HandleAttackState()
         {
             _rb.linearVelocity = Vector2.zero; 
-            _animator.Play("Attack");
+            _animator.Play(AttackState);
 
             // Fire projectile only if cooldown is over
             // if (Time.time >= _nextAttackTime)
@@ -283,14 +288,6 @@ namespace Enemy
                     Vector2 direction = (player.position - firePoint.position).normalized;
                     projectileScript.SetDirection(direction);
                 }
-                else
-                {
-                    //Debug.LogError("Projectile script not found! Check if EnemyProjectile.cs is attached to the prefab.");
-                }
-            }
-            else
-            {
-                //Debug.LogError("ProjectilePrefabs array is empty or FirePoint is missing in RangeEnemyBehavior!");
             }
         }
 

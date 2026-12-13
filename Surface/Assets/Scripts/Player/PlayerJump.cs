@@ -45,6 +45,7 @@ namespace Player
 
         void OnEnable() => _gameControls.Enable(); 
         void OnDisable() => _gameControls.Disable();
+        void OnDestroy() => _gameControls.Dispose();
      
 
         void Update()
