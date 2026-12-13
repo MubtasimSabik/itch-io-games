@@ -120,6 +120,8 @@ public static class BuildImportSettings
         }
 
         // Browsers can't stream from disk; keep music compressed in memory and decode while playing.
+        // The WebGL override keeps Unity's own WebGL defaults for the rest: it requires a fixed sample rate
+        // (44.1 kHz) and rejects "preserve sample rate".
         var web = importer.GetOverrideSampleSettings(WebGL);
         if (!importer.ContainsSampleSettingsOverride(WebGL) || web.loadType != AudioClipLoadType.CompressedInMemory ||
             !Mathf.Approximately(web.quality, MusicQuality))
