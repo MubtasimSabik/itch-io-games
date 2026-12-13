@@ -7,8 +7,8 @@ namespace NeonRhythmBrawl.UI
 {
     /// <summary>
     /// The Gauntlet's death screen: the screen dims, "TRY AGAIN?" in the title cards' style and
-    /// two choices, TRY AGAIN and MAIN MENU. Keyboard (W/S, arrows, A/D), pad (stick, d-pad) or mouse to pick; Space /
-    /// Enter / J / pad A or a click to confirm. Built in code on its own overlay canvas, unscaled time.
+    /// two choices, TRY AGAIN and MAIN MENU. Keyboard (W/S, arrows, A/D), pad (stick, d-pad), mouse or touch to pick;
+    /// Space / Enter / J / pad A, a click or a tap to confirm. Built in code on its own overlay canvas, unscaled time.
     /// <see cref="Play"/> returns once a choice is made; read <see cref="Retry"/>.
     /// </summary>
     public class RetryCard : MonoBehaviour
@@ -63,8 +63,8 @@ namespace NeonRhythmBrawl.UI
                     Refresh();
                 }
                 if (MenuInput.AdvancePressed()) break;
-                var mouse = Mouse.current;
-                if (mouse != null && mouse.leftButton.wasPressedThisFrame && hovered >= 0)
+                var pointer = Pointer.current; // mouse or touch
+                if (pointer != null && pointer.press.wasPressedThisFrame && hovered >= 0)
                 {
                     selected = hovered;
                     break;
@@ -103,9 +103,9 @@ namespace NeonRhythmBrawl.UI
 
         private int HoveredOption()
         {
-            var mouse = Mouse.current;
-            if (mouse == null) return -1;
-            Vector2 point = mouse.position.ReadValue();
+            var pointer = Pointer.current; // mouse or touch
+            if (pointer == null) return -1;
+            Vector2 point = pointer.position.ReadValue();
             for (int i = 0; i < plates.Length; i++)
                 if (RectTransformUtility.RectangleContainsScreenPoint(plates[i].rectTransform, point, null)) return i;
             return -1;
