@@ -97,7 +97,7 @@ namespace NeonRhythmBrawl.Editor
                 foreach (var t in moving.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
 
             // Final stage: no exit (Mackie's rescue and the ending come later).
-            Systems(MinX, MaxX, 3.6f, 16.5f, new Vector3(EntranceX + 4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
+            Systems(MinX, MaxX, CameraHeight, 18.5f, new Vector3(EntranceX + 4f, CameraHeight, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
                 // Only her fight: the levels clearing don't show GO!
                 new[] { boss }, null, Title);
             WalkInEntrance(EntranceX, 0f, WalkInToX);
