@@ -60,6 +60,13 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private float deathLineTime = 2.2f;
         [Tooltip("Seconds after the line before the fade and restart.")]
         [SerializeField] private float restartDelay = 0.4f;
+        [Tooltip("Instead of his line, ask TRY AGAIN? / MAIN MENU (the Gauntlet turns this on itself, developer " +
+                 "2026-12-13).")]
+        [SerializeField] private bool retryPrompt;
+        [SerializeField] private string menuScene = "MainMenu";
+
+        /// <summary>Death asks TRY AGAIN? / MAIN MENU instead of playing the death line.</summary>
+        public bool RetryPrompt { get => retryPrompt; set => retryPrompt = value; }
 
         [Header("Save")]
         [Tooltip("A story stage: starting it saves it as the main menu's CONTINUE point (off for the Gauntlet).")]
@@ -195,7 +202,17 @@ namespace NeonRhythmBrawl.Level
             if (player != null) player.Input.Allowed = PlayerControls.None;
             StoryLock.Acquire(); // enemies stand down while he lies there (the reload clears it)
             yield return new WaitForSecondsRealtime(deathPause);
-            if (dialogue != null && deathLines != null)
+            if (retryPrompt)
+            {
+                var card = gameObject.AddComponent<RetryCard>();
+                yield return card.Play();
+                if (!card.Retry)
+                {
+                    SceneTransition.Go(menuScene);
+                    yield break;
+                }
+            }
+            else if (dialogue != null && deathLines != null)
             {
                 foreach (var line in deathLines.Lines)
                 {
