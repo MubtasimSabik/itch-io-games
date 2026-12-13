@@ -9,6 +9,7 @@ namespace Player
         private Animator _animator;
         private Rigidbody2D _rb;
         private PlayerJump _playerJump; 
+        private PlayerLedgeGrab _ledgeGrab;
         
         public string playerIdle = "playerIdle";
         public string playerWalk = "playerWalk";
@@ -43,6 +44,7 @@ namespace Player
             _animator = GetComponentInChildren<Animator>();
             _rb = GetComponent<Rigidbody2D>();
             _playerJump = GetComponent<PlayerJump>();
+            _ledgeGrab = GetComponent<PlayerLedgeGrab>();
             
             _runAudio = transform.Find("RunAudioSource").GetComponent<AudioSource>();
             _jumpLandAudio = transform.Find("JumpLandAudioSource").GetComponent<AudioSource>();
@@ -54,6 +56,8 @@ namespace Player
             KeepDirection();
             var verticalVelocity = _rb.linearVelocity.y;
             var isGrounded = _playerJump.isGrounded;
+            // Read once per frame: Play() only takes effect on the next Animator update.
+            var state = _animator.GetCurrentAnimatorStateInfo(0);
             
             if (PlayerVariables.IsDead)
             {
@@ -76,10 +80,10 @@ namespace Player
                 PlayAnimation(playerClimb);
             }
         
-            if (_animator.GetCurrentAnimatorStateInfo(0).IsName(playerClimb) &&
-                _animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1)
+            if (state.IsName(playerClimb) &&
+                state.normalizedTime >= 1)
             {
-                GetComponent<PlayerLedgeGrab>().ChangePosition();
+                _ledgeGrab.ChangePosition();
             }
 
         
@@ -107,7 +111,7 @@ namespace Player
             }
             
         
-            if (_playerJump.isGrounded && _animator.GetCurrentAnimatorStateInfo(0).IsName(playerFall) && !PlayerVariables.IsGrabbing)
+            if (_playerJump.isGrounded && state.IsName(playerFall) && !PlayerVariables.IsGrabbing)
             {
                 if (!_isLandSoundPlaying)
                 {
@@ -124,8 +128,8 @@ namespace Player
             if (_isLanding)
             {
                 PlayerVariables.CanMove = false;
-                if (_animator.GetCurrentAnimatorStateInfo(0).IsName(playerLand) &&
-                    _animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1.0f)
+                if (state.IsName(playerLand) &&
+                    state.normalizedTime >= 1.0f)
                 {
                     _isLanding = false; // Clear landing state
                     PlayerVariables.CanMove = true;
@@ -147,9 +151,9 @@ namespace Player
                 PlayerVariables.IsBarrierPlacing = false;
             }
             
-            if ((_animator.GetCurrentAnimatorStateInfo(0).IsName(barrierPlanning) ||
-                 _animator.GetCurrentAnimatorStateInfo(0).IsName(barrierPlacing)) &&
-                _animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1.0f)
+            if ((state.IsName(barrierPlanning) ||
+                 state.IsName(barrierPlacing)) &&
+                state.normalizedTime >= 1.0f)
             {
                 if (PlayerVariables.IsWalking && _playerJump.isGrounded)
                 {
