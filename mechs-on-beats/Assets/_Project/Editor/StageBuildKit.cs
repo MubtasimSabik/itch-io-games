@@ -555,6 +555,7 @@ namespace NeonRhythmBrawl.Editor
             camSo.FindProperty("arenaMaxX").floatValue = maxX;
             camSo.FindProperty("minY").floatValue = Mathf.Max(minY, CameraHeight);
             camSo.FindProperty("maxY").floatValue = maxY;
+            camSo.FindProperty("dialogueDrop").floatValue = 1.5f; // the speakers stand above the dialogue box
             camSo.ApplyModifiedPropertiesWithoutUndo();
             camera.transform.SetPositionAndRotation(new Vector3(cameraStart.x, cameraStart.y, -CameraDistance), Quaternion.Euler(CameraPitch, 0f, 0f));
             camera.fieldOfView = CameraFov;

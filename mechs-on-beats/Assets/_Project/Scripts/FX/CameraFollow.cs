@@ -63,6 +63,14 @@ namespace NeonRhythmBrawl.FX
         [Tooltip("How quickly a scripted zoom (SetZoom) eases in and out.")]
         [SerializeField] private float zoomSmoothTime = 0.9f;
 
+        [Header("Dialogue")]
+        [Tooltip("Metres the camera eases down while a dialogue box is on screen, so the speakers stand above the box " +
+                 "(0 = off). Allowed past the height clamp.")]
+        [SerializeField] private float dialogueDrop = 0f;
+        [SerializeField] private float dialogueSmoothTime = 0.5f;
+        [Tooltip("Seconds the drop holds after a box closes, so a short gap between two talks doesn't bob the camera.")]
+        [SerializeField] private float dialogueHold = 0.4f;
+
         [Header("Arena bounds (world X/Y the view must stay inside)")]
         [SerializeField] private float arenaMinX = -20.5f;
         [SerializeField] private float arenaMaxX = 20.5f;
@@ -80,6 +88,7 @@ namespace NeonRhythmBrawl.FX
         private float punchTimer;
         private float zoom, zoomTarget, zoomVelocity;
         private Vector2 shot, shotTarget, shotVelocity;
+        private float dialogue, dialogueVelocity, dialogueSeenAt = -100f;
         private Vector3 followVelocity;
         // Smoothed position kept separately so shake never feeds back into the follow smoothing.
         private Vector3 followPosition;
@@ -197,6 +206,10 @@ namespace NeonRhythmBrawl.FX
             if (punchTimer > 0f) punchTimer = Mathf.Max(0f, punchTimer - Time.unscaledDeltaTime);
             zoom = Mathf.SmoothDamp(zoom, zoomTarget, ref zoomVelocity, zoomSmoothTime);
             shot = Vector2.SmoothDamp(shot, shotTarget, ref shotVelocity, zoomSmoothTime);
+            if (DialogueSignal.OnScreen) dialogueSeenAt = Time.unscaledTime;
+            float dialogueTarget = Time.unscaledTime - dialogueSeenAt <= dialogueHold ? dialogueDrop : 0f;
+            dialogue = Mathf.SmoothDamp(dialogue, dialogueTarget, ref dialogueVelocity, dialogueSmoothTime,
+                Mathf.Infinity, Time.unscaledDeltaTime);
 
             Vector3 desired = Desired();
             Vector3 pos = followPosition;
@@ -268,7 +281,7 @@ namespace NeonRhythmBrawl.FX
             float lo = arenaMinX + halfWidth;
             float hi = arenaMaxX - halfWidth;
             p.x = lo < hi ? Mathf.Clamp(p.x, lo, hi) : (arenaMinX + arenaMaxX) * 0.5f;
-            p.y = Mathf.Clamp(p.y, minY, maxY) + shot.y;
+            p.y = Mathf.Clamp(p.y, minY, maxY) + shot.y - dialogue;
             return p;
         }
     }

@@ -117,6 +117,7 @@ namespace NeonRhythmBrawl.UI
         public void Show(DialogueSequence.Line line)
         {
             root.SetActive(true);
+            Core.DialogueSignal.OnScreen = true;
             var speaker = line.speaker;
             bool left = speaker == null || speaker.IsPlayer;
             Color color = speaker != null ? speaker.Color : Color.white;
@@ -173,7 +174,13 @@ namespace NeonRhythmBrawl.UI
             body.text = fullText;
         }
 
-        public void Hide() => root.SetActive(false);
+        public void Hide()
+        {
+            root.SetActive(false);
+            Core.DialogueSignal.OnScreen = false;
+        }
+
+        private void OnDisable() => Core.DialogueSignal.OnScreen = false;
 
         private void Update()
         {

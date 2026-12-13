@@ -5371,6 +5371,9 @@ MonoBehaviour:
   punchIn: 0.7
   punchInTime: 0.22
   zoomSmoothTime: 0.9
+  dialogueDrop: 1.5
+  dialogueSmoothTime: 0.5
+  dialogueHold: 0.4
   arenaMinX: 10.89
   arenaMaxX: 64.29
   minY: 5.03
