@@ -78,10 +78,15 @@ namespace Player
                 PlayAnimation(playerClimb);
             }
         
-            if (state.IsName(playerClimb) &&
+            // Finish the climb once. The animator stays on the clip's last frame until another state
+            // plays, so without the IsGrabbing check the snap would repeat every frame.
+            if (PlayerVariables.IsGrabbing && state.IsName(playerClimb) &&
                 state.normalizedTime >= 1)
             {
                 _ledgeGrab.ChangePosition();
+                _isJumpSoundPlaying = false;
+                // Leave the climb state so the next ledge plays its climb animation again.
+                PlayAnimation(playerIdle);
             }
 
         

@@ -50,7 +50,8 @@ namespace Player
 
         void Update()
         {
-            if (!PauseMenu.IsPaused)
+            // While hanging on a ledge, PlayerLedgeGrab owns the body (no gravity, no jumping).
+            if (!PauseMenu.IsPaused && !PlayerVariables.IsGrabbing)
             {
                 var position = transform.position;
                 isGrounded = Physics2D.OverlapBox(new Vector2(position.x + xOffset, position.y + yOffset),

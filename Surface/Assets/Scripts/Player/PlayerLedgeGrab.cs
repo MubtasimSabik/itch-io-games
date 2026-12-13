@@ -2,90 +2,158 @@ using UnityEngine;
 
 namespace Player
 {
+    /// <summary>
+    /// Ledge climbing. Two boxes in front of the player decide when a ledge can be grabbed:
+    /// the green box (at hand height) must touch ground or a basic barrier, and the red box
+    /// just above it must be empty. The ledge is locked in when the grab starts; the player
+    /// hangs there while PlayerAnimations plays the climb clip, which calls ChangePosition()
+    /// once at the end to put the player on top.
+    /// </summary>
     public class PlayerLedgeGrab : MonoBehaviour
     {
-        private bool _greenBox, _redBox;
         public float redXOffset, redYOffset, redXSize, redYSize, greenXOffset, greenYOffset, greenXSize, greenYSize;
-        private Rigidbody2D _playerBody;
-        private float _startingGravity;
         public LayerMask groundMask;
         public LayerMask basicBarrier;
+
+        // Where the player lands relative to the ledge: forward from the hang point, and above the surface.
+        const float ClimbOffsetX = 4f;
+        const float ClimbOffsetY = 5.8f;
+        // Keeps the downward ray just inside the ledge rather than on its exact edge.
+        const float SurfaceProbeInset = 0.05f;
+
+        private Rigidbody2D _playerBody;
+        private float _startingGravity;
+
+        // The grabbed ledge. Points are stored in the ledge's local space so a moving ledge carries them along.
+        private Collider2D _ledge;
+        private Vector2 _ledgeSurfaceLocal;
+        private Vector2 _hangLocal;
+        private float _facing;
+
         void Start()
         {
             _playerBody = GetComponent<Rigidbody2D>();
             _startingGravity = _playerBody.gravityScale;
         }
 
-        // Update is called once per frame
         void Update()
         {
-            var transform1 = transform;
-            var position = transform1.position;
-            var scale = transform1.localScale;
-            _redBox = Physics2D.OverlapBox(new Vector2(position.x + (redXOffset * scale.x), position.y + redYOffset), new Vector2(redXSize, redYSize), 0f, groundMask | basicBarrier);
-            _greenBox = Physics2D.OverlapBox(new Vector2(position.x + (greenXOffset * scale.x), position.y + greenYOffset), new Vector2(greenXSize, greenYSize), 0f, groundMask | basicBarrier);
-
-            if (_greenBox && !_redBox && !PlayerVariables.IsGrabbing)
+            if (!PlayerVariables.IsGrabbing && !PlayerVariables.IsDead)
             {
-                //Debug.Log("Setting IsGrabbing to true");
-                PlayerVariables.IsGrabbing = true;
+                TryStartGrab();
             }
 
             if (PlayerVariables.IsGrabbing)
             {
                 PlayerVariables.IsWalking = false;
-                _playerBody.linearVelocity = new Vector2(0f, 0f);
+                _playerBody.linearVelocity = Vector2.zero;
                 _playerBody.gravityScale = 0f;
+                HoldOnLedge();
             }
-        
         }
-        
-    
-        public void ChangePosition() ///////////fix change position function
+
+        private void TryStartGrab()
         {
-            //Debug.Log("ChangePosition called.");
-            var transform1 = transform;
-            var position = transform1.position;
-            var scale = transform1.localScale;
-            Collider2D detectedLedge = Physics2D.OverlapBox(
-                new Vector2(position.x + (greenXOffset * scale.x), position.y + greenYOffset),
-                new Vector2(greenXSize, greenYSize),
-                0f,
-                groundMask | basicBarrier);
-        
-            if (detectedLedge)
+            var ledgeMask = groundMask | basicBarrier;
+            var redBox = Physics2D.OverlapBox(RedBoxCenter(), new Vector2(redXSize, redYSize), 0f, ledgeMask);
+            var greenBox = Physics2D.OverlapBox(GreenBoxCenter(), new Vector2(greenXSize, greenYSize), 0f, ledgeMask);
+            if (!greenBox || redBox) return;
+
+            _facing = transform.localScale.x > 0 ? 1f : -1f;
+            FindLedgeSurface(greenBox, out _ledge, out var surface);
+            var ledgeTransform = _ledge.transform;
+            _ledgeSurfaceLocal = ledgeTransform.InverseTransformPoint(surface);
+            _hangLocal = ledgeTransform.InverseTransformPoint(transform.position);
+            PlayerVariables.IsGrabbing = true;
+        }
+
+        // Keeps the player at the grab point. Moving platforms and elevators push the player around with
+        // their own scripts; without this the ledge could drift out of reach before the climb finished.
+        private void HoldOnLedge()
+        {
+            if (_ledge == null) return;
+            Vector2 hang = _ledge.transform.TransformPoint(_hangLocal);
+            _playerBody.position = hang;
+            transform.position = hang;
+        }
+
+        public void ChangePosition()
+        {
+            // The ledge can disappear mid-climb (a laser destroys a barrier): just let go.
+            if (_ledge != null)
             {
-                // Align the player to the ledge's position
-                Bounds ledgeBounds = detectedLedge.bounds;
-                const float climbOffsetX = 4f;
-                const float climbOffsetY = 5.8f;
-                float directionMultiplier = transform1.localScale.x > 0 ? 1f : -1f;
-            
-                // Adjust the player's position
-                if ((1 << detectedLedge.gameObject.layer) == groundMask.value)
+                var ledgeTransform = _ledge.transform;
+                Vector2 surface = ledgeTransform.TransformPoint(_ledgeSurfaceLocal);
+                Vector2 hang = ledgeTransform.TransformPoint(_hangLocal);
+                var ledgeBit = 1 << _ledge.gameObject.layer;
+
+                Vector2? landing = null;
+                if ((ledgeBit & groundMask.value) != 0)
                 {
-                    transform1.position = new Vector2(position.x + (climbOffsetX * directionMultiplier),ledgeBounds.max.y + climbOffsetY);
+                    landing = new Vector2(hang.x + ClimbOffsetX * _facing, surface.y + ClimbOffsetY);
                 }
-                else if ((1 << detectedLedge.gameObject.layer) == basicBarrier.value)
+                else if ((ledgeBit & basicBarrier.value) != 0)
                 {
-                    transform1.position = new Vector2(ledgeBounds.center.x,ledgeBounds.max.y + climbOffsetY);
+                    landing = new Vector2(_ledge.bounds.center.x, surface.y + ClimbOffsetY);
                 }
-                //Debug.Log($"Snapped to ledge at: {transform1.position}");
+
+                if (landing.HasValue)
+                {
+                    _playerBody.position = landing.Value;
+                    transform.position = landing.Value;
+                }
             }
+
+            _ledge = null;
             _playerBody.gravityScale = _startingGravity;
             PlayerVariables.IsGrabbing = false;
         }
 
+        /// <summary>
+        /// Finds the top of the grabbed ledge with a short ray cast down through the red and green boxes,
+        /// at the far side of the green box (always inside the ledge). Collider bounds can't be used for the
+        /// height: ground is often one long EdgeCollider2D, and its bounds top is the highest point of the whole
+        /// edge, which used to snap the player far above the ledge.
+        /// </summary>
+        private void FindLedgeSurface(Collider2D grabbed, out Collider2D ledge, out Vector2 surface)
+        {
+            var ledgeMask = groundMask | basicBarrier;
+            var green = GreenBoxCenter();
+            var probeX = green.x + _facing * (greenXSize * 0.5f - SurfaceProbeInset);
+            var top = RedBoxCenter().y + redYSize * 0.5f;
+            var bottom = green.y - greenYSize * 0.5f;
+
+            var hit = Physics2D.Raycast(new Vector2(probeX, top), Vector2.down, top - bottom, ledgeMask);
+            if (hit.collider != null)
+            {
+                ledge = hit.collider;
+                surface = hit.point;
+                return;
+            }
+
+            // The ray can miss on unusual shapes (a ledge thinner than the inset); fall back to the bounds.
+            ledge = grabbed;
+            surface = new Vector2(probeX, grabbed.bounds.max.y);
+        }
+
+        private Vector2 RedBoxCenter()
+        {
+            var position = transform.position;
+            return new Vector2(position.x + redXOffset * transform.localScale.x, position.y + redYOffset);
+        }
+
+        private Vector2 GreenBoxCenter()
+        {
+            var position = transform.position;
+            return new Vector2(position.x + greenXOffset * transform.localScale.x, position.y + greenYOffset);
+        }
+
         private void OnDrawGizmosSelected()
         {
-            var transform1 = transform;
-            var position = transform1.position;
-            var scale = transform1.localScale;
             Gizmos.color = Color.red;
-            Gizmos.DrawWireCube(new Vector2(position.x + (redXOffset * scale.x), position.y + redYOffset), new Vector2(redXSize, redYSize));
+            Gizmos.DrawWireCube(RedBoxCenter(), new Vector2(redXSize, redYSize));
             Gizmos.color = Color.green;
-            Gizmos.DrawWireCube(new Vector2(position.x + (greenXOffset * scale.x), position.y + greenYOffset), new Vector2(greenXSize, greenYSize));
+            Gizmos.DrawWireCube(GreenBoxCenter(), new Vector2(greenXSize, greenYSize));
         }
     }
 }
-
