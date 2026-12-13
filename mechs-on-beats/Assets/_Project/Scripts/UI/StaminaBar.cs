@@ -84,7 +84,9 @@ namespace NeonRhythmBrawl.UI
             if (!player.UsesStamina) return;
             float target = player.Stamina.Normalized;
             shown = Mathf.MoveTowards(shown, target, Time.unscaledDeltaTime * 2.5f);
-            fill.localScale = new Vector3(Mathf.Max(0.0001f, shown), 1f, 1f);
+            // Only when it moved: writing the scale every frame re-batches the HUD canvas.
+            float width = Mathf.Max(0.0001f, shown);
+            if (fill.localScale.x != width) fill.localScale = new Vector3(width, 1f, 1f);
             // Refused an action: flash red for a moment.
             float since = Time.unscaledTime - player.StaminaRefusedAt;
             fillImage.color = since < 0.35f ? Color.Lerp(Empty, Fill, since / 0.35f) : Fill;
