@@ -34,6 +34,12 @@ namespace NeonRhythmBrawl.UI
         public float stickRange = 110f;
         [Tooltip("A thumb landing this far from the stick still grabs it (the stick's centre moves under the thumb).")]
         public float stickGrabRange = 220f;
+        [Tooltip("Double-push to run: seconds allowed between the two pushes (a pad's is 0.25).")]
+        public float runTapWindow = 0.45f;
+        [Tooltip("Double-push to run: below this share of a full push the stick counts as let go, so a flick back to " +
+                 "halfway is enough between the pushes (a pad needs it back near the centre). Also the least push that " +
+                 "keeps a run going.")]
+        [Range(0.2f, 0.9f)] public float runTapLevel = 0.5f;
 
         [Header("Buttons (bottom right, diamond like a pad: Y top, A bottom, X left, B right)")]
         [Tooltip("Centre of the diamond from the bottom-right corner.")]

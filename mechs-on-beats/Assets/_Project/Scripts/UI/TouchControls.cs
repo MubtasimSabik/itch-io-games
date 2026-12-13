@@ -50,6 +50,12 @@ namespace NeonRhythmBrawl.UI
             var go = new GameObject("TouchControls");
             SceneManager.MoveGameObjectToScene(go, scene);
             go.AddComponent<TouchControls>().Build(settings);
+            var reader = FindFirstObjectByType<PlayerInputReader>();
+            if (reader != null)
+            {
+                reader.TouchRunWindow = settings.runTapWindow;
+                reader.TouchRunLevel = settings.runTapLevel;
+            }
             ControlGlyphs.UseGamepad(); // prompts name the pad's buttons, which these are
         }
 

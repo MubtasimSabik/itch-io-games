@@ -39,6 +39,14 @@ namespace NeonRhythmBrawl.Player
         /// <summary>Set by the controller from MovementTuning so it stays live-tunable.</summary>
         public float RunTapWindow { get; set; } = 0.25f;
 
+        /// <summary>
+        /// A more forgiving double-tap for the on-screen stick (set by UI.TouchControls; 0 = off): this window between
+        /// the two pushes, and the stick counts as let go below <see cref="TouchRunLevel"/> of a full push, so a quick
+        /// flick back and forth runs without returning to the centre or lifting the thumb.
+        /// </summary>
+        public float TouchRunWindow { get; set; }
+        public float TouchRunLevel { get; set; } = 0.5f;
+
         private readonly DoubleTapRun run = new DoubleTapRun();
         public TimeWindow AttackPressed { get; } = new TimeWindow();
         public TimeWindow KickPressed { get; } = new TimeWindow();
@@ -141,7 +149,9 @@ namespace NeonRhythmBrawl.Player
             if (GamePause.IsPaused) return;
 
             float now = Time.time;
-            run.Update(Can(PlayerControls.Run) ? MoveX : 0f, 0.1f, RunTapWindow, now);
+            bool touchRun = TouchRunWindow > 0f;
+            run.Update(Can(PlayerControls.Run) ? MoveX : 0f, touchRun ? TouchRunLevel : 0.1f,
+                touchRun ? TouchRunWindow : RunTapWindow, now);
             if (Can(PlayerControls.Jump) && jump.WasPressedThisFrame()) JumpPressed.Mark(now);
             if (canGuard && block.WasPressedThisFrame()) GuardPressed.Mark(now);
             bool attackNow = Can(PlayerControls.Punch) && attack.WasPressedThisFrame();
