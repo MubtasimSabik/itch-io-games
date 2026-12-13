@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Switches
 {
-    public class PressurePlateBridgeNonPero : MonoBehaviour
+    public class PressurePadBridgeNonPero : MonoBehaviour
     {
         public BridgeControllerNonPero bridgeController;
         private Animator _animator;

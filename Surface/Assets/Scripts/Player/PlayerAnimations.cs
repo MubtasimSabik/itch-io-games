@@ -23,7 +23,6 @@ namespace Player
     
         private AudioSource _runAudio;
         private AudioSource _jumpLandAudio;
-        private AudioSource _barriersAudio;
         
         public AudioClip jumpClip;
         public AudioClip landClip;
@@ -53,7 +52,6 @@ namespace Player
         void Update()
         {
             
-            KeepDirection();
             var verticalVelocity = _rb.linearVelocity.y;
             var isGrounded = _playerJump.isGrounded;
             // Read once per frame: Play() only takes effect on the next Animator update.
@@ -217,19 +215,6 @@ namespace Player
             if (currentState == newState) return;
             _animator.Play(newState);
             currentState = newState;
-        }
-
-        private void KeepDirection()
-        {
-            var scale = transform.localScale;
-            if (PlayerVariables.IsFacingRight)
-            {
-                scale.x = Mathf.Abs(scale.x);
-            }
-            else
-            {
-                scale.x = -Mathf.Abs(scale.x);
-            }
         }
     }
 }

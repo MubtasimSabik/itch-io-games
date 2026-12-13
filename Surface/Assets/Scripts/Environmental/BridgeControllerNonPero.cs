@@ -46,10 +46,6 @@ namespace Environmental
                     SetBridgeState(true); // Instantly switch if no animation
                 }
             }
-            else
-            {
-                //Debug.LogError("BridgeClosed object is missing!");
-            }
         }
 
         private IEnumerator WaitForBridgeAnimation(Animator animator)

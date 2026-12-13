@@ -22,10 +22,6 @@ namespace Menu
             Time.timeScale = 1f;
             _barrierUI = GameObject.Find("BarrierUI");
 
-            if (_barrierUI == null)
-            {
-                //Debug.LogWarning("BarrierUI not found at Start!");
-            }
         }
 
         private void Update()

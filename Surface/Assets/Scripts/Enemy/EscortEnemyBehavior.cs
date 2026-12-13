@@ -43,6 +43,10 @@ namespace Enemy
         private EnemyDeath _enemyDeath;
         private Rigidbody2D _rb;
         private Animator _animator;
+        private static readonly int IdleState = Animator.StringToHash("Idle");
+        private static readonly int DeathState = Animator.StringToHash("Death");
+        private static readonly int AlertState = Animator.StringToHash("Alert");
+        private static readonly int ChaseState = Animator.StringToHash("Chase");
         private int _aggroCollidersInside;
 
         void Start()
@@ -90,20 +94,20 @@ namespace Enemy
         {
             _rb.linearVelocity = Vector2.zero;
             _enemyWalkAudio.Stop();
-            _animator.Play("Idle");
+            _animator.Play(IdleState);
         }
         
         private void HandleDeathState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
             _enemyWalkAudio.Stop();
-            _animator.Play("Death");
+            _animator.Play(DeathState);
         }
 
         private void HandleIdleState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); 
-            _animator.Play("Alert"); //playing alert as idle
+            _animator.Play(AlertState); //playing alert as idle
 
             if (!_playedAlertSound)
             {
@@ -123,7 +127,7 @@ namespace Enemy
 
         private void HandleSlowWalkState()
         {
-            _animator.Play("Chase"); // playing chase as slow walk
+            _animator.Play(ChaseState); // playing chase as slow walk
             _playedAlertSound = false; 
             
             float moveDirection = _facingRight ? 1f : -1f;

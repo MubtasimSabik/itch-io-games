@@ -18,10 +18,6 @@ namespace Shooters
                 position = new Vector3(position.x, startBound.position.y, position.z);
                 transform1.position = position;
             }
-            else
-            {
-                //Debug.LogError("Start Bound not assigned!");
-            }
         }
 
         void Update()

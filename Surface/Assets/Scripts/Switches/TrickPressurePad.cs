@@ -19,10 +19,6 @@ namespace Switches
             _platformAudio = transform.Find("Platform_Audio").GetComponent<AudioSource>();
 
 
-            if (platform == null)
-            {
-                //Debug.LogError("TrickPressurePad: No platform assigned!");
-            }
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -47,10 +43,6 @@ namespace Switches
                 if (component != null)
                 {
                     component.enabled = false; // Disable the collider
-                }
-                else
-                {
-                    //Debug.LogError("TrickPressurePad: No BoxCollider2D found on the platform!");
                 }
             }
         }

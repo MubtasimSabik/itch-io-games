@@ -10,6 +10,7 @@ namespace Barriers
         public float moveSpeed = 15f;
 
         private Transform _playerTransform;
+        private Collider2D _playerCollider;
 
         private void OnTriggerEnter2D(Collider2D other)
         {
@@ -17,6 +18,7 @@ namespace Barriers
             {
                 _playerNearby = true;
                 _playerTransform = other.transform;
+                _playerCollider = _playerTransform.GetComponent<Collider2D>();
             }
         }
 
@@ -65,7 +67,7 @@ namespace Barriers
                 else if (Mathf.Approximately(transform.parent.eulerAngles.z, 270f) || 
                          Mathf.Approximately(transform.parent.eulerAngles.z, -90f))
                 {
-                    float playerHeight = _playerTransform.GetComponent<Collider2D>().bounds.size.y;
+                    float playerHeight = _playerCollider.bounds.size.y;
                     var position = _playerTransform.position;
                     float minY = position.y - (playerHeight / 2f);
                     float maxY = position.y + (playerHeight / 2f);

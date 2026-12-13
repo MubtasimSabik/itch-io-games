@@ -42,10 +42,6 @@ namespace Environmental
             _aggroCollider = GetComponent<CapsuleCollider2D>();
             _promptCollider = GetComponent<BoxCollider2D>();
 
-            if (_aggroCollider == null)
-            {
-                //Debug.LogError($"TerminalController: _aggroCollider is MISSING on {gameObject.name}! Check this scene's Terminal.");
-            }
         }
 
         void Update()

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Barriers
 {
-    public class BounceScript : MonoBehaviour
+    public class BounceBarrier : MonoBehaviour
     {
         public float bounce = 30f;
         public float horizontalPush = 30f;
@@ -24,8 +24,7 @@ namespace Barriers
             {
                 PlayBounceSound();
                 
-                var playerMovement = collision.gameObject.GetComponent<Player.PlayerBounce>();
-                if (playerMovement != null)
+                if (collision.gameObject.TryGetComponent(out Player.PlayerBounce playerMovement))
                 {
                     ApplyBounceForce(collision, isVertical, playerMovement);
                 }
@@ -34,8 +33,7 @@ namespace Barriers
             {
                 PlayBounceSound();
                 
-                var enemyMovement = collision.gameObject.GetComponent<Enemy.EnemyBounce>();
-                if (enemyMovement != null)
+                if (collision.gameObject.TryGetComponent(out Enemy.EnemyBounce enemyMovement))
                 {
                     ApplyBounceForce(collision, isVertical, enemyMovement);
                 }
@@ -44,7 +42,7 @@ namespace Barriers
 
         private void ApplyBounceForce(Collision2D collision, bool isVertical, object movementScript)
         {
-            var contact = collision.contacts[0];
+            var contact = collision.GetContact(0);
             var contactNormal = contact.normal;
 
             var pushForce = Vector2.zero;

@@ -55,10 +55,6 @@ namespace Environmental
         {
             SetLeverState(false);
             
-            if (bridgeController == null)
-            {
-                //Debug.LogWarning("BridgeController is not assigned to the LeverControllerBridge!");
-            }
         }
 
         private void HandleLeverInteraction()

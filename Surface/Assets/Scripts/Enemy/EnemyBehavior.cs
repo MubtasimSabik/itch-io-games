@@ -63,6 +63,12 @@ namespace Enemy
         private EnemyDeath _enemyDeath;
         private Rigidbody2D _rb;
         private Animator _animator;
+        private static readonly int IdleState = Animator.StringToHash("Idle");
+        private static readonly int DeathState = Animator.StringToHash("Death");
+        private static readonly int SlowWalkState = Animator.StringToHash("SlowWalk");
+        private static readonly int AlertState = Animator.StringToHash("Alert");
+        private static readonly int ChaseState = Animator.StringToHash("Chase");
+        private static readonly int AttackState = Animator.StringToHash("Attack");
         private Collider2D _handCollider;
         //private float startingGravity;
         void Start()
@@ -138,7 +144,7 @@ namespace Enemy
         public void HandleNeutralState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _animator.Play("Idle");
+            _animator.Play(IdleState);
             _enemyWalkAudio.Stop();
             //_rb.gravityScale += 10;
         }
@@ -148,13 +154,13 @@ namespace Enemy
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
             _enemyChaseAudio.Stop();
             _enemyWalkAudio.Stop();
-            _animator.Play("Death");
+            _animator.Play(DeathState);
         }
 
         private void HandleIdleState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _animator.Play("Idle"); // Play Idle animation
+            _animator.Play(IdleState); // Play Idle animation
             _playedAlertSound = false; 
             _playedAttackSound = false;
 
@@ -183,7 +189,7 @@ namespace Enemy
 
         private void HandleSlowWalkState()
         {
-            _animator.Play("SlowWalk"); // Play SlowWalk animation
+            _animator.Play(SlowWalkState); // Play SlowWalk animation
             _playedAlertSound = false; 
             _playedAttackSound = false;
 
@@ -233,7 +239,7 @@ namespace Enemy
         private void HandleAlertState()
         {
             _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _animator.Play("Alert"); // Play Alert animation
+            _animator.Play(AlertState); // Play Alert animation
             
             if (!_playedAlertSound)
             {
@@ -258,7 +264,7 @@ namespace Enemy
         
         private void HandleChaseState()
         {
-            _animator.Play("Chase"); // Play Chase animation
+            _animator.Play(ChaseState); // Play Chase animation
             _playedAlertSound = false; 
             _playedAttackSound = false;
             
@@ -292,7 +298,7 @@ namespace Enemy
             // End chase if player is out of range
             if (distance > chaseRange) 
             {
-                _animator.Play("Alert");
+                _animator.Play(AlertState);
                 _enemyChaseAudio.Stop();
                 _playedChaseSound = false;
                 //Debug.Log("Player out of chase range");
@@ -305,7 +311,7 @@ namespace Enemy
         private void HandleAttackState()
         {
             _rb.linearVelocity = Vector2.zero; 
-            _animator.Play("Attack"); // Play Attack animation
+            _animator.Play(AttackState); // Play Attack animation
             
             // Add attack logic here 
 

@@ -16,10 +16,6 @@ namespace Shooters
         {
             _rb = GetComponent<Rigidbody2D>();
 
-            if (_rb == null)
-            {
-                //Debug.LogError("No Rigidbody2D found on projectile! Make sure the prefab has one.");
-            }
         }
 
         void Start()
@@ -74,7 +70,6 @@ namespace Shooters
             }
             else if (collision.collider.CompareTag("Barrier_Basic"))
             {
-                Debug.Log("Projectile hit a basic barrier!");
                 StickToBarrier();
                 //Destroy(gameObject);
             }

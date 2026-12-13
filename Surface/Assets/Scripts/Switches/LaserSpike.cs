@@ -12,11 +12,6 @@ namespace Switches
 
         void Start()
         {
-            if (laserReceiver == null || nonPeroBridge == null)
-            {
-                //Debug.LogError("LaserReceiver or NonPerBridge reference missing!");
-                //return;
-            }
             
             // if (laserReceiver.isActivated)
             // {
