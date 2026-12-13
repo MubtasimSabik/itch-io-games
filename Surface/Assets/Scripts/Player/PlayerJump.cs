@@ -19,6 +19,11 @@ namespace Player
         
         private float _startingGravity;
 
+        // Gravity is stronger while rising and falling than when standing. PlayerBounce uses the rising value
+        // so a sideways bounce slows down exactly like an upward one.
+        public const float RisingGravityMultiplier = 1.5f;
+        public const float FallingGravityMultiplier = 2f;
+
         [Header("Gizmos Offset")] 
         public float xOffset; 
         public float yOffset;
@@ -77,11 +82,11 @@ namespace Player
                 // Gravity adjustments
                 if (_playerBody.linearVelocity.y > 0)
                 {
-                    _playerBody.gravityScale = _startingGravity * 1.5f;
+                    _playerBody.gravityScale = _startingGravity * RisingGravityMultiplier;
                 }
                 else if (_playerBody.linearVelocity.y < 0)
                 {
-                    _playerBody.gravityScale = _startingGravity * 2f;
+                    _playerBody.gravityScale = _startingGravity * FallingGravityMultiplier;
                 }
 
                 // Update player state
