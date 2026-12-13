@@ -184,7 +184,7 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// George waits dormant until he's 30% into the screen, then "Soo, you got through our grunts?" / "It's just
-        /// level 1 bruh!" / Kruft "..." (developer lines 2026-12-02), then the fight starts.
+        /// level 1 bruh!" / Kruft "...", then the fight starts.
         /// </summary>
         internal static bool AddGeorgeIntro()
         {
@@ -195,7 +195,7 @@ namespace NeonRhythmBrawl.Editor
             return AddBossIntro("Level/Fights/E4_BossGeorge", "BossIntro_George", lines) != null;
         }
 
-        /// <summary>George, beaten: "Back to doing dishes.." (developer line 2026-12-02), before STAGE CLEAR.</summary>
+        /// <summary>George, beaten: "Back to doing dishes..", before STAGE CLEAR.</summary>
         [MenuItem("NRB/Stage 1/Add George Defeat Line")]
         public static void AddGeorgeDefeatMenu()
         {

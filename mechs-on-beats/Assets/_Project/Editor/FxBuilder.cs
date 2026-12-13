@@ -384,13 +384,13 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// The hit sound set. Every landed hit: Kenney `impactMetal_heavy` (robots, so metal). The player getting hit
-        /// keeps a punchy thud so it reads differently. Developer-supplied sounds (Audio/SFX/Custom): on-beat layer,
+        /// keeps a punchy thud so it reads differently. Custom sounds (Audio/SFX/Custom): on-beat layer,
         /// parry, and "combo landed" on top when Attack3 (the end of both combo routes) connects.
         /// </summary>
         public static void ApplyHitSoundSet(HitAudio audio)
         {
             BuilderUtils.SetRefArray(audio, "hits", Clips(Sfx, "impactMetal_heavy"));
-            BuilderUtils.SetRefArray(audio, "playerHurt", Clips(Sfx, "impactMetal_heavy")); // same as landed hits (developer pick)
+            BuilderUtils.SetRefArray(audio, "playerHurt", Clips(Sfx, "impactMetal_heavy")); // same as landed hits
             BuilderUtils.SetRefArray(audio, "blocked", Clips(Sfx, "impactMetal_light"));
             BuilderUtils.SetRefArray(audio, "parried", new Object[] { Custom("parry") });
             BuilderUtils.SetRefArray(audio, "onBeatLayer", new Object[] { Custom("on_beat") });

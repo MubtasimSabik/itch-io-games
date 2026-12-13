@@ -23,7 +23,7 @@ namespace NeonRhythmBrawl.Core
 
         private void Awake()
         {
-            // Developer tool only: release builds have no calibration and no debug overlays (players read the
+            // Dev tool only: release builds have no calibration and no debug overlays (players read the
             // beat from the HUD's beat ring).
             if (!Debug.isDebugBuild)
             {

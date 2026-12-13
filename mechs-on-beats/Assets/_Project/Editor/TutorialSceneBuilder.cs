@@ -11,11 +11,11 @@ using UnityEngine.Rendering;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Builds Scenes/Tutorial.unity, the player's house (developer layout 2026-12-02): a closed workshop, 32 m wide.
+    /// Builds Scenes/Tutorial.unity, the player's house: a closed workshop, 32 m wide.
     /// Door + friend bots at their computers on the left, a punching bag hanging from a beam in the middle, Leela
     /// standing dormant on the right, and a floor section + exit section that vanish when the room collapses (chasm
     /// with respawn, then a drop into Stage 1). Cyberpunk-kit props are placed at x1.6 (the kit is modelled small)
-    /// under "Props" groups for the developer to rearrange.
+    /// under "Props" groups to rearrange by hand.
     /// The scene is created ONCE: "NRB/Build Tutorial Scene" refuses to overwrite it; the "(overwrite)" item does.
     /// </summary>
     public static class TutorialSceneBuilder

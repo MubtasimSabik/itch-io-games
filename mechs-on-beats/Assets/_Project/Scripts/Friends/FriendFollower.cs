@@ -6,12 +6,12 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Friends
 {
     /// <summary>
-    /// A rescued friend bot tagging along (developer design 2026-12-02: Chez follows Kruft and hides during fights).
+    /// A rescued friend bot tagging along (Chez follows Kruft and hides during fights).
     /// Moved by script (no physics body, so it never blocks anyone): it trails <see cref="followDistance"/> behind
     /// the player just behind the play plane, walks or runs to keep up, hops up/down steps and across chasms once the
     /// player is past them, and pops back beside him if it falls too far behind. While a fight is on it keeps
     /// <see cref="fightDistance"/> from the player on its own side, at the back of the room (<see cref="hideZ"/>),
-    /// trembling and facing him (developer 2026-12-03; it used to stay where the fight began). It never stands inside
+    /// trembling and facing him (it used to stay where the fight began). It never stands inside
     /// a background object (anything under a "Props" or "Cage_*" group): a spot inside one moves to the object's side,
     /// and to get past one it steps forward to walk in front of it, then backs off again. It comes back out when the
     /// fight is won.
@@ -43,7 +43,7 @@ namespace NeonRhythmBrawl.Friends
         [Header("Hiding during fights")]
         [Tooltip("Depth it backs off to (the back of the room; the floor ends at z 3).")]
         [SerializeField] private float hideZ = 2.4f;
-        [Tooltip("How far from the player it keeps during a fight (developer 2026-12-03: 3 m).")]
+        [Tooltip("How far from the player it keeps during a fight (3 m).")]
         [SerializeField] private float fightDistance = 3f;
         [Tooltip("It only moves again once the player is this much nearer or further than Fight Distance.")]
         [SerializeField] private float fightSlack = 1f;
@@ -184,7 +184,7 @@ namespace NeonRhythmBrawl.Friends
         /// </summary>
         private void Cower(Vector3 pos, Vector3 playerPos, Encounter fight)
         {
-            // The fight moved to another level (developer 2026-12-02: Chez climbs Stage 4's tower with Kruft).
+            // The fight moved to another level (Chez climbs Stage 4's tower with Kruft).
             if (player.IsGrounded && Mathf.Abs(playerPos.y - pos.y) > levelGap)
             {
                 levelApartFor += Time.deltaTime;

@@ -11,7 +11,7 @@ namespace NeonRhythmBrawl.Level
     /// </summary>
     public class PlacedHealthPack : MonoBehaviour
     {
-        [Tooltip("Picking it up also fills stamina completely (developer 2026-12-02: Stage 4's packs between levels).")]
+        [Tooltip("Picking it up also fills stamina completely (Stage 4's packs between levels).")]
         [SerializeField] private bool refillsStamina;
 
         private void Start()

@@ -17,7 +17,7 @@ namespace NeonRhythmBrawl.Editor
     public static class Stage3SceneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Stage3.unity";
-        /// <summary>Working title for the card; rename when the developer names the stage.</summary>
+        /// <summary>Working title for the card; rename once the stage is named.</summary>
         public const string Title = "THE FACTORY";
         private const string MusicPath = "Assets/_Project/Audio/Music/background_1.mp3";
         private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/background_1_BeatMap.asset";
@@ -121,7 +121,7 @@ namespace NeonRhythmBrawl.Editor
             Save(scene, ScenePath);
         }
 
-        /// <summary>Stan, beaten: "(Is Chez a type of French cheese..??)" (developer line 2026-12-03; a thought), before the GO.</summary>
+        /// <summary>Stan, beaten: "(Is Chez a type of French cheese..??)" (a thought), before the GO.</summary>
         [MenuItem("NRB/Stage 3/Add Stan Defeat Line")]
         public static void AddStanDefeatMenu()
         {
@@ -135,8 +135,8 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// The boss arena's vents (V8, V9) stay shut until Stan's talk ends, then open as the fight starts
-        /// (developer 2026-12-03). Edits the open Stage 3 scene only; safe to run again.
+        /// The boss arena's vents (V8, V9) stay shut until Stan's talk ends, then open as the fight starts.
+        /// Edits the open Stage 3 scene only; safe to run again.
         /// </summary>
         [MenuItem("NRB/Stage 3/Close Boss Vents Until Fight")]
         public static void CloseBossVentsMenu()
@@ -183,7 +183,7 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// Stan waits dormant until he's 30% into the screen, then "Huh! So you already got through George and Mike?" /
-        /// "Doesn't matter.. this is where you'll respawn 50 times!" (developer lines 2026-12-02), then the fight starts.
+        /// "Doesn't matter.. this is where you'll respawn 50 times!", then the fight starts.
         /// </summary>
         internal static bool AddStanIntro()
         {

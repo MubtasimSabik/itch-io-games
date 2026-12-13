@@ -97,7 +97,7 @@ namespace NeonRhythmBrawl.FX
                 return;
             }
 
-            // A finisher replaces the regular hit with its own sound (developer design); other hits use the metal hit.
+            // A finisher replaces the regular hit with its own sound; other hits use the metal hit.
             if (IsFinisher(info.Attack)) Play(comboLanded, comboVolume, 1f);
             else Play(hits, hitVolume, 1f);
             // Louder the closer to the beat, so the layer itself teaches the timing.

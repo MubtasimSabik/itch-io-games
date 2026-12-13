@@ -4,7 +4,7 @@ namespace NeonRhythmBrawl.Story
 {
     /// <summary>
     /// Who's talking in a dialogue box: name, portrait and colour. The player's portrait faces left and sits at the
-    /// box's top-left; everyone else faces right and sits at the top-right (developer layout 2026-12-02).
+    /// box's top-left; everyone else faces right and sits at the top-right.
     /// </summary>
     [CreateAssetMenu(menuName = "NRB/Dialogue Speaker", fileName = "Speaker")]
     public class DialogueSpeaker : ScriptableObject

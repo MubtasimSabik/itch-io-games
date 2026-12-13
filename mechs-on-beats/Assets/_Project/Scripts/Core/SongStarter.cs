@@ -6,8 +6,8 @@ namespace NeonRhythmBrawl.Core
     /// <summary>
     /// Starts the level's song. Browsers block audio until a user gesture; the main menu click provides it
     /// (<see cref="GestureAlreadyHappened"/>), so levels start their music right away. Only a web build opened
-    /// straight on a level waits, silently, for the first key or button (the old "PRESS ANY KEY" prompt was removed
-    /// by the developer, 2026-12-02). Desktop and the editor never wait.
+    /// straight on a level waits, silently, for the first key or button (the old "PRESS ANY KEY" prompt was
+    /// removed). Desktop and the editor never wait.
     /// </summary>
     public class SongStarter : MonoBehaviour
     {

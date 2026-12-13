@@ -8,8 +8,8 @@ using static NeonRhythmBrawl.Editor.StageBuildKit;
 namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
-    /// Builds Scenes/Stage4.unity, the final stage (developer design 2026-12-02; docs/levels/stage4.md): a foundry hall
-    /// (the developer's foundry picture far behind, furnace glow on the floor). Kruft walks in with Chez following, then
+    /// Builds Scenes/Stage4.unity, the final stage (docs/levels/stage4.md): a foundry hall
+    /// (the foundry picture far behind, furnace glow on the floor). Kruft walks in with Chez following, then
     /// Boss Leela on the floor with Mackie caged on a lift in the right corner. Below half health she rides the lift up
     /// with the cage and a three-tier tower crashes down (each tier: the four mechs' grunts of that stage); she watches
     /// from the top until they're beaten, then leaps down with two of her stage 3 grunts (Story/LeelaFinale).
@@ -20,9 +20,8 @@ namespace NeonRhythmBrawl.Editor
     {
         public const string ScenePath = "Assets/_Project/Scenes/Stage4.unity";
         /// <summary>Placeholder title until the stage is named.</summary>
-        public const string Title = "THE FOUNDRY"; // developer 2026-12-03
-        // The level opens on the tutorial's tense villain music; the Stage 4 track starts when Leela's intro ends
-        // (developer 2026-12-02).
+        public const string Title = "THE FOUNDRY";
+        // The level opens on the tutorial's tense villain music; the Stage 4 track starts when Leela's intro ends.
         private const string MusicPath = "Assets/_Project/Audio/Music/tense.mp3";
         private const string BeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/tense_BeatMap.asset";
         private const string FightBeatMapPath = "Assets/_Project/Data/Audio/BeatMaps/Stage_4_BeatMap.asset";
@@ -30,7 +29,7 @@ namespace NeonRhythmBrawl.Editor
         private const string BackdropMat = "Assets/_Project/Art/Materials/M_Backdrop_Foundry.mat";
         private const string BossLeela = "Assets/_Project/Prefabs/Boss_Leela.prefab";
 
-        // The developer's layout (2026-12-02): a shorter hall, door at 13.8, walls at 10.4 / 64.8.
+        // A shorter hall, door at 13.8, walls at 10.4 / 64.8.
         private const float MinX = 10.89f;
         private const float MaxX = 64.29f;
         private const float EntranceX = 13.79f;
@@ -99,7 +98,7 @@ namespace NeonRhythmBrawl.Editor
 
             // Final stage: no exit (Mackie's rescue and the ending come later).
             Systems(MinX, MaxX, 3.6f, 16.5f, new Vector3(EntranceX + 4f, 3.8f, 0f), MusicPath, BeatMapPath, new Vector3(EntranceX, 0.05f, 0f),
-                // Only her fight: the levels clearing don't show GO! (developer 2026-12-03).
+                // Only her fight: the levels clearing don't show GO!
                 new[] { boss }, null, Title);
             WalkInEntrance(EntranceX, 0f, WalkInToX);
 
@@ -157,7 +156,7 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// Developer script 2026-12-02: Leela's lines when she retreats and when she comes back (on LeelaFinale), and
+        /// Leela's lines when she retreats and when she comes back (on LeelaFinale), and
         /// the ending (Story/Ending, the director's boss outro): her last words, Mackie's cage bursts, the three talk,
         /// then walk home as the camera rises and the screen fades to black (back to the main menu, story completed).
         /// </summary>
@@ -210,7 +209,7 @@ namespace NeonRhythmBrawl.Editor
 
         private const string EndSongPath = "Assets/_Project/Data/Audio/BeatMaps/background_2_BeatMap.asset";
 
-        /// <summary>The chill track (background_2, developer 2026-12-02) plays once Leela is beaten.</summary>
+        /// <summary>The chill track (background_2) plays once Leela is beaten.</summary>
         private static void SetEndSong(NeonRhythmBrawl.Story.FinaleEndingCutscene ending)
         {
             if (ending == null) return;
@@ -225,7 +224,7 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// Leela waits dormant until she's 30% into the screen, then the talk (developer lines 2026-12-02) with Mackie
+        /// Leela waits dormant until she's 30% into the screen, then the talk with Mackie
         /// caged behind her, then the fight starts.
         /// </summary>
         internal static bool AddLeelaIntro()
@@ -256,11 +255,11 @@ namespace NeonRhythmBrawl.Editor
         // 4.4 m apart: more than a jump (3.2), so each climb is by its step 2.2 m below the tier, and an enemy's
         // sight (3 m up or down) stays on its own tier until Kruft gets there.
         private const float Tier1Y = 4.4f, Tier2Y = 8.8f, TopY = 13.2f;
-        // Each step's left end (3.5 m wide): level 1's in the middle and level 2's on the right (the developer's
-        // placement 2026-12-02), the top's on the left.
+        // Each step's left end (3.5 m wide): level 1's in the middle and level 2's on the right, the top's
+        // on the left.
         private const float Step1X = 43.85f, Step2X = 55.29f, Step3X = 25f;
         private const float LiftX = 57.92f, LiftZ = 3.8f;
-        // On the lift (x from its centre; the deck is 5.4 wide): the cage on the left (developer 2026-12-02), Leela just
+        // On the lift (x from its centre; the deck is 5.4 wide): the cage on the left, Leela just
         // right of it, one escort beyond the cage and one beyond her.
         private const float CageOnLift = -1.08f, LeelaOnLift = 0.5f, EscortLeftOnLift = -2.35f, EscortRightOnLift = 1.9f;
         private static readonly string[] Mechs = { "Stan", "Mike", "George", "Leela" };
@@ -292,7 +291,7 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// A health pack that also fills stamina, on the step up out of a cleared level (developer 2026-12-02). It's under
+        /// A health pack that also fills stamina, on the step up out of a cleared level. It's under
         /// the step, which LeelaFinale shows only once the level below is cleared, so the pack appears with it.
         /// </summary>
         private static void StepPack(Transform step, float x, float stepY)
@@ -341,7 +340,7 @@ namespace NeonRhythmBrawl.Editor
         }
 
         /// <summary>
-        /// Locks a tier while its fight is on (developer 2026-12-02: once on a level, nobody leaves it): magenta walls at
+        /// Locks a tier while its fight is on (once on a level, nobody leaves it): magenta walls at
         /// both ends (up to just under the next tier) and an invisible solid floor just under the one-way top, so
         /// dropping through lands on it. The fight starts only when Kruft stands on the tier (LeelaFinale), never by
         /// its trigger (which he'd cross mid-jump, closing the floor on him).

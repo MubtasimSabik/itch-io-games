@@ -7,7 +7,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// The tutorial's turn (developer script 2026-12-02), played by TutorialDirector after the parry lesson:
+    /// The tutorial's turn, played by TutorialDirector after the parry lesson:
     /// the old mech (Leela) lies broken, the bots gather behind her, Mackie jokes about the price, Leela calls
     /// "Boys! Now!" (the chill music stops, the villains' song starts), George, Stan and Mike crash through the roof
     /// behind the bots, Stan and Mike grab Chez and Mackie, Leela gets up, they gloat, the right wall blows up, the

@@ -24,6 +24,8 @@ namespace NeonRhythmBrawl.UI
         private int builtSegments;
         private float target = 1f;
         private float shown = 1f;
+        // The fill last laid out; NaN forces a layout (after a rebuild).
+        private float laidOut = float.NaN;
 
         public int Segments
         {
@@ -90,11 +92,15 @@ namespace NeonRhythmBrawl.UI
                 fillImages[i].color = fillColor;
             }
             builtSegments = segments;
+            laidOut = float.NaN;
             Refresh();
         }
 
         private void Refresh()
         {
+            // A full bar sits still most of the time: don't dirty the canvas when nothing moved.
+            if (shown == laidOut) return;
+            laidOut = shown;
             float perSegment = 1f / segments;
             for (int i = 0; i < fills.Length; i++)
             {

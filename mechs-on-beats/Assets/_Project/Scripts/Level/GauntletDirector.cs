@@ -11,11 +11,11 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Level
 {
     /// <summary>
-    /// Runs Gauntlet mode (developer design 2026-12-03): the <see cref="GauntletRun"/>'s rounds in order, each a few
+    /// Runs Gauntlet mode: the <see cref="GauntletRun"/>'s rounds in order, each a few
     /// grunt waves then a boss wave. Enemies drop in from the sides, at most <see cref="maxAlive"/> at a time (the rest
     /// join as others fall), and come straight at Kruft. Between waves a short breather and a WAVE card; after each boss
     /// a health pack that also refills stamina, the platforms change to the next round's layout and the next round's
-    /// music starts. Dying (the StageDirector restarts the scene) resumes at the start of the round he died in. The
+    /// music starts. Dying asks TRY AGAIN? (the StageDirector's retry prompt) and a retry starts the run from round 1. The
     /// highest wave reached is saved (<see cref="GameProgress"/>). Clearing the last round returns to the main menu.
     /// </summary>
     public class GauntletDirector : MonoBehaviour
@@ -43,12 +43,6 @@ namespace NeonRhythmBrawl.Level
         [SerializeField] private float layoutShake = 0.5f;
         [SerializeField] private string clearScene = "MainMenu";
 
-        // The round to resume after a death (the scene reloads; StageDirector.IsRetry says it's a retry).
-        private static int checkpointRound;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => checkpointRound = 0;
-
         private readonly List<EnemyController> spawned = new List<EnemyController>();
         private int nextSpawnPoint;
         private int currentRound;
@@ -63,8 +57,10 @@ namespace NeonRhythmBrawl.Level
                 Debug.LogWarning("[Gauntlet] No GauntletRun assigned.", this);
                 return;
             }
-            int startRound = StageDirector.IsRetry ? Mathf.Clamp(checkpointRound, 0, run.Rounds.Length - 1) : 0;
-            StartCoroutine(Run(startRound, false));
+            // Dying asks TRY AGAIN? (no death line) and a retry starts the whole run over.
+            var director = FindFirstObjectByType<StageDirector>();
+            if (director != null) director.RetryPrompt = true;
+            StartCoroutine(Run(0, false));
         }
 
         private IEnumerator Run(int startRound, bool skipped)
@@ -81,7 +77,6 @@ namespace NeonRhythmBrawl.Level
 
             for (int r = startRound; r < run.Rounds.Length; r++)
             {
-                checkpointRound = r;
                 currentRound = r;
                 if (r != startRound)
                 {
@@ -114,7 +109,6 @@ namespace NeonRhythmBrawl.Level
             }
 
             if (!usedSkip) GameProgress.RecordGauntletWave(run.FirstWaveNumber(run.Rounds.Length) - 1);
-            checkpointRound = 0;
             if (prompt != null) prompt.Show("GAUNTLET CLEAR");
             yield return new WaitForSeconds(4f);
             SceneTransition.Go(clearScene);
@@ -138,8 +132,8 @@ namespace NeonRhythmBrawl.Level
 #endif
 
         /// <summary>
-        /// Clears the field and starts the next round (its layout and music), wrapping after the last, so the
-        /// developer can see every layout (2026-12-03). Not saved as the best wave.
+        /// Clears the field and starts the next round (its layout and music), wrapping after the last, for
+        /// checking every layout. Not saved as the best wave.
         /// </summary>
         public void SkipToNextRound()
         {
@@ -148,7 +142,6 @@ namespace NeonRhythmBrawl.Level
             ClearBodies();
             if (prompt != null) prompt.Hide();
             int next = (currentRound + 1) % run.Rounds.Length;
-            checkpointRound = next;
             PlayMusic(next);
             StartCoroutine(Run(next, true));
         }

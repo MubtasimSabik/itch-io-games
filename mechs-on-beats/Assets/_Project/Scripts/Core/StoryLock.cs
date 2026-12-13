@@ -4,8 +4,8 @@ namespace NeonRhythmBrawl.Core
 {
     /// <summary>
     /// "A cutscene has the player's controls": counted, so overlapping scenes work. While it's held every enemy holds
-    /// still (no attacks, no moving), so grunts brought in with a boss don't hit the player during the boss's talk
-    /// (developer 2026-12-02). Cutscene.LockPlayer / ReleasePlayer take and give it back.
+    /// still (no attacks, no moving), so grunts brought in with a boss don't hit the player during the boss's talk.
+    /// Cutscene.LockPlayer / ReleasePlayer take and give it back.
     /// </summary>
     public static class StoryLock
     {

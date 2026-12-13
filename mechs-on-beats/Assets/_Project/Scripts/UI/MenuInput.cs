@@ -14,7 +14,7 @@ namespace NeonRhythmBrawl.UI
             return pad != null && pad.startButton.wasPressedThisFrame;
         }
 
-        /// <summary>Advance dialogue: Space / Enter / J / pad South (A). No mouse (developer, 2026-12-02).</summary>
+        /// <summary>Advance dialogue: Space / Enter / J / pad South (A). No mouse.</summary>
         public static bool AdvancePressed()
         {
             var kb = Keyboard.current;

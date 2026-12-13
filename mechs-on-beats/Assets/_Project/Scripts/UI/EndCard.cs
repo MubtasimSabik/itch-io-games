@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace NeonRhythmBrawl.UI
 {
     /// <summary>
-    /// The demo's last screen (developer 2026-12-02): the screen fades to black, then "THANK YOU FOR PLAYING THIS DEMO"
+    /// The demo's last screen: the screen fades to black, then "THANK YOU FOR PLAYING THIS DEMO"
     /// (the title cards' style: bold cyan, magenta bar) and a pulsing "Press any key to continue" that appears once the
     /// player could have read it. Built in code on its own overlay canvas; <see cref="Play"/> returns after the key.
     /// </summary>

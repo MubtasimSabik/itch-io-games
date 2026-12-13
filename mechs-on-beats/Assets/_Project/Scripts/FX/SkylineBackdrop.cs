@@ -4,11 +4,11 @@ namespace NeonRhythmBrawl.FX
 {
     /// <summary>
     /// A background picture (the neon skyline, the factory and foundry halls) on a plain world-space quad far behind
-    /// the level that you move and scale like any object (developer request 2026-12-02: placeable by hand). Its depth
+    /// the level that you move and scale like any object (placeable by hand). Its depth
     /// gives the parallax. Two ways to fill the quad:
     /// <see cref="repeat"/> on: the picture keeps its proportions and repeats (mirrored, so without seams) however
     /// wide the quad is stretched (the skyline). Off: the picture is shown exactly once across the whole quad, never
-    /// repeated (the indoor halls, developer 2026-12-02); size the quad to the picture's proportions.
+    /// repeated (the indoor halls); size the quad to the picture's proportions.
     /// <see cref="beatPulse"/> brightens it on every beat (the global _NeonBeatPulse set by FX/BeatPulse), so the
     /// whole room breathes with the music; 0 = still.
     /// </summary>

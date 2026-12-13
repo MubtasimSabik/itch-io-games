@@ -32,7 +32,7 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private float maxPortraitWidth = 520f;
 
         [Header("Sides")]
-        [Tooltip("Kruft's lines sit in the bottom-left corner, everyone else's in the bottom-right (developer, 2026-12-02). " +
+        [Tooltip("Kruft's lines sit in the bottom-left corner, everyone else's in the bottom-right. " +
                  "Off = the box stays where the prefab puts it.")]
         [SerializeField] private bool sideBySpeaker = true;
         [Tooltip("Gap between the box and the screen edge, in reference pixels (1920x1080).")]

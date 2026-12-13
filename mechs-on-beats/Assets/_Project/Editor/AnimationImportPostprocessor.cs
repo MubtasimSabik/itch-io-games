@@ -27,7 +27,6 @@ namespace NeonRhythmBrawl.Editor
         private static readonly System.Collections.Generic.HashSet<string> MechLoops =
             new System.Collections.Generic.HashSet<string>
             { "Idle", "Walk", "Run", "Walk_Tall", "Run_Tall", "Walk_Holding", "Run_Holding", "Dance" };
-        public const string ReferenceModelPath = ModelsFolder + "Superhero_Male_FullBody.fbx";
 
         // Bump when the rules change so Unity reimports affected assets.
         public override uint GetVersion() => 13;

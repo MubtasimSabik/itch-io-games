@@ -11,7 +11,7 @@ namespace NeonRhythmBrawl.UI
     /// </summary>
     public class StaminaBar : MonoBehaviour
     {
-        // Pale yellow (developer 2026-12-02).
+        // Pale yellow.
         private static readonly Color Fill = new Color(1f, 0.94f, 0.62f, 1f);
         private static readonly Color Empty = new Color(1f, 0.25f, 0.3f, 1f);
         // The health bar's frame and inset colours.
@@ -38,7 +38,7 @@ namespace NeonRhythmBrawl.UI
             root.anchoredPosition = new Vector2(0f, -8f);
             root.sizeDelta = new Vector2(0f, Height);
 
-            // Steel frame around a dark inset, like the health bar (developer 2026-12-02: wider, with a border).
+            // Steel frame around a dark inset, like the health bar (wider, with a border).
             var frame = root.gameObject.AddComponent<Image>();
             frame.color = FrameColor;
             frame.raycastTarget = false;
@@ -84,7 +84,9 @@ namespace NeonRhythmBrawl.UI
             if (!player.UsesStamina) return;
             float target = player.Stamina.Normalized;
             shown = Mathf.MoveTowards(shown, target, Time.unscaledDeltaTime * 2.5f);
-            fill.localScale = new Vector3(Mathf.Max(0.0001f, shown), 1f, 1f);
+            // Only when it moved: writing the scale every frame re-batches the HUD canvas.
+            float width = Mathf.Max(0.0001f, shown);
+            if (fill.localScale.x != width) fill.localScale = new Vector3(width, 1f, 1f);
             // Refused an action: flash red for a moment.
             float since = Time.unscaledTime - player.StaminaRefusedAt;
             fillImage.color = since < 0.35f ? Color.Lerp(Empty, Fill, since / 0.35f) : Fill;

@@ -9,7 +9,7 @@ namespace NeonRhythmBrawl.Story
     /// <summary>
     /// Base for scripted scenes. Subclasses write the scene as a coroutine (<see cref="Run"/>) using the helpers here:
     /// say a dialogue sequence, wait, move characters, play poses. The player's controls are locked for the whole
-    /// scene (developer rule: dialogue = cutscene = no control) and handed back at the end.
+    /// scene (rule: dialogue = cutscene = no control) and handed back at the end.
     /// </summary>
     public abstract class Cutscene : MonoBehaviour
     {

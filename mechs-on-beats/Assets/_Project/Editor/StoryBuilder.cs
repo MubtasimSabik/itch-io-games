@@ -15,7 +15,7 @@ namespace NeonRhythmBrawl.Editor
 {
     /// <summary>
     /// Story plumbing (NRB/Build Story Assets): dialogue speakers (Data/Story/Speakers), the intro conversation
-    /// (Data/Story/Dialogue, placeholder lines until the developer's script), the DialogueBox prefab, and the intro
+    /// (Data/Story/Dialogue, placeholder lines until the script is written), the DialogueBox prefab, and the intro
     /// cutscene added to the open Tutorial scene. Assets are created once and never overwritten (text is hand-edited).
     /// </summary>
     public static class StoryBuilder
@@ -40,7 +40,7 @@ namespace NeonRhythmBrawl.Editor
             var mikeSpeaker = Speaker("Mike", "MIKE", "Portrait_Mike", false, "#5EC4FF");
             var stanSpeaker = Speaker("Stan", "STAN", "Portrait_Stan", false, "#FF4A3D");
 
-            // The developer's script (2026-12-02). Created once; edit the assets, rebuilding won't overwrite them.
+            // The script. Created once; edit the assets, rebuilding won't overwrite them.
             var lines = new IntroLines
             {
                 wakeUp = Sequence("Intro_1_WakeUp", new[]
@@ -265,7 +265,7 @@ namespace NeonRhythmBrawl.Editor
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             body.lineSpacing = 1.1f;
 
-            // Portraits sit BEHIND the box (developer pick): the busts are cut off at the bottom, so the box hides
+            // Portraits sit BEHIND the box: the busts are cut off at the bottom, so the box hides
             // the cut. Player top-left (faces left), others top-right (face right). They live on a layer that
             // mirrors the box's rect and is drawn before it.
             var portraitLayer = Rect("Portraits", root);
@@ -363,7 +363,7 @@ namespace NeonRhythmBrawl.Editor
 
         /// <summary>
         /// Adds the dialogue box, the tutorial prompt, the intro cutscene and the tutorial director to the open Tutorial
-        /// scene and wires them. Safe to re-run: reuses what's there and doesn't move anything the developer placed
+        /// scene and wires them. Safe to re-run: reuses what's there and doesn't move anything placed by hand
         /// (bag marks are created once, the player is seated only when the intro is first added).
         /// </summary>
         private static void AddIntroToOpenScene(IntroLines lines)
@@ -404,7 +404,7 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(cutscene, "titleCard", card);
 
             // Where the bots go at the bag: Mackie behind it (its right), Chez in front (its left). Created once,
-            // under Level/Cast/Marks, for the developer to drag (only X is used).
+            // under Level/Cast/Marks, to drag in the editor (only X is used).
             if (bag != null)
             {
                 float bx = bag.transform.position.x;
@@ -433,7 +433,7 @@ namespace NeonRhythmBrawl.Editor
             BuilderUtils.SetRef(director, "leggyBot", leggy);
 
             // The old mech (Leela playing a training dummy): her own weak, stationary tuning; the bots stand around
-            // her like at the bag (marks created once, for the developer to drag; only X is used).
+            // her like at the bag (marks created once, to drag in the editor; only X is used).
             var leela = Object.FindAnyObjectByType<DormantEnemy>();
             BuilderUtils.SetRef(director, "leela", leela);
             if (leela != null)
@@ -455,7 +455,7 @@ namespace NeonRhythmBrawl.Editor
                 BuilderUtils.SetRef(director, "beatHud", beat != null ? beat.gameObject : null);
             }
 
-            // Seat the player on the developer's chair (x only; the play plane stays at z = 0).
+            // Seat the player on the chair (x only; the play plane stays at z = 0).
             var chair = GameObject.Find("Chair");
             if (newIntro && chair != null && player != null)
             {
@@ -482,7 +482,7 @@ namespace NeonRhythmBrawl.Editor
         /// <summary>
         /// Creates (once) the three villains as dormant actors under Level/Cast/Villains, their landing marks and
         /// the bots' marks behind Leela, the KidnapCutscene object, and wires it plus the room's breakable pieces.
-        /// Re-running only re-wires; marks and villains the developer moved stay where they are.
+        /// Re-running only re-wires; marks and villains moved by hand stay where they are.
         /// </summary>
         private static KidnapCutscene WireKidnap(IntroLines lines, PlayerController player, DialogueBox dialogue,
             DormantEnemy leela, FriendBot flying, FriendBot leggy)
@@ -547,7 +547,7 @@ namespace NeonRhythmBrawl.Editor
                 var structure = room.transform.Find("Structure");
                 if (structure != null)
                 {
-                    // Only fills empty slots: the developer reshapes the room by hand (2026-12-02 the chasm block
+                    // Only fills empty slots: the room is reshaped by hand (the chasm block
                     // nearest the player is "Floor_Collapse (1)" and there is no exit block).
                     SetRefIfEmpty(room, "wall", Child(structure, "Wall_Right"));
                     SetRefIfEmpty(room, "chasmFloor", Child(structure, "Floor_Collapse"));
@@ -600,7 +600,7 @@ namespace NeonRhythmBrawl.Editor
         private const string TutorialLeelaKickPath = "Assets/_Project/Data/Attacks/Tutorial/Tutorial_Leela_Kick.asset";
 
         /// <summary>
-        /// Leela as the tutorial's training dummy (developer script 2026-12-02): a copy of her boss tuning that only
+        /// Leela as the tutorial's training dummy: a copy of her boss tuning that only
         /// does slow, weak kicks, never walks or guards, and shows as "OLD MECH". Created once; edit the assets.
         /// </summary>
         private static EnemyTuning TutorialLeelaTuning()

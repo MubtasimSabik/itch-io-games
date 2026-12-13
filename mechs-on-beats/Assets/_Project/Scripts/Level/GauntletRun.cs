@@ -5,7 +5,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Level
 {
     /// <summary>
-    /// Gauntlet mode's waves (developer design 2026-12-03): rounds of grunt waves ending in a boss wave. Each round has
+    /// Gauntlet mode's waves: rounds of grunt waves ending in a boss wave. Each round has
     /// its own music and platform layout (GauntletDirector switches them). Edit the numbers here; the director reads them.
     /// </summary>
     [CreateAssetMenu(menuName = "NRB/Gauntlet Run", fileName = "GauntletRun")]

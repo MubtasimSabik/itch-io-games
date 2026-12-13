@@ -25,7 +25,7 @@ namespace NeonRhythmBrawl.UI
         [SerializeField] private string gauntletScene = "Gauntlet";
 
         [Header("Title screen")]
-        [Tooltip("Loops on the title screen (developer 2026-12-03: the tutorial's track).")]
+        [Tooltip("Loops on the title screen (the tutorial's track).")]
         [SerializeField] private AudioClip menuMusic;
         [Tooltip("Shown once per session after the loading screen, before the menu.")]
         [SerializeField] private string controlsNotice = "This game allows both Gamepad and Keyboard controls";
@@ -57,7 +57,7 @@ namespace NeonRhythmBrawl.UI
         private static void ResetStatics() => noticeShown = false;
 
         /// <summary>
-        /// Locked Gauntlet (developer 2026-12-03): the note sits on the greyed-out button itself, under its label, instead
+        /// Locked Gauntlet: the note sits on the greyed-out button itself, under its label, instead
         /// of hanging below it. Once the story is beaten the note is hidden and the label stays centred.
         /// </summary>
         private void PutLockNoteOnButton()
@@ -99,7 +99,7 @@ namespace NeonRhythmBrawl.UI
         }
 
         /// <summary>
-        /// The controls notice on black after the loading screen (developer 2026-12-03); any key or button skips it.
+        /// The controls notice on black after the loading screen; any key or button skips it.
         /// The menu stays hidden meanwhile, so that press can't also press a menu button.
         /// </summary>
         private System.Collections.IEnumerator ShowNoticeThenMenu()
@@ -168,7 +168,7 @@ namespace NeonRhythmBrawl.UI
         }
 
         /// <summary>
-        /// A story in progress (developer 2026-12-03): the Story button becomes CONTINUE (to the saved stage) and a
+        /// A story in progress: the Story button becomes CONTINUE (to the saved stage) and a
         /// NEW GAME button (a copy of it, so it looks the same) appears right below it. Otherwise Story starts the tutorial.
         /// </summary>
         private void SetUpStory()

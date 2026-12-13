@@ -10,7 +10,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// Runs the tutorial's lessons after the intro (developer script 2026-12-02). Each lesson unlocks only the
+    /// Runs the tutorial's lessons after the intro. Each lesson unlocks only the
     /// controls it teaches, shows a prompt at the top of the screen and waits for the player to do it on the bag;
     /// short dialogue scenes (controls locked) sit between lessons.
     /// 1. A/D: walk to the bag.  2. J/K: land a punch and a kick.  3. Kruft feels it's weak, Mackie points at the beat:
@@ -129,7 +129,7 @@ namespace NeonRhythmBrawl.Story
         {
             // Nothing responds until a lesson unlocks it; the HUD starts hidden.
             if (player != null) player.Input.Allowed = PlayerControls.None;
-            // Stamina starts in Stage 1 (developer 2026-12-02): none in the tutorial, no bar.
+            // Stamina starts in Stage 1: none in the tutorial, no bar.
             if (player != null) player.UsesStamina = false;
             BeatBonus.Enabled = false;
             if (healthBar != null) healthBar.SetActive(false);

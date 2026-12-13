@@ -5,7 +5,7 @@ using UnityEngine;
 namespace NeonRhythmBrawl.Story
 {
     /// <summary>
-    /// A boss's pre-fight talk (developer design 2026-12-02, Stage 1's George): the boss waits dormant (idle, no AI,
+    /// A boss's pre-fight talk (first made for Stage 1's George): the boss waits dormant (idle, no AI,
     /// can't be hurt) until he is <see cref="screenFraction"/> of the way into the screen from the right edge and the
     /// player is on the ground; then the controls lock, the boss turns to the player, the lines play, and the boss
     /// wakes and its <see cref="fight"/> begins (gates close, camera locks). The fight's own trigger is switched off
@@ -25,7 +25,7 @@ namespace NeonRhythmBrawl.Story
                  "villain music and the real Stage 4 track starts with Leela's fight). Empty = the music carries on.")]
         [SerializeField] private Core.BeatMap fightSong;
         [Tooltip("Flame vents in the arena that stay shut through the talk and open as the fight starts (Stage 3's boss " +
-                 "vents, developer 2026-12-03). Mark them Starts Closed.")]
+                 "vents). Mark them Starts Closed.")]
         [SerializeField] private FlameVent[] ventsToOpen = new FlameVent[0];
         [Tooltip("Also shut every flame vent inside this fight's arena (its camera lock range) until the fight starts, " +
                  "without listing them above.")]
@@ -42,7 +42,7 @@ namespace NeonRhythmBrawl.Story
         private readonly System.Collections.Generic.List<FlameVent> closedVents = new System.Collections.Generic.List<FlameVent>();
 
         // Never plays on load: Update starts it when the boss comes into view. Shuts the arena's vents meanwhile
-        // (developer 2026-12-03: Stage 3's boss vents stay quiet through Stan's talk and open with the fight).
+        // (Stage 3's boss vents stay quiet through Stan's talk and open with the fight).
         protected override void Start()
         {
             foreach (var vent in ventsToOpen)
@@ -73,7 +73,7 @@ namespace NeonRhythmBrawl.Story
         {
             int towardPlayer = player.transform.position.x < boss.transform.position.x ? -1 : 1;
             boss.Face(towardPlayer);
-            // A retry after dying skips the talk (developer 2026-12-02): straight into the fight.
+            // A retry after dying skips the talk: straight into the fight.
             if (!StageDirector.IsRetry)
             {
                 yield return Wait(pauseBefore);

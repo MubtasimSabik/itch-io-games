@@ -144,7 +144,7 @@ namespace NeonRhythmBrawl.Player
 
         private FX.StunStars stunStars;
 
-        // ---------- Stamina (developer design 2026-12-02) ----------
+        // ---------- Stamina ----------
 
         /// <summary>Punches, kicks and jumps cost it; it refills while he stands, walks or runs.</summary>
         public StaminaPool Stamina { get; private set; }
@@ -162,7 +162,7 @@ namespace NeonRhythmBrawl.Player
         public float KickCost => feel.KickStaminaCost;
 
         /// <summary>
-        /// Punches and kicks pay only when they connect (developer 2026-12-02: a whiff is free); you still need
+        /// Punches and kicks pay only when they connect (a whiff is free); you still need
         /// enough to throw one. One charge per swing, however many it hits. Kicks: standalone, combo kick, flying
         /// kick, dive stomp; everything else the hitbox swings is a punch.
         /// </summary>
@@ -382,7 +382,7 @@ namespace NeonRhythmBrawl.Player
         public HitResult ReceiveHit(in DamageInfo info)
         {
             comboGraceStep = -1; // getting hit breaks the combo
-            // One guard button (developer design 2026-12-02): the guard always starts in block pose; a hit in its
+            // One guard button: the guard always starts in block pose; a hit in its
             // first ParryWindow is parried (if parrying is unlocked) and plays the parry swing as the deflect,
             // later hits are blocked while the button is held. The swing itself keeps deflecting.
             var current = Machine.CurrentState;
@@ -404,7 +404,7 @@ namespace NeonRhythmBrawl.Player
             var result = GuardRules.Resolve(mode, Facing, dx, age, feel.ParryWindow);
             if (result == HitResult.Parried)
             {
-                // A parry pays back stamina (developer 2026-12-03).
+                // A parry pays back stamina.
                 if (UsesStamina && Stamina != null) Stamina.Regenerate(feel.ParryStaminaGain);
                 if (current != Parry)
                 {
@@ -415,7 +415,7 @@ namespace NeonRhythmBrawl.Player
             }
             if (result == HitResult.Blocked)
             {
-                // Guarding costs stamina per blocked hit (developer 2026-12-02); it can't go below empty.
+                // Guarding costs stamina per blocked hit; it can't go below empty.
                 SpendStamina(feel.BlockStaminaCost);
                 if (health != null) health.Damage(info.Damage * feel.BlockDamageMultiplier);
                 // Slide back a little but keep guarding.

@@ -37,6 +37,7 @@ namespace NeonRhythmBrawl.Animation
         // Head position in body space, refreshed every frame so guard targets follow the rig and scale.
         private Vector3 headInBody;
         private bool hasHead;
+        private Transform headBone;
         private Vector3 ikBodyPosition;
         private Quaternion ikBodyRotation;
         private bool hasIkBody;
@@ -92,7 +93,9 @@ namespace NeonRhythmBrawl.Animation
         private void LateUpdate()
         {
             if (!animator.isHuman) return;
-            var head = animator.GetBoneTransform(HumanBodyBones.Head);
+            // The rig never changes at runtime, so the bone lookup is done once.
+            if (headBone == null) headBone = animator.GetBoneTransform(HumanBodyBones.Head);
+            var head = headBone;
             if (head == null) return;
             if (!hasIkBody) return;
             // Body position/rotation may only be read inside the IK pass (outside it the web build warns every
@@ -195,12 +198,30 @@ namespace NeonRhythmBrawl.Animation
         public void SetFloat(int parameterHash, float value)
         {
             if (animator == null) return;
+            if (animator.isInitialized)
+            {
+                if (parametersOf != animator.runtimeAnimatorController) CacheParameters();
+                if (parameterHashes.Contains(parameterHash)) animator.SetFloat(parameterHash, value);
+                return;
+            }
             for (int i = 0; i < animator.parameterCount; i++)
             {
                 if (animator.GetParameter(i).nameHash != parameterHash) continue;
                 animator.SetFloat(parameterHash, value);
                 return;
             }
+        }
+
+        // Animator.GetParameter copies the whole parameter array on every call, and approaching enemies set their
+        // locomotion speed every frame, so the controller's parameter names are looked up once per controller.
+        private readonly HashSet<int> parameterHashes = new HashSet<int>();
+        private RuntimeAnimatorController parametersOf;
+
+        private void CacheParameters()
+        {
+            parameterHashes.Clear();
+            parametersOf = animator.runtimeAnimatorController;
+            foreach (var parameter in animator.parameters) parameterHashes.Add(parameter.nameHash);
         }
 
         /// <summary>
