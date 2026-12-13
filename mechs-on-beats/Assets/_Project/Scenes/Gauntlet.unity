@@ -202,6 +202,8 @@ MonoBehaviour:
   dialogue: {fileID: 2008279207}
   deathLineTime: 2.2
   restartDelay: 0.4
+  retryPrompt: 0
+  menuScene: MainMenu
   storyCheckpoint: 0
 --- !u!4 &16211564
 Transform:
@@ -3961,7 +3963,7 @@ MonoBehaviour:
   zoomSmoothTime: 0.9
   arenaMinX: -14
   arenaMaxX: 14
-  minY: 4
+  minY: 7.75
   maxY: 14
 --- !u!114 &885825198
 MonoBehaviour:
@@ -4075,7 +4077,7 @@ Transform:
   m_GameObject: {fileID: 885825195}
   serializedVersion: 2
   m_LocalRotation: {x: 0.06975647, y: 0, z: 0, w: 0.9975641}
-  m_LocalPosition: {x: 1, y: 9, z: -26}
+  m_LocalPosition: {x: 1, y: 7.75, z: -26}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4240,7 +4242,6 @@ MonoBehaviour:
   useSampleClock: 0
   smoothing: 0.1
   snapThreshold: 0.1
-  webDefaultCalibrationMs: 60
 --- !u!82 &902362694
 AudioSource:
   m_ObjectHideFlags: 0
