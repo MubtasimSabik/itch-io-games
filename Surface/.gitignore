@@ -1,0 +1,64 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*_BurstDebugInformation_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+sysinfo.txt
+crashlytics-build.properties
+
+# Local builds and archives
+/BUILD_*/
+/BUILD_*.zip
+*.apk
+*.aab
+*.app
+*.unitypackage
+
+# IDE
+.vs/
+.vscode/
+.idea/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.DotSettings.user
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Plastic SCM / Unity Version Control
+/.plastic/
+/ignore.conf
+/hidden_changes.conf
+
+# AI tooling
+CLAUDE.md
+AGENTS.md
+.claude/
+graphify-out/
+skills-lock.json
+GAME_CLEANUP_PLAN.md
+
+# OS
+.DS_Store*
+Thumbs.db
+Desktop.ini

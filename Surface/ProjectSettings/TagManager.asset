@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags:
+  - Barrier_Basic
+  - Barrier_Bouncy
+  - Barrier_Reflect
+  - Projectile
+  - Enemy
+  - Ramp
+  - Ground
+  - PressurePad
+  - Laser
+  - LaserReceiver
+  - DeathTag
+  - Terminal
+  - Audio
+  - Player_Body
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - Ground
+  - Barrier_Basic
+  - Barrier_Bounce
+  - Barrier_Reflect
+  - MapBounds
+  - Laser
+  - Player
+  - Enemy
+  - Ramp
+  - PressurePad
+  - AggroLayer
+  - AttackLayer
+  - Laser_Receiver
+  - Barrier_Mover
+  - DeathLayer
+  - TurrentProjectile
+  - EnemyProjectile
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Background
+    uniqueID: 1579445639
+    locked: 0
+  - name: Midground
+    uniqueID: 1571129617
+    locked: 0
+  - name: Foreground
+    uniqueID: 1619598775
+    locked: 0
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  m_RenderingLayers:
+  - Default
