@@ -731,14 +731,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dfe5a02fa1e223a46a349b10491eebe4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  redXOffset: 3
-  redYOffset: 6.6
-  redXSize: 1
+  redXOffset: 3.75
+  redYOffset: 7.1
+  redXSize: 2.5
   redYSize: 0.56
-  greenXOffset: 3
-  greenYOffset: 5
-  greenXSize: 1
-  greenYSize: 1.46
+  greenXOffset: 3.75
+  greenYOffset: 4.9
+  greenXSize: 2.5
+  greenYSize: 3.8
   groundMask:
     serializedVersion: 2
     m_Bits: 64

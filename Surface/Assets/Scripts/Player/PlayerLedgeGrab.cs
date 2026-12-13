@@ -18,7 +18,11 @@ namespace Player
         // Where the player lands relative to the ledge: forward from the hang point, and above the surface.
         const float ClimbOffsetX = 4f;
         const float ClimbOffsetY = 5.8f;
-        // Keeps the downward ray just inside the ledge rather than on its exact edge.
+        // The landing spot is at least this far past the wall face, so a grab from further out doesn't
+        // put the player down on the very edge.
+        const float MinLandingPastFace = 1f;
+        // Downward rays spread across the green box, from the player's side outwards, to find the ledge top.
+        const int SurfaceProbes = 6;
         const float SurfaceProbeInset = 0.05f;
 
         private Rigidbody2D _playerBody;
@@ -28,6 +32,8 @@ namespace Player
         private Collider2D _ledge;
         private Vector2 _ledgeSurfaceLocal;
         private Vector2 _hangLocal;
+        private Vector2 _faceLocal;
+        private bool _hasFace;
         private float _facing;
 
         void Start()
@@ -64,6 +70,13 @@ namespace Player
             var ledgeTransform = _ledge.transform;
             _ledgeSurfaceLocal = ledgeTransform.InverseTransformPoint(surface);
             _hangLocal = ledgeTransform.InverseTransformPoint(transform.position);
+
+            // The wall face just under the ledge top: a short sideways ray from the player.
+            var reach = Mathf.Abs(greenXOffset * transform.localScale.x) + greenXSize;
+            var face = Physics2D.Raycast(new Vector2(transform.position.x, surface.y - 0.1f), Vector2.right * _facing, reach, ledgeMask);
+            _hasFace = face.collider == _ledge;
+            if (_hasFace) _faceLocal = ledgeTransform.InverseTransformPoint(face.point);
+
             PlayerVariables.IsGrabbing = true;
         }
 
@@ -90,7 +103,13 @@ namespace Player
                 Vector2? landing = null;
                 if ((ledgeBit & groundMask.value) != 0)
                 {
-                    landing = new Vector2(hang.x + ClimbOffsetX * _facing, surface.y + ClimbOffsetY);
+                    var forward = ClimbOffsetX;
+                    if (_hasFace)
+                    {
+                        Vector2 face = ledgeTransform.TransformPoint(_faceLocal);
+                        forward = Mathf.Max(forward, (face.x - hang.x) * _facing + MinLandingPastFace);
+                    }
+                    landing = new Vector2(hang.x + forward * _facing, surface.y + ClimbOffsetY);
                 }
                 else if ((ledgeBit & basicBarrier.value) != 0)
                 {
@@ -110,30 +129,36 @@ namespace Player
         }
 
         /// <summary>
-        /// Finds the top of the grabbed ledge with a short ray cast down through the red and green boxes,
-        /// at the far side of the green box (always inside the ledge). Collider bounds can't be used for the
-        /// height: ground is often one long EdgeCollider2D, and its bounds top is the highest point of the whole
-        /// edge, which used to snap the player far above the ledge.
+        /// Finds the top of the grabbed ledge with short rays cast down through the red and green boxes,
+        /// stepping across the green box from the player's side outwards; the first hit is the ledge top
+        /// nearest its edge. Collider bounds can't be used for the height: ground is often one long
+        /// EdgeCollider2D, and its bounds top is the highest point of the whole edge, which used to snap the
+        /// player far above the ledge.
         /// </summary>
         private void FindLedgeSurface(Collider2D grabbed, out Collider2D ledge, out Vector2 surface)
         {
             var ledgeMask = groundMask | basicBarrier;
             var green = GreenBoxCenter();
-            var probeX = green.x + _facing * (greenXSize * 0.5f - SurfaceProbeInset);
             var top = RedBoxCenter().y + redYSize * 0.5f;
             var bottom = green.y - greenYSize * 0.5f;
+            var nearX = green.x - _facing * (greenXSize * 0.5f - SurfaceProbeInset);
+            var farX = green.x + _facing * (greenXSize * 0.5f - SurfaceProbeInset);
 
-            var hit = Physics2D.Raycast(new Vector2(probeX, top), Vector2.down, top - bottom, ledgeMask);
-            if (hit.collider != null)
+            for (var i = 0; i < SurfaceProbes; i++)
             {
-                ledge = hit.collider;
-                surface = hit.point;
-                return;
+                var probeX = Mathf.Lerp(nearX, farX, i / (SurfaceProbes - 1f));
+                var hit = Physics2D.Raycast(new Vector2(probeX, top), Vector2.down, top - bottom, ledgeMask);
+                if (hit.collider != null)
+                {
+                    ledge = hit.collider;
+                    surface = hit.point;
+                    return;
+                }
             }
 
             // The ray can miss on unusual shapes (a ledge thinner than the inset); fall back to the bounds.
             ledge = grabbed;
-            surface = new Vector2(probeX, grabbed.bounds.max.y);
+            surface = new Vector2(farX, grabbed.bounds.max.y);
         }
 
         private Vector2 RedBoxCenter()
