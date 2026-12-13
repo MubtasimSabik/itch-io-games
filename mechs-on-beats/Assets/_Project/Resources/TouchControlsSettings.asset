@@ -14,20 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: NeonRhythmBrawl::NeonRhythmBrawl.UI.TouchControlsSettings
   showOnDesktop: 0
   idleOpacity: 0.45
-  pressedOpacity: 0.9
+  pressedOpacity: 0.7
   dialogueFade: 0.2
   frameColor: {r: 1, g: 1, b: 1, a: 1}
   buttonA: {r: 0.36, g: 0.8, b: 0.3, a: 1}
   buttonB: {r: 0.9, g: 0.25, b: 0.25, a: 1}
   buttonX: {r: 0.25, g: 0.55, b: 1, a: 1}
   buttonY: {r: 1, g: 0.82, b: 0.2, a: 1}
-  stickOffset: {x: 260, y: 250}
-  stickBaseSize: 300
-  stickKnobSize: 140
+  stickOffset: {x: 250, y: 230}
+  stickBaseSize: 200
+  stickKnobSize: 100
   stickRange: 110
   stickGrabRange: 220
-  buttonsOffset: {x: 270, y: 260}
-  buttonSize: 150
-  buttonSpread: 135
+  buttonsOffset: {x: 270, y: 230}
+  buttonSize: 100
+  buttonSpread: 115
   pauseOffset: {x: 70, y: 170}
   pauseSize: 90
