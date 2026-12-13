@@ -4,78 +4,62 @@ namespace Barriers
 {
     public class BounceBarrier : MonoBehaviour
     {
+        [Tooltip("Launch speed. Lying barrier: straight up. Standing barrier: sideways, easing out like the upward launch.")]
         public float bounce = 30f;
-        public float horizontalPush = 30f;
 
         public AudioClip bounceClip;
         private AudioSource _bounceAudio;
-        
+
         private void Start()
         {
             _bounceAudio = transform.Find("BounceAudioSource").GetComponent<AudioSource>();
         }
-        
+
         private void OnCollisionStay2D(Collision2D collision)
         {
-            // Determine if the barrier is vertical or horizontal
             var isVertical = Mathf.Abs(Mathf.DeltaAngle(transform.rotation.eulerAngles.y, 180f)) < 45f;
+            if (!TryGetPush(collision, isVertical, out var push, out var sideways)) return;
 
-            if (collision.gameObject.CompareTag("Player"))
+            var pushed = false;
+            if (collision.gameObject.CompareTag("Player") && collision.gameObject.TryGetComponent(out Player.PlayerBounce player))
             {
-                PlayBounceSound();
-                
-                if (collision.gameObject.TryGetComponent(out Player.PlayerBounce playerMovement))
-                {
-                    ApplyBounceForce(collision, isVertical, playerMovement);
-                }
+                pushed = player.ApplyBounceForce(push, sideways);
             }
-            else if (collision.gameObject.CompareTag("Enemy"))
+            else if (collision.gameObject.CompareTag("Enemy") && collision.gameObject.TryGetComponent(out Enemy.EnemyBounce enemy))
             {
-                PlayBounceSound();
-                
-                if (collision.gameObject.TryGetComponent(out Enemy.EnemyBounce enemyMovement))
-                {
-                    ApplyBounceForce(collision, isVertical, enemyMovement);
-                }
+                pushed = enemy.ApplyBounceForce(push, sideways);
             }
+
+            if (pushed) PlayBounceSound();
         }
 
-        private void ApplyBounceForce(Collision2D collision, bool isVertical, object movementScript)
+        private bool TryGetPush(Collision2D collision, bool isVertical, out Vector2 push, out bool sideways)
         {
-            var contact = collision.GetContact(0);
-            var contactNormal = contact.normal;
-
-            var pushForce = Vector2.zero;
+            var normal = collision.GetContact(0).normal;
+            push = Vector2.zero;
+            sideways = false;
 
             if (isVertical)
             {
-                // Apply horizontal push with a consistent multiplier
-                if (Mathf.Abs(contactNormal.x) > Mathf.Abs(contactNormal.y))
+                // Standing barrier: push away from its face. Sides come from the collider centres, not the
+                // pivots, which can sit anywhere on a sprite.
+                if (Mathf.Abs(normal.x) > Mathf.Abs(normal.y))
                 {
-                    var pushDirection = Mathf.Sign(collision.transform.position.x - transform.position.x);
-                    pushForce = (pushDirection < 0 ? Vector2.left : Vector2.right) * horizontalPush * bounce * 2;
+                    var side = Mathf.Sign(collision.collider.bounds.center.x - collision.otherCollider.bounds.center.x);
+                    push = new Vector2(side * bounce, 0f);
+                    sideways = true;
                 }
             }
             else
             {
-                // Apply vertical push as before
-                if (Mathf.Abs(contactNormal.y) > Mathf.Abs(contactNormal.x))
+                // Lying barrier: launch up from its top.
+                if (Mathf.Abs(normal.y) > Mathf.Abs(normal.x))
                 {
-                    pushForce = Vector2.up * bounce;
+                    push = Vector2.up * bounce;
                 }
             }
 
-            if (pushForce != Vector2.zero)
-            {
-                if (movementScript is Player.PlayerBounce playerBounce)
-                {
-                    playerBounce.ApplyBounceForce(pushForce);
-                }
-                else if (movementScript is Enemy.EnemyBounce enemyBounce)
-                {
-                    enemyBounce.ApplyBounceForce(pushForce);
-                }
-            }
+            return push != Vector2.zero;
         }
 
         void PlayBounceSound()

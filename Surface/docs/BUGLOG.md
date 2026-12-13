@@ -44,3 +44,30 @@ Box sizes, offsets, the 4 / 5.8 landing offsets and the climb clip are unchanged
   surface at x + 4.
 - Same ledge climbed twice in a row: the second climb played its full animation.
 - Climbing a spawned basic barrier: landed standing on top of it.
+
+## Sideways bounce teleports the player
+
+**Symptom.** Running into a standing bounce barrier threw the player sideways almost instantly, at what
+looked like hyperspeed, and how far depended on the frame rate.
+
+**Cause.** The push was a velocity of `horizontalPush x bounce x 2` (1,920 units/s) for a single physics step.
+`PlayerWalk` rewrites the horizontal velocity every frame, so the push only survived one step, which is why the
+number had to be so large; at 60 fps that is about 38 units in 0.02 s, and more at lower frame rates when
+several physics steps run between frames. The push direction also came from sprite pivots instead of collider
+centres, and staying in contact restarted the push and its sound every physics step.
+
+**Fix.**
+
+- `BounceBarrier` hands the player a sideways push (or an upward launch from a lying barrier) instead of a raw
+  velocity; the side is worked out from collider centres; contact can't restart a running push; the sound plays
+  only when a push happens.
+- `PlayerBounce` re-applies the push every physics step and eases it out. Its start speed and total distance
+  are set against the upward bounce on the Player prefab (`sidewaysSpeedMultiplier` 2, `sidewaysDistanceMultiplier`
+  2.65: about 64 units/s, 38 units, the same distance as the old push).
+- While the push is faster than walking the player is held level, like a dash. Level 0's pit under ceiling
+  spikes can't be jumped and has to be crossed this way; without it the eased push dropped the player in.
+- `EnemyBounce` uses the same eased push (at its own gravity, without the multipliers).
+- `PlayerJump`'s rising and falling gravity multipliers are named constants so the bounce maths follows them.
+
+**Verified.** Played by hand at Level 0's spike gap: the push carries the player across and lands on the far
+platform. Compiles with no errors.
