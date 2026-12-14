@@ -1,89 +1,58 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Users;
 
 namespace Managers
 {
+    /// <summary>
+    /// On the title screen, gives each player a device (see <see cref="PlayerDevices"/>) and remembers it
+    /// for the rest of the run. Pads plugged in or out while on the title are picked up straight away.
+    /// </summary>
     public class DeviceBinder : MonoBehaviour
     {
         public PlayerInput player1;
         public PlayerInput player2;
 
-        void Start()
+        private IEnumerator Start()
         {
-            StartCoroutine(BindDevicesNextFrame());
+            // PlayerInput sets up its user on enable; wait a frame so both exist.
+            yield return null;
+            Bind();
+            InputSystem.onDeviceChange += OnDeviceChange;
         }
 
-        IEnumerator BindDevicesNextFrame()
+        private void OnDestroy()
         {
-            yield return null;
+            InputSystem.onDeviceChange -= OnDeviceChange;
+        }
 
-            // var gamepadLike = InputSystem.devices
-            //     .Where(d => d is Joystick && d.displayName.Contains("USB gamepad"))
-            //     .ToList();
+        private void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if (device is Joystick && (change == InputDeviceChange.Added || change == InputDeviceChange.Removed))
+                Bind();
+        }
 
-            var keyboard = Keyboard.current;
-
-            var selectionManager = PlayerSelectionManager.Instance;
-            if (selectionManager == null)
+        private void Bind()
+        {
+            var selection = PlayerSelectionManager.Instance;
+            if (selection == null)
             {
                 Debug.LogError("PlayerSelectionManager.Instance is missing!");
-                yield break;
-            }
-            
-            if (keyboard != null)
-            {
-                InputUser.PerformPairingWithDevice(keyboard, player1.user);
-                InputUser.PerformPairingWithDevice(keyboard, player2.user);
-
-                //player1.SwitchCurrentControlScheme("Keyboard", keyboard);
-                //player2.SwitchCurrentControlScheme("Keyboard", keyboard);
-
-                selectionManager.player1Selection.Device = keyboard;
-                selectionManager.player2Selection.Device = keyboard;
-
-                //Debug.Log("Keyboard paired to both players.");
+                return;
             }
 
-            // else if (gamepadLike.Count == 2)
-            // {
-            //     var p1Device = gamepadLike[0];
-            //     var p2Device = gamepadLike[1];
-            //
-            //     InputUser.PerformPairingWithDevice(p1Device, player1.user);
-            //     player1.SwitchCurrentControlScheme("Gamepad", p1Device);
-            //
-            //     InputUser.PerformPairingWithDevice(p2Device, player2.user);
-            //     player2.SwitchCurrentControlScheme("Gamepad", p2Device);
-            //
-            //     selectionManager.player1Selection.Device = p1Device;
-            //     selectionManager.player2Selection.Device = p2Device;
-            //
-            //     //Debug.Log("Gamepads paired to Player 1 and Player 2");
-            // }
-            //
-            // else if (gamepadLike.Count == 1 && keyboard != null)
-            // {
-            //     var p1Device = gamepadLike[0];
-            //
-            //     InputUser.PerformPairingWithDevice(p1Device, player1.user);
-            //     player1.SwitchCurrentControlScheme("Gamepad", p1Device);
-            //
-            //     InputUser.PerformPairingWithDevice(keyboard, player2.user);
-            //     player2.SwitchCurrentControlScheme("Keyboard", keyboard);
-            //
-            //     selectionManager.player1Selection.Device = p1Device;
-            //     selectionManager.player2Selection.Device = keyboard;
-            //
-            //     //Debug.Log("Gamepad paired to Player 1 | Keyboard paired to Player 2");
-            // }
-            else
+            PlayerDevices.Choose(out var device1, out var device2);
+            if (device1 == null)
             {
                 Debug.LogWarning("No input devices available.");
+                return;
             }
+
+            selection.player1Selection.Device = device1;
+            selection.player2Selection.Device = device2;
+
+            PlayerDevices.Pair(player1, device1);
+            PlayerDevices.Pair(player2, device2);
         }
     }
 }
-
-
