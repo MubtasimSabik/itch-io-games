@@ -45,25 +45,9 @@ twice and redrew the table twice.
 **Symptom.** An error in the log at the start of every match (not visible to players).
 
 **Cause.** `Main` had a `DeviceBinder` with both player slots empty. The ants are spawned at runtime, so there
-was nothing to point them at, and pairing a device to a missing player threw a `NullReferenceException`.
+was nothing to point them at, and pairing the keyboard to a missing player threw a `NullReferenceException`.
+The title screen's `DeviceBinder` already pairs the keyboard for the whole run.
 
-**Fix.** The object is removed from `Main`. Devices are now chosen once on the title screen and each spawner
-pairs its ant to that player's device (see the NES pad support below).
+**Fix.** The object is removed from `Main`.
 
-## NES pad support restored
-
-**What was missing.** The game was built for two USB NES-style pads, but their bindings had been removed from
-both input files. Build 2.0 still had them, which gave the mapping back: D-pad left/right to move, `button2`
-to jump, `trigger` to pour, `button9` for Select and `button10` for Start.
-
-**Change.**
-- Both input files have those bindings again, on any USB joystick (`<Joystick>/...`) rather than one product
-  name.
-- `PlayerDevices` picks devices: two pads give one each, one pad goes to Player 1 and Player 2 keeps the
-  arrows, no pads means both share the keyboard. The title screen re-picks when a pad is plugged in or out.
-- The choice carries through selection, the tutorial, the match (via the spawners) and name entry.
-- The title menu accepts the pad's Start and Select.
-
-**Checked.** With the pads gone, a simulated joystick with the same button names was added in the editor.
-Every action resolved to the right pad control, each player only saw their own pad, and the one-pad and
-no-pad cases fell back to the keyboard as described.
+**Checked.** Compiles cleanly; the scene no longer contains a `DeviceBinder`.
