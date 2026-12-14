@@ -8,8 +8,7 @@ namespace Enemy
     ///
     /// Idle / SlowWalk -> sees player -> Alert -> Chase -> in reach -> Attack -> one swing at a time.
     /// After a swing it swings again if the player is still in reach, otherwise goes straight back to chasing.
-    /// It gives up the chase when it hasn't seen the player for a moment or they get too far away,
-    /// and it never runs off a ledge.
+    /// It gives up the chase when it hasn't seen the player for a moment or they get too far away.
     /// </summary>
     public class EnemyBehavior : EnemyController
     {
@@ -37,8 +36,6 @@ namespace Enemy
         [Header("Chase")]
         [Tooltip("How long the enemy keeps chasing after losing sight of the player (seconds).")]
         public float loseSightTime = 1.5f;
-        [Tooltip("What counts as floor when checking for ledges ahead while chasing.")]
-        public LayerMask groundLayers;
 
         private State _state;
         private Collider2D _handCollider;
@@ -56,7 +53,6 @@ namespace Enemy
         {
             base.Start();
             isAggro = true;
-            if (groundLayers.value == 0) groundLayers = LayerMask.GetMask("Ground", "Barrier_Basic");
 
             _handCollider = transform.Find("HandCollider").GetComponent<Collider2D>();
             _handCollider.enabled = false;
@@ -157,17 +153,7 @@ namespace Enemy
             }
 
             Face(player.position.x);
-            if (HasGroundAhead(groundLayers))
-            {
-                PlayAnimation(ChaseAnim);
-                Move(chaseSpeed);
-            }
-            else
-            {
-                // At a ledge: wait at the edge instead of running off it.
-                StopMoving();
-                PlayAnimation(IdleAnim);
-            }
+            Move(chaseSpeed);
         }
 
         private void StartSwing()
