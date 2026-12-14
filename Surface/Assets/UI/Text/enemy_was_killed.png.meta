@@ -1,0 +1,689 @@
+fileFormatVersion: 2
+guid: e7c1a066f71465a45b51056bcd6e6914
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3535321241484935308
+    second: enemy_was_killed_0
+  - first:
+      213: 1336303967996598326
+    second: enemy_was_killed_1
+  - first:
+      213: 676400747313395705
+    second: enemy_was_killed_2
+  - first:
+      213: 555862120711786528
+    second: enemy_was_killed_3
+  - first:
+      213: -4779415742438236939
+    second: enemy_was_killed_4
+  - first:
+      213: -4978007600443726130
+    second: enemy_was_killed_5
+  - first:
+      213: 3236271804810123558
+    second: enemy_was_killed_6
+  - first:
+      213: -635495011290356242
+    second: enemy_was_killed_7
+  - first:
+      213: -8130257751667092846
+    second: enemy_was_killed_8
+  - first:
+      213: -2161078941533459328
+    second: enemy_was_killed_9
+  - first:
+      213: 8135622966547161990
+    second: enemy_was_killed_10
+  - first:
+      213: -2365337008410209558
+    second: enemy_was_killed_11
+  - first:
+      213: -8429487052783306161
+    second: enemy_was_killed_12
+  - first:
+      213: 5764861199147603643
+    second: enemy_was_killed_13
+  - first:
+      213: -2700194703808996479
+    second: enemy_was_killed_14
+  - first:
+      213: -9081252291129110873
+    second: enemy_was_killed_15
+  - first:
+      213: -8707737480814722619
+    second: enemy_was_killed_16
+  - first:
+      213: 2914903729562835259
+    second: enemy_was_killed_17
+  - first:
+      213: 6165096896326023624
+    second: enemy_was_killed_18
+  - first:
+      213: 579677508791801659
+    second: enemy_was_killed_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Win64
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: enemy_was_killed_0
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 69
+        width: 124
+        height: 143
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c804a9d20fbff0130800000000000000
+      internalID: 3535321241484935308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_1
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 73
+        width: 73
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 638d16cf0618b8210800000000000000
+      internalID: 1336303967996598326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_2
+      rect:
+        serializedVersion: 2
+        x: 1254
+        y: 68
+        width: 60
+        height: 136
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f77c6d55ee036900800000000000000
+      internalID: 676400747313395705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_3
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 173
+        width: 26
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0201f1957a1d6b700800000000000000
+      internalID: 555862120711786528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_4
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 71
+        width: 48
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fc1f0664ba1cadb0800000000000000
+      internalID: -4779415742438236939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_5
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 71
+        width: 47
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec66b5646709aeab0800000000000000
+      internalID: -4978007600443726130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_6
+      rect:
+        serializedVersion: 2
+        x: 1596
+        y: 70
+        width: 76
+        height: 146
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 629d15a5f0c89ec20800000000000000
+      internalID: 3236271804810123558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_7
+      rect:
+        serializedVersion: 2
+        x: 1690
+        y: 92
+        width: 55
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee5618b77a44e27f0800000000000000
+      internalID: -635495011290356242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_8
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 74
+        width: 71
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 292548b96a58b2f80800000000000000
+      internalID: -8130257751667092846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_9
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 74
+        width: 71
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08c225e072e4202e0800000000000000
+      internalID: -2161078941533459328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_10
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 77
+        width: 69
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 683ad83dbf987e070800000000000000
+      internalID: 8135622966547161990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_11
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 74
+        width: 72
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae2df9fd582ac2fd0800000000000000
+      internalID: -2365337008410209558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_12
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 75
+        width: 92
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4ab814df22740b80800000000000000
+      internalID: -8429487052783306161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_13
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 22
+        width: 66
+        height: 137
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb610a297b6e00050800000000000000
+      internalID: 5764861199147603643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_14
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 75
+        width: 93
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18bd21f193bf68ad0800000000000000
+      internalID: -2700194703808996479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_15
+      rect:
+        serializedVersion: 2
+        x: 1033
+        y: 76
+        width: 76
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ae0c8fd729e8f180800000000000000
+      internalID: -9081252291129110873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_16
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 74
+        width: 58
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c10fa295e6e72780800000000000000
+      internalID: -8707737480814722619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_17
+      rect:
+        serializedVersion: 2
+        x: 1332
+        y: 77
+        width: 25
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b39dd0b8f71d37820800000000000000
+      internalID: 2914903729562835259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_18
+      rect:
+        serializedVersion: 2
+        x: 1506
+        y: 74
+        width: 72
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c9306f86f2de8550800000000000000
+      internalID: 6165096896326023624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: enemy_was_killed_19
+      rect:
+        serializedVersion: 2
+        x: 1698
+        y: 42
+        width: 32
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3791db7f9d6b0800800000000000000
+      internalID: 579677508791801659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      enemy_was_killed_0: 3535321241484935308
+      enemy_was_killed_1: 1336303967996598326
+      enemy_was_killed_10: 8135622966547161990
+      enemy_was_killed_11: -2365337008410209558
+      enemy_was_killed_12: -8429487052783306161
+      enemy_was_killed_13: 5764861199147603643
+      enemy_was_killed_14: -2700194703808996479
+      enemy_was_killed_15: -9081252291129110873
+      enemy_was_killed_16: -8707737480814722619
+      enemy_was_killed_17: 2914903729562835259
+      enemy_was_killed_18: 6165096896326023624
+      enemy_was_killed_19: 579677508791801659
+      enemy_was_killed_2: 676400747313395705
+      enemy_was_killed_3: 555862120711786528
+      enemy_was_killed_4: -4779415742438236939
+      enemy_was_killed_5: -4978007600443726130
+      enemy_was_killed_6: 3236271804810123558
+      enemy_was_killed_7: -635495011290356242
+      enemy_was_killed_8: -8130257751667092846
+      enemy_was_killed_9: -2161078941533459328
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

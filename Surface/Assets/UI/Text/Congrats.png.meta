@@ -1,0 +1,1183 @@
+fileFormatVersion: 2
+guid: 85791b1cb8502ff4a80e4705ca9c0503
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8977413830798906838
+    second: Congrats_0
+  - first:
+      213: 4668641674209418492
+    second: Congrats_1
+  - first:
+      213: 6910553086292729845
+    second: Congrats_2
+  - first:
+      213: 8690709627850828684
+    second: Congrats_3
+  - first:
+      213: 4370958128624693948
+    second: Congrats_4
+  - first:
+      213: -13268728643514621
+    second: Congrats_5
+  - first:
+      213: -8883171324006635605
+    second: Congrats_6
+  - first:
+      213: 1095246691437181420
+    second: Congrats_7
+  - first:
+      213: -4609302622720079322
+    second: Congrats_8
+  - first:
+      213: -8434325339856647886
+    second: Congrats_9
+  - first:
+      213: -6777953171034640121
+    second: Congrats_10
+  - first:
+      213: 6219526479544372792
+    second: Congrats_11
+  - first:
+      213: -513386280058094274
+    second: Congrats_12
+  - first:
+      213: -4245514189907278718
+    second: Congrats_13
+  - first:
+      213: 8658379754399553969
+    second: Congrats_14
+  - first:
+      213: -3170744694670554189
+    second: Congrats_15
+  - first:
+      213: -4245073372799607219
+    second: Congrats_16
+  - first:
+      213: 89226022268665354
+    second: Congrats_17
+  - first:
+      213: 4262315661990973011
+    second: Congrats_18
+  - first:
+      213: -5780017037982071923
+    second: Congrats_19
+  - first:
+      213: 2739596370292061195
+    second: Congrats_20
+  - first:
+      213: 8115712619515944686
+    second: Congrats_21
+  - first:
+      213: 912139843531172747
+    second: Congrats_22
+  - first:
+      213: 5502679215188334597
+    second: Congrats_23
+  - first:
+      213: -7271154326970291652
+    second: Congrats_24
+  - first:
+      213: 6224575450668756550
+    second: Congrats_25
+  - first:
+      213: -2907094347248738791
+    second: Congrats_26
+  - first:
+      213: -4376245538974869030
+    second: Congrats_27
+  - first:
+      213: -2434038501896310709
+    second: Congrats_28
+  - first:
+      213: 1918911071973711523
+    second: Congrats_29
+  - first:
+      213: 5600885673476908267
+    second: Congrats_30
+  - first:
+      213: 708574244697761488
+    second: Congrats_31
+  - first:
+      213: -3400250377666315627
+    second: Congrats_32
+  - first:
+      213: -5084993799357404186
+    second: Congrats_33
+  - first:
+      213: -3224105975252983444
+    second: Congrats_34
+  - first:
+      213: -2770547012257423904
+    second: Congrats_35
+  - first:
+      213: 4494408601251558845
+    second: Congrats_36
+  - first:
+      213: -1177612189678818480
+    second: Congrats_37
+  - first:
+      213: 5643716762819980166
+    second: Congrats_38
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Win64
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Congrats_0
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 51
+        width: 67
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d59272905e269c70800000000000000
+      internalID: 8977413830798906838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_1
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 54
+        width: 33
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfc56defdd85ac040800000000000000
+      internalID: 4668641674209418492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_2
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 53
+        width: 28
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ff15f51b6737ef50800000000000000
+      internalID: 6910553086292729845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_3
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 54
+        width: 34
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8bad167c5a9b9870800000000000000
+      internalID: 8690709627850828684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_4
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 110
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb2f7c87243c8ac30800000000000000
+      internalID: 4370958128624693948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_5
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 21
+        width: 48
+        height: 115
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30f059e592cd0dff0800000000000000
+      internalID: -13268728643514621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_6
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 110
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba7e5a1feb2a8b480800000000000000
+      internalID: -8883171324006635605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_7
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 110
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce9f8802019133f00800000000000000
+      internalID: 1095246691437181420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_8
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 54
+        width: 43
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62a4e7e8fa77800c0800000000000000
+      internalID: -4609302622720079322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_9
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 110
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 239c4c55ac143fa80800000000000000
+      internalID: -8434325339856647886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_10
+      rect:
+        serializedVersion: 2
+        x: 1517
+        y: 52
+        width: 44
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7017f38808fdfe1a0800000000000000
+      internalID: -6777953171034640121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_11
+      rect:
+        serializedVersion: 2
+        x: 1738
+        y: 65
+        width: 32
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83ec0647162305650800000000000000
+      internalID: 6219526479544372792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_12
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 54
+        width: 45
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3df398f5e510e8f0800000000000000
+      internalID: -513386280058094274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_13
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 56
+        width: 40
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28442b58657e415c0800000000000000
+      internalID: -4245514189907278718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_14
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 21
+        width: 41
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b95b67338eb82870800000000000000
+      internalID: 8658379754399553969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_15
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 53
+        width: 43
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bb05b0ef704ff3d0800000000000000
+      internalID: -3170744694670554189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_16
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 56
+        width: 45
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4e5fc042487615c0800000000000000
+      internalID: -4245073372799607219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_17
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 55
+        width: 40
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0e7b02389efc3100800000000000000
+      internalID: 89226022268665354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_18
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 56
+        width: 45
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35e4e890389c62b30800000000000000
+      internalID: 4262315661990973011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_19
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 56
+        width: 15
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d838f57b02149cfa0800000000000000
+      internalID: -5780017037982071923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_20
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 54
+        width: 46
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b04353f3260050620800000000000000
+      internalID: 2739596370292061195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_21
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 56
+        width: 40
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eee1769e0adc0a070800000000000000
+      internalID: 8115712619515944686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_22
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 55
+        width: 34
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8be72fda5298ac00800000000000000
+      internalID: 912139843531172747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_23
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 54
+        width: 45
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 508d93e77917d5c40800000000000000
+      internalID: 5502679215188334597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_24
+      rect:
+        serializedVersion: 2
+        x: 855
+        y: 56
+        width: 40
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3a24e1f9aba71b90800000000000000
+      internalID: -7271154326970291652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_25
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 56
+        width: 15
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64e6ab6a462226650800000000000000
+      internalID: 6224575450668756550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_26
+      rect:
+        serializedVersion: 2
+        x: 1014
+        y: 56
+        width: 40
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91e51b7f71de7a7d0800000000000000
+      internalID: -2907094347248738791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_27
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 56
+        width: 15
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad9d38f5ed37443c0800000000000000
+      internalID: -4376245538974869030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_28
+      rect:
+        serializedVersion: 2
+        x: 1087
+        y: 55
+        width: 35
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b40b8dce0ee883ed0800000000000000
+      internalID: -2434038501896310709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_29
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 56
+        width: 15
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ae9e80047751aa10800000000000000
+      internalID: 1918911071973711523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_30
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 56
+        width: 40
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be46a2368d75abd40800000000000000
+      internalID: 5600885673476908267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_31
+      rect:
+        serializedVersion: 2
+        x: 1255
+        y: 21
+        width: 41
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d66338758c55d900800000000000000
+      internalID: 708574244697761488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_32
+      rect:
+        serializedVersion: 2
+        x: 1333
+        y: 54
+        width: 46
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59abfcbfb42efc0d0800000000000000
+      internalID: -3400250377666315627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_33
+      rect:
+        serializedVersion: 2
+        x: 1388
+        y: 55
+        width: 40
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ebec38b4197e69b0800000000000000
+      internalID: -5084993799357404186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_34
+      rect:
+        serializedVersion: 2
+        x: 1437
+        y: 53
+        width: 43
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c61e4d292bca143d0800000000000000
+      internalID: -3224105975252983444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_35
+      rect:
+        serializedVersion: 2
+        x: 1570
+        y: 55
+        width: 42
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ed50ecdb2a0d89d0800000000000000
+      internalID: -2770547012257423904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_36
+      rect:
+        serializedVersion: 2
+        x: 1621
+        y: 55
+        width: 53
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db53f097fc85f5e30800000000000000
+      internalID: 4494408601251558845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_37
+      rect:
+        serializedVersion: 2
+        x: 1683
+        y: 54
+        width: 46
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05b2607e3f748afe0800000000000000
+      internalID: -1177612189678818480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Congrats_38
+      rect:
+        serializedVersion: 2
+        x: 1742
+        y: 37
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68b6dcc7e72825e40800000000000000
+      internalID: 5643716762819980166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Congrats_0: 8977413830798906838
+      Congrats_1: 4668641674209418492
+      Congrats_10: -6777953171034640121
+      Congrats_11: 6219526479544372792
+      Congrats_12: -513386280058094274
+      Congrats_13: -4245514189907278718
+      Congrats_14: 8658379754399553969
+      Congrats_15: -3170744694670554189
+      Congrats_16: -4245073372799607219
+      Congrats_17: 89226022268665354
+      Congrats_18: 4262315661990973011
+      Congrats_19: -5780017037982071923
+      Congrats_2: 6910553086292729845
+      Congrats_20: 2739596370292061195
+      Congrats_21: 8115712619515944686
+      Congrats_22: 912139843531172747
+      Congrats_23: 5502679215188334597
+      Congrats_24: -7271154326970291652
+      Congrats_25: 6224575450668756550
+      Congrats_26: -2907094347248738791
+      Congrats_27: -4376245538974869030
+      Congrats_28: -2434038501896310709
+      Congrats_29: 1918911071973711523
+      Congrats_3: 8690709627850828684
+      Congrats_30: 5600885673476908267
+      Congrats_31: 708574244697761488
+      Congrats_32: -3400250377666315627
+      Congrats_33: -5084993799357404186
+      Congrats_34: -3224105975252983444
+      Congrats_35: -2770547012257423904
+      Congrats_36: 4494408601251558845
+      Congrats_37: -1177612189678818480
+      Congrats_38: 5643716762819980166
+      Congrats_4: 4370958128624693948
+      Congrats_5: -13268728643514621
+      Congrats_6: -8883171324006635605
+      Congrats_7: 1095246691437181420
+      Congrats_8: -4609302622720079322
+      Congrats_9: -8434325339856647886
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
