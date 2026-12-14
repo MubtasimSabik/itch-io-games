@@ -97,7 +97,7 @@ namespace Managers
                 yield return null;
             }
 
-            SceneManager.LoadScene("1. Level 0");
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1); // first level
         }
 
         IEnumerator FadeSlideTransition()

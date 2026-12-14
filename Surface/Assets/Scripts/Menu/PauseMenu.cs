@@ -121,7 +121,7 @@ namespace Menu
                 EventSystem.current.SetSelectedGameObject(null);
             }
 
-            SceneManager.LoadScene("Main Menu");
+            SceneManager.LoadScene(0); // main menu
         }
     }
 }

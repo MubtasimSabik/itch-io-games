@@ -10916,6 +10916,55 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2.6017952, y: 1.1264169}
   m_EdgeRadius: 0
+--- !u!1 &1572604651
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1572604653}
+  - component: {fileID: 1572604652}
+  m_Layer: 0
+  m_Name: LevelSettings
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1572604652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572604651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1025bc09efd9ee4f9a7767304742ae1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Managers.LevelSettings
+  music: {fileID: 8300000, guid: 60576d1f77ff49d42829f4b1b351102e, type: 3}
+  usesBarriers: 1
+  basicBarriers: 1
+  bounceBarriers: 0
+  reflectBarriers: 4
+--- !u!4 &1572604653
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572604651}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1585748032 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8293086364726664536, guid: 3eb6e506032d01748820a3470559bffe, type: 3}
@@ -13055,14 +13104,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1566118186}
     m_Modifications:
-    - target: {fileID: 167356809885544296, guid: 110f3accf71102e47ab63e1990140d9f, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 34
-      objectReference: {fileID: 0}
-    - target: {fileID: 167356809885544296, guid: 110f3accf71102e47ab63e1990140d9f, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 200.4
-      objectReference: {fileID: 0}
     - target: {fileID: 272193870451183743, guid: 110f3accf71102e47ab63e1990140d9f, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -13094,10 +13135,6 @@ PrefabInstance:
     - target: {fileID: 1884343300582809231, guid: 110f3accf71102e47ab63e1990140d9f, type: 3}
       propertyPath: m_Name
       value: Cameras
-      objectReference: {fileID: 0}
-    - target: {fileID: 2315526725250981370, guid: 110f3accf71102e47ab63e1990140d9f, type: 3}
-      propertyPath: m_Enabled
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3863852932342431381, guid: 110f3accf71102e47ab63e1990140d9f, type: 3}
       propertyPath: BoundingShape2D
@@ -14035,7 +14072,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1947040067}
-  - component: {fileID: 1947040068}
   m_Layer: 0
   m_Name: CameraManager
   m_TagString: Untagged
@@ -14058,18 +14094,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1875828926}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1947040068
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1947040066}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e5d21689fa33864b80759718d063da3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1963059861
 GameObject:
   m_ObjectHideFlags: 0
@@ -16405,3 +16429,4 @@ SceneRoots:
   - {fileID: 1555957980}
   - {fileID: 758718254}
   - {fileID: 1723677493}
+  - {fileID: 1572604653}

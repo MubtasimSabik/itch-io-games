@@ -136,7 +136,7 @@ namespace Managers
 
         private void ReturnToMainMenu()
         {
-            SceneManager.LoadScene("Main Menu");
+            SceneManager.LoadScene(0); // main menu
         }
 
         public void OnMainMenuClicked()

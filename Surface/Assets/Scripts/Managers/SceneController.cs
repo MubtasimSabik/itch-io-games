@@ -35,11 +35,8 @@ namespace Managers
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            string sceneName = scene.name;
-
-            // Skip UI for Main Menu, Prologue, and Epilogue
-            if (scene.buildIndex == 0 || sceneName == "0. Prologue" || sceneName == "6. Epilogue")
-                return;
+            var settings = LevelSettings.Current;
+            if (settings == null || !settings.usesBarriers) return;
 
             if (FindFirstObjectByType<BarrierUIManager>() == null)
             {
@@ -47,7 +44,7 @@ namespace Managers
                 newUI.SetActive(true);
             }
 
-            StartCoroutine(InitializeBarrierUI());
+            StartCoroutine(InitializeBarrierUI(settings));
         }
 
 
@@ -72,36 +69,13 @@ namespace Managers
             SceneManager.LoadScene(nextSceneIndex);
         }
 
-        private IEnumerator InitializeBarrierUI()
+        // Waits a moment so the barrier UI has set itself up before the counts arrive.
+        private IEnumerator InitializeBarrierUI(LevelSettings settings)
         {
             yield return new WaitForSeconds(0.2f);
-
-            string sceneName = SceneManager.GetActiveScene().name;
-
-            if (sceneName == "0. Prologue" || sceneName == "6. Epilogue")
-                yield break;
-
             var barrierUIManager = FindFirstObjectByType<BarrierUIManager>();
-            if (barrierUIManager == null) yield break;
-
-            switch (sceneName)
-            {
-                case "1. Level 0":
-                    barrierUIManager.SetBarrierLimits(4, 3, 2);
-                    break;
-                case "2. Level 1":
-                    barrierUIManager.SetBarrierLimits(3, 2, 0);
-                    break;
-                case "3. Level 2":
-                    barrierUIManager.SetBarrierLimits(1, 0, 4);
-                    break;
-                case "4. Level 3":
-                    barrierUIManager.SetBarrierLimits(0, 1, 3);
-                    break;
-                case "5. Level 4":
-                    barrierUIManager.SetBarrierLimits(0, 4, 1);
-                    break;
-            }
+            if (barrierUIManager == null || settings == null) yield break;
+            barrierUIManager.SetBarrierLimits(settings.basicBarriers, settings.bounceBarriers, settings.reflectBarriers);
         }
     }
 }
