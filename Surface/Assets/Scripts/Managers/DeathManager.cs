@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -12,7 +13,26 @@ namespace Managers
         public GameObject enemyDeathMenu;  // Assign EnemyDeathMenu GameObject
 
         private GameObject _barrierUI;
+        private bool _deathReported;
         public bool IsGameOver { get; private set; }
+
+        /// <summary>
+        /// The one way to end the level: shows the death screen for "Player" or "Enemy" after the delay.
+        /// Only the first report counts; later ones (a laser touching the player every frame, two hazards at
+        /// once) are ignored until the level reloads.
+        /// </summary>
+        public static void ReportDeath(string who, float delay)
+        {
+            if (Instance == null || Instance._deathReported || Instance.IsGameOver) return;
+            Instance._deathReported = true;
+            Instance.StartCoroutine(Instance.ShowDeathAfter(who, delay));
+        }
+
+        private IEnumerator ShowDeathAfter(string who, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            TriggerDeath(who);
+        }
         
         void Awake()
         {

@@ -1,4 +1,3 @@
-using System.Collections;
 using Managers;
 using UnityEngine;
 
@@ -51,7 +50,6 @@ namespace Enemy
 
         private int _currentAnimation;
         private bool _neutral;
-        private bool _deathReported;
         private float _nextSightCheck;
         private bool _canSeePlayer;
         private float _lastSeenTime = float.NegativeInfinity;
@@ -231,19 +229,8 @@ namespace Enemy
             ReportDeath("Enemy", 1.1f);
         }
 
-        /// <summary>Shows the game-over screen for the player or this enemy, once.</summary>
-        protected void ReportDeath(string who, float delay)
-        {
-            if (_deathReported) return;
-            _deathReported = true;
-            StartCoroutine(ReportDeathAfter(who, delay));
-        }
-
-        private IEnumerator ReportDeathAfter(string who, float delay)
-        {
-            yield return new WaitForSeconds(delay);
-            DeathManager.Instance.TriggerDeath(who);
-        }
+        /// <summary>Shows the game-over screen for the player or this enemy (DeathManager keeps only the first report).</summary>
+        protected static void ReportDeath(string who, float delay) => DeathManager.ReportDeath(who, delay);
 
         private void EnterDeath()
         {
