@@ -125,9 +125,12 @@ player along without any special code.
 
 Most of the weight was in the art, not the code.
 
-- 105 textures, mostly the player's animation frames, had compression switched off: about 930 MB of video
-  memory, and a large part of the old 3 GB Windows build. They are compressed now at their original size,
-  so the game looks the same.
+- Textures were 99% of the old 3 GB build. 471 of the 539 sprites had a side that isn't a multiple of 4, and
+  the GPU formats used on Windows and in browsers can only compress textures that are, so Unity quietly kept
+  them raw. The animation frames were the worst: each one is a large canvas with the character in the middle.
+  The sprites are now packed into sprite atlases (one per character, one per level's environment, props, UI),
+  which compress and drop the empty space around each frame: 554 sprites in 39 compressed pages, about
+  576 MB instead of 2.9 GB, and the art looks the same.
 - The web build gets its own texture limits (2048 for level backgrounds, 1024 for characters, props and UI),
   which keeps the download and the browser's memory small enough for phones later.
 - Music streams from disk on Windows instead of being unpacked into memory (a three-minute track is about
@@ -136,7 +139,8 @@ Most of the weight was in the art, not the code.
 - In the code: a gate that started a new coroutine every frame, bounce barriers that allocated a contact array
   on every physics step, animations looked up by name every frame, and lasers that started a new death every
   frame while touching the player.
-- The web build uses Brotli compression with the decompression fallback itch.io needs.
+- The web build uses Brotli compression with the decompression fallback itch.io needs. It went from about
+  98 MB to about 52 MB.
 
 ## How it was made
 
