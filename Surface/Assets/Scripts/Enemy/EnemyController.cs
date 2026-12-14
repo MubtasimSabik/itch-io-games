@@ -195,11 +195,6 @@ namespace Enemy
             return state.shortNameHash == animation && state.normalizedTime >= 1f;
         }
 
-        protected AudioSource FindAudio(string childName)
-        {
-            var child = transform.Find(childName);
-            return child != null ? child.GetComponent<AudioSource>() : null;
-        }
 
         protected static void StartLoop(AudioSource source, AudioClip clip)
         {

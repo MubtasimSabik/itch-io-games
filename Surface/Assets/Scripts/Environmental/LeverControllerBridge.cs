@@ -10,13 +10,12 @@ namespace Environmental
         [Header("Bridge Controller")]
         public TrickBridgeController bridgeController;
 
-        private AudioSource _platformAudio;
+        [SerializeField] private AudioSource _platformAudio;
         private bool _isOn;
 
         protected override void Start()
         {
             base.Start();
-            _platformAudio = FindAudio("Platform_Audio");
         }
 
         protected override void OnHoldComplete()

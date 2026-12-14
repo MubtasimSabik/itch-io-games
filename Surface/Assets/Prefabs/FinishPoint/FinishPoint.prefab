@@ -84,6 +84,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   finishAudioClip: {fileID: 8300000, guid: 073bc44a1bcda7b4188680df4f54af63, type: 3}
+  _finishAudio: {fileID: 1548673454648407415}
   animator: {fileID: 1565451842603873210}
 --- !u!1 &2423602510387479824
 GameObject:

@@ -8,11 +8,10 @@ namespace Barriers
         public float bounce = 30f;
 
         public AudioClip bounceClip;
-        private AudioSource _bounceAudio;
+        [SerializeField] private AudioSource _bounceAudio;
 
         private void Start()
         {
-            _bounceAudio = transform.Find("BounceAudioSource").GetComponent<AudioSource>();
         }
 
         private void OnCollisionStay2D(Collision2D collision)

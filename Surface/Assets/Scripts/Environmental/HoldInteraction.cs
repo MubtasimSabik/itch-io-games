@@ -73,11 +73,6 @@ namespace Environmental
             if (showSpinner != null) showSpinner.SetActive(show);
         }
 
-        protected AudioSource FindAudio(string childName)
-        {
-            var child = transform.Find(childName);
-            return child != null ? child.GetComponent<AudioSource>() : null;
-        }
     }
 
     /// <summary>A hold interaction drawn as a lever: one child object for "off" and one for "on".</summary>

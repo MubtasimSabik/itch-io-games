@@ -7,7 +7,7 @@ namespace Environmental
     {
         
         public AudioClip rampAudioClip; 
-        private AudioSource _rampAudio;
+        [SerializeField] private AudioSource _rampAudio;
         
         public GameObject rampClosed; // Reference to the closed ramp prefab
         public GameObject rampOpened; // Reference to the opened ramp prefab
@@ -20,7 +20,6 @@ namespace Environmental
 
         void Start()
         {
-            _rampAudio = transform.Find("DrawBridge_Audio").GetComponent<AudioSource>();
 
             // Ensure the closed ramp is active and the open ramp is inactive at the start
             if (rampClosed != null) rampClosed.SetActive(true);

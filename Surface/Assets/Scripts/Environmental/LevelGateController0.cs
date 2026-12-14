@@ -6,13 +6,12 @@ namespace Environmental
    {
       public TerminalController terminal1, terminal2;
       public AudioClip gateClip;
-      private AudioSource _gateAudio;
+      [SerializeField] private AudioSource _gateAudio;
       private bool _gateSoundPlayed;
 
 
       private void Start()
       {
-         _gateAudio = transform.Find("Door_Audio").GetComponent<AudioSource>();
       }
 
       private void Update()
@@ -33,7 +32,7 @@ namespace Environmental
       }
       private void PlayGateSound()
       {
-         _gateAudio.PlayOneShot(gateClip);
+         if (_gateAudio != null) _gateAudio.PlayOneShot(gateClip);
       }
       private void DisableGate()
       {

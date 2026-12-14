@@ -10064,6 +10064,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   platformAudioClip: {fileID: 8300000, guid: 7af97d6afd052fb44b7bc4eaa7be41c1, type: 3}
   platform: {fileID: 6716834403738141754}
+  _platformAudio: {fileID: 1805967064}
 --- !u!4 &656508107 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 963842582274014758, guid: 642f020373beb674683b92542c08a568, type: 3}
@@ -10492,6 +10493,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1451261069}
     - target: {fileID: 2909787512302635769, guid: 08fb269f4da50ba419c52dbf71fd3a75, type: 3}
+      propertyPath: _walkAudio
+      value: 
+      objectReference: {fileID: 233595459}
+    - target: {fileID: 2909787512302635769, guid: 08fb269f4da50ba419c52dbf71fd3a75, type: 3}
       propertyPath: chaseRange
       value: 10
       objectReference: {fileID: 0}
@@ -10499,6 +10504,10 @@ PrefabInstance:
       propertyPath: rightBound
       value: 
       objectReference: {fileID: 1451261068}
+    - target: {fileID: 2909787512302635769, guid: 08fb269f4da50ba419c52dbf71fd3a75, type: 3}
+      propertyPath: _alertAudio
+      value: 
+      objectReference: {fileID: 1340043504}
     - target: {fileID: 2909787512302635769, guid: 08fb269f4da50ba419c52dbf71fd3a75, type: 3}
       propertyPath: idleDuration
       value: 1
@@ -23734,6 +23743,7 @@ MonoBehaviour:
   terminal1: {fileID: 501092477}
   terminal2: {fileID: 2024088533}
   gateClip: {fileID: 0}
+  _gateAudio: {fileID: 0}
 --- !u!61 &1631359382
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -26732,6 +26742,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 50018077}
     - target: {fileID: 2909787512302635769, guid: 08fb269f4da50ba419c52dbf71fd3a75, type: 3}
+      propertyPath: _walkAudio
+      value: 
+      objectReference: {fileID: 441671459}
+    - target: {fileID: 2909787512302635769, guid: 08fb269f4da50ba419c52dbf71fd3a75, type: 3}
       propertyPath: chaseRange
       value: 10
       objectReference: {fileID: 0}
@@ -26739,6 +26753,10 @@ PrefabInstance:
       propertyPath: rightBound
       value: 
       objectReference: {fileID: 1986249935}
+    - target: {fileID: 2909787512302635769, guid: 08fb269f4da50ba419c52dbf71fd3a75, type: 3}
+      propertyPath: _alertAudio
+      value: 
+      objectReference: {fileID: 1814073284}
     - target: {fileID: 2909787512302635769, guid: 08fb269f4da50ba419c52dbf71fd3a75, type: 3}
       propertyPath: idleDuration
       value: 1
@@ -29972,6 +29990,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 420526009}
     m_Modifications:
     - target: {fileID: -8299425114846615752, guid: f1ee2a2aa5fc54846a217e21d45ebaf6, type: 3}
+      propertyPath: _platformAudio
+      value: 
+      objectReference: {fileID: 2129944846}
+    - target: {fileID: -8299425114846615752, guid: f1ee2a2aa5fc54846a217e21d45ebaf6, type: 3}
       propertyPath: bridgeController
       value: 
       objectReference: {fileID: 8591574466548416413}
@@ -31049,6 +31071,10 @@ PrefabInstance:
       propertyPath: leverOff
       value: 
       objectReference: {fileID: 776316512901505524}
+    - target: {fileID: 1553454441475513246, guid: b34e12f6a90a3e3489bf1979444c4038, type: 3}
+      propertyPath: _gateAudio
+      value: 
+      objectReference: {fileID: 912318980}
     - target: {fileID: 1553454441475513246, guid: b34e12f6a90a3e3489bf1979444c4038, type: 3}
       propertyPath: showSpinner
       value: 

@@ -16,7 +16,7 @@ namespace Environmental
         public BridgeController bridgeController1;
         public BridgeController bridgeController2;
 
-        private AudioSource _leverAudio;
+        [SerializeField] private AudioSource _leverAudio;
         private bool _isOn;
 
         protected override bool CanInteract => !_isOn;
@@ -25,7 +25,6 @@ namespace Environmental
         {
             base.Start();
             if (ePrompt != null) ePrompt.SetActive(false);
-            _leverAudio = FindAudio("Lever_Audio");
         }
 
         protected override void OnPlayerNearbyChanged(bool nearby)

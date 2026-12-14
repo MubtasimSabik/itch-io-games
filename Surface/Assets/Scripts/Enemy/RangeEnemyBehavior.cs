@@ -39,10 +39,10 @@ namespace Enemy
 
         private State _state;
 
-        private AudioSource _idleAudio;
-        private AudioSource _throwAudio;
-        private AudioSource _alertAudio;
-        private AudioSource _walkAudio;
+        [SerializeField] private AudioSource _idleAudio;
+        [SerializeField] private AudioSource _throwAudio;
+        [SerializeField] private AudioSource _alertAudio;
+        [SerializeField] private AudioSource _walkAudio;
 
         protected override bool StartsFacingRight => false;
 
@@ -51,10 +51,6 @@ namespace Enemy
             base.Start();
             isAggro = true;
 
-            _idleAudio = FindAudio("Enemy_Audio");
-            _alertAudio = FindAudio("EnemyAlert_Audio");
-            _walkAudio = FindAudio("EnemyWalk_Audio");
-            _throwAudio = FindAudio("EnemyThrow_Audio");
 
             Enter(State.SlowWalk);
         }

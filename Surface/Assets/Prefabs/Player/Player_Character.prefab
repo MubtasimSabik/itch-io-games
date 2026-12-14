@@ -615,6 +615,7 @@ MonoBehaviour:
   barrierPlanningClip: {fileID: 8300000, guid: 8f34b0516625587428e926073b12a862, type: 3}
   barrierPlacingClip: {fileID: 8300000, guid: 4bd235a56d0bf154280350adc47fa3b6, type: 3}
   spawnDistance: 7
+  _barriersAudio: {fileID: 1691712211281918445}
   barrierOutlinePrefabs:
   - {fileID: 754112427577916336, guid: 21e2c062bee1a4b4ca1d9d436624688f, type: 3}
   - {fileID: 8952443749484727639, guid: 4191a5fe3b167d84bbdf2fb1a803aa32, type: 3}
@@ -716,6 +717,8 @@ MonoBehaviour:
   barrierPlacing: barrier_placing
   barrierPlanning: barrier_planning
   playerDeath: player_death
+  _runAudio: {fileID: 1641220635902601313}
+  _jumpLandAudio: {fileID: 4370015601671845546}
   jumpClip: {fileID: 8300000, guid: 556c41146f65d00409ae870d22832ac0, type: 3}
   landClip: {fileID: 8300000, guid: 37938fd35c3af0843b282b86ac77093a, type: 3}
   runClip: {fileID: 8300000, guid: b94ec5563661a4a498e00cdf95eb7003, type: 3}

@@ -10,7 +10,7 @@ namespace Switches
         public AudioClip leverAudioClip;
         public GameObject barrier;
 
-        private AudioSource _leverAudio;
+        [SerializeField] private AudioSource _leverAudio;
         private bool _isOn;
 
         protected override bool CanInteract => !_isOn;
@@ -18,7 +18,6 @@ namespace Switches
         protected override void Start()
         {
             base.Start();
-            _leverAudio = FindAudio("Lever_Audio");
         }
 
         protected override void OnHoldComplete()

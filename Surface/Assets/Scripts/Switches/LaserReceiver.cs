@@ -7,13 +7,12 @@ namespace Switches
 
         public AudioClip receiverAudioClip;
         
-        private AudioSource _receiverAudio;
+        [SerializeField] private AudioSource _receiverAudio;
         
         public bool isActivated;
 
         public void Start()
         {
-            _receiverAudio = transform.Find("Receiver_Audio").GetComponent<AudioSource>();
         }
         
         public void Activate()

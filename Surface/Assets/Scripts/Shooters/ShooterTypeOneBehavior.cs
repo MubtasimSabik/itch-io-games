@@ -5,7 +5,7 @@ namespace Shooters
     public class ShooterTypeOneBehavior : MonoBehaviour
     {
         public AudioClip shooterAudioClip; 
-        private AudioSource _shooterAudio;
+        [SerializeField] private AudioSource _shooterAudio;
         
         [Header("Projectile Settings")]
         public GameObject projectilePrefab;
@@ -18,7 +18,6 @@ namespace Shooters
 
         private void Start()
         {
-            _shooterAudio = transform.Find("Shooter_Audio").GetComponent<AudioSource>();
         }
 
         void Update()

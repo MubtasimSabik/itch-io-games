@@ -15,7 +15,7 @@ namespace Environmental
         public GameObject laser1;
         public GameObject laser2;
 
-        private AudioSource _bridgeAudio;
+        [SerializeField] private AudioSource _bridgeAudio;
         private bool _isActivated;
 
         protected override bool CanInteract => !_isActivated;
@@ -23,7 +23,6 @@ namespace Environmental
         protected override void Start()
         {
             base.Start();
-            _bridgeAudio = FindAudio("Bridge_Audio");
         }
 
         protected override void OnHoldComplete()

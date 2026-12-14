@@ -44,11 +44,11 @@ namespace Enemy
         private Collider2D _handCollider;
         private bool _hitThisSwing;
 
-        private AudioSource _idleAudio;
-        private AudioSource _attackAudio;
-        private AudioSource _alertAudio;
-        private AudioSource _walkAudio;
-        private AudioSource _chaseAudio;
+        [SerializeField] private AudioSource _idleAudio;
+        [SerializeField] private AudioSource _attackAudio;
+        [SerializeField] private AudioSource _alertAudio;
+        [SerializeField] private AudioSource _walkAudio;
+        [SerializeField] private AudioSource _chaseAudio;
 
         protected override bool StartsFacingRight => true;
 
@@ -61,11 +61,6 @@ namespace Enemy
             _handCollider = transform.Find("HandCollider").GetComponent<Collider2D>();
             _handCollider.enabled = false;
 
-            _idleAudio = FindAudio("Enemy_Audio");
-            _alertAudio = FindAudio("EnemyAlert_Audio");
-            _walkAudio = FindAudio("EnemyWalk_Audio");
-            _chaseAudio = FindAudio("EnemyChase_Audio");
-            _attackAudio = FindAudio("EnemyAttack_Audio");
 
             Enter(State.SlowWalk);
         }

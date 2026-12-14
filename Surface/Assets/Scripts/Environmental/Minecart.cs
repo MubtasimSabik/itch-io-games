@@ -7,14 +7,13 @@ namespace Environmental
     {
         public AudioClip minecartAudioClip;
         
-        private AudioSource _minecartAudio;
+        [SerializeField] private AudioSource _minecartAudio;
     
         private Coroutine _loopCoroutine;
 
     
         void Start()
         {
-            _minecartAudio = transform.Find("Cart_Audio").GetComponent<AudioSource>();
             _loopCoroutine = StartCoroutine(LoopMinecartSound());
         }
 

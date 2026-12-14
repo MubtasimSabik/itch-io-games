@@ -49,8 +49,8 @@ namespace Shooters
         protected virtual bool IsFiring => Line.enabled;
 
         protected LineRenderer Line;
-        private AudioSource _loopAudio;
-        private AudioSource _impactAudio;
+        [SerializeField] private AudioSource _loopAudio;
+        [SerializeField] private AudioSource _impactAudio;
 
         private readonly List<LineRenderer> _segments = new List<LineRenderer>();
         private readonly List<Collider2D> _reflectingOff = new List<Collider2D>();
@@ -66,8 +66,6 @@ namespace Shooters
             Line.useWorldSpace = true;
             _segments.Add(Line);
 
-            _loopAudio = FindAudio("Laser_Audio");
-            _impactAudio = FindAudio("Laser_ImpactAudios");
 
             if (laserSource == null)
             {
@@ -232,10 +230,5 @@ namespace Shooters
             if (_impactAudio != null && clip != null) _impactAudio.PlayOneShot(clip);
         }
 
-        private AudioSource FindAudio(string childName)
-        {
-            var child = transform.Find(childName);
-            return child != null ? child.GetComponent<AudioSource>() : null;
-        }
     }
 }

@@ -8,14 +8,13 @@ namespace Environmental
     {
         public LaserReceiver laserReceiver;
         public AudioClip gateClip;
-        private AudioSource _gateAudio;
+        [SerializeField] private AudioSource _gateAudio;
         private bool _gateSoundPlayed;
         private bool _opening;
 
 
         private void Start()
         {
-            _gateAudio = transform.Find("Door_Audio").GetComponent<AudioSource>();
             _gateSoundPlayed = false;
         }
 

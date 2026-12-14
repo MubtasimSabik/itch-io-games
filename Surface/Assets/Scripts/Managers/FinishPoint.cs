@@ -6,14 +6,13 @@ namespace Managers
     public class FinishPoint : MonoBehaviour
     {
         public AudioClip finishAudioClip; 
-        private AudioSource _finishAudio;
+        [SerializeField] private AudioSource _finishAudio;
         
         public Animator animator;
         private static readonly int End1 = Animator.StringToHash("End");
 
         private void Start()
         {
-            _finishAudio = transform.Find("Finish_Audio").GetComponent<AudioSource>();
             animator = GetComponentInChildren<Animator>();
         }
 

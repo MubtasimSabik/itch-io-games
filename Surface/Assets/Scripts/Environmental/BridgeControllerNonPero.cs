@@ -7,7 +7,7 @@ namespace Environmental
     {
         
         public AudioClip drawBridgeAudioClip; 
-        private AudioSource _drawBridgeAudio;
+        [SerializeField] private AudioSource _drawBridgeAudio;
         
         public GameObject bridgeClosed; // Closed bridge object (with animation)
         public GameObject bridgeOpened; // Opened bridge object (static)
@@ -21,7 +21,6 @@ namespace Environmental
         void Start()
         {
             _animator = GetComponent<Animator>();
-            _drawBridgeAudio = transform.Find("DrawBridge_Audio").GetComponent<AudioSource>();
 
             _isOpen = false;
             SetBridgeState(_isOpen); // Ensure it starts in closed state

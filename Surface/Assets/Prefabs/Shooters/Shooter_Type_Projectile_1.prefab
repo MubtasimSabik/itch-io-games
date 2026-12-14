@@ -37,6 +37,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0.041, y: -0.118, z: 19.265}
 --- !u!212 &9173035723566763032
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -55,6 +56,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -76,9 +79,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1619598775
   m_SortingLayer: -1
   m_SortingOrder: 12
+  m_MaskInteraction: 0
   m_Sprite: {fileID: -2832193153261006083, guid: c87f37ff0ef9f544ab885aa3743b964e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -88,7 +93,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!114 &1691629532437352770
 MonoBehaviour:
@@ -103,6 +107,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   shooterAudioClip: {fileID: 8300000, guid: e992ffafc8da9134c8062d0951a4c5ae, type: 3}
+  _shooterAudio: {fileID: 8000563585469676488}
   projectilePrefab: {fileID: 1230104793359873385, guid: ee7f8b7f164a30640bf44cd8dee29c2b, type: 3}
   spawnPoint: {fileID: 505426299800536105}
   shootInterval: 4

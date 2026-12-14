@@ -15,16 +15,14 @@ namespace Enemy
         private State _state;
         private int _terminalAreasInside;
 
-        private AudioSource _alertAudio;
-        private AudioSource _walkAudio;
+        [SerializeField] private AudioSource _alertAudio;
+        [SerializeField] private AudioSource _walkAudio;
 
         protected override bool StartsFacingRight => true;
 
         protected override void Start()
         {
             base.Start();
-            _alertAudio = FindAudio("EnemyAlert_Audio");
-            _walkAudio = FindAudio("EnemyWalk_Audio");
             Enter(State.Walk);
         }
 

@@ -9,12 +9,11 @@ namespace Switches
         public GateController gate;
         public AudioClip gateClip;
 
-        private AudioSource _gateAudio;
+        [SerializeField] private AudioSource _gateAudio;
 
         protected override void Start()
         {
             base.Start();
-            _gateAudio = FindAudio("Gate_Audio");
         }
 
         protected override void OnPressed() => SetGate(true);

@@ -10,13 +10,12 @@ namespace Environmental
         [Header("Gate Controller")]
         public GateController gateController;
 
-        private AudioSource _gateAudio;
+        [SerializeField] private AudioSource _gateAudio;
         private bool _isOn;
 
         protected override void Start()
         {
             base.Start();
-            _gateAudio = FindAudio("Gate_Audio");
         }
 
         protected override void OnHoldComplete()
