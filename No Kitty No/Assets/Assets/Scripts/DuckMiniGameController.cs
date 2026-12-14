@@ -23,11 +23,13 @@ namespace Assets.Scripts
         public GameObject interiorBroken;
 
         private bool _isInRange;
+        private bool _started;
 
         void Update()
         {
-            if (_isInRange && Input.GetKeyDown(KeyCode.E))
+            if (_isInRange && !_started && Input.GetKeyDown(KeyCode.E))
             {
+                _started = true;
                 StartCoroutine(StartMinigameSequence());
             }
         }
