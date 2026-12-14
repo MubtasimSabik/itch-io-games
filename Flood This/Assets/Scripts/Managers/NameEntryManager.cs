@@ -80,18 +80,12 @@ namespace Managers
         {
             if (!BothReady()) return;
 
-            if (_p1Controls.Player_1.Select.IsPressed())
-                _holdTimers[0] += Time.deltaTime;
-            else
-                _holdTimers[0] = 0f;
+            _holdTimers[0] = _p1Controls.Player_1.Select.IsPressed() ? _holdTimers[0] + Time.deltaTime : 0f;
+            _holdTimers[1] = _p2Controls.Player_2.Select.IsPressed() ? _holdTimers[1] + Time.deltaTime : 0f;
 
-            if (_holdTimers[0] >= holdDuration && _holdTimers[1] >= holdDuration)
-            {
-                //Debug.Log("Returning to title screen.");
-                StartManager.SkipToMenu = false;
-                StartManager.AntSelected = false;
+            // Either player holding Select returns to the title.
+            if (_holdTimers[0] >= holdDuration || _holdTimers[1] >= holdDuration)
                 SceneManager.LoadScene("Title_Screen");
-            }
         }
 
 
