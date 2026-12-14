@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c686e4feaded33459ad57b083940dce, type: 3}
+  m_Name: PlayerMovementSettings
+  m_EditorClassIdentifier: Assembly-CSharp::Player.PlayerMovementSettings
+  maxSpeed: 30
+  groundAcceleration: 400
+  groundDeceleration: 500
+  airAcceleration: 200
+  airDeceleration: 120
+  jumpSpeed: 20
+  coyoteTime: 0.1
+  jumpBufferTime: 0.12
+  jumpReleaseMultiplier: 0.5
+  risingGravityMultiplier: 1.5
+  fallingGravityMultiplier: 2

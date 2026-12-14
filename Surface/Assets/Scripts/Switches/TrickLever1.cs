@@ -1,3 +1,4 @@
+using Managers;
 using Player;
 using UnityEngine;
 
@@ -59,7 +60,7 @@ namespace Switches
         {
             if (!_isNearLever || _isOn) return;
 
-            if (Input.GetKey(KeyCode.E))
+            if (GameInput.Player.Action.IsPressed())
             {
                 ShowSpinner(true);
                 _holdTimer += Time.deltaTime;

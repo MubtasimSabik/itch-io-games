@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Managers
@@ -16,9 +17,9 @@ namespace Managers
         {
             ForceHideCursor();
 
-            if (cursorImage != null)
+            if (cursorImage != null && Mouse.current != null)
             {
-                Vector2 cursorPos = Input.mousePosition;
+                Vector2 cursorPos = Mouse.current.position.ReadValue();
 
                 // NaN protection
                 if (float.IsNaN(cursorPos.x) || float.IsNaN(cursorPos.y))

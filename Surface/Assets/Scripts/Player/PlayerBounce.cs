@@ -31,7 +31,8 @@ namespace Player
             _playerBody = GetComponent<Rigidbody2D>();
             _walk = GetComponent<PlayerWalk>();
             // Distance = speed^2 / (2 x deceleration), so scaling speed by s and distance by d scales deceleration by s^2 / d.
-            var risingDeceleration = Mathf.Abs(Physics2D.gravity.y) * _playerBody.gravityScale * PlayerJump.RisingGravityMultiplier;
+            var risingGravity = GetComponent<PlayerJump>().Settings.risingGravityMultiplier;
+            var risingDeceleration = Mathf.Abs(Physics2D.gravity.y) * _playerBody.gravityScale * risingGravity;
             _sidewaysDeceleration = risingDeceleration * sidewaysSpeedMultiplier * sidewaysSpeedMultiplier / sidewaysDistanceMultiplier;
         }
 
@@ -45,7 +46,7 @@ namespace Player
             }
             else if (_sidewaysSpeed != 0f)
             {
-                var holdLevel = Mathf.Abs(_sidewaysSpeed) > _walk.speed;
+                var holdLevel = Mathf.Abs(_sidewaysSpeed) > _walk.MaxSpeed;
                 _playerBody.linearVelocity = new Vector2(_sidewaysSpeed, holdLevel ? 0f : _playerBody.linearVelocity.y);
                 _sidewaysSpeed = Mathf.MoveTowards(_sidewaysSpeed, 0f, _sidewaysDeceleration * Time.fixedDeltaTime);
                 if (_sidewaysSpeed == 0f) PlayerVariables.IsBeingPushed = false;

@@ -1,3 +1,4 @@
+using Managers;
 using Player;
 using UnityEngine;
 using System.Collections;
@@ -71,7 +72,7 @@ namespace Environmental
         {
             if (!_isNearLever || _isOn) return; // Prevent interaction if already on
 
-            if (Input.GetKey(KeyCode.E))
+            if (GameInput.Player.Action.IsPressed())
             {
                 ShowSpinner(true);
                 _holdTimer += Time.deltaTime;

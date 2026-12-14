@@ -128,17 +128,20 @@ namespace Player
                 _isLanding = true; // Mark as landing state
             }
             
+            // The landing animation plays when standing still, but never holds the player in place:
+            // running or jumping cancels it straight away.
             if (_isLanding)
             {
-                PlayerVariables.CanMove = false;
-                if (state.IsName(playerLand) &&
-                    state.normalizedTime >= 1.0f)
+                var landingFinished = state.IsName(playerLand) && state.normalizedTime >= 1.0f;
+                if (landingFinished || PlayerVariables.IsWalking || PlayerVariables.IsJumping)
                 {
-                    _isLanding = false; // Clear landing state
-                    PlayerVariables.CanMove = true;
+                    _isLanding = false;
                     _isLandSoundPlaying = false;
                 }
-                return;
+                else
+                {
+                    return;
+                }
             }
         
             // Barrier Animations

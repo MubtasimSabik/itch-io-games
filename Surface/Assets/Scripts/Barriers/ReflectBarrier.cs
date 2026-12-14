@@ -1,3 +1,4 @@
+using Managers;
 using UnityEngine;
 using Player;
 
@@ -34,7 +35,7 @@ namespace Barriers
 
         void Update()
         {
-            if (_playerNearby && Input.GetKey(KeyCode.E))
+            if (_playerNearby && GameInput.Player.Action.IsPressed())
             {
                 _isMovingBarrier = true;
             }
@@ -51,8 +52,8 @@ namespace Barriers
 
         private void MoveBarrier()
         {
-            float horizontalInput = Input.GetAxisRaw("Horizontal"); // A/D or Left/Right
-            float verticalInput = Input.GetAxisRaw("Vertical"); // W/S or Up/Down
+            float horizontalInput = GameInput.MoveX; // A/D or Left/Right
+            float verticalInput = GameInput.MoveY; // W/S or Up/Down
 
             if (horizontalInput != 0 || verticalInput != 0) 
             {

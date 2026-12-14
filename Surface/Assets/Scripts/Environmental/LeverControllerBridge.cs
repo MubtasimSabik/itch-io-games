@@ -1,3 +1,4 @@
+using Managers;
 using UnityEngine;
 
 namespace Environmental
@@ -61,7 +62,7 @@ namespace Environmental
         {
             if (!_isNearLever) return;
 
-            if (Input.GetKey(KeyCode.E))
+            if (GameInput.Player.Action.IsPressed())
             {
                 ShowSpinner(true);
                 _holdTimer += Time.deltaTime;

@@ -1,3 +1,4 @@
+using Managers;
 using UnityEngine;
 using Menu;
 
@@ -38,7 +39,7 @@ namespace Player
         {
             if (!PauseMenu.IsPaused)
             {
-                if (Input.GetKeyDown(KeyCode.R))
+                if (GameInput.Player.Rotate.WasPressedThisFrame())
                 {
                     _isVertical = !_isVertical; 
                     //PlayerVariables.IsBarrierPlanning = true;
@@ -50,7 +51,7 @@ namespace Player
                     _barriersAudio.Play();
                 }
 
-                if (Input.GetKeyDown(KeyCode.F))
+                if (GameInput.Player.Place.WasPressedThisFrame())
                 {
                     if (_isOutlineActive)
                     {
@@ -70,12 +71,12 @@ namespace Player
                     }
                 }
 
-                if (Input.GetKeyDown(KeyCode.Z))
+                if (GameInput.Player.Undo.WasPressedThisFrame())
                 {
                     RemoveLastSpawnedBarrier();
                 }
                 
-                if (Input.GetKeyDown(KeyCode.Q))
+                if (GameInput.Player.Change.WasPressedThisFrame())
                 {
                     _barriersAudio.clip = barrierSwitchClip;
                     _barriersAudio.loop = false;

@@ -2,95 +2,74 @@ using UnityEngine;
 using Menu;
 using Managers;
 using System.Collections;
+
 namespace Player
 {
+    /// <summary>
+    /// Running. Speed eases towards the input with separate ground and air acceleration (PlayerMovementSettings),
+    /// so starts and stops are quick on the ground and jumps keep their momentum in the air.
+    /// </summary>
     public class PlayerWalk : MonoBehaviour
     {
-        private Rigidbody2D _playerBody;
-        private float _moveInputHorizontal;
-        private PlayerJump _playerJump;
-        private AudioSource _playerAudio;
-        
-        
-        public float speed;
-        //private float _startingGravity;
-        
+        // Ramps tilt the run slightly downwards so the player follows the slope instead of launching off it.
+        const float RampSlope = 0.1f;
 
-        // public AudioClip footstepClip;
-        // private bool _isPlayingFootstep;
+        private Rigidbody2D _playerBody;
+        private PlayerJump _playerJump;
+        private float _moveInput;
+
+        public float MaxSpeed => _playerJump.Settings.maxSpeed;
 
         private void Start()
         {
             _playerBody = GetComponent<Rigidbody2D>();
-            PlayerVariables.CanMove = true; // Ensure movement starts enabled
             _playerJump = GetComponent<PlayerJump>();
+            PlayerVariables.CanMove = true;
             PlayerVariables.IsDead = false;
-            //_startingGravity = _playerBody.gravityScale;
         }
 
         private void Update()
         {
-            // Prevent movement if restricted
             if (!PlayerVariables.CanMove || PlayerVariables.IsGrabbing || PlayerVariables.IsDead)
             {
-                _playerBody.linearVelocity = new Vector2(0, _playerBody.linearVelocity.y); // Stop horizontal movement
-                PlayerVariables.IsWalking = false; // Reset walking state
+                _playerBody.linearVelocity = new Vector2(0, _playerBody.linearVelocity.y);
+                PlayerVariables.IsWalking = false;
                 return;
             }
 
-            // Handle horizontal movement input
-            if (!PauseMenu.IsPaused)
-            {
-                _moveInputHorizontal = Input.GetAxis("Horizontal");
-            }
-            
-            //_playerBody.linearVelocity = new Vector2(_moveInputHorizontal * speed, _playerBody.linearVelocity.y);
+            // No input while paused, so the player doesn't keep running after unpausing.
+            _moveInput = PauseMenu.IsPaused ? 0f : Mathf.Clamp(GameInput.MoveX, -1f, 1f);
 
-            if (_playerJump.isOnRamp)
-            {
-                // Adjust movement to align with the ramp's slope
-                Vector2 moveDirection = Vector2.right * _moveInputHorizontal;
-                moveDirection.y = -Mathf.Abs(moveDirection.x) * 0.10f; // Adjust slope handling
-                _playerBody.linearVelocity = moveDirection * speed;
-            }
-            else
-            {
-                // Normal movement
-                _playerBody.linearVelocity = new Vector2(_moveInputHorizontal * speed, _playerBody.linearVelocity.y);
-            }
-            
-            // Update walking state
-            PlayerVariables.IsWalking = Mathf.Abs(_moveInputHorizontal) > 0.01f;
+            var settings = _playerJump.Settings;
+            var grounded = _playerJump.isGrounded;
+            var target = _moveInput * settings.maxSpeed;
+            var hasInput = Mathf.Abs(_moveInput) > 0.01f;
+            var rate = grounded
+                ? (hasInput ? settings.groundAcceleration : settings.groundDeceleration)
+                : (hasInput ? settings.airAcceleration : settings.airDeceleration);
+            var velocityX = Mathf.MoveTowards(_playerBody.linearVelocity.x, target, rate * Time.deltaTime);
 
-            // Flip sprite based on movement direction
-            if (PlayerVariables.IsWalking)
-            {
-                FlipSprite();
-            }
+            _playerBody.linearVelocity = _playerJump.isOnRamp
+                ? new Vector2(velocityX, -Mathf.Abs(velocityX) * RampSlope)
+                : new Vector2(velocityX, _playerBody.linearVelocity.y);
+
+            PlayerVariables.IsWalking = hasInput;
+            if (hasInput) FlipSprite();
         }
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
-            if(collision.collider.CompareTag("Barrier_Bouncy") )
+            if (collision.collider.CompareTag("Barrier_Bouncy"))
             {
                 FlipSprite();
             }
-            if (collision.collider.CompareTag("DeathTag"))
+            if (collision.collider.CompareTag("DeathTag") || collision.collider.CompareTag("Projectile"))
             {
                 PlayerVariables.IsDead = true;
-                //Debug.Log("IsDead is setting to true");
-                StartCoroutine(DelayedDeath(1.1f, "Player")); 
+                StartCoroutine(DelayedDeath(1.1f, "Player"));
             }
-
-            if (collision.collider.CompareTag("Projectile"))
-            {
-                PlayerVariables.IsDead = true;
-                //Debug.Log(PlayerVariables.IsDead);
-                StartCoroutine(DelayedDeath(1.1f, "Player")); 
-            }
-            
         }
-        
+
         private IEnumerator DelayedDeath(float delay, string tagString)
         {
             yield return new WaitForSeconds(delay);
@@ -100,12 +79,12 @@ namespace Player
         private void FlipSprite()
         {
             var scale = transform.localScale;
-            if (_moveInputHorizontal > 0)
+            if (_moveInput > 0)
             {
                 scale.x = Mathf.Abs(scale.x);
                 PlayerVariables.IsFacingRight = true;
             }
-            else if (_moveInputHorizontal < 0)
+            else if (_moveInput < 0)
             {
                 scale.x = -Mathf.Abs(scale.x);
                 PlayerVariables.IsFacingRight = false;
