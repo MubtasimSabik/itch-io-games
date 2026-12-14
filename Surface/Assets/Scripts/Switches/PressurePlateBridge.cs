@@ -1,58 +1,19 @@
 using Environmental;
-using UnityEngine;
 
 namespace Switches
 {
-    public class PressurePlateBridge : MonoBehaviour
+    /// <summary>Plate that flips a bridge between working and stopped each time it is stepped on.</summary>
+    public class PressurePlateBridge : PressurePlateBase
     {
-        public BridgeController bridgeController; // Reference to the BridgeController
-        private Animator _animator;
-        private bool _isPressed; // Tracks the current plate state
-        private bool _bridgeIsOpen; // Tracks if the bridge is open
+        public BridgeController bridgeController;
 
-        private static readonly int IsPressed = Animator.StringToHash("isPressed");
+        private bool _bridgeIsOpen;
 
-        void Start()
+        protected override void OnPressed()
         {
-            _animator = GetComponent<Animator>();
-        }
-
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (other.CompareTag("Player") || other.CompareTag("Enemy"))
-            {
-                _isPressed = true;
-                ToggleBridge(); // Toggle bridge state
-                UpdateAnimatorState();
-                //Debug.Log("Pressure plate activated.");
-            }
-        }
-
-        private void OnTriggerExit2D(Collider2D other)
-        {
-            if (other.CompareTag("Player") || other.CompareTag("Enemy"))
-            {
-                _isPressed = false;
-                UpdateAnimatorState();
-                //Debug.Log("Pressure plate deactivated.");
-            }
-        }
-
-        private void ToggleBridge()
-        {
-            if (bridgeController)
-            {
-                _bridgeIsOpen = !_bridgeIsOpen; // Flip the state
-                bridgeController.SetLeverActivated(_bridgeIsOpen);
-            }
-        }
-
-        private void UpdateAnimatorState()
-        {
-            if (_animator != null)
-            {
-                _animator.SetBool(IsPressed, _isPressed);
-            }
+            if (bridgeController == null) return;
+            _bridgeIsOpen = !_bridgeIsOpen;
+            bridgeController.SetLeverActivated(_bridgeIsOpen);
         }
     }
 }

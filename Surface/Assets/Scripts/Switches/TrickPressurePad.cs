@@ -2,57 +2,27 @@ using UnityEngine;
 
 namespace Switches
 {
-    public class TrickPressurePad : MonoBehaviour
+    /// <summary>One-shot trap plate: stepping on it makes a platform fall through (its collider switches off).</summary>
+    public class TrickPressurePad : PressurePlateBase
     {
-        public AudioClip platformAudioClip; 
+        public AudioClip platformAudioClip;
+        public GameObject platform;
+
         private AudioSource _platformAudio;
-        
-        public GameObject platform; // The platform whose collider will be disabled
 
-        private Animator _animator;
-        private bool _isTriggered ; // Ensures it only triggers once
-        private static readonly int IsPressed = Animator.StringToHash("isPressed");
+        protected override bool OneShot => true;
 
-        void Start()
+        protected override void Start()
         {
-            _animator = GetComponent<Animator>();
-            _platformAudio = transform.Find("Platform_Audio").GetComponent<AudioSource>();
-
-
+            base.Start();
+            _platformAudio = FindAudio("Platform_Audio");
         }
 
-        private void OnTriggerEnter2D(Collider2D other)
+        protected override void OnPressed()
         {
-            if (_isTriggered) return; // Only trigger once
-
-            if (other.CompareTag("Player") || other.CompareTag("Enemy"))
-            {
-                _isTriggered = true;
-                DisablePlatformCollider();
-                UpdateAnimatorState();
-                //Debug.Log("Trick Pressure Pad activated!");
-            }
-        }
-
-        private void DisablePlatformCollider()
-        {
-            if (platform != null)
-            {
-                _platformAudio.PlayOneShot(platformAudioClip);
-                BoxCollider2D component = platform.GetComponent<BoxCollider2D>();
-                if (component != null)
-                {
-                    component.enabled = false; // Disable the collider
-                }
-            }
-        }
-
-        private void UpdateAnimatorState()
-        {
-            if (_animator != null)
-            {
-                _animator.SetBool(IsPressed, true);
-            }
+            if (platform == null) return;
+            if (_platformAudio != null) _platformAudio.PlayOneShot(platformAudioClip);
+            if (platform.TryGetComponent(out BoxCollider2D platformCollider)) platformCollider.enabled = false;
         }
     }
 }

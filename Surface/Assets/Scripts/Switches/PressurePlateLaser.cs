@@ -2,64 +2,23 @@ using UnityEngine;
 
 namespace Switches
 {
-    public class PressurePlateLaser : MonoBehaviour
+    /// <summary>Plate that fires a laser while something stands on it.</summary>
+    public class PressurePlateLaser : PressurePlateBase
     {
-        private Animator _animator; // Reference to the Animator component
-        private bool _isPressed; // Tracks if the pressure plate is pressed
-        public LineRenderer laser; //Assign this in the Inspector
+        public LineRenderer laser;
 
-        private static readonly int IsPressed = Animator.StringToHash("isPressed");
-
-        void Start()
+        protected override void Start()
         {
-            _animator = GetComponent<Animator>(); // Get the Animator component
-            
-            if (laser != null)
-            {
-                laser.enabled = false; //Ensure Laser starts OFF
-            }
+            base.Start();
+            if (laser != null) laser.enabled = false;
         }
 
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (other.CompareTag("Player") || other.CompareTag("Enemy"))
-            {
-                _isPressed = true;
-                UpdateAnimatorState();
-                ToggleLaser(true); //Turn ON the laser
-            }
-        }
+        protected override void OnPressed() => SetLaser(true);
+        protected override void OnReleased() => SetLaser(false);
 
-        private void OnTriggerStay2D(Collider2D other)
+        private void SetLaser(bool on)
         {
-            if (_isPressed)
-            {
-                UpdateAnimatorState();
-            }
-        }
-
-        private void OnTriggerExit2D(Collider2D other)
-        {
-            if (other.CompareTag("Player") || other.CompareTag("Enemy"))
-            {
-                _isPressed = false;
-                UpdateAnimatorState();
-                ToggleLaser(false); // Turn OFF the laser
-            }
-        }
-
-        private void UpdateAnimatorState()
-        {
-            _animator.SetBool(IsPressed, _isPressed);
-        }
-
-        private void ToggleLaser(bool state)
-        {
-            if (laser != null)
-            {
-                laser.enabled = state;
-                //Debug.Log(state ? "Laser Activated!" : "Laser Deactivated!");
-            }
+            if (laser != null) laser.enabled = on;
         }
     }
 }
