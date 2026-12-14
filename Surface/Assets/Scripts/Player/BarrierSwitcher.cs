@@ -14,7 +14,6 @@ namespace Player
         {
             _currentBarrierIndex = 0;
             _uiManager = FindFirstObjectByType<BarrierUIManager>();
-            SetActiveBarrier();
         }
 
         void Update()
@@ -36,7 +35,6 @@ namespace Player
                 if (_uiManager.CanUseBarrier(nextIndex)) // Check if the barrier type has any available barriers
                 {
                     _currentBarrierIndex = nextIndex;
-                    SetActiveBarrier();
                     _uiManager.UpdateBarrierUI();
                     return;
                 }
@@ -45,14 +43,8 @@ namespace Player
             //Debug.LogWarning("No available barriers to switch to!");
         }
 
-        private void SetActiveBarrier()
-        {
-            for (int i = 0; i < barriers.Length; i++)
-            {
-                barriers[i].SetActive(i == _currentBarrierIndex);
-            }
-        }
-
+        // barriers holds prefab assets: the selection is only the index. (Switching the prefabs themselves on
+        // and off used to rewrite the prefab files every time the game ran in the editor.)
         public GameObject GetCurrentBarrier()
         {
             return barriers[_currentBarrierIndex];

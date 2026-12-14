@@ -122,6 +122,7 @@ namespace Player
 
             var activeBarrierPrefab = _barrierSwitcher.GetCurrentBarrier();
             _lastSpawnedBarrier = Instantiate(activeBarrierPrefab, spawnPosition, Quaternion.identity);
+            _lastSpawnedBarrier.SetActive(true);
             _barrierCount = 1;
 
             _lastSpawnedBarrier.transform.rotation = _isVertical ? Quaternion.Euler(0, -180, 0) : Quaternion.Euler(0, 0, -90);
