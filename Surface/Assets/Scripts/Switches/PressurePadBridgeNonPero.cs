@@ -1,38 +1,17 @@
 using Environmental;
-using UnityEngine;
 
 namespace Switches
 {
-    public class PressurePadBridgeNonPero : MonoBehaviour
+    /// <summary>One-shot plate that lowers a drawbridge for good.</summary>
+    public class PressurePadBridgeNonPero : PressurePlateBase
     {
         public BridgeControllerNonPero bridgeController;
-        private Animator _animator;
-        private bool _isPressed;
 
-        private static readonly int IsPressed = Animator.StringToHash("isPressed");
+        protected override bool OneShot => true;
 
-        void Start()
+        protected override void OnPressed()
         {
-            _animator = GetComponent<Animator>();
-        }
-
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (!_isPressed && (other.CompareTag("Player") || other.CompareTag("Enemy")))
-            {
-                _isPressed = true;
-                bridgeController.SetLeverActivated();
-                UpdateAnimatorState();
-                //Debug.Log("Pressure pad activated, opening bridge.");
-            }
-        }
-
-        private void UpdateAnimatorState()
-        {
-            if (_animator != null)
-            {
-                _animator.SetBool(IsPressed, _isPressed);
-            }
+            if (bridgeController != null) bridgeController.SetLeverActivated();
         }
     }
 }

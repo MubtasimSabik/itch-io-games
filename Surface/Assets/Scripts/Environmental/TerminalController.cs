@@ -1,195 +1,84 @@
-using Managers;
 using Enemy;
 using Player;
 using UnityEngine;
 
 namespace Environmental
 {
-    public class TerminalController : MonoBehaviour
+    /// <summary>
+    /// A terminal with two areas: a box where the player can hold interact to switch it off (once), and a
+    /// larger capsule that keeps nearby enemies active. Enemies entering the capsule are switched on; enemies
+    /// leaving it stand down (the escort manages its own terminal areas). Switching the terminal off removes the
+    /// capsule, so every enemy it was powering stands down.
+    /// </summary>
+    public class TerminalController : HoldInteraction
     {
         [Header("Terminal Components")]
-        public GameObject terminalOff;   // Reference to the "off" terminal state
-        public GameObject terminalOn;    // Reference to the "on" terminal state
-        public GameObject ePrompt;       // Reference to the "E" prompt UI element
-        public GameObject showSpinner;
+        public GameObject terminalOff;
+        public GameObject terminalOn;
+        public GameObject ePrompt;
         public bool disableEPrompt;
+        [Tooltip("Starts in the active (red) state.")]
+        public bool isOn = true;
 
-        public bool isOn = true;       // Starts in the "active" (red) state
-        
-        [Header("Terminal Settings")]
-        public float holdDuration = 2f;  // Time required to hold E to toggle the terminal
-        //public float gizmosRadius = 30f;
-        //public bool IsActive => _isOn;   // Public property to expose terminal state
-
-        private EnemyBehavior _enemy;
-        private RangeEnemyBehavior _rangeEnemy;
-        private EscortEnemyBehavior _escortEnemy;
-        private CapsuleCollider2D _aggroCollider;
-        private BoxCollider2D _promptCollider; 
-        private float _holdTimer;   // Tracks how long E has been held
-        private bool _isNearTerminal; // Tracks if the player is near the terminal
-        private bool _hasBeenInteracted; // Tracks if the terminal has already been used
-        
         public AudioClip terminalAudioClip;
+
         private AudioSource _terminalAudio;
+        private CapsuleCollider2D _aggroArea;
+        private BoxCollider2D _promptArea;
+        private bool _used;
 
-        
-        void Start()
+        protected override bool CanInteract => !_used;
+
+        private void Start()
         {
-            InitializeTerminal();
-            _terminalAudio = transform.Find("Terminal_Audio").GetComponent<AudioSource>();
-
-
-            _aggroCollider = GetComponent<CapsuleCollider2D>();
-            _promptCollider = GetComponent<BoxCollider2D>();
-
-        }
-
-        void Update()
-        {
-            if (_hasBeenInteracted) return; 
-            HandleTerminalInteraction();
-        }
-
-        private void OnTriggerEnter2D(Collider2D collision)
-        {
-            if (_hasBeenInteracted) return;
-    
-            if (collision.CompareTag("Player"))
-            {
-                if (collision.IsTouching(_promptCollider))
-                {
-                    _isNearTerminal = true;
-                    ShowEPrompt(true);
-                }
-            }
-
-            if (collision.CompareTag("Enemy"))
-            {
-                _enemy = collision.GetComponent<EnemyBehavior>();
-                _rangeEnemy = collision.GetComponent<RangeEnemyBehavior>();
-                _escortEnemy = collision.GetComponent<EscortEnemyBehavior>();
-
-                if (collision.IsTouching(_aggroCollider))
-                {
-                    if (_enemy != null) //  Only call if the enemy is actually this type
-                    {
-                        _enemy.SetAggro(true);
-                    }
-
-                    if (_rangeEnemy != null) // Only call if the enemy is this type
-                    {
-                        _rangeEnemy.SetAggro(true);
-                    }
-
-                    if (_escortEnemy != null)
-                    {
-                        _escortEnemy.SetAggro(true);
-                    }
-                }
-            }
-        }
-
-
-        private void OnTriggerExit2D(Collider2D collision)
-        {
-            if (collision.CompareTag("Player"))
-            {
-                _isNearTerminal = false;
-                ShowEPrompt(false);
-                ResetHoldTimer();
-            }
-
-            if (collision.CompareTag("Enemy"))
-            {
-                _enemy = collision.GetComponent<EnemyBehavior>();
-                _rangeEnemy = collision.GetComponent<RangeEnemyBehavior>();
-                _escortEnemy = collision.GetComponent<EscortEnemyBehavior>();
-
-                if (_enemy != null) //  Only handle melee enemies if they exist
-                {
-                    _enemy.SetAggro(false);
-                    _enemy.HandleNeutralState();
-                }
-
-                if (_rangeEnemy != null) //  Only handle ranged enemies if they exist
-                {
-                    _rangeEnemy.SetAggro(false);
-                    _rangeEnemy.HandleNeutralState();
-                }
-                // if (_escortEnemy != null) // Only handle escort enemies if they exist
-                // {
-                //     _escortEnemy.SetAggro(false);
-                //     _escortEnemy.HandleNeutralState();
-                // }
-            }
-        }
-
-        
-        private void InitializeTerminal()
-        {
-            // Set initial state to active (red gizmo)
             SetTerminalState(isOn);
-
-            // Hide the "E" prompt at the start
-            if (ePrompt != null) ePrompt.SetActive(false);
+            ShowPrompt(false);
+            _terminalAudio = FindAudio("Terminal_Audio");
+            _aggroArea = GetComponent<CapsuleCollider2D>();
+            _promptArea = GetComponent<BoxCollider2D>();
         }
 
-        private void HandleTerminalInteraction()
+        protected override bool IsInRange(Collider2D player) => _promptArea == null || player.IsTouching(_promptArea);
+
+        protected override void OnPlayerNearbyChanged(bool nearby) => ShowPrompt(nearby && !_used);
+
+        protected override void OnHoldComplete()
         {
-            if (!_isNearTerminal) return;
-
-            if (GameInput.Player.Action.IsPressed())
-            {
-                ShowSpinner(true);
-                _holdTimer += Time.deltaTime;
-
-                if (_holdTimer >= holdDuration)
-                {
-                    _hasBeenInteracted = true; // Mark as interacted
-                    PlayerVariables.IsBarrierPlanning = true;
-                    _terminalAudio.PlayOneShot(terminalAudioClip);
-                    ToggleTerminal();
-                    ResetHoldTimer();
-                    ShowSpinner(false);
-                    ShowEPrompt(false); 
-                    _aggroCollider.enabled = false;
-                }
-            }
-            else
-            {
-                ResetHoldTimer();
-                ShowSpinner(false);
-            }
-        }
-
-        private void ToggleTerminal()
-        {
+            _used = true;
+            PlayerVariables.IsBarrierPlanning = true; // the player's "use" animation
+            if (_terminalAudio != null) _terminalAudio.PlayOneShot(terminalAudioClip);
             isOn = !isOn;
             SetTerminalState(isOn);
-            //Debug.Log($"Terminal toggled to {(_isOn ? "Active (Red)" : "Inactive (Green)")}");
+            ShowPrompt(false);
+            if (_aggroArea != null) _aggroArea.enabled = false;
         }
 
-        private void SetTerminalState(bool isOn)
+        protected override void OnTriggerEnter2D(Collider2D other)
         {
-            if (terminalOff) terminalOff.SetActive(!isOn);
-            if (terminalOn) terminalOn.SetActive(isOn);
+            base.OnTriggerEnter2D(other);
+            if (_used || !other.CompareTag("Enemy") || _aggroArea == null || !other.IsTouching(_aggroArea)) return;
+            if (other.TryGetComponent(out EnemyController enemy)) enemy.SetAggro(true);
         }
 
-        private void ShowEPrompt(bool show)
+        protected override void OnTriggerExit2D(Collider2D other)
         {
-            if (ePrompt == null || disableEPrompt) return; 
+            base.OnTriggerExit2D(other);
+            if (!other.CompareTag("Enemy") || !other.TryGetComponent(out EnemyController enemy)) return;
+            if (enemy is EscortEnemyBehavior) return;
+            enemy.SetAggro(false);
+            enemy.HandleNeutralState();
+        }
+
+        private void SetTerminalState(bool on)
+        {
+            if (terminalOff) terminalOff.SetActive(!on);
+            if (terminalOn) terminalOn.SetActive(on);
+        }
+
+        private void ShowPrompt(bool show)
+        {
+            if (ePrompt == null || disableEPrompt) return;
             ePrompt.SetActive(show);
         }
-        private void ShowSpinner(bool show)
-        {
-            if (showSpinner != null) showSpinner.SetActive(show);
-        }
-
-        private void ResetHoldTimer()
-        {
-            _holdTimer = 0f;
-        }
-        
     }
 }

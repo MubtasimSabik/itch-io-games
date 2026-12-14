@@ -1,159 +1,60 @@
-using Managers;
+using System.Collections;
 using Player;
 using UnityEngine;
-using System.Collections;
 
 namespace Environmental
 {
-    public class LeverController : MonoBehaviour
+    /// <summary>One-shot lever that starts two bridges alternating: one opens while the other closes, every 4 seconds.</summary>
+    public class LeverController : LeverBase
     {
-        public AudioClip leverAudioClip; 
-        private AudioSource _leverAudio;
-        
-        [Header("Lever Components")]
-        public GameObject leverOff;       // Reference to the "off" lever child object
-        public GameObject leverOn;        // Reference to the "on" lever child object
-        public GameObject ePrompt;        // Reference to the "E" prompt UI element
-        public GameObject showSpinner;    // Reference to the hold spinner UI element
+        const float AlternateInterval = 4f;
+
+        public AudioClip leverAudioClip;
+        public GameObject ePrompt;
 
         [Header("Bridge Controllers")]
-        public BridgeController bridgeController1; // First bridge
-        public BridgeController bridgeController2; // Second bridge
+        public BridgeController bridgeController1;
+        public BridgeController bridgeController2;
 
-        [Header("Lever Settings")]
-        public float holdDuration = 1f; // Time required to hold E to toggle the lever
-        private bool _isOn;             // Tracks whether the lever is in the "on" state
-        private float _holdTimer;       // Tracks how long E has been held
-        private bool _isNearLever;      // Tracks if the player is near the lever
-        private bool _isMechanismRunning;
-        
-        void Start()
+        private AudioSource _leverAudio;
+        private bool _isOn;
+
+        protected override bool CanInteract => !_isOn;
+
+        protected override void Start()
         {
-            InitializeLever();
-            _leverAudio = transform.Find("Lever_Audio").GetComponent<AudioSource>();
-        }
-
-        void Update()
-        {
-            HandleLeverInteraction();
-        }
-
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (other.CompareTag("Player"))
-            {
-                _isNearLever = true;
-                ShowEPrompt(true);
-            }
-        }
-
-        private void OnTriggerExit2D(Collider2D other)
-        {
-            if (other.CompareTag("Player"))
-            {
-                _isNearLever = false;
-                ShowEPrompt(false);
-                ResetHoldTimer();
-            }
-        }
-
-        private void InitializeLever()
-        {
-            // Ensure the lever starts in the "off" state
-            SetLeverState(false);
-
-            // Hide the "E" prompt at the start
+            base.Start();
             if (ePrompt != null) ePrompt.SetActive(false);
-
-            // Check if BridgeControllers are assigned
+            _leverAudio = FindAudio("Lever_Audio");
         }
 
-        private void HandleLeverInteraction()
+        protected override void OnPlayerNearbyChanged(bool nearby)
         {
-            if (!_isNearLever || _isOn) return; // Prevent interaction if already on
-
-            if (GameInput.Player.Action.IsPressed())
-            {
-                ShowSpinner(true);
-                _holdTimer += Time.deltaTime;
-
-                if (_holdTimer >= holdDuration)
-                {
-                    ToggleLever();
-                    PlayerVariables.IsBarrierPlanning = true;
-                    ResetHoldTimer();
-                }
-            }
-            else
-            {
-                ResetHoldTimer();
-            }
+            if (ePrompt != null) ePrompt.SetActive(nearby);
         }
 
-        private void ToggleLever()
+        protected override void OnHoldComplete()
         {
-            _isOn = !_isOn;
-            SetLeverState(_isOn);
-            _leverAudio.PlayOneShot(leverAudioClip);
-            
-            if (_isOn)
-            {
-                if (!_isMechanismRunning)
-                {
-                    _isMechanismRunning = true;
-                    StartCoroutine(AlternateBridges());
-                }
-            }
-            else
-            {
-                _isMechanismRunning = false;
-                StopAllCoroutines();
-
-                if (bridgeController1 && bridgeController2)
-                {
-                    // Ensure both bridges are closed when stopping
-                    bridgeController1.SetLeverActivated(false);
-                    bridgeController2.SetLeverActivated(false);
-                }
-            }
+            _isOn = true;
+            SetLeverState(true);
+            if (_leverAudio != null) _leverAudio.PlayOneShot(leverAudioClip);
+            PlayerVariables.IsBarrierPlanning = true; // the player's "pull" animation
+            if (ePrompt != null) ePrompt.SetActive(false);
+            if (bridgeController1 != null && bridgeController2 != null) StartCoroutine(AlternateBridges());
         }
 
         private IEnumerator AlternateBridges()
         {
-            //bool isBridge1Open = true; 
-
-            while (_isMechanismRunning)
+            while (true)
             {
                 bridgeController1.SetLeverActivated(true);
                 bridgeController2.SetLeverActivated(false);
-                yield return new WaitForSeconds(4f);
+                yield return new WaitForSeconds(AlternateInterval);
                 bridgeController1.SetLeverActivated(false);
                 bridgeController2.SetLeverActivated(true);
-                yield return new WaitForSeconds(4f);
+                yield return new WaitForSeconds(AlternateInterval);
             }
-            
-        }
-
-        private void SetLeverState(bool isOn)
-        {
-            if (leverOff) leverOff.SetActive(!isOn);
-            if (leverOn) leverOn.SetActive(isOn);
-        }
-
-        private void ShowEPrompt(bool show)
-        {
-            if (ePrompt != null) ePrompt.SetActive(show);
-        }
-
-        private void ShowSpinner(bool show)
-        {
-            if (showSpinner != null) showSpinner.SetActive(show);
-        }
-
-        private void ResetHoldTimer()
-        {
-            ShowSpinner(false);
-            _holdTimer = 0f;
+            // ReSharper disable once IteratorNeverReturns
         }
     }
 }

@@ -1,116 +1,32 @@
-using Managers;
 using UnityEngine;
 
 namespace Environmental
 {
-    public class LeverControllerGate : MonoBehaviour
+    /// <summary>Lever that opens and closes a gate each time it is pulled.</summary>
+    public class LeverControllerGate : LeverBase
     {
-        
         public AudioClip gateAudioClip;
-        private AudioSource _gateAudio;
-        
-        [Header("Lever Components")]
-        public GameObject leverOff;
-        public GameObject leverOn;
-        public GameObject showSpinner;
 
         [Header("Gate Controller")]
         public GateController gateController;
 
-        [Header("Lever Settings")]
-        public float holdDuration = 1f;
-
+        private AudioSource _gateAudio;
         private bool _isOn;
-        private float _holdTimer;
-        private bool _isNearLever;
 
-        void Start()
+        protected override void Start()
         {
-            InitializeLever();
-            _gateAudio = transform.Find("Gate_Audio").GetComponent<AudioSource>();
+            base.Start();
+            _gateAudio = FindAudio("Gate_Audio");
         }
 
-        void Update()
-        {
-            HandleLeverInteraction();
-        }
-
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (other.CompareTag("Player"))
-            {
-                _isNearLever = true;
-               
-            }
-        }
-
-        private void OnTriggerExit2D(Collider2D other)
-        {
-            if (other.CompareTag("Player"))
-            {
-                _isNearLever = false;
-                
-                ResetHoldTimer();
-            }
-        }
-
-        private void InitializeLever()
-        {
-            SetLeverState(false);
-           
-        }
-
-        private void HandleLeverInteraction()
-        {
-            if (!_isNearLever) return;
-
-            if (GameInput.Player.Action.IsPressed())
-            {
-                ShowSpinner(true);
-                _holdTimer += Time.deltaTime;
-
-                if (_holdTimer >= holdDuration)
-                {
-                    ToggleLever();
-                    ResetHoldTimer();
-                }
-            }
-            else
-            {
-                ResetHoldTimer();
-            }
-        }
-
-        private void ToggleLever()
+        protected override void OnHoldComplete()
         {
             _isOn = !_isOn;
             SetLeverState(_isOn);
-            _gateAudio.PlayOneShot(gateAudioClip);
-
-            if (gateController != null)
-            {
-                if (_isOn)
-                    gateController.OpenGate();  // Turns off the grill
-                else
-                    gateController.CloseGate(); // Turns on the grill
-            }
-        }
-
-        private void SetLeverState(bool isOn)
-        {
-            if (leverOff) leverOff.SetActive(!isOn);
-            if (leverOn) leverOn.SetActive(isOn);
-        }
-
-        private void ShowSpinner(bool show)
-        {
-            if (showSpinner != null) showSpinner.SetActive(show);
-        }
-
-        private void ResetHoldTimer()
-        {
-            ShowSpinner(false);
-            _holdTimer = 0f;
+            if (_gateAudio != null) _gateAudio.PlayOneShot(gateAudioClip);
+            if (gateController == null) return;
+            if (_isOn) gateController.OpenGate();
+            else gateController.CloseGate();
         }
     }
 }

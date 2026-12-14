@@ -1,18 +1,12 @@
-using Managers;
 using UnityEngine;
 
 namespace Environmental
 {
-    public class LeverNonPeroBridgeController : MonoBehaviour
+    /// <summary>One-shot lever that lowers a drawbridge and switches off two lasers.</summary>
+    public class LeverNonPeroBridgeController : LeverBase
     {
         [Header("Audio")]
         public AudioClip bridgeAudioClip;
-        private AudioSource _bridgeAudio;
-        
-        [Header("Lever Components")]
-        public GameObject leverOff;
-        public GameObject leverOn;
-        public GameObject showSpinner;
 
         [Header("Bridge Controller")]
         public DrawBridgeControllerNonPero2 bridgeController;
@@ -21,113 +15,25 @@ namespace Environmental
         public GameObject laser1;
         public GameObject laser2;
 
-        [Header("Lever Settings")]
-        public float holdDuration = 1f;
+        private AudioSource _bridgeAudio;
+        private bool _isActivated;
 
-        private bool _isActivated; 
-        private float _holdTimer;
-        private bool _isNearLever;
+        protected override bool CanInteract => !_isActivated;
 
-        void Start()
+        protected override void Start()
         {
-            InitializeLever();
-            _bridgeAudio = transform.Find("Bridge_Audio").GetComponent<AudioSource>();
+            base.Start();
+            _bridgeAudio = FindAudio("Bridge_Audio");
         }
 
-        void Update()
+        protected override void OnHoldComplete()
         {
-            HandleLeverInteraction();
-        }
-
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (other.CompareTag("Player"))
-            {
-                _isNearLever = true;
-            }
-        }
-
-        private void OnTriggerExit2D(Collider2D other)
-        {
-            if (other.CompareTag("Player"))
-            {
-                _isNearLever = false;
-                ResetHoldTimer();
-            }
-        }
-
-        private void InitializeLever()
-        {
-            SetLeverState(false);
-            
-        }
-
-        private void HandleLeverInteraction()
-        {
-            if (!_isNearLever || _isActivated) return; // Lever already used, do nothing
-
-            if (GameInput.Player.Action.IsPressed())
-            {
-                ShowSpinner(true);
-                _holdTimer += Time.deltaTime;
-
-                if (_holdTimer >= holdDuration)
-                {
-                    ActivateLever();
-                    ResetHoldTimer();
-                }
-            }
-            else
-            {
-                ResetHoldTimer();
-            }
-        }
-
-        private void ActivateLever()
-        {
-            _isActivated = true; // Lever can only be activated once
+            _isActivated = true;
             SetLeverState(true);
-
-            _bridgeAudio.PlayOneShot(bridgeAudioClip);
-            
-            if (bridgeController != null)
-            {
-                bridgeController.ActivateBridge(); // Open the bridge
-            }
-
-            DisableLasers(); //  Disable both laser objects
-        }
-
-        private void DisableLasers()
-        {
-            if (laser1 != null) 
-            {
-                laser1.SetActive(false);
-                //Debug.Log(" Laser 1 Disabled!");
-            }
-
-            if (laser2 != null) 
-            {
-                laser2.SetActive(false);
-                //Debug.Log(" Laser 2 Disabled!");
-            }
-        }
-
-        private void SetLeverState(bool isOn)
-        {
-            if (leverOff) leverOff.SetActive(!isOn);
-            if (leverOn) leverOn.SetActive(isOn);
-        }
-
-        private void ShowSpinner(bool show)
-        {
-            if (showSpinner != null) showSpinner.SetActive(show);
-        }
-
-        private void ResetHoldTimer()
-        {
-            ShowSpinner(false);
-            _holdTimer = 0f;
+            if (_bridgeAudio != null) _bridgeAudio.PlayOneShot(bridgeAudioClip);
+            if (bridgeController != null) bridgeController.ActivateBridge();
+            if (laser1 != null) laser1.SetActive(false);
+            if (laser2 != null) laser2.SetActive(false);
         }
     }
 }
