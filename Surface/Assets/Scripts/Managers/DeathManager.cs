@@ -86,8 +86,6 @@ namespace Managers
                     _barrierUI.SetActive(false);
                 }
 
-                Cursor.lockState = CursorLockMode.None;
-                //Cursor.visible = true;
             }
         }
 
