@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags:
+  - Drop
+  - Puddle
+  - Ground
+  - PourZone
+  - Player_2
+  - Player_1
+  - Item
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - Leaf
+  - Player
+  - Ground
+  - Platform
+  - Drop
+  - Destroyer
+  - Puddle
+  - Divider
+  - Puddle_Tutorial
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: Background
+    uniqueID: 3516099927
+    locked: 0
+  - name: Midground
+    uniqueID: 2864013595
+    locked: 0
+  - name: Foreground
+    uniqueID: 3328274173
+    locked: 0
+  m_RenderingLayers:
+  - Default
