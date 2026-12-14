@@ -174,7 +174,6 @@ namespace Mechanics
         
         public void RegisterDropHit()
         {
-            //Debug.Log("RegisterDropHit called");
             if (!_longPuddleFormed)
             {
                 HandleSmallPuddleDrop();
@@ -186,6 +185,5 @@ namespace Mechanics
         }
     
         public Transform CurrentContactPoint => _currentContactPoint?.transform;
-
     }
 }

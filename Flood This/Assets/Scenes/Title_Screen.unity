@@ -498,7 +498,6 @@ GameObject:
   - component: {fileID: 96455274}
   - component: {fileID: 96455276}
   - component: {fileID: 96455275}
-  - component: {fileID: 96455277}
   m_Layer: 5
   m_Name: Ant_2
   m_TagString: Untagged
@@ -564,19 +563,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 96455273}
   m_CullTransparentMesh: 1
---- !u!114 &96455277
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 96455273}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4287bb2a23d8552409232407cc8ae024, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  lockedBy: 0
 --- !u!1 &114749736
 GameObject:
   m_ObjectHideFlags: 0
@@ -3460,7 +3446,6 @@ GameObject:
   - component: {fileID: 1166573372}
   - component: {fileID: 1166573374}
   - component: {fileID: 1166573373}
-  - component: {fileID: 1166573375}
   m_Layer: 5
   m_Name: Ant_3
   m_TagString: Untagged
@@ -3526,19 +3511,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1166573371}
   m_CullTransparentMesh: 1
---- !u!114 &1166573375
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1166573371}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4287bb2a23d8552409232407cc8ae024, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  lockedBy: 0
 --- !u!1 &1203681963
 GameObject:
   m_ObjectHideFlags: 0
@@ -3877,7 +3849,6 @@ GameObject:
   - component: {fileID: 1307682791}
   - component: {fileID: 1307682793}
   - component: {fileID: 1307682792}
-  - component: {fileID: 1307682794}
   m_Layer: 5
   m_Name: Ant_4
   m_TagString: Untagged
@@ -3943,19 +3914,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1307682790}
   m_CullTransparentMesh: 1
---- !u!114 &1307682794
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1307682790}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4287bb2a23d8552409232407cc8ae024, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  lockedBy: 0
 --- !u!1 &1346698210
 GameObject:
   m_ObjectHideFlags: 0
@@ -4118,7 +4076,6 @@ GameObject:
   - component: {fileID: 1366553171}
   - component: {fileID: 1366553173}
   - component: {fileID: 1366553172}
-  - component: {fileID: 1366553174}
   m_Layer: 5
   m_Name: Ant_1
   m_TagString: Untagged
@@ -4184,19 +4141,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1366553170}
   m_CullTransparentMesh: 1
---- !u!114 &1366553174
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1366553170}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4287bb2a23d8552409232407cc8ae024, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  lockedBy: 0
 --- !u!1 &1369170321
 GameObject:
   m_ObjectHideFlags: 0

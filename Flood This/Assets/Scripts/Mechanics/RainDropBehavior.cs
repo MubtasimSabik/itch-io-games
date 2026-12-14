@@ -1,3 +1,4 @@
+using Controllers;
 using UnityEngine;
 
 namespace Mechanics
@@ -27,15 +28,12 @@ namespace Mechanics
                 layer == LayerMask.NameToLayer("Puddle") ||
                 layer == LayerMask.NameToLayer("Puddle_Tutorial"))
             {
-                //Destroy(gameObject);
                 PlaySplash();
             }
 
             else if (layer == LayerMask.NameToLayer("Leaf"))
             {
                 var collector = collision.GetComponentInParent<DropCollector>();
-            
-                //Debug.Log("Leaf touched by drop");
             
                 if (collector != null && !collector.IsFull)
                 {
@@ -46,11 +44,9 @@ namespace Mechanics
                 {
                     if (collector != null)
                     {
-                        //Debug.Log("FlashFullHUD CALLED on: " + gameObject.name);
                         collector.TriggerFlashHUD();
                     }
                 }
-
             }
         }
 

@@ -29,7 +29,7 @@ namespace Controllers
                     texts[0].text = sortedScores[i].name;
                     texts[1].text = FormatTime(sortedScores[i].time);
 
-                    // ✅ Highlight top score in yellow
+                    // top score in yellow
                     if (i == 0)
                     {
                         texts[0].color = Color.yellow;

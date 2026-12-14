@@ -1,15 +1,18 @@
 using UnityEngine;
 
-public class CloudMover : MonoBehaviour
+namespace Controllers
 {
-    public float moveSpeed = 0.8f;
-    public float despawnX = 3f;
-
-    void Update()
+    public class CloudMover : MonoBehaviour
     {
-        transform.Translate(Vector2.right * (moveSpeed * Time.deltaTime));
+        public float moveSpeed = 0.8f;
+        public float despawnX = 3f;
 
-        if (transform.position.x > despawnX)
-            Destroy(gameObject);
+        void Update()
+        {
+            transform.Translate(Vector2.right * (moveSpeed * Time.deltaTime));
+
+            if (transform.position.x > despawnX)
+                Destroy(gameObject);
+        }
     }
 }

@@ -32,7 +32,6 @@ namespace Controllers
             _timer = 0f;
         }
 
-
         private void Update()
         {
             if (!_rainStarted)
@@ -52,8 +51,6 @@ namespace Controllers
             _timer = 0;
         }
 
-
-    
         void SpawnRainDrop()
         {
             var x = Random.Range(minX, maxX);
@@ -62,9 +59,6 @@ namespace Controllers
             var drop = Instantiate(rainDropPrefab, spawnPos, Quaternion.identity)
                 .GetComponent<RainDropBehavior>();
             drop.Init(dropSpeed);
-        
-            // GameObject drop = Instantiate(rainDropPrefab, spawnPos, Quaternion.identity);
-            // drop.GetComponent<RainDropScript>().dropSpeed = dropSpeed; 
         }
     }
 }

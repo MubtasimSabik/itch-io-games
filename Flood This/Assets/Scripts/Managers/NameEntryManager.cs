@@ -14,15 +14,12 @@ namespace Managers
         [SerializeField] private NameEntryController player1Entry;
         [SerializeField] private NameEntryController player2Entry;
 
-
         private readonly string[] _playerNames = new string[2];
         private readonly bool[] _playerReady = new bool[2];
-        //private bool[] _playerHoldingStart = new bool[2];
         private readonly float[] _holdTimers = new float[2];
     
         private Player_1_Controls _p1Controls;
         private Player_2_Controls _p2Controls;
-
 
         public float holdDuration = 1f;
 
@@ -40,25 +37,15 @@ namespace Managers
 
             if (holdToContinueText != null)
                 holdToContinueText.gameObject.SetActive(false);
-        
-            var users = new List<InputUser>(InputUser.all); // Make a safe copy
-
-            foreach (var user in users)
-            {
-                user.UnpairDevicesAndRemoveUser();
-            }
-
-            Debug.Log("Cleared all previous InputUsers.");
         }
     
         void Start()
         {
-            // Clear previous users/devices
+            // Drop the input users left over from the match, then give each player their own controls.
             var users = new List<InputUser>(InputUser.all);
             foreach (var user in users)
                 user.UnpairDevicesAndRemoveUser();
 
-            // After clearing old users...
             var p1Device = PlayerSelectionManager.Instance.player1Selection.Device;
             var p2Device = PlayerSelectionManager.Instance.player2Selection.Device;
 
@@ -75,7 +62,6 @@ namespace Managers
             player2Entry.Initialize(1, _p2Controls.Player_2.Move, _p2Controls.Player_2.Jump);
         }
 
-
         private void Update()
         {
             if (!BothReady()) return;
@@ -88,13 +74,10 @@ namespace Managers
                 SceneManager.LoadScene("Title_Screen");
         }
 
-
         public void RegisterName(int playerIndex, string playerName)
         {
             _playerNames[playerIndex] = playerName;
             _playerReady[playerIndex] = true;
-
-            //Debug.Log($"Player {playerIndex + 1} name set to: {playerName}");
 
             if (BothReady())
             {
@@ -103,10 +86,8 @@ namespace Managers
                 if (holdToContinueText != null)
                     holdToContinueText.gameObject.SetActive(true);
             }
-
         }
 
-    
         void AddFinalScore()
         {
             var p1 = GetPlayerName(0);
@@ -119,7 +100,6 @@ namespace Managers
             if (display != null)
                 display.DisplayScores();
         }
-
 
         private string GetPlayerName(int index)
         {
@@ -142,6 +122,5 @@ namespace Managers
                 _p2Controls.Dispose();
             }
         }
-
     }
 }

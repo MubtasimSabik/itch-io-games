@@ -28,7 +28,6 @@ namespace Controllers
         [SerializeField] private GameObject finalPanel;
         [SerializeField] private float finalPanelDuration = 10f;
 
-
         private bool _waitingToLoadScene;
 
         private void Start()
@@ -141,20 +140,13 @@ namespace Controllers
                 yield return null;
             }
             
-            //Debug.Log("All pour panels gone switching to Main in 10 seconds");
-            //yield return new WaitForSeconds(sceneTransitionDelay);
-            //yield return new WaitForSeconds(5f);
-        
             if (finalPanel != null)
             {
                 finalPanel.SetActive(true);
-                //Debug.Log("🪧 Showing final panel...");
                 yield return new WaitForSeconds(finalPanelDuration);
                 finalPanel.SetActive(false);
             }
-            //yield return new WaitForSeconds(2f);
 
-            //Debug.Log("➡ Loading Main scene...");
             SceneManager.LoadScene("Main");
         }
     }

@@ -19,7 +19,6 @@ namespace Mechanics
             {
                 drop.PlaySplash(); 
             }
-            //Destroy(other.gameObject); 
             if (_spawner != null)
             {
                 _spawner.RegisterDropHit();

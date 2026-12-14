@@ -35,7 +35,6 @@ namespace UI
             }
         }
 
-
         private IEnumerator FadeOutHUD()
         {
             yield return new WaitForSeconds(fadeDelay);
@@ -58,13 +57,9 @@ namespace UI
             if (_fadeCoroutine != null) StopCoroutine(_fadeCoroutine);
             canvasGroup.alpha = 1f;
         
-            //Debug.Log("flash coroutine entering?");
-
             if (_flashCoroutine != null) StopCoroutine(_flashCoroutine);
-            //Debug.Log("flash coroutine entering??");
 
             _flashCoroutine = StartCoroutine(FlashEffect());
-
         }
 
         private IEnumerator FlashEffect()
