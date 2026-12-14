@@ -62,8 +62,6 @@ namespace Menu
                 _barrierUI.SetActive(false);
             }
 
-            Cursor.lockState = CursorLockMode.None;
-            //Cursor.visible = true;
             // Ensure EventSystem focus resets
             if (EventSystem.current != null)
             {
@@ -83,8 +81,6 @@ namespace Menu
                 _barrierUI.SetActive(true);
             }
 
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
             // Ensure EventSystem focus resets
             if (EventSystem.current != null)
             {

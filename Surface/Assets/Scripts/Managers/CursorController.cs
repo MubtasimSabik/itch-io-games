@@ -4,8 +4,19 @@ using UnityEngine.UI;
 
 namespace Managers
 {
+    /// <summary>
+    /// The game draws its own cursor image; this hides the system cursor and moves the image to the mouse.
+    /// It is the only script that sets the cursor state. On desktop the cursor is kept inside the window;
+    /// browsers don't support that (and locking needs a click and shows a banner), so on the web it is free.
+    /// </summary>
     public class CursorController : MonoBehaviour
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        const CursorLockMode LockMode = CursorLockMode.None;
+#else
+        const CursorLockMode LockMode = CursorLockMode.Confined;
+#endif
+
         public Image cursorImage; // Assign this in the Inspector
 
         void Awake()
@@ -33,11 +44,11 @@ namespace Managers
         }
 
 
+        // Checked every frame so the cursor is hidden again after alt-tabbing; only written when it changed.
         private void ForceHideCursor()
         {
-            Cursor.visible = false; // Hide Windows cursor
-            Cursor.lockState = CursorLockMode.Confined; // Keep cursor inside the game window
-            //Debug.Log("Cursor forced to be hidden");
+            if (Cursor.visible) Cursor.visible = false;
+            if (Cursor.lockState != LockMode) Cursor.lockState = LockMode;
         }
     }
 }
