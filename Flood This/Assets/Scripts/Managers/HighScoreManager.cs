@@ -1,38 +1,27 @@
 using System.Collections.Generic;
+using Rules;
+using UnityEngine;
+#if !UNITY_WEBGL
 using System.IO;
-using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
 using Controllers;
-using UnityEngine;
+#endif
 
 namespace Managers
 {
+    /// <summary>
+    /// Owns the best-scores table. Saved in PlayerPrefs, which persists on Windows and in the browser.
+    /// </summary>
     public class HighscoreManager : MonoBehaviour
     {
+        private const string PrefsKey = "best_scores";
+
         public static HighscoreManager Instance { get; private set; }
 
-        private string _savePath;
-        private const int MaxScores = 15;
+        private ScoreTable _table = new();
 
-        public List<HighscoreEntry> scores = new();
+        public IReadOnlyList<ScoreEntry> Scores => _table.Entries;
 
-// #if UNITY_EDITOR || DEVELOPMENT_BUILD
-//         private void Update()
-//         {
-//             if (Keyboard.current == null) return;
-//
-//             // Press Ctrl + Alt + Shift + Backspace to wipe scores
-//             if (Keyboard.current.leftCtrlKey.isPressed &&
-//                 Keyboard.current.leftAltKey.isPressed &&
-//                 Keyboard.current.leftShiftKey.isPressed &&
-//                 Keyboard.current.backspaceKey.wasPressedThisFrame)
-//             {
-//                 ClearAllScores();
-//             }
-//         }
-// #endif
-
-    
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -42,73 +31,65 @@ namespace Managers
             }
             Instance = this;
 
-            _savePath = Path.Combine(Application.persistentDataPath, "highscores.dat");
-            LoadScores();
+            Load();
         }
 
         public void AddScore(string player1Name, string player2Name, float time)
         {
-            var combined = $"{player1Name} / {player2Name}";
-            scores.Add(new HighscoreEntry { name = combined, time = time });
-
-            scores = scores
-                .OrderByDescending(s => s.time)
-                .Take(MaxScores)
-                .ToList();
-
-            SaveScores();
+            _table.Add($"{player1Name} / {player2Name}", time);
+            Save();
         }
 
-        public void SaveScores()
+        public float GetTopScore() => _table.Best;
+
+        private void Save()
         {
-            try
+            PlayerPrefs.SetString(PrefsKey, _table.ToJson());
+            PlayerPrefs.Save();
+        }
+
+        private void Load()
+        {
+            if (PlayerPrefs.HasKey(PrefsKey))
             {
-                using FileStream fs = new(_savePath, FileMode.Create);
-                BinaryFormatter formatter = new();
-                formatter.Serialize(fs, scores);
+                _table = ScoreTable.FromJson(PlayerPrefs.GetString(PrefsKey));
+                return;
             }
-            catch (System.Exception e)
-            {
-                Debug.LogError("Failed to save scores: " + e);
-            }
-        }
-    
-        public float GetTopScore()
-        {
-            if (scores.Count == 0)
-                return 0f;
 
-            //scores.Sort((a, b) => b.time.CompareTo(a.time)); // Ensure highest first
-            return scores[0].time;
+#if !UNITY_WEBGL
+            if (ImportOldSaveFile(_table))
+                Save();
+#endif
         }
 
-
-        public void LoadScores()
+#if !UNITY_WEBGL
+        /// <summary>
+        /// Versions up to 2.4 saved scores to highscores.dat with BinaryFormatter.
+        /// Read it once so existing scores carry over; the file itself is left alone.
+        /// </summary>
+        private static bool ImportOldSaveFile(ScoreTable table)
         {
-            if (!File.Exists(_savePath)) return;
+            var path = Path.Combine(Application.persistentDataPath, "highscores.dat");
+            if (!File.Exists(path)) return false;
 
             try
             {
-                using FileStream fs = new(_savePath, FileMode.Open);
-                BinaryFormatter formatter = new();
-                scores = formatter.Deserialize(fs) as List<HighscoreEntry> ?? new();
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read);
+#pragma warning disable SYSLIB0011, CS0618
+                var old = new BinaryFormatter().Deserialize(stream) as List<HighscoreEntry>;
+#pragma warning restore SYSLIB0011, CS0618
+                if (old == null) return false;
+
+                foreach (var entry in old)
+                    table.Add(entry.name, entry.time);
+                return old.Count > 0;
             }
             catch (System.Exception e)
             {
-                Debug.LogError("Failed to load scores: " + e);
+                Debug.LogWarning("Could not import old scores: " + e.Message);
+                return false;
             }
         }
-    
-        // public void ClearAllScores()
-        // {
-        //     scores.Clear();
-        //
-        //     string savePath = Path.Combine(Application.persistentDataPath, "highscores.dat");
-        //     if (File.Exists(savePath))
-        //         File.Delete(savePath);
-        //
-        //     Debug.Log("All high scores cleared.");
-        // }
-
+#endif
     }
 }

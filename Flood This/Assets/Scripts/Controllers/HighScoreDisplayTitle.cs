@@ -1,4 +1,3 @@
-using System.Linq;
 using Managers;
 using TMPro;
 using UnityEngine;
@@ -18,10 +17,7 @@ namespace Controllers
                 Destroy(child.gameObject);
             }
             
-            var sortedScores = HighscoreManager.Instance.scores
-                .OrderByDescending(s => s.time)
-                .Take(15)
-                .ToList();
+            var sortedScores = HighscoreManager.Instance.Scores;
 
             for (var i = 0; i < sortedScores.Count; i++)
             {
