@@ -1,5 +1,7 @@
 # Surface
 
+![Surface title art](docs/cover.png)
+
 A 2D puzzle platformer about not fighting. You build your way through with a handful of barriers, and
 nobody gets hurt.
 
