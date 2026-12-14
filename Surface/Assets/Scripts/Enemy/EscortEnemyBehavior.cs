@@ -1,224 +1,90 @@
 using UnityEngine;
-using System.Collections;
-using Managers;
 
 namespace Enemy
 {
-    public class EscortEnemyBehavior : MonoBehaviour
+    /// <summary>
+    /// The escort in Level 3: it paces back and forth (walk, short pause) and the player has to keep it
+    /// alive until it reaches a switch. It only moves while inside a terminal's area; leaving every
+    /// terminal area stops it, and entering one again sets it walking.
+    /// It uses the melee enemy's animations: Chase as its walk and Alert as its pause.
+    /// </summary>
+    public class EscortEnemyBehavior : EnemyController
     {
-        private enum EnemyState { Idle, SlowWalk, Neutral }
-        private EnemyState _currentState = EnemyState.SlowWalk;
-        
-        [Header("Audio")]
-        public AudioClip alertClip;
-        public AudioClip walkClip;
-        //public AudioClip attackClip;
-        //public AudioClip idleClip;
-       
-        private AudioSource _enemyAlertAudio;
-        private AudioSource _enemyWalkAudio;
-        //private AudioSource _enemyAudio;
-        //private AudioSource _enemyAttackAudio;
+        private enum State { Pause, Walk }
 
-        private bool _playedWalkSound;
-        private bool _playedAlertSound;
-        //private bool _playedIdleSound;
-        //private bool _playedAttackSound;
-        
-        
-        [Header("Movement Speeds")]
-        public float slowWalkSpeed = 4f;
-        
-        [Header("State Durations")]
-        public float slowWalkDuration = 4f;
-        public float idleDuration = 0.9f;
-        
-        [Header("Bounds")]
-        public Transform leftBound;
-        public Transform rightBound;
-        
-        public bool isAggro = true;
-        private float _stateTimer;
-        private bool _facingRight = true;
-        private EnemyDeath _enemyDeath;
-        private Rigidbody2D _rb;
-        private Animator _animator;
-        private static readonly int IdleState = Animator.StringToHash("Idle");
-        private static readonly int DeathState = Animator.StringToHash("Death");
-        private static readonly int AlertState = Animator.StringToHash("Alert");
-        private static readonly int ChaseState = Animator.StringToHash("Chase");
-        private int _aggroCollidersInside;
+        private State _state;
+        private int _terminalAreasInside;
 
-        void Start()
+        private AudioSource _alertAudio;
+        private AudioSource _walkAudio;
+
+        protected override bool StartsFacingRight => true;
+
+        protected override void Start()
         {
-            _enemyDeath = GetComponent<EnemyDeath>();
-            _enemyDeath.isDead = false;
-            _rb = GetComponent<Rigidbody2D>();
-            _animator = GetComponent<Animator>();
-            _stateTimer = slowWalkDuration;
-            
-            //_enemyAudio = transform.Find("Enemy_Audio").GetComponent<AudioSource>();
-            _enemyAlertAudio = transform.Find("EnemyAlert_Audio").GetComponent<AudioSource>();
-            _enemyWalkAudio = transform.Find("EnemyWalk_Audio").GetComponent<AudioSource>();
+            base.Start();
+            _alertAudio = FindAudio("EnemyAlert_Audio");
+            _walkAudio = FindAudio("EnemyWalk_Audio");
+            Enter(State.Walk);
         }
 
-        void Update()
+        protected override void Tick()
         {
-            if (_enemyDeath.isDead)
+            StateTimer -= Time.deltaTime;
+            switch (_state)
             {
-                HandleDeathState();
-            }
-            //Debug.Log("current aggro state of this enemy" + isAggro);
-            else
-            {
-                if (isAggro)
-                {
-                    switch (_currentState)
-                    {
-                        case EnemyState.Idle:
-                            HandleIdleState();
-                            break;
-                        case EnemyState.SlowWalk:
-                            HandleSlowWalkState();
-                            break;
-                    }
-                }
-                else if (!isAggro)
-                {
-                    HandleNeutralState();
-                }
+                case State.Pause:
+                    StopMoving();
+                    if (StateTimer <= 0f) Enter(State.Walk);
+                    break;
+                case State.Walk:
+                    Patrol(slowWalkSpeed);
+                    if (StateTimer <= 0f) Enter(State.Pause);
+                    break;
             }
         }
 
-        public void HandleNeutralState()
+        private void Enter(State state)
         {
-            _rb.linearVelocity = Vector2.zero;
-            _enemyWalkAudio.Stop();
-            _animator.Play(IdleState);
-        }
-        
-        private void HandleDeathState()
-        {
-            _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _enemyWalkAudio.Stop();
-            _animator.Play(DeathState);
-        }
-
-        private void HandleIdleState()
-        {
-            _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); 
-            _animator.Play(AlertState); //playing alert as idle
-
-            if (!_playedAlertSound)
+            _state = state;
+            switch (state)
             {
-                _enemyAlertAudio.PlayOneShot(alertClip);
-                _enemyWalkAudio.Stop();
-                _playedAlertSound = true;
-            }
-            
-            _stateTimer -= Time.deltaTime;
-            if (_stateTimer <= 0)
-            {
-                _stateTimer = slowWalkDuration;
-                _playedAlertSound = false; 
-                _currentState = EnemyState.SlowWalk;
+                case State.Pause:
+                    StateTimer = idleDuration;
+                    StopLoop(_walkAudio);
+                    PlayAnimation(AlertAnim);
+                    if (_alertAudio != null && alertClip != null) _alertAudio.PlayOneShot(alertClip);
+                    break;
+                case State.Walk:
+                    StateTimer = slowWalkDuration;
+                    PlayAnimation(ChaseAnim);
+                    StartLoop(_walkAudio, walkClip);
+                    break;
             }
         }
 
-        private void HandleSlowWalkState()
+        private void OnTriggerEnter2D(Collider2D other)
         {
-            _animator.Play(ChaseState); // playing chase as slow walk
-            _playedAlertSound = false; 
-            
-            float moveDirection = _facingRight ? 1f : -1f;
-            _rb.linearVelocity = new Vector2(moveDirection * slowWalkSpeed, _rb.linearVelocity.y);
-
-            if (!_playedWalkSound)
-            {
-                _enemyWalkAudio.clip = walkClip;
-                _enemyWalkAudio.loop = true;
-                _enemyWalkAudio.Play();
-                _playedWalkSound = true;
-            }
-            
-            if (_facingRight && transform.position.x >= rightBound.position.x)
-            {
-                FlipSprite();
-            }
-            else if (!_facingRight && transform.position.x <= leftBound.position.x)
-            {
-                FlipSprite();
-            }
-            
-            _stateTimer -= Time.deltaTime;
-            if (_stateTimer <= 0)
-            {
-                _stateTimer = idleDuration;
-                _currentState = EnemyState.Idle;
-            }
+            if (!other.CompareTag("Terminal")) return;
+            _terminalAreasInside++;
+            SetAggro(true);
         }
 
-        private void FlipSprite()
+        private void OnTriggerExit2D(Collider2D other)
         {
-            _facingRight = !_facingRight;
-            var transform1 = transform;
-            var localScale = transform1.localScale;
-            localScale = new Vector3(-localScale.x, localScale.y, localScale.z);
-            transform1.localScale = localScale;
-        }
-        
-        private void OnTriggerEnter2D(Collider2D collision)
-        {
-            if (collision.gameObject.CompareTag("Terminal")) 
-            {
-                _aggroCollidersInside++; // Increase count when entering a terminal trigger
-                //Debug.Log($"Entered Terminal Aggro Collider. Count: {_aggroCollidersInside}");
-                SetAggro(true);
-            }
+            if (!other.CompareTag("Terminal")) return;
+            _terminalAreasInside = Mathf.Max(0, _terminalAreasInside - 1);
+            if (_terminalAreasInside == 0) SetAggro(false);
         }
 
-        private void OnTriggerExit2D(Collider2D collision)
+        protected override void OnCollisionEnter2D(Collision2D collision)
         {
-            if (collision.gameObject.CompareTag("Terminal"))
-            {
-                _aggroCollidersInside--; // Decrease count when exiting a terminal trigger
-                //Debug.Log($"Exited Terminal Aggro Collider. Count: {_aggroCollidersInside}");
-        
-                // Only go neutral if NO terminal colliders are still active
-                if (_aggroCollidersInside == 0)
-                {
-                    SetAggro(false);
-                }
-            }
+            base.OnCollisionEnter2D(collision);
+            if (collision.collider.CompareTag("Barrier_Basic")) Flip();
         }
 
-        private void OnCollisionEnter2D(Collision2D other)
-        {
-            if (other.collider.CompareTag("Barrier_Basic"))
-            {
-                FlipSprite();
-            }
+        protected override void StopLoops() => StopLoop(_walkAudio);
 
-            if (other.collider.CompareTag("DeathTag") || other.collider.CompareTag("Projectile"))
-            {
-                _enemyDeath.isDead = true;
-                StartCoroutine(DelayedDeath(1.1f, "Enemy")); 
-            }
-        }
-
-        private IEnumerator DelayedDeath(float delay, string tagString)
-        {
-            yield return new WaitForSeconds(delay);
-            DeathManager.Instance.TriggerDeath(tagString);
-        }
-
-        public void SetAggro(bool state)
-        {
-            isAggro = state;
-            if (isAggro == false)
-            {
-                _currentState = EnemyState.Neutral;
-            }
-        }
+        protected override void OnResume() => Enter(State.Walk);
     }
 }

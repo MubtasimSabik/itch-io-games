@@ -1,446 +1,237 @@
-using UnityEngine;
-using System.Collections;
-using Managers;
 using Player;
+using UnityEngine;
 
 namespace Enemy
 {
-    public class EnemyBehavior : MonoBehaviour
+    /// <summary>
+    /// Melee enemy. Patrols (walk, pause, walk), and when it sees the player: alert, chase, then attack.
+    ///
+    /// Idle / SlowWalk -> sees player -> Alert -> Chase -> in reach -> Attack -> one swing at a time.
+    /// After a swing it swings again if the player is still in reach, otherwise goes straight back to chasing.
+    /// It gives up the chase when it hasn't seen the player for a moment or they get too far away,
+    /// and it never runs off a ledge.
+    /// </summary>
+    public class EnemyBehavior : EnemyController
     {
-        private enum EnemyState { Idle, SlowWalk, Alert, Chase, Attack }
-        private EnemyState _currentState = EnemyState.SlowWalk;
-        private bool _hasAttacked;
-        
+        private enum State { Idle, SlowWalk, Alert, Chase, Attack }
+
         [Header("Audio")]
         public AudioClip idleClip;
-        public AudioClip alertClip;
         public AudioClip attackClip;
-        public AudioClip walkClip;
-       
-        private AudioSource _enemyAudio;
-        private AudioSource _enemyAttackAudio;
-        private AudioSource _enemyAlertAudio;
-        private AudioSource _enemyWalkAudio;
-        private AudioSource _enemyChaseAudio;
 
-        private bool _playedWalkSound;
-        private bool _playedIdleSound;
-        private bool _playedAlertSound;
-        private bool _playedAttackSound;
-        private bool _playedChaseSound;
-        
-        
         [Header("Movement Speeds")]
-        public float slowWalkSpeed = 4f;
         public float chaseSpeed = 20f;
-        
-        [Header("State Durations")]
-        public float slowWalkDuration = 4f;
-        public float idleDuration = 2f;
-        public float alertDuration = 1f;
-        
+
         [Header("Ranges")]
         public float chaseRange = 30f;
         public float attackRange = 7.5f;
 
-        [Header("Bounds")]
-        public Transform leftBound;
-        public Transform rightBound;
-        
         [Header("Layers and Transforms")]
         public Transform player;
         public LayerMask acceptedLayers;
-        
+
         [Header("FOV")]
         public float fieldOfViewAngle = 90f;
         public float detectionRange = 30f;
 
-        public bool isAggro;
-        private float _stateTimer; 
-        private bool _fov;
-        private bool _facingRight = true;
-       
-        private EnemyDeath _enemyDeath;
-        private Rigidbody2D _rb;
-        private Animator _animator;
-        private static readonly int IdleState = Animator.StringToHash("Idle");
-        private static readonly int DeathState = Animator.StringToHash("Death");
-        private static readonly int SlowWalkState = Animator.StringToHash("SlowWalk");
-        private static readonly int AlertState = Animator.StringToHash("Alert");
-        private static readonly int ChaseState = Animator.StringToHash("Chase");
-        private static readonly int AttackState = Animator.StringToHash("Attack");
+        [Header("Chase")]
+        [Tooltip("How long the enemy keeps chasing after losing sight of the player (seconds).")]
+        public float loseSightTime = 1.5f;
+        [Tooltip("What counts as floor when checking for ledges ahead while chasing.")]
+        public LayerMask groundLayers;
+
+        private State _state;
         private Collider2D _handCollider;
-        //private float startingGravity;
-        void Start()
+        private bool _hitThisSwing;
+
+        private AudioSource _idleAudio;
+        private AudioSource _attackAudio;
+        private AudioSource _alertAudio;
+        private AudioSource _walkAudio;
+        private AudioSource _chaseAudio;
+
+        protected override bool StartsFacingRight => true;
+
+        protected override void Start()
         {
-            _enemyDeath = GetComponent<EnemyDeath>();
-            _enemyDeath.isDead = false;
-            _rb = GetComponent<Rigidbody2D>();
-            _animator = GetComponent<Animator>();
-            _stateTimer = slowWalkDuration; // Start with walking
-            _handCollider = transform.Find("HandCollider").GetComponent<Collider2D>();
-            
-            _enemyAudio = transform.Find("Enemy_Audio").GetComponent<AudioSource>();
-            _enemyAlertAudio = transform.Find("EnemyAlert_Audio").GetComponent<AudioSource>();
-            _enemyWalkAudio = transform.Find("EnemyWalk_Audio").GetComponent<AudioSource>();
-            _enemyChaseAudio = transform.Find("EnemyChase_Audio").GetComponent<AudioSource>();
-            _enemyAttackAudio = transform.Find("EnemyAttack_Audio").GetComponent<AudioSource>();
-            
-            _handCollider.enabled = false;
-            //startingGravity = _rb.gravityScale;
+            base.Start();
             isAggro = true;
+            if (groundLayers.value == 0) groundLayers = LayerMask.GetMask("Ground", "Barrier_Basic");
+
+            _handCollider = transform.Find("HandCollider").GetComponent<Collider2D>();
+            _handCollider.enabled = false;
+
+            _idleAudio = FindAudio("Enemy_Audio");
+            _alertAudio = FindAudio("EnemyAlert_Audio");
+            _walkAudio = FindAudio("EnemyWalk_Audio");
+            _chaseAudio = FindAudio("EnemyChase_Audio");
+            _attackAudio = FindAudio("EnemyAttack_Audio");
+
+            Enter(State.SlowWalk);
         }
 
-        void Update()
+        protected override void Tick()
         {
-            //Debug.Log("Current State: " + _currentState);
-            
-            if (_enemyDeath.isDead)
-            {
-                HandleDeathState();
-            }
+            UpdateSight(player, fieldOfViewAngle, detectionRange, acceptedLayers);
+            StateTimer -= Time.deltaTime;
 
-            else
+            switch (_state)
             {
-                if (isAggro && Time.frameCount % 5 == 0) // Check FOV every 5 frames
-                { 
-                    _fov = IsPlayerInFOV();
-                }
-            
-                if (isAggro)
-                {
-                    switch (_currentState)
-                    {
-                        case EnemyState.Idle:
-                            HandleIdleState();
-                            break;
-                        case EnemyState.SlowWalk:
-                            HandleSlowWalkState();
-                            break;
-                        case EnemyState.Alert:
-                            HandleAlertState();
-                            break;
-                        case EnemyState.Chase:
-                            HandleChaseState();
-                            break;
-                        case EnemyState.Attack:
-                            HandleAttackState();
-                            break;
-                    }
-                }
-                else if (!isAggro)
-                {
-                    HandleNeutralState();
-                }
-            }
-        }
-        
-        public void SetAggro(bool state)
-        {
-            isAggro = state;
-            //Debug.Log($"Enemy aggro set to: {_isAggro}");
-        }
+                case State.Idle:
+                    StopMoving();
+                    if (CanSeePlayer) Enter(State.Alert);
+                    else if (StateTimer <= 0f) Enter(State.SlowWalk);
+                    break;
 
-        public void HandleNeutralState()
-        {
-            _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _animator.Play(IdleState);
-            _enemyWalkAudio.Stop();
-            //_rb.gravityScale += 10;
-        }
-        
-        private void HandleDeathState()
-        {
-            _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _enemyChaseAudio.Stop();
-            _enemyWalkAudio.Stop();
-            _animator.Play(DeathState);
-        }
+                case State.SlowWalk:
+                    Patrol(slowWalkSpeed);
+                    if (CanSeePlayer) Enter(State.Alert);
+                    else if (StateTimer <= 0f) Enter(State.Idle);
+                    break;
 
-        private void HandleIdleState()
-        {
-            _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _animator.Play(IdleState); // Play Idle animation
-            _playedAlertSound = false; 
-            _playedAttackSound = false;
+                case State.Alert:
+                    StopMoving();
+                    Face(player.position.x);
+                    if (StateTimer <= 0f) Enter(State.Chase);
+                    break;
 
-            if (!_playedIdleSound)
-            {
-                _enemyAudio.PlayOneShot(idleClip);
-                _playedIdleSound = true;
-            }
+                case State.Chase:
+                    UpdateChase();
+                    break;
 
-            if (_fov)
-            {
-                _currentState = EnemyState.Alert;
-                _playedIdleSound = false;
-                _stateTimer = alertDuration;
-                return;
-            }
-            
-            _stateTimer -= Time.deltaTime;
-            if (_stateTimer <= 0)
-            {
-                _playedIdleSound = false;
-                _stateTimer = slowWalkDuration;
-                _currentState = EnemyState.SlowWalk;
+                case State.Attack:
+                    UpdateAttack();
+                    break;
             }
         }
 
-        private void HandleSlowWalkState()
+        private void Enter(State state)
         {
-            _animator.Play(SlowWalkState); // Play SlowWalk animation
-            _playedAlertSound = false; 
-            _playedAttackSound = false;
+            ExitCurrent();
+            _state = state;
 
-            if (!_playedWalkSound)
+            switch (state)
             {
-                _enemyWalkAudio.clip = walkClip;
-                _enemyWalkAudio.loop = true;
-                _enemyWalkAudio.Play();
-                _playedWalkSound = true;
-            }
-            
-            float moveDirection = _facingRight ? 1f : -1f;
-            _rb.linearVelocity = new Vector2(moveDirection * slowWalkSpeed, _rb.linearVelocity.y);
-
-            // Flip sprite if bounds are reached
-            if (_facingRight && transform.position.x >= rightBound.position.x)
-            {
-                FlipSprite();
-            }
-            else if (!_facingRight && (transform.position.x <= leftBound.position.x))
-            {
-                FlipSprite();
-            }
-            
-        
-            
-            //Debug.Log("fov value: " + _fov);
-            if (_fov)
-            {
-                _enemyWalkAudio.Stop();
-                _playedWalkSound = false;
-                _currentState = EnemyState.Alert;
-                _stateTimer = alertDuration;
-                return;
-            }
-            
-            _stateTimer -= Time.deltaTime;
-            if (_stateTimer <= 0)
-            {
-                _enemyWalkAudio.Stop();
-                _playedWalkSound = false;
-                _stateTimer = idleDuration;
-                _currentState = EnemyState.Idle;
+                case State.Idle:
+                    StateTimer = idleDuration;
+                    PlayAnimation(IdleAnim);
+                    if (_idleAudio != null && idleClip != null) _idleAudio.PlayOneShot(idleClip);
+                    break;
+                case State.SlowWalk:
+                    StateTimer = slowWalkDuration;
+                    PlayAnimation(SlowWalkAnim);
+                    StartLoop(_walkAudio, walkClip);
+                    break;
+                case State.Alert:
+                    StateTimer = alertDuration;
+                    PlayAnimation(AlertAnim);
+                    if (_alertAudio != null && alertClip != null) _alertAudio.PlayOneShot(alertClip);
+                    break;
+                case State.Chase:
+                    PlayAnimation(ChaseAnim);
+                    StartLoop(_chaseAudio, walkClip);
+                    break;
+                case State.Attack:
+                    StartSwing();
+                    break;
             }
         }
 
-        private void HandleAlertState()
+        private void ExitCurrent()
         {
-            _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y); // Stop horizontal movement
-            _animator.Play(AlertState); // Play Alert animation
-            
-            if (!_playedAlertSound)
+            switch (_state)
             {
-                _enemyAlertAudio.PlayOneShot(alertClip);
-                _playedAlertSound = true;
-            }
-
-            //Debug.Log("In Alert State. before minus Timer: " + _stateTimer);
-            _stateTimer -= Time.deltaTime;
-            
-            //Debug.Log("In Alert State. after minus Timer: " + _stateTimer);
-            
-            if (_stateTimer <= 0)
-            {
-                _playedAlertSound = false; 
-                _currentState = EnemyState.Chase;
-                //Debug.Log("Current State: " + _currentState);
+                case State.SlowWalk: StopLoop(_walkAudio); break;
+                case State.Chase: StopLoop(_chaseAudio); break;
+                case State.Attack: _handCollider.enabled = false; break;
             }
         }
-        
-        
-        
-        private void HandleChaseState()
+
+        private void UpdateChase()
         {
-            _animator.Play(ChaseState); // Play Chase animation
-            _playedAlertSound = false; 
-            _playedAttackSound = false;
-            
-            if (!_playedChaseSound)
-            {
-                _enemyChaseAudio.clip = walkClip;
-                _enemyChaseAudio.loop = true;
-                _enemyChaseAudio.Play();
-                _playedChaseSound = true;
-            }
-
-            var position = player.position;
-            var position1 = transform.position;
-            Vector2 directionToPlayer = (position - position1).normalized;
-            _rb.linearVelocity = new Vector2(directionToPlayer.x * chaseSpeed, _rb.linearVelocity.y);
-            var distance = Vector2.Distance(position, position1);
-            
-            // Adjust facing direction
-            if ((directionToPlayer.x > 0 && !_facingRight) || (directionToPlayer.x < 0 && _facingRight))
-            {
-                FlipSprite();
-            }
-
+            var distance = Vector2.Distance(player.position, transform.position);
             if (distance <= attackRange)
             {
-                _enemyChaseAudio.Stop();
-                _playedChaseSound = false;
-                _currentState = EnemyState.Attack;
+                Enter(State.Attack);
                 return;
             }
-            // End chase if player is out of range
-            if (distance > chaseRange) 
+            if (distance > chaseRange || !SawPlayerWithin(loseSightTime))
             {
-                _animator.Play(AlertState);
-                _enemyChaseAudio.Stop();
-                _playedChaseSound = false;
-                //Debug.Log("Player out of chase range");
-                _currentState = EnemyState.Idle;
-                _stateTimer = idleDuration;
-                //FlipSprite();
+                Enter(State.Idle);
+                return;
             }
-        }
-        
-        private void HandleAttackState()
-        {
-            _rb.linearVelocity = Vector2.zero; 
-            _animator.Play(AttackState); // Play Attack animation
-            
-            // Add attack logic here 
 
-            if (Vector2.Distance(player.position, transform.position) > attackRange)
+            Face(player.position.x);
+            if (HasGroundAhead(groundLayers))
             {
-                _currentState = EnemyState.Idle;
-                _playedAttackSound = false;
-                _stateTimer = idleDuration;
+                PlayAnimation(ChaseAnim);
+                Move(chaseSpeed);
+            }
+            else
+            {
+                // At a ledge: wait at the edge instead of running off it.
+                StopMoving();
+                PlayAnimation(IdleAnim);
             }
         }
-        
-        private void OnCollisionEnter2D(Collision2D collision)
+
+        private void StartSwing()
         {
-            if (collision.collider.CompareTag("Barrier_Basic"))
-            {
-                FlipSprite();
-            } 
-            if (collision.collider.CompareTag("DeathTag") || collision.collider.CompareTag("Projectile"))
-            {
-                _enemyDeath.isDead = true;
-                StartCoroutine(DelayedDeath(1.1f, "Enemy"));
-            }
+            StopMoving();
+            Face(player.position.x);
+            _hitThisSwing = false;
+            RestartAnimation(AttackAnim);
         }
-        
-        // private void ResumeMovement(bool moveRight)
-        // {
-        //     _currentState = EnemyState.SlowWalk; // Ensure SlowWalk state resumes
-        //     
-        //     if (_facingRight != moveRight) 
-        //     {
-        //         FlipSprite();
-        //     }
-        //     
-        //     _facingRight = moveRight;
-        //
-        //     float direction = moveRight ? 1f : -1f;
-        //     _rb.linearVelocity = new Vector2(direction * slowWalkSpeed, _rb.linearVelocity.y);
-        // }
-        
+
+        private void UpdateAttack()
+        {
+            StopMoving();
+            if (!AnimationFinished(AttackAnim)) return;
+
+            // One swing done: the hitbox only stays live during the swing that opened it.
+            _handCollider.enabled = false;
+            var distance = Vector2.Distance(player.position, transform.position);
+            if (distance <= attackRange) StartSwing();
+            else if (SawPlayerWithin(loseSightTime)) Enter(State.Chase);
+            else Enter(State.Idle);
+        }
+
+        /// <summary>Animation event on the attack clip: the moment the swing can hit.</summary>
         public void EnableHandCollider()
         {
-            if (!_playedAttackSound)
-            {
-                _enemyAttackAudio.PlayOneShot(attackClip);
-                _playedAttackSound = true;
-            }
-            
-            if (_handCollider != null)
-            {
-                _handCollider.enabled = true;
-                _hasAttacked = false; // 
-                
-                //Debug.Log("HandCollider enabled.");
-            }
+            if (_state != State.Attack || IsDead) return;
+            if (_attackAudio != null && attackClip != null) _attackAudio.PlayOneShot(attackClip);
+            _handCollider.enabled = true;
         }
 
-        // Detect collision with the player or deathtag
-        private void OnTriggerEnter2D(Collider2D collision)
+        private void OnTriggerEnter2D(Collider2D other)
         {
-            if (collision.CompareTag("Player") && !_hasAttacked)
+            if (other.CompareTag("Player") && !_hitThisSwing && _handCollider.enabled && _handCollider.IsTouching(other))
             {
-                _hasAttacked = true;
+                _hitThisSwing = true;
                 _handCollider.enabled = false;
                 PlayerVariables.IsDead = true;
-                StartCoroutine(DelayedDeath(1.5f, "Player")); 
+                ReportDeath("Player", 1.5f);
             }
 
-            if (collision.CompareTag("Barrier_Basic"))
-            {
-                FlipSprite();
-            }
-            
-            if(collision.CompareTag("Projectile"))
-            {
-                StartCoroutine(DelayedDeath(1f, "Enemy")); 
-            }
-            
+            if (other.CompareTag("Projectile")) Die();
         }
 
-        private IEnumerator DelayedDeath(float delay, string tagString)
+        protected override void OnCollisionEnter2D(Collision2D collision)
         {
-            yield return new WaitForSeconds(delay);
-            DeathManager.Instance.TriggerDeath(tagString);
+            base.OnCollisionEnter2D(collision);
+            // Turn around at a basic barrier while patrolling; while hunting the player it holds its ground.
+            if (collision.collider.CompareTag("Barrier_Basic") && (_state == State.SlowWalk || _state == State.Idle)) Flip();
         }
 
-
-        // private IEnumerator DelayedFlip(float delay)
-        // {
-        //     _animator.Play("Alert");
-        //     yield return new WaitForSeconds(delay);
-        //     _currentState = EnemyState.Idle;
-        //     FlipSprite();
-        // }
-
-        private void FlipSprite()
+        protected override void StopLoops()
         {
-            _facingRight = !_facingRight;
-            var transform1 = transform;
-            var localScale = transform1.localScale;
-            localScale = new Vector3(-localScale.x, localScale.y, localScale.z);
-            transform1.localScale = localScale;
+            StopLoop(_walkAudio);
+            StopLoop(_chaseAudio);
         }
 
-        private bool IsPlayerInFOV()
-        {
-            var transform1 = transform;
-            Vector2 directionToPlayer = (player.position - transform1.position).normalized;
-            var angleToPlayer = Vector2.Angle(transform1.right * (_facingRight ? 1 : -1), directionToPlayer);
-            
-            if (!(angleToPlayer < fieldOfViewAngle / 2)) return false;
-            
-            var position = transform.position;
-            var hit = Physics2D.Raycast(position, directionToPlayer, detectionRange, acceptedLayers);
-            Debug.DrawRay(position, directionToPlayer * detectionRange, Color.red, 0.1f);
+        protected override void OnResume() => Enter(State.SlowWalk);
 
-            if (hit.collider != null)
-            {
-                if (hit.collider.CompareTag("Player"))
-                {
-                    return true;
-                }
-                if (hit.collider.CompareTag("Barrier_Basic") || hit.collider.CompareTag("Ground"))
-                {
-                    return false;
-                }
-            }
-
-            return false;
-        }
+        protected override void OnDeath() => _handCollider.enabled = false;
     }
 }
-
