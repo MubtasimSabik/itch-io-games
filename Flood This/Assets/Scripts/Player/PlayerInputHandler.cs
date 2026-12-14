@@ -6,28 +6,32 @@ namespace Player
     public class PlayerInputHandler : MonoBehaviour
     {
         [SerializeField] private LayerMask groundLayer;
+        [Tooltip("How long after walking off an edge a jump still counts.")]
         [SerializeField] private float coyoteTime = 0.15f;
+        [Tooltip("How long a jump pressed just before landing is remembered.")]
+        [SerializeField] private float jumpBuffer = 0.12f;
 
         public float moveSpeed = 4f;
         public float jumpForce = 6f;
+
+        // Ignore the ground for a moment after a jump, so the take-off frame doesn't count as landed.
+        private const float JumpGroundIgnore = 0.1f;
 
         private Rigidbody2D _rb;
         private PlayerAnimations _anim;
         private DropCollector _collector;
         private PlayerInput _input;
+        private ContactFilter2D _groundFilter;
 
         private Vector3 _fullBody;
-        private Vector2 _moveInput;
+        private float _moveInput;
 
-        private bool _jumpPressed;
-        private bool _isGrounded = true;
-        private bool _actionPressed;
+        private bool _isGrounded;
         private float _coyoteTimer;
+        private float _jumpBufferTimer;
+        private float _groundIgnoreTimer;
 
         private bool _canPour;
-        private bool _isPouring;
-        private readonly float _pourDuration = 0.8f;
-        private float _pourTimer;
 
         private void Awake()
         {
@@ -35,108 +39,85 @@ namespace Player
             _anim = GetComponent<PlayerAnimations>();
             _collector = GetComponentInChildren<DropCollector>();
             _fullBody = transform.localScale;
+
+            // Only surfaces under the ant count: contact normals pointing mostly up (45 to 135 degrees).
+            _groundFilter = new ContactFilter2D();
+            _groundFilter.SetLayerMask(groundLayer);
+            _groundFilter.SetNormalAngle(45f, 135f);
         }
 
         private void OnEnable()
         {
             _input = GetComponent<PlayerInput>();
+            if (_input == null || _input.actions == null) return;
 
-            if (_input != null && _input.actions != null)
-            {
-                _input.actions["Move"].performed += OnMove;
-                _input.actions["Move"].canceled += OnMoveCancel;
+            _input.actions["Move"].performed += OnMove;
+            _input.actions["Move"].canceled += OnMoveCancel;
+            _input.actions["Jump"].performed += OnJump;
+            _input.actions["Pour"].performed += OnPour;
 
-                _input.actions["Jump"].performed += OnJump;
-                _input.actions["Pour"].performed += OnPour;
-
-                _input.ActivateInput();
-            }
+            _input.ActivateInput();
         }
 
         private void OnDisable()
         {
-            if (_input.actions != null)
-            {
-                _input.actions["Move"].performed -= OnMove;
-                _input.actions["Move"].canceled -= OnMoveCancel;
+            if (_input == null || _input.actions == null) return;
 
-                _input.actions["Jump"].performed -= OnJump;
-                _input.actions["Pour"].performed -= OnPour;
-            }
-
-            //_input?.DeactivateInput();
+            _input.actions["Move"].performed -= OnMove;
+            _input.actions["Move"].canceled -= OnMoveCancel;
+            _input.actions["Jump"].performed -= OnJump;
+            _input.actions["Pour"].performed -= OnPour;
         }
 
         private void Update()
         {
-            if (_isPouring)
-            {
-                _pourTimer += Time.deltaTime;
-                if (_pourTimer >= _pourDuration)
-                    _isPouring = false;
+            UpdateGrounded();
 
-                return; // skip input while pouring
-            }
+            _rb.linearVelocity = new Vector2(_moveInput * moveSpeed, _rb.linearVelocity.y);
 
-            // Movement
-            _rb.linearVelocity = new Vector2(_moveInput.x * moveSpeed, _rb.linearVelocity.y);
-
-            if (_moveInput.x < 0)
+            if (_moveInput < 0)
                 transform.localScale = new Vector3(_fullBody.x, _fullBody.y, _fullBody.z);
-            else if (_moveInput.x > 0)
+            else if (_moveInput > 0)
                 transform.localScale = new Vector3(-_fullBody.x, _fullBody.y, _fullBody.z);
 
-            // Jump
-            if (_jumpPressed && _coyoteTimer > 0f)
-            {
-                _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, jumpForce);
-                _anim.PlayJump();
-                _jumpPressed = false;
-                _isGrounded = false;
-                _coyoteTimer = 0f;
-            }
+            if (_jumpBufferTimer > 0f) _jumpBufferTimer -= Time.deltaTime;
+
+            if (_jumpBufferTimer > 0f && _coyoteTimer > 0f)
+                Jump();
 
             if (!_isGrounded && _rb.linearVelocity.y < -0.1f)
-            {
                 _anim.PlayJump();
-                _coyoteTimer -= Time.deltaTime;
-            }
 
-            _anim.PlayMovement(_moveInput, _isGrounded);
-
-            // Pour Action
-            if (_actionPressed)
-            {
-                _actionPressed = false;
-                _isPouring = true;
-                _pourTimer = 0f;
-                _anim.PlayPour();
-            }
-
-            // if (_moveInput != Vector2.zero)
-            //     Debug.Log($"{gameObject.name} moving with velocity: {_moveInput}");
+            _anim.PlayMovement(new Vector2(_moveInput, 0f), _isGrounded);
         }
 
-        private void OnCollisionEnter2D(Collision2D collision)
+        private void UpdateGrounded()
         {
-            if (((1 << collision.gameObject.layer) & groundLayer) != 0)
+            if (_groundIgnoreTimer > 0f)
             {
-                foreach (ContactPoint2D contact in collision.contacts)
-                {
-                    if (contact.normal.y > 0.5f)
-                    {
-                        _isGrounded = true;
-                        _coyoteTimer = coyoteTime;
-                        break;
-                    }
-                }
-            }
-        }
-
-        private void OnCollisionExit2D(Collision2D collision)
-        {
-            if (((1 << collision.gameObject.layer) & groundLayer) != 0)
+                _groundIgnoreTimer -= Time.deltaTime;
                 _isGrounded = false;
+            }
+            else
+            {
+                _isGrounded = _rb.IsTouching(_groundFilter);
+            }
+
+            if (_isGrounded)
+                _coyoteTimer = coyoteTime;
+            else if (_coyoteTimer > 0f)
+                _coyoteTimer -= Time.deltaTime;
+        }
+
+        private void Jump()
+        {
+            _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, jumpForce);
+            _anim.PlayJump();
+
+            _isGrounded = false;
+            _coyoteTimer = 0f;
+            _jumpBufferTimer = 0f;
+            _groundIgnoreTimer = JumpGroundIgnore;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -151,32 +132,18 @@ namespace Player
                 _canPour = false;
         }
 
-        // === Input Handlers ===
+        private void OnMove(InputAction.CallbackContext ctx) => _moveInput = ctx.ReadValue<float>();
 
-        private void OnMove(InputAction.CallbackContext ctx)
-        {
-            _moveInput = new Vector2(ctx.ReadValue<float>(), 0);
-            //Debug.Log($"{gameObject.name} received Move input: {_moveInput.x}");
-        }
+        private void OnMoveCancel(InputAction.CallbackContext ctx) => _moveInput = 0f;
 
-        private void OnMoveCancel(InputAction.CallbackContext ctx)
-        {
-            _moveInput = Vector2.zero;
-        }
-
-        private void OnJump(InputAction.CallbackContext ctx)
-        {
-            if (_isGrounded)
-                _jumpPressed = true;
-        }
+        private void OnJump(InputAction.CallbackContext ctx) => _jumpBufferTimer = jumpBuffer;
 
         private void OnPour(InputAction.CallbackContext ctx)
         {
-            if (_canPour)
-            {
-                _collector.ResetDropCount();
-                _anim.PlayPour();
-            }
+            if (!_canPour) return;
+
+            _collector.ResetDropCount();
+            _anim.PlayPour();
         }
     }
 }

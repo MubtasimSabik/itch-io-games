@@ -51,3 +51,24 @@ The title screen's `DeviceBinder` already pairs the keyboard for the whole run.
 **Fix.** The object is removed from `Main`.
 
 **Checked.** Compiles cleanly; the scene no longer contains a `DeviceBinder`.
+
+## Jumps get eaten at edges and on uneven ground
+
+**Symptom.** Jump presses were sometimes ignored: just after walking off a platform, just before landing,
+or while standing where two ground pieces meet.
+
+**Cause.** In `PlayerInputHandler`:
+- A press was only accepted while `_isGrounded` was true, and walking off an edge cleared it at once. The coyote
+  timer was counted down but could never be used.
+- Leaving any ground collider set `_isGrounded` to false, even while still standing on another one.
+- A press just before landing was dropped (no buffer).
+- `OnDisable` threw if the ant had no `PlayerInput`. Two pour fields were never set and did nothing.
+
+**Fix.**
+- The ground check asks the physics engine every frame whether the ant touches Ground or Platform with an
+  upward-facing contact, instead of tracking collision enter and exit.
+- Coyote time (the prefab's 0.1 s) now works, and a jump pressed up to 0.12 s before landing is kept.
+- For 0.1 s after a jump the ground is ignored, so the take-off frame can't refresh coyote time.
+- Move speed and jump force are unchanged. The dead pour fields are gone and `OnDisable` is guarded.
+
+**Checked.** Compiles cleanly. Not feel-tested by hand; the timings match the ones that worked in Surface.
