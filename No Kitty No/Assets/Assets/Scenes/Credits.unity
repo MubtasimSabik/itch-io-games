@@ -692,6 +692,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b49380f13fb3800459bd2a1d76c2ba19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  exitButton: {fileID: 1731003401}
 --- !u!1 &859342503
 GameObject:
   m_ObjectHideFlags: 0
