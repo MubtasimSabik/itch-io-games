@@ -4,6 +4,9 @@ A map of how Surface's systems fit together, then the problems still in the code
 change, its size and risk, and whether it should happen before the next release or can wait. Nothing here
 has been implemented; pick the items to do.
 
+**Status:** every item below has been done (all twelve were picked). Each problem keeps its original write-up
+for reference; the "Done" line under it says what changed. Fixes are logged in `docs/BUGLOG.md`.
+
 Effort: **S** = under an hour, **M** = an afternoon, **L** = a day or more.
 Risk: how likely the change is to break something that works today.
 
@@ -70,6 +73,8 @@ replace the statics with a `PlayerState` component on the player that other scri
 **Effort / risk.** Reset: S / low. Component: M / medium (15 scripts).
 **When.** Reset before shipping; the component after.
 
+**Done.** flags reset on every spawn (`PlayerVariables.Awake`). The static bag itself stays; turning it into a component is the remaining step.
+
 ### 2. Five laser scripts are near-copies, with bugs in each
 
 **What.** `Laser`, `PeriodicLaser`, `PeriodicLaser2`, `ReflectiveLaser` and `GlobalLaser` (about 1,100 lines)
@@ -91,6 +96,8 @@ component for the periodic lasers and the existing mover for the global one.
 needs a play-through of each).
 **When.** Bug fixes before shipping, especially before the web build. Merge after.
 
+**Done.** `LaserBase` + `LaserRules` (tested); the five scripts keep their names and only their settings.
+
 ### 3. Every death goes through its own coroutine
 
 **What.** `PlayerWalk`, the enemies and all five lasers each start `DelayedDeath` and call
@@ -104,6 +111,8 @@ first until the level reloads.
 
 **Effort / risk.** S / low. **When.** Before shipping (pairs with item 2).
 
+**Done.** `DeathManager.ReportDeath`.
+
 ### 4. Hold-to-interact is written six times
 
 **What.** `LeverController`, `LeverControllerBridge`, `LeverControllerGate`, `LeverNonPeroBridgeController`,
@@ -116,6 +125,8 @@ when the hold completes; each lever keeps only what it does.
 
 **Effort / risk.** M / medium (scene references need rewiring through the editor). **When.** After shipping.
 
+**Done.** `HoldInteraction` / `LeverBase` (no scene rewiring was needed: the scripts kept their names).
+
 ### 5. Six pressure-plate scripts
 
 **What.** `PressurePlate`, `PressurePlateBridge`, `PressurePlateLaser`, `PressurePlateRamp`,
@@ -124,6 +135,8 @@ when the hold completes; each lever keeps only what it does.
 **Proposed change.** One `PressurePlate` with "pressed" and "released" UnityEvents and a "once only" option.
 
 **Effort / risk.** M / medium. **When.** After shipping.
+
+**Done.** `PressurePlateBase` with `PlateOccupancy` (tested).
 
 ### 6. Level data lives in code, keyed by scene name
 
@@ -138,6 +151,8 @@ managers read on load.
 
 **Effort / risk.** S–M / low. **When.** After shipping, or before if levels are going to change.
 
+**Done.** `LevelSettings` in every scene; menus and the prologue load by build index.
+
 ### 7. `BarrierSwitcher` switches the barrier prefab assets on and off
 
 **What.** It calls `SetActive` on the prefab assets in `Resources/Barriers` to mark the selected type.
@@ -149,6 +164,8 @@ changed in git. Harmless in builds.
 
 **Effort / risk.** S / low. **When.** Before shipping (stops the git noise).
 
+**Done..**
+
 ### 8. Audio sources are found by name
 
 **What.** 36 `transform.Find("Laser_Audio")`-style lookups at start-up.
@@ -158,6 +175,8 @@ changed in git. Harmless in builds.
 **Proposed change.** Serialized `AudioSource` fields, filled in through the editor.
 
 **Effort / risk.** M / low (mechanical, but touches many prefabs). **When.** After shipping.
+
+**Done.** 37 serialized fields, filled on 21 prefabs and 3 levels.
 
 ### 9. Web build problems
 
@@ -172,6 +191,8 @@ game draws its own cursor) or move pause to another key there.
 
 **Effort / risk.** S / low. **When.** Before the web release.
 
+**Done.** Quit hidden on WebGL, `CursorController` owns the cursor (free on WebGL), P also pauses.
+
 ### 10. Gamepad support is only half there
 
 **What.** Moving is four separate buttons (digital only, no analog stick), most gamepad bindings target the
@@ -182,6 +203,8 @@ paths for the face buttons; swap the hint images (`UI/Hints/Gamepad` is ready) b
 
 **Effort / risk.** M / low. **When.** The next feature after cleanup; needed before phone controls.
 
+**Done.** 2D `Move` action (stick, d-pad, WASD, arrows), generic gamepad paths, `InputHintSprites` swaps the tutorial images.
+
 ### 11. Leftovers from the cleanup
 
 - Level 2's `CameraManager` has a missing script (it was already missing before the cleanup).
@@ -189,6 +212,8 @@ paths for the face buttons; swap the hint images (`UI/Hints/Gamepad` is ready) b
 - Level 4 keeps a stale `speed` override for a component that no longer exists on `Laser_Platform`.
 
 **Proposed change.** Remove all three through the editor. **Effort / risk.** S / low. **When.** Before shipping.
+
+**Done.** Missing script removed, unused overrides dropped (Unity's "remove unused overrides"), leftover triggers removed.
 
 ### 12. No tests
 
@@ -199,6 +224,8 @@ sideways-bounce deceleration from speed and distance, and the jump buffer and co
 moving those calculations into plain functions).
 
 **Effort / risk.** M / low. **When.** After shipping.
+
+**Done.** `Surface.Rules` assembly with EditMode tests for plates, laser rules and the jump windows.
 
 ---
 

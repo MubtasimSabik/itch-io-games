@@ -59,9 +59,8 @@ namespace Player
             UpdateGroundCheck();
             if (isGrounded) _lastGroundedTime = Time.time;
 
-            var buffered = Time.time - _lastJumpPressTime <= settings.jumpBufferTime;
-            var canJump = Time.time - _lastGroundedTime <= settings.coyoteTime;
-            if (buffered && canJump && !PlayerVariables.IsDead)
+            if (JumpRules.ShouldJump(Time.time, _lastJumpPressTime, _lastGroundedTime, settings.jumpBufferTime, settings.coyoteTime) &&
+                !PlayerVariables.IsDead)
             {
                 _playerBody.linearVelocity = new Vector2(_playerBody.linearVelocity.x, settings.jumpSpeed);
                 _lastJumpPressTime = float.NegativeInfinity;

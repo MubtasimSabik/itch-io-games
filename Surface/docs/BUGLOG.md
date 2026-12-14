@@ -122,3 +122,51 @@ switched off when the swing ends, and only the hand touching the player counts a
 **Fix.** Input reads as zero while paused (part of the movement rework).
 
 **Verified.** Reproduced and checked in play mode with a virtual keyboard through the Input System.
+
+## Respawning frozen after dying on a ledge
+
+**Symptom.** Dying while hanging on a ledge made the next attempt start with the player hanging in mid-air
+for about a second.
+
+**Cause.** `PlayerVariables` keeps its flags in statics, which survive a level reload, and `IsGrabbing` was only
+cleared when a climb finished.
+
+**Fix.** `PlayerVariables` resets every flag when a player spawns.
+
+**Verified.** Compiles; follows directly from the reset (every flag is written in `Awake`).
+
+## Lasers: death and sound spam, an exception every frame, a beam that stayed on
+
+**Symptom.** While a beam touched the player it started a new death every frame and replayed its impact sounds
+every frame. `ReflectiveLaser` threw a `NullReferenceException` every frame when its second bounce hit nothing,
+and left its bounced beam visible after the main beam moved off the reflect barrier. `Laser`'s bounced beam broke
+or killed the wrong object (the reflect barrier it had bounced off).
+
+**Cause.** Five copies of the beam code (`Laser`, `PeriodicLaser`, `PeriodicLaser2`, `ReflectiveLaser`,
+`GlobalLaser`), each with its own mistakes.
+
+**Fix.** One `LaserBase` with the rules in `LaserRules` (bounces, receivers, kills, breaking). Deaths go through
+`DeathManager.ReportDeath`, which keeps only the first; sounds and barrier breaks happen once per new hit;
+bounced segments hide as soon as the bounce stops.
+
+**Verified.** Compiles; `LaserRulesTests` cover the per-laser rules the puzzles depend on.
+
+## Pressure plate released while something still stood on it
+
+**Symptom.** With the player and an enemy both on a plate, the first one to step off released it.
+
+**Cause.** Each plate kept a single pressed flag and cleared it on any exit.
+
+**Fix.** `PressurePlateBase` counts each body (and each of its colliders) with `PlateOccupancy`.
+
+**Verified.** `PlateOccupancyTests`.
+
+## Playing in the editor rewrote the barrier prefabs
+
+**Symptom.** After every play session the three barrier prefabs showed up as changed in git.
+
+**Cause.** `BarrierSwitcher` marked the selected barrier type by switching the prefab assets themselves on and off.
+
+**Fix.** It keeps only the selected index; `SpawnBarrier` switches on the spawned copy.
+
+**Verified.** Compiles; the prefabs no longer change when the game runs.
