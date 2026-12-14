@@ -3,6 +3,11 @@ using UnityEngine;
 
 namespace Environmental
 {
+    /// <summary>
+    /// Moves between its top and bottom points on a kinematic Rigidbody2D, one physics step at a time, so
+    /// anything standing on it is carried by the physics engine (it used to teleport the transform every frame,
+    /// which needed a separate script to drag the player along).
+    /// </summary>
     public class Elevator : MonoBehaviour
     {
         public AudioClip elevatorAudioClip; 
@@ -16,11 +21,13 @@ namespace Environmental
         private bool _isMoving;
         private Coroutine _elevatorCoroutine;
         private Animator _animator;
+        private Rigidbody2D _body;
         private static readonly int IsActivated = Animator.StringToHash("isActivated");
 
         private void Start()
         {
             _animator = GetComponent<Animator>();
+            _body = MovingPlatformBody.Ensure(gameObject);
             _elevatorAudio = transform.Find("Elevator_Audio").GetComponent<AudioSource>();
         }
 
@@ -61,12 +68,13 @@ namespace Environmental
             // ReSharper disable once IteratorNeverReturns
         }
 
-        private IEnumerator MoveToPosition(Vector3 targetPosition)
+        private IEnumerator MoveToPosition(Vector2 targetPosition)
         {
-            while (Vector3.Distance(transform.position, targetPosition) > 0.1f)
+            var step = new WaitForFixedUpdate();
+            while (_body.position != targetPosition)
             {
-                transform.position = Vector3.MoveTowards(transform.position, targetPosition, speed * Time.deltaTime);
-                yield return null;
+                yield return step;
+                _body.MovePosition(Vector2.MoveTowards(_body.position, targetPosition, speed * Time.fixedDeltaTime));
             }
         }
     }

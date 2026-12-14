@@ -71,3 +71,54 @@ centres, and staying in contact restarted the push and its sound every physics s
 
 **Verified.** Played by hand at Level 0's spike gap: the push carries the player across and lands on the far
 platform. Compiles with no errors.
+
+## Standing on a rising platform jitters and pops
+
+**Symptom.** On the floating platforms and the elevator the player shook, popped upwards, or lagged behind
+the platform; a separate script per platform was needed to drag the player along.
+
+**Cause.** The platforms moved by setting `transform.position` (the elevator every frame from a coroutine,
+the floating platforms every physics step), so to the physics engine they teleported instead of moving.
+`PlatformPlayerHandler` and `ElevatorPlayerHandler` then added the platform's height change to the player's
+transform from a trigger zone. Physics and the handler could both lift the player in the same step, the
+elevator and its handler ran on different clocks, and the handler carried the player whenever they were
+inside the trigger, standing on the platform or not.
+
+**Fix.** Moving platforms get a kinematic, interpolated Rigidbody2D (`MovingPlatformBody`) and move with
+`MovePosition` in physics time, so the engine carries whatever stands on them. Both handler scripts are gone,
+removed from the four prefabs and Level 2 with a one-off editor script.
+
+**Verified.** Compiles; played by hand in Level 2 on the floating platforms and the elevator.
+
+## Melee enemies kill on touch after their first swing
+
+**Symptom.** After a melee enemy had swung once, brushing against its hand killed the player at any time.
+
+**Cause.** The attack clip loops and switches the hand hitbox on through an animation event; nothing
+switched it off again.
+
+**Fix.** Part of the enemy rework (`EnemyController`): each swing restarts the attack clip, the hitbox is
+switched off when the swing ends, and only the hand touching the player counts as a hit.
+
+**Verified.** Compiles; played by hand in Levels 0 and 1.
+
+## Escort enemy freezes for good after leaving a terminal area
+
+**Symptom.** In Level 3 the escort could stop and never move again.
+
+**Cause.** Leaving every terminal area set its state to `Neutral`, and its state machine had no way out of
+`Neutral` when it re-entered one.
+
+**Fix.** The escort stands down while outside terminal areas and starts walking again when it re-enters one.
+
+**Verified.** Compiles; played by hand in Level 3.
+
+## Player keeps running after unpausing
+
+**Symptom.** Pausing while running and then unpausing left the player running with no key held.
+
+**Cause.** `PlayerWalk` stopped reading input while paused but kept the last value it had read.
+
+**Fix.** Input reads as zero while paused (part of the movement rework).
+
+**Verified.** Reproduced and checked in play mode with a virtual keyboard through the Input System.
