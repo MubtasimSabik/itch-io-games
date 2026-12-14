@@ -39,3 +39,15 @@ twice and redrew the table twice.
 **Checked.**
 - 9 EditMode tests on `ScoreTable` pass: order, ties, the cap, the JSON round-trip, and bad saved data.
 - The import was run against a real `highscores.dat` from a 2.4 install: both scores came across.
+
+## The Main scene's DeviceBinder throws every match
+
+**Symptom.** An error in the log at the start of every match (not visible to players).
+
+**Cause.** `Main` had a `DeviceBinder` with both player slots empty. The ants are spawned at runtime, so there
+was nothing to point them at, and pairing the keyboard to a missing player threw a `NullReferenceException`.
+The title screen's `DeviceBinder` already pairs the keyboard for the whole run.
+
+**Fix.** The object is removed from `Main`.
+
+**Checked.** Compiles cleanly; the scene no longer contains a `DeviceBinder`.
