@@ -21,6 +21,9 @@ namespace Mechanics
         [SerializeField] private int dropsPerPuddle = 5;
         [SerializeField] private int maxSmallPuddles = 5;
         [SerializeField] private float stackHeightOffset = 0.5f;
+        [SerializeField] private int dropsPerWaveLayer = 8;
+        [Tooltip("Once the water surface reaches this height the rain stops for good.")]
+        [SerializeField] private float floodTopY = 1.88f;
 
         private int _smallDropCount;
         private int _postLongPuddleDropCount;
@@ -81,7 +84,7 @@ namespace Mechanics
         {
             _postLongPuddleDropCount++;
 
-            if (_postLongPuddleDropCount < 8) return;
+            if (_postLongPuddleDropCount < dropsPerWaveLayer) return;
 
             if (_currentContactPoint == gameObject)
             {
@@ -157,7 +160,7 @@ namespace Mechanics
             if (contact != null)
                 contact.Setup(this);
        
-            if (newWavePos.y >= 1.88f)
+            if (newWavePos.y >= floodTopY)
             {
                 StopRainOnly();
             }

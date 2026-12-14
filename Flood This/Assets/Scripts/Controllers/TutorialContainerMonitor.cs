@@ -78,7 +78,7 @@ namespace Controllers
                     if (ui.fullTriggered || ui.dropCollector == null)
                         continue;
 
-                    if (ui.dropCollector.CurrentDropCount >= 8)
+                    if (ui.dropCollector.IsFull)
                     {
                         ui.fullTriggered = true;
                         StartCoroutine(PlayFullSequence(ui));

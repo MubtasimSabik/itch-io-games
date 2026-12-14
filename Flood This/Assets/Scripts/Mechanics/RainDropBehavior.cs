@@ -37,7 +37,7 @@ namespace Mechanics
             
                 //Debug.Log("Leaf touched by drop");
             
-                if (collector != null && collector.CurrentDropCount != 8)
+                if (collector != null && !collector.IsFull)
                 {
                     collector.CollectDrop();
                     Destroy(gameObject);   

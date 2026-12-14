@@ -40,4 +40,6 @@ public class DropCollector : MonoBehaviour
     }
 
     public int CurrentDropCount => _currentDrops;
+
+    public bool IsFull => _currentDrops >= maxDrops;
 }
