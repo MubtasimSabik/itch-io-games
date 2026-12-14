@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 4267344059896303917}
   - component: {fileID: 5769187603291186523}
   - component: {fileID: 8967678779862450814}
-  - component: {fileID: 266695202923423018}
   - component: {fileID: 1460944727313910587}
   m_Layer: 6
   m_Name: floating_platform_1 (2)
@@ -37,6 +36,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &5769187603291186523
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -55,6 +55,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -76,9 +78,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1571129617
   m_SortingLayer: -2
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 7461867099270448476, guid: 9890a49dee374a94395c49602c841e1f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -88,7 +92,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!61 &8967678779862450814
 BoxCollider2D:
@@ -136,18 +139,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 10.43281, y: 0.4896078}
   m_EdgeRadius: 0
---- !u!114 &266695202923423018
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1453984738951774374}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f61bfb6c9dd7ed149a735cda299ba3d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!61 &1460944727313910587
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -205,7 +196,6 @@ GameObject:
   - component: {fileID: 2989640664552002805}
   - component: {fileID: 7810633016611937205}
   - component: {fileID: 5797524775003230616}
-  - component: {fileID: 8182200959430958463}
   - component: {fileID: 5202207162657148472}
   m_Layer: 6
   m_Name: floating_platform_1 (1)
@@ -231,6 +221,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7810633016611937205
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -249,6 +240,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -270,9 +263,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1571129617
   m_SortingLayer: -2
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 7461867099270448476, guid: 9890a49dee374a94395c49602c841e1f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -282,7 +277,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!61 &5797524775003230616
 BoxCollider2D:
@@ -330,18 +324,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 10.43281, y: 0.4896078}
   m_EdgeRadius: 0
---- !u!114 &8182200959430958463
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5490756033705015939}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f61bfb6c9dd7ed149a735cda299ba3d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!61 &5202207162657148472
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -454,7 +436,6 @@ GameObject:
   - component: {fileID: 8013274747196582951}
   - component: {fileID: 310628934692454594}
   - component: {fileID: 4861119428401179041}
-  - component: {fileID: 6449488568936424662}
   - component: {fileID: 2424616894752557174}
   m_Layer: 6
   m_Name: floating_platform_1
@@ -480,6 +461,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &310628934692454594
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -498,6 +480,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -519,9 +503,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1571129617
   m_SortingLayer: -2
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 7461867099270448476, guid: 9890a49dee374a94395c49602c841e1f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -531,7 +517,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!61 &4861119428401179041
 BoxCollider2D:
@@ -579,18 +564,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 10.43281, y: 0.4896078}
   m_EdgeRadius: 0
---- !u!114 &6449488568936424662
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9001104836041338893}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f61bfb6c9dd7ed149a735cda299ba3d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!61 &2424616894752557174
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -3,6 +3,10 @@ using UnityEngine;
 
 namespace Environmental
 {
+    /// <summary>
+    /// Bobs its platforms up and down (neighbours in opposite directions). Each platform moves on a kinematic
+    /// Rigidbody2D in physics time, so the player standing on one is carried by the physics engine.
+    /// </summary>
     public class FloatingPlatforms : MonoBehaviour
     {
         public AudioClip platformAudioClip;
@@ -16,19 +20,20 @@ namespace Environmental
         public float amplitude = 2f;  // Height difference
         public float speed = 1f;      // Movement speed
 
-        private Vector3[] _startPositions;
+        private Vector2[] _startPositions;
+        private Rigidbody2D[] _bodies;
 
         void Start()
         {
             _platformAudio = transform.Find("Platform_Audio").GetComponent<AudioSource>();
             //_platformAudio.clip = platformAudioClip;
             
-            _startPositions = new Vector3[platforms.Length];
-
-            // Store initial positions
+            _startPositions = new Vector2[platforms.Length];
+            _bodies = new Rigidbody2D[platforms.Length];
             for (var i = 0; i < platforms.Length; i++)
             {
-                _startPositions[i] = platforms[i].position;
+                _bodies[i] = MovingPlatformBody.Ensure(platforms[i].gameObject);
+                _startPositions[i] = _bodies[i].position;
             }
         }
 
@@ -39,7 +44,7 @@ namespace Environmental
             for (var i = 0; i < platforms.Length; i++)
             {
                 float direction = (i % 2 == 0) ? 1 : -1; // 1 for 1 & 3, -1 for 2 & 4
-                platforms[i].position = _startPositions[i] + Vector3.up * (offset * direction);
+                _bodies[i].MovePosition(_startPositions[i] + Vector2.up * (offset * direction));
             }
             
             _soundTimer += Time.fixedDeltaTime;
