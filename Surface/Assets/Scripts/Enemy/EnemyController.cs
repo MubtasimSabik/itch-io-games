@@ -138,14 +138,6 @@ namespace Enemy
             if ((dx > 0f && !FacingRight) || (dx < 0f && FacingRight)) Flip();
         }
 
-        /// <summary>True when there is ground just ahead of the enemy's front foot.</summary>
-        protected bool HasGroundAhead(LayerMask groundLayers)
-        {
-            var bounds = GetComponent<Collider2D>().bounds;
-            var direction = FacingRight ? 1f : -1f;
-            var probe = new Vector2(direction > 0 ? bounds.max.x + 0.3f : bounds.min.x - 0.3f, bounds.min.y + 0.2f);
-            return Physics2D.Raycast(probe, Vector2.down, 1.5f, groundLayers).collider != null;
-        }
 
         // ---------- sight ----------
 
