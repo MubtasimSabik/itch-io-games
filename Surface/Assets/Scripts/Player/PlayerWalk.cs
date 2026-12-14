@@ -1,7 +1,6 @@
 using UnityEngine;
 using Menu;
 using Managers;
-using System.Collections;
 
 namespace Player
 {
@@ -24,8 +23,6 @@ namespace Player
         {
             _playerBody = GetComponent<Rigidbody2D>();
             _playerJump = GetComponent<PlayerJump>();
-            PlayerVariables.CanMove = true;
-            PlayerVariables.IsDead = false;
         }
 
         private void Update()
@@ -66,14 +63,8 @@ namespace Player
             if (collision.collider.CompareTag("DeathTag") || collision.collider.CompareTag("Projectile"))
             {
                 PlayerVariables.IsDead = true;
-                StartCoroutine(DelayedDeath(1.1f, "Player"));
+                DeathManager.ReportDeath("Player", 1.1f);
             }
-        }
-
-        private IEnumerator DelayedDeath(float delay, string tagString)
-        {
-            yield return new WaitForSeconds(delay);
-            DeathManager.Instance.TriggerDeath(tagString);
         }
 
         private void FlipSprite()
