@@ -4,6 +4,9 @@ A map of how Flood This!! fits together, then the problems in the code. Each pro
 its size and risk, and whether it should happen before the next release or can wait. Nothing here has been
 implemented; pick the items to do.
 
+**Status:** each problem keeps its original write-up; the line under it says what happened. Fixes are logged in
+`docs/BUGLOG.md`.
+
 Effort: **S** = under an hour, **M** = an afternoon, **L** = a day or more.
 Risk: how likely the change is to break something that works today.
 
@@ -76,6 +79,8 @@ flushed to the browser's storage. So the web version would probably never rememb
 **Effort / risk.** S–M / low.
 **When.** Before the web build.
 
+**Done.** Saved as JSON in PlayerPrefs through `Rules/ScoreTable`; an old `highscores.dat` is imported once on Windows. One save and one redraw per game.
+
 ### 2. The score screen only listens to Player 1's hold, so it can't be left
 
 **What.** `NameEntryManager.Update` adds time to `_holdTimers[0]` while Player 1 holds Select. It never adds
@@ -97,6 +102,8 @@ another exit. **How have you been getting back to the title?**
 
 **Related.** Only Player 1 can skip the tutorial; the Player 2 half is commented out. Tell me if that's on
 purpose.
+
+**Done.** Either player holding Select returns to the title, and the title clears `AntSelected` itself. Only Player 1 can skip the tutorial, as before.
 
 ### 3. Jumping and the ground check
 
@@ -121,6 +128,8 @@ had, and the fix that worked there (coyote time plus a jump buffer) applies dire
 **Effort / risk.** M / medium. This changes feel, so you'd test it by hand.
 **When.** Before release.
 
+**Done.** Contact-based ground check, working coyote time, a 0.12 s jump buffer, dead pour fields removed, `OnDisable` guarded. Not feel-tested by hand.
+
 ### 4. "Leaf is full" is the number 8 in three places
 
 **What.** `DropCollector.maxDrops` is 8 in the Inspector. Two other places also hard-code 8:
@@ -135,6 +144,8 @@ had, and the fix that worked there (coyote time plus a jump buffer) applies dire
 
 **Effort / risk.** S / low.
 **When.** Before release.
+
+**Done.** `DropCollector.IsFull` is used everywhere; drops per wave layer and the flood height are Inspector fields on `PuddleSpawner`.
 
 ### 5. Three pairs of near-copies
 
@@ -155,6 +166,8 @@ All three changes swap a component in a scene, which I do through the editor.
 
 **Effort / risk.** M / low–medium (scene components get replaced).
 **When.** After release, or together with 6, since the selectors are rewritten for gamepads anyway.
+
+**Not done.** Left for the next time these scripts are reworked.
 
 ### 6. Input is handled five different ways, and only the keyboard works
 
@@ -179,6 +192,8 @@ paths, each screen needs its own gamepad fix.
 **Effort / risk.** L / medium.
 **When.** After this cleanup, as its own feature branch.
 
+**Not doing.** The game stays keyboard-only. NES pad support was added and then removed again. The `DeviceBinder` in `Main`, which had no players assigned and threw every match, was removed.
+
 ### 7. Lookups that are repeated, by string, or go stale
 
 **What.**
@@ -199,6 +214,8 @@ the `??` checks can hide a missing component.
 **Effort / risk.** S / low.
 **When.** With 5, or whenever these scripts are touched.
 
+**Not done.** Left for the next time these scripts are reworked.
+
 ### 8. When the water reaches the top, the game stops ending
 
 **What.** When the stacked wave layer reaches y = 1.88, `PuddleSpawner` calls
@@ -218,6 +235,8 @@ never ends. Can it?**
 
 **Effort / risk.** S / low.
 **When.** Before release, if the stall can happen.
+
+**No change needed.** The water stops about 1.3 units above the highest place an ant can stand, under a full-width ceiling, so every match ends in drowning. The phase list is still written in code.
 
 ### 9. Leftovers
 
@@ -245,6 +264,8 @@ never ends. Can it?**
 **Effort / risk.** S / low.
 **When.** Before release.
 
+**Done.** Commented-out code and debug logs removed, `AntSlotUI` and the unused selector code deleted, files renamed to match their classes, the input actions moved to `Assets/Input`, and the three scripts given a namespace.
+
 ### 10. No tests
 
 **What.** Nothing is tested.
@@ -257,6 +278,8 @@ No play-mode tests.
 
 **Effort / risk.** S / low.
 **When.** Alongside 1 and 4.
+
+**Done.** Nine EditMode tests cover the score table. The leaf capacity is a one-line check and has no test.
 
 ---
 
