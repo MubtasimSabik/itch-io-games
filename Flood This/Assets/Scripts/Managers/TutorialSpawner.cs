@@ -82,8 +82,7 @@ namespace Managers
             playerInput.defaultActionMap = map.name;
             
             playerInput.enabled = true;
-            playerInput.ActivateInput();
-            PlayerDevices.Pair(playerInput, selection.Device);
+            playerInput.ActivateInput();  
 
             //Debug.Log($"{ant.name} map={playerInput.currentActionMap?.name} (schemes disabled)");
         }

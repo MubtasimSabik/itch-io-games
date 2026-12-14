@@ -66,12 +66,15 @@ namespace Managers
         {
             _startAction = new InputAction("Start");
             _startAction.AddBinding("<Keyboard>/enter");
-            _startAction.AddBinding("<Joystick>/button10");
             
             _selectAction = new InputAction("Select");
             _selectAction.AddBinding("<Keyboard>/space");
             _selectAction.AddBinding("<Keyboard>/numpadPlus");
-            _selectAction.AddBinding("<Joystick>/button9");
+            
+            //_selectAction.AddBinding("<Joystick>/button9");
+            // _startAction.AddBinding("<Gamepad>/start");
+            // _startAction.AddBinding("<Joystick>/button10");
+
 
             _startAction.performed += OnStartPressed;
             _selectAction.performed += OnSelectPressed;
