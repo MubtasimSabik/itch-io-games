@@ -92,6 +92,7 @@ namespace Managers
 
                 playerInput.enabled = true;
                 playerInput.ActivateInput();
+                PlayerDevices.Pair(playerInput, selection.Device);
             }
             else
             {

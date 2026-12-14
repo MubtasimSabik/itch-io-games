@@ -59,14 +59,16 @@ namespace Managers
                 user.UnpairDevicesAndRemoveUser();
 
             // After clearing old users...
-            var p1Device = PlayerSelectionManager.Instance.player1Selection.Device;
-            var p2Device = PlayerSelectionManager.Instance.player2Selection.Device;
+            var selection = PlayerSelectionManager.Instance;
+            var p1Device = selection != null ? selection.player1Selection.Device : null;
+            var p2Device = selection != null ? selection.player2Selection.Device : null;
 
             _p1Controls = new Player_1_Controls();
             _p2Controls = new Player_2_Controls();
 
-            _p1Controls.devices = new[] { p1Device };
-            _p2Controls.devices = new[] { p2Device };
+            // Each player only reads their own device; unknown (scene opened directly) means any device.
+            if (p1Device != null) _p1Controls.devices = new[] { p1Device };
+            if (p2Device != null) _p2Controls.devices = new[] { p2Device };
 
             _p1Controls.Player_1.Enable();
             _p2Controls.Player_2.Enable();
