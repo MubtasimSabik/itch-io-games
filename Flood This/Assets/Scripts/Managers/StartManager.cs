@@ -23,9 +23,14 @@ namespace Managers
         public static bool SkipToMenu;
         public static bool AntSelected;
 
+        private void Awake()
+        {
+            // A new visit to the title always starts with the menu unlocked.
+            AntSelected = false;
+        }
+
         private IEnumerator Start()
         {
-            //antSelected = false;
             yield return null; // waiting one frame
 
             if (HighscoreManager.Instance == null)
