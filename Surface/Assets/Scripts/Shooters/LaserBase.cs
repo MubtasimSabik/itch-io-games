@@ -114,7 +114,8 @@ namespace Shooters
                     break;
                 }
 
-                if (hit.collider.CompareTag("Barrier_Reflect") && segment < MaxReflections)
+                var outcome = LaserRules.Resolve(Classify(hit.collider), segment, MaxReflections, MainBeamKills);
+                if (outcome == LaserOutcome.Bounce)
                 {
                     SetReflection(segment, hit.collider);
                     lastReflectBarrier = hit.collider.gameObject;
@@ -125,38 +126,45 @@ namespace Shooters
                 }
 
                 ClearReflections(segment);
-                HandleHit(segment, hit.collider, lastReflectBarrier);
+                Apply(outcome, hit.collider, lastReflectBarrier);
                 break;
             }
 
             HideSegmentsFrom(segment + 1);
         }
 
-        private void HandleHit(int segment, Collider2D target, GameObject lastReflectBarrier)
+        // CompareTag doesn't allocate (reading .tag does), and this runs for every segment every frame.
+        private static LaserTarget Classify(Collider2D target)
         {
-            var canKill = segment > 0 || MainBeamKills;
+            if (target.CompareTag("Barrier_Reflect")) return LaserTarget.ReflectBarrier;
+            if (target.CompareTag("LaserReceiver")) return LaserTarget.Receiver;
+            if (target.CompareTag("Player")) return LaserTarget.Player;
+            if (target.CompareTag("Enemy")) return LaserTarget.Enemy;
+            if (target.CompareTag("Barrier_Basic") || target.CompareTag("Barrier_Bouncy")) return LaserTarget.BreakableBarrier;
+            return LaserTarget.Other;
+        }
 
-            if (target.CompareTag("LaserReceiver"))
+        private void Apply(LaserOutcome outcome, Collider2D target, GameObject lastReflectBarrier)
+        {
+            switch (outcome)
             {
-                if (target.TryGetComponent(out LaserReceiver receiver)) receiver.Activate();
-                if (segment > 0 && segment == MaxReflections) Complete(lastReflectBarrier);
-            }
-            else if (target.CompareTag("Player"))
-            {
-                if (!canKill) return;
-                PlayerVariables.IsDead = true;
-                DeathManager.ReportDeath("Player", DeathDelay);
-            }
-            else if (target.CompareTag("Enemy"))
-            {
-                if (!canKill || !target.TryGetComponent(out EnemyDeath enemy)) return;
-                enemy.isDead = true;
-                DeathManager.ReportDeath("Enemy", DeathDelay);
-            }
-            else if (target.CompareTag("Barrier_Basic") || target.CompareTag("Barrier_Bouncy") ||
-                     (target.CompareTag("Barrier_Reflect") && MaxReflections == 0))
-            {
-                Break(target.gameObject);
+                case LaserOutcome.ActivateReceiver:
+                case LaserOutcome.CompletePuzzle:
+                    if (target.TryGetComponent(out LaserReceiver receiver)) receiver.Activate();
+                    if (outcome == LaserOutcome.CompletePuzzle) Complete(lastReflectBarrier);
+                    break;
+                case LaserOutcome.KillPlayer:
+                    PlayerVariables.IsDead = true;
+                    DeathManager.ReportDeath("Player", DeathDelay);
+                    break;
+                case LaserOutcome.KillEnemy:
+                    if (!target.TryGetComponent(out EnemyDeath enemy)) break;
+                    enemy.isDead = true;
+                    DeathManager.ReportDeath("Enemy", DeathDelay);
+                    break;
+                case LaserOutcome.BreakBarrier:
+                    Break(target.gameObject);
+                    break;
             }
         }
 

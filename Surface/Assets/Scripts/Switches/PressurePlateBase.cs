@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Switches
@@ -12,7 +11,7 @@ namespace Switches
     {
         private static readonly int IsPressedParam = Animator.StringToHash("isPressed");
 
-        private readonly Dictionary<GameObject, int> _onPlate = new Dictionary<GameObject, int>();
+        private readonly PlateOccupancy<GameObject> _onPlate = new PlateOccupancy<GameObject>();
         private Animator _animator;
         private bool _pressed;
         private bool _usedUp;
@@ -32,18 +31,14 @@ namespace Switches
         {
             var body = Presser(other);
             if (body == null || _usedUp) return;
-            _onPlate.TryGetValue(body, out var count);
-            _onPlate[body] = count + 1;
-            if (!_pressed) SetPressed(true);
+            if (_onPlate.Enter(body) && !_pressed) SetPressed(true);
         }
 
         private void OnTriggerExit2D(Collider2D other)
         {
             var body = Presser(other);
-            if (body == null || !_onPlate.TryGetValue(body, out var count)) return;
-            if (count > 1) _onPlate[body] = count - 1;
-            else _onPlate.Remove(body);
-            if (_onPlate.Count == 0 && _pressed && !OneShot) SetPressed(false);
+            if (body == null) return;
+            if (_onPlate.Exit(body) && _pressed && !OneShot) SetPressed(false);
         }
 
         private void SetPressed(bool pressed)
