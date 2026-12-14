@@ -1,21 +1,30 @@
 # Surface
 
-A 2D puzzle platformer where you can't fight: you build your way through with a handful of barriers.
+A 2D puzzle platformer about not fighting. You build your way through with a handful of barriers, and
+nobody gets hurt.
 
-**[Play it on itch.io](TODO-itch-link)**: a Windows download, or play it in the browser.
+**[Play it on itch.io](https://mubtasimsabik.itch.io/surface)**: a Windows download, or play it in the browser.
 
-A colony ship lands on a desert planet that already has people living on it, and it goes badly. You end up
-cut off underground, in caves full of old machines, lasers and gates, with natives who would rather you
-weren't there. You have no weapon, only a tool that puts up barriers, and only a few of them per level. If one
-of the natives dies, the game is over too.
+Colonists have landed on an alien planet that already has inhabitants, and the inhabitants seem hostile. You
+play a colonist soldier who falls into a cavern in the middle of the fighting and loses their weapon. Exploring
+the caves, you are nearly attacked by one of the inhabitants, then find old machinery: a terminal sending out a
+signal that makes the inhabitants hostile. Someone wanted the colonists to see them as mindless animals rather
+than the people of this planet. Switch the terminal off and the inhabitant stops attacking and helps you out of
+the cave-in.
 
-TODO: when and why I made it (course, game jam, team project, and roughly when).
+From there you work through the cave systems, switching off more terminals and getting past the traps and
+contraptions someone built to keep the secret buried. When you finally reach the surface, the fighting is still
+going on, and you are left wondering which side you are on now that you know why it started.
+
+I made Surface for a university project, together with two art students. The idea was mine: a game built
+around pacifism, where you never kill or harm any of the "enemies". Hurting an inhabitant, even by accident,
+ends the game just like dying does.
 
 ## What makes it different
 
 The barriers are the whole game. There are three kinds, and each level gives you a fixed number of each:
 
-- **Basic barriers** are walls and floors. Stand one up to block a native, lay one down to bridge a gap,
+- **Basic barriers** are walls and floors. Stand one up to block an inhabitant, lay one down to bridge a gap,
   or stack them to climb.
 - **Bounce barriers** launch you. Land on a lying one and you go up; run into a standing one and it throws you
   sideways fast enough to clear a pit you couldn't jump.
@@ -25,9 +34,9 @@ The barriers are the whole game. There are three kinds, and each level gives you
 You can always take back the last barrier you placed, so a wrong guess costs you one barrier, not the level.
 
 Lasers break basic and bounce barriers, so they also decide where you can build. Levers, terminals and
-pressure plates open gates, move bridges, ramps and an elevator, and switch off lasers. Terminals also power
-the natives around them: switch one off and they stand down. In Level 3 one native has to survive long enough
-to reach a switch for you.
+pressure plates open gates, move bridges, ramps and an elevator, and switch off lasers. Terminals send out the
+signal that makes the inhabitants hostile: switch one off and the inhabitants around it calm down.
+In Level 3 one inhabitant has to survive long enough to reach a switch for you.
 
 | Level | Basic | Bounce | Reflect |
 |---|---|---|---|
@@ -75,7 +84,7 @@ stateDiagram-v2
     Jump --> Climb: ledge in reach
     Fall --> Climb: ledge in reach
     Climb --> Idle: pulled up onto the ledge
-    Idle --> Dead: laser, spikes, native
+    Idle --> Dead: laser, spikes, inhabitant
     Run --> Dead
 ```
 
@@ -83,7 +92,7 @@ Ledges are found with two boxes in front of the player: one at hand height has t
 above it has to be empty. The ledge is locked in when the grab starts, and a short ray finds its real top, so
 the climb lands on it even when the ground is one long sloped collider or the ledge is a moving platform.
 
-The natives share one base class (patrol, line of sight, standing down, dying) with a state machine per type:
+The inhabitants share one base class (patrol, line of sight, calming down, dying) with a state machine per type:
 
 ```mermaid
 stateDiagram-v2
@@ -99,13 +108,13 @@ stateDiagram-v2
     Chase --> Idle: lost sight of the player
 ```
 
-The ranged native does the same up to Alert, then stands and throws, turning to face you before each throw.
+The ranged inhabitant does the same up to Alert, then stands and throws, turning to face you before each throw.
 Every animation starts when its state starts, so alerts and attacks always play through to the end, and the
 melee attack can only hit during the swing.
 
 All five laser types share one beam: it is cast from the emitter each frame, bounces off reflect barriers up to
 the laser's limit, and whatever it ends on decides the result: a receiver is powered (and reaching one with the
-last bounce solves the puzzle), the player or a native dies, a basic or bounce barrier breaks. Those rules are
+last bounce solves the puzzle), the player or an inhabitant dies, a basic or bounce barrier breaks. Those rules are
 covered by tests, because every puzzle depends on them.
 
 Each level scene has a small settings object with its music and barrier counts, so levels can be renamed or
@@ -117,8 +126,8 @@ player along without any special code.
 Most of the weight was in the art, not the code.
 
 - 105 textures, mostly the player's animation frames, had compression switched off: about 930 MB of video
-  memory, and a large part of the old 3 GB Windows build. They are compressed now at their original size, so the game
-  looks the same.
+  memory, and a large part of the old 3 GB Windows build. They are compressed now at their original size,
+  so the game looks the same.
 - The web build gets its own texture limits (2048 for level backgrounds, 1024 for characters, props and UI),
   which keeps the download and the browser's memory small enough for phones later.
 - Music streams from disk on Windows instead of being unpacked into memory (a three-minute track is about
@@ -133,32 +142,30 @@ Most of the weight was in the art, not the code.
 
 Unity 6.3 LTS (it started on Unity 6.2) with the 2D Universal Render Pipeline, the Input System and Cinemachine.
 
-TODO: who made what. For example: who drew the art and animations, who designed the levels, who wrote the
-code, who did the sound, and who made the story slides.
+We were a team of three. Nicole did all the sprite design and drew the title
+font. Bareen painted all the level artwork. I wrote the story and did the programming and engine work.
+We designed the levels together.
 
 In 2026 I cleaned the project up with an AI coding agent (Claude): removing unused assets, fixing the import
-settings, reworking the movement, enemies and lasers, adding gamepad and web support, and writing the tests.
+settings, reworking the movement, the inhabitants and the lasers, adding gamepad and web support, and writing the tests.
 The bugs found along the way are written up in [docs/BUGLOG.md](docs/BUGLOG.md), and the code structure in
 [docs/architecture-review.md](docs/architecture-review.md).
 
 ## Credits
+
+- Sprite design and the title font: Nicole.
+- Level artwork: Bareen.
+- Story, programming and engine work: me.
+- Level design: all three of us.
 
 Music
 
 - Main menu, Levels 2 and 3: from *Free Dark Drones Mystery & Sci-fi Ambients Music Pack* by The Millan
   Brothers (Unity Asset Store).
 - Levels 0 and 1 ("Fallen") and Level 4 ("Taurus"): from *Free - Sci-Fi and Cyberpunk Music Pack*
-  (Unity Asset Store). TODO: publisher name.
-- Prologue and epilogue themes: TODO: source and licence.
+  (Unity Asset Store).
+- I no longer have the sources for the prologue and epilogue themes or the sound effects. If one of them is
+  yours, get in touch and I'll credit it properly.
 
-Unity Asset Store packs are used under the Unity Asset Store EULA.
-
-Sound effects: TODO: source and licence for the footsteps, jump, barrier, laser, door, lever, elevator and
-native sounds.
-
-Fonts
-
-- Liberation Sans (bundled with TextMesh Pro), SIL Open Font License.
-- TODO: name and licence of the title font (`Myfont-Regular.otf`).
-
-Art, animation and story slides: TODO (made by the team, or name the artists).
+The Unity Asset Store packs are used under the Unity Asset Store EULA. Liberation Sans, the fallback font
+bundled with TextMesh Pro, is under the SIL Open Font License. Surface is a free, non-commercial student project.
