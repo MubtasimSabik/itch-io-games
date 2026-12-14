@@ -13,12 +13,14 @@ namespace Assets.Scripts
         public KittyMovement catMovement;
 
         private bool _isInRange;
+        private bool _started;
         public SceneFader sceneFader;
 
         void Update()
         {
-            if (_isInRange && Input.GetKeyDown(KeyCode.E))
+            if (_isInRange && !_started && Input.GetKeyDown(KeyCode.E))
             {
+                _started = true;
                 StartCoroutine(StartMinigameSequence());
             }
         }

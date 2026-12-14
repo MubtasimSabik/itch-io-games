@@ -10,6 +10,7 @@ namespace Assets.Scripts
         public DuckMiniGameController controller;
 
         private Coroutine _swingCoroutine;
+        private bool _windowBroken;
 
         public void OnSwatted()
         {
@@ -22,8 +23,9 @@ namespace Assets.Scripts
 
             _swingCoroutine = StartCoroutine(SwingDuck());
 
-            if (_swatCount >= swatThreshold)
+            if (_swatCount >= swatThreshold && !_windowBroken)
             {
+                _windowBroken = true;
                 controller.StartCoroutine(controller.BreakWindowAndExit());
             }
         }

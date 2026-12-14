@@ -14,9 +14,12 @@ namespace Assets.Scripts
 
         private int _currentState = 1; // 0 = up, 1 = mid, 2 = down
         private int _direction = 1;    // 1 = downwards, -1 = upwards
+        private bool _broken;
 
         public void ToggleLever()
         {
+            if (_broken) return;
+
             _currentState += _direction;
 
             if (_currentState == 2 || _currentState == 0)
@@ -40,6 +43,7 @@ namespace Assets.Scripts
 
         void ShowBrokenLever()
         {
+            _broken = true;
             leverUp.SetActive(false);
             leverMid.SetActive(false);
             leverDown.SetActive(false);
