@@ -4,6 +4,9 @@ A map of how No..Kitty..No! fits together, then the problems in it. Each problem
 and risk, and whether it should happen before the browser release or can wait. Nothing here has been
 implemented; pick the items to do.
 
+**Status:** items 1, 2 and 3 were picked and done; the line under each problem says what happened. Fixes are
+logged in `docs/BUGLOG.md`.
+
 Effort: **S** = under an hour, **M** = an afternoon, **L** = a day or more.
 Risk: how likely the change is to break something that works today.
 
@@ -75,6 +78,8 @@ All of these are scene changes, made through the editor.
 **Effort / risk.** M / medium (13 screen-space canvases across 7 scenes). It needs a look at each minigame afterwards.
 **When.** Before the browser build.
 
+**Done.** All 13 screen-space canvases scale from 1080×1080 (Expand); 11 panels keep their design rectangles, centred; cameras clear to black. Not checked by hand yet.
+
 ### 2. Two minigames restart when E is pressed again, and the lever un-breaks
 
 **What.**
@@ -95,6 +100,8 @@ All of these are scene changes, made through the editor.
 **Effort / risk.** S / low.
 **When.** Before release.
 
+**Done.** One flag each: the duck and door minigames start once, the window breaks once, a broken lever stays broken.
+
 ### 3. Browser build details
 
 **What.**
@@ -109,6 +116,8 @@ All of these are scene changes, made through the editor.
 
 **Effort / risk.** S / low.
 **When.** With 1, before the browser build.
+
+**Done.** Exit is hidden in browser builds, a square `NoKittyNo` web template keeps the game square on black, and the default web size is 720×720.
 
 ### 4. The blimp intro panel has two owners
 
@@ -128,6 +137,8 @@ to 2 seconds, so it plays the same way with one owner.
 **Effort / risk.** S / low.
 **When.** Whenever; it's tidy-up.
 
+**Not done.** Not picked; it plays correctly as it is.
+
 ### 5. Near-copies
 
 **What.**
@@ -145,6 +156,8 @@ to 2 seconds, so it plays the same way with one owner.
 **Effort / risk.** S / low (one component swap in the Blimp scene).
 **When.** With 7.
 
+**Not done.** Not picked.
+
 ### 6. Scratches pile up across replays
 
 **What.** `KittyScratch.SpawnedScratches` is a static list that collects every scratch mark. It's never
@@ -155,6 +168,8 @@ wrong.
 
 **Effort / risk.** S / low.
 **When.** With 7.
+
+**Not done.** Not picked; harmless.
 
 ### 7. Leftovers
 
@@ -182,12 +197,16 @@ wrong.
 **Effort / risk.** S / low (M / low with the folder move).
 **When.** Before publishing.
 
+**Not done.** Not picked.
+
 ### 8. Tests
 
 **What.** There are none. The game is a chain of timed sequences with simple counters (20 swats, 10 lever
 toggles, 7 scratches, 3 credits), so there's no rule logic that could quietly break and a test would catch.
 
 **Proposed change.** No tests. The fixes in 2 and 4 are one-line guards that are easier to check by playing.
+
+**No tests**, as proposed.
 
 ---
 
