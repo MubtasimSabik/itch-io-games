@@ -12,7 +12,7 @@ namespace Player
         
         public float spawnDistance = 8f; // Distance in the x-axis
 
-        private AudioSource _barriersAudio;
+        [SerializeField] private AudioSource _barriersAudio;
 
         private bool _isVertical; // Default to vertical pose
         private BarrierSwitcher _barrierSwitcher; // Reference to BarrierSwitcher
@@ -32,7 +32,6 @@ namespace Player
         {
             _isVertical = true;
             _barrierSwitcher = GetComponent<BarrierSwitcher>();
-            _barriersAudio = transform.Find("BarriersAudioSource").GetComponent<AudioSource>();
         }
 
         private void Update()

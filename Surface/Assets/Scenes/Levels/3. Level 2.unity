@@ -1390,6 +1390,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gateAudioClip: {fileID: 8300000, guid: f5a54a64523989b458f0f37f1d25995a, type: 3}
+  _gateAudio: {fileID: 1147801226}
   grill: {fileID: 870027233}
   laserReceiver: {fileID: 859944768}
 --- !u!4 &191090903 stripped
@@ -2833,6 +2834,7 @@ MonoBehaviour:
   terminal1: {fileID: 2044108325}
   terminal2: {fileID: 1217964919}
   gateClip: {fileID: 8300000, guid: f5a54a64523989b458f0f37f1d25995a, type: 3}
+  _gateAudio: {fileID: 0}
 --- !u!61 &403773609
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -11101,6 +11103,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 571825581}
     m_Modifications:
     - target: {fileID: 87105737281675130, guid: df31b4e8e23781744ae1b8c679275181, type: 3}
+      propertyPath: _elevatorAudio
+      value: 
+      objectReference: {fileID: 571376273}
+    - target: {fileID: 87105737281675130, guid: df31b4e8e23781744ae1b8c679275181, type: 3}
       propertyPath: elevatorAudioClip
       value: 
       objectReference: {fileID: 8300000, guid: e9b507800becd65439e1740628a1c6f6, type: 3}
@@ -15850,6 +15856,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   minecartAudioClip: {fileID: 8300000, guid: 0a61eae0562be4643a395a40ae2f9d09, type: 3}
+  _minecartAudio: {fileID: 1543777508}
 --- !u!1001 &2430130944691101214
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15938,6 +15945,10 @@ PrefabInstance:
       propertyPath: soundInterval
       value: 2.5
       objectReference: {fileID: 0}
+    - target: {fileID: 6965476973037203830, guid: 277368c0d46841643b7c9bb12f954e9b, type: 3}
+      propertyPath: _platformAudio
+      value: 
+      objectReference: {fileID: 598806776}
     - target: {fileID: 6965476973037203830, guid: 277368c0d46841643b7c9bb12f954e9b, type: 3}
       propertyPath: platformAudioClip
       value: 
@@ -16391,6 +16402,10 @@ PrefabInstance:
       propertyPath: soundInterval
       value: 2.5
       objectReference: {fileID: 0}
+    - target: {fileID: 7868358196557274352, guid: 25dd00cfede3340458078996947be140, type: 3}
+      propertyPath: _platformAudio
+      value: 
+      objectReference: {fileID: 1556706131}
     - target: {fileID: 7868358196557274352, guid: 25dd00cfede3340458078996947be140, type: 3}
       propertyPath: platformAudioClip
       value: 

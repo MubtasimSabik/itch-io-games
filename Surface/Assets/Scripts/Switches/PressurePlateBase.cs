@@ -68,10 +68,5 @@ namespace Switches
             return body.CompareTag("Player") || body.CompareTag("Enemy") ? body : null;
         }
 
-        protected AudioSource FindAudio(string childName)
-        {
-            var child = transform.Find(childName);
-            return child != null ? child.GetComponent<AudioSource>() : null;
-        }
     }
 }

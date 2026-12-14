@@ -8,14 +8,13 @@ namespace Switches
         public AudioClip platformAudioClip;
         public GameObject platform;
 
-        private AudioSource _platformAudio;
+        [SerializeField] private AudioSource _platformAudio;
 
         protected override bool OneShot => true;
 
         protected override void Start()
         {
             base.Start();
-            _platformAudio = FindAudio("Platform_Audio");
         }
 
         protected override void OnPressed()

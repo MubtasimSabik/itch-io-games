@@ -8,7 +8,7 @@ namespace Environmental
     {
         
         public AudioClip gateAudioClip; 
-        private AudioSource _gateAudio;
+        [SerializeField] private AudioSource _gateAudio;
         private bool _gateAudioPlayed;
         
         public GameObject grill; //
@@ -16,7 +16,6 @@ namespace Environmental
 
         void Start()
         {
-            _gateAudio = transform.Find("Gate_Audio").GetComponent<AudioSource>();
             grill.SetActive(true);
             _gateAudioPlayed = false;
         }

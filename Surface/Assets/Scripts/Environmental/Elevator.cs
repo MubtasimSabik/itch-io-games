@@ -11,7 +11,7 @@ namespace Environmental
     public class Elevator : MonoBehaviour
     {
         public AudioClip elevatorAudioClip; 
-        private AudioSource _elevatorAudio;
+        [SerializeField] private AudioSource _elevatorAudio;
         
         public float speed = 5.0f; // Speed of elevator movement
         public float waitTime = 2.0f; // Wait time at top and bottom
@@ -28,7 +28,6 @@ namespace Environmental
         {
             _animator = GetComponent<Animator>();
             _body = MovingPlatformBody.Ensure(gameObject);
-            _elevatorAudio = transform.Find("Elevator_Audio").GetComponent<AudioSource>();
         }
 
         public void StartElevatorCycle()

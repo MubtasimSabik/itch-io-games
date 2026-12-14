@@ -21,8 +21,8 @@ namespace Player
         public string barrierPlanning = "barrier_planning";
         public string playerDeath = "player_death";
     
-        private AudioSource _runAudio;
-        private AudioSource _jumpLandAudio;
+        [SerializeField] private AudioSource _runAudio;
+        [SerializeField] private AudioSource _jumpLandAudio;
         
         public AudioClip jumpClip;
         public AudioClip landClip;
@@ -45,8 +45,6 @@ namespace Player
             _playerJump = GetComponent<PlayerJump>();
             _ledgeGrab = GetComponent<PlayerLedgeGrab>();
             
-            _runAudio = transform.Find("RunAudioSource").GetComponent<AudioSource>();
-            _jumpLandAudio = transform.Find("JumpLandAudioSource").GetComponent<AudioSource>();
         }
 
         void Update()

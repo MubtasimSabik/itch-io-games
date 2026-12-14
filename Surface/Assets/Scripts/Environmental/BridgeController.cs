@@ -6,7 +6,7 @@ namespace Environmental
     public class BridgeController : MonoBehaviour
     {
         public AudioClip drawBridgeAudioClip; 
-        private AudioSource _drawBridgeAudio;
+        [SerializeField] private AudioSource _drawBridgeAudio;
         
         public GameObject bridgeClosed; // Closed bridge object
         public GameObject bridgeOpened; // Opened bridge object
@@ -20,7 +20,6 @@ namespace Environmental
 
         void Start()
         {
-            _drawBridgeAudio = transform.Find("DrawBridge_Audio").GetComponent<AudioSource>();
             _animator = GetComponent<Animator>();
             SetBridgeState(false); // Start in closed state
         }

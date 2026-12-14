@@ -11,7 +11,7 @@ namespace Environmental
     {
         public AudioClip platformAudioClip;
         
-        private AudioSource _platformAudio;
+        [SerializeField] private AudioSource _platformAudio;
         
         private float _soundTimer;
         public float soundInterval = 3f;
@@ -25,7 +25,6 @@ namespace Environmental
 
         void Start()
         {
-            _platformAudio = transform.Find("Platform_Audio").GetComponent<AudioSource>();
             //_platformAudio.clip = platformAudioClip;
             
             _startPositions = new Vector2[platforms.Length];

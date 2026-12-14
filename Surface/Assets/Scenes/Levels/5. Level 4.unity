@@ -2372,6 +2372,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 1539325226}
     m_Modifications:
     - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _loopAudio
+      value: 
+      objectReference: {fileID: 75551536}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _impactAudio
+      value: 
+      objectReference: {fileID: 1040170636}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
       propertyPath: isLaserActive
       value: 1
       objectReference: {fileID: 0}
@@ -4970,6 +4978,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1539325226}
     m_Modifications:
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _loopAudio
+      value: 
+      objectReference: {fileID: 923447320}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _impactAudio
+      value: 
+      objectReference: {fileID: 1157537544}
     - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
       propertyPath: isLaserActive
       value: 0
@@ -10361,6 +10377,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 1539325226}
     m_Modifications:
     - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _loopAudio
+      value: 
+      objectReference: {fileID: 1103513665}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _impactAudio
+      value: 
+      objectReference: {fileID: 1607667590}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
       propertyPath: isLaserActive
       value: 0
       objectReference: {fileID: 0}
@@ -11228,6 +11252,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 1539325226}
     m_Modifications:
     - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _loopAudio
+      value: 
+      objectReference: {fileID: 51777489}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _impactAudio
+      value: 
+      objectReference: {fileID: 17671525}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
       propertyPath: isLaserActive
       value: 1
       objectReference: {fileID: 0}
@@ -11449,6 +11481,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 632776599}
     m_Modifications:
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _loopAudio
+      value: 
+      objectReference: {fileID: 1442428201}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _impactAudio
+      value: 
+      objectReference: {fileID: 1773781063}
     - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
       propertyPath: isLaserActive
       value: 0
@@ -11995,6 +12035,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 632776599}
     m_Modifications:
     - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _loopAudio
+      value: 
+      objectReference: {fileID: 44770416}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _impactAudio
+      value: 
+      objectReference: {fileID: 99062841}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
       propertyPath: isLaserActive
       value: 1
       objectReference: {fileID: 0}
@@ -12303,6 +12351,14 @@ PrefabInstance:
       value: 245
       objectReference: {fileID: 0}
     - target: {fileID: 5272747229708397623, guid: 84387149ae452c24bbc1bd76fdee1e5f, type: 3}
+      propertyPath: _loopAudio
+      value: 
+      objectReference: {fileID: 737899610}
+    - target: {fileID: 5272747229708397623, guid: 84387149ae452c24bbc1bd76fdee1e5f, type: 3}
+      propertyPath: _impactAudio
+      value: 
+      objectReference: {fileID: 1477225735}
+    - target: {fileID: 5272747229708397623, guid: 84387149ae452c24bbc1bd76fdee1e5f, type: 3}
       propertyPath: isLaserActive
       value: 1
       objectReference: {fileID: 0}
@@ -12532,6 +12588,7 @@ MonoBehaviour:
   bridgeController: {fileID: 8028342813841623472}
   laser1: {fileID: 251205320}
   laser2: {fileID: 141294783}
+  _bridgeAudio: {fileID: 1877972129}
 --- !u!4 &3829200233885377023 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3975283726699611198, guid: f0e67e0a3e7a81c49a01f8b6e77369a2, type: 3}
@@ -12655,6 +12712,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1539325226}
     m_Modifications:
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _loopAudio
+      value: 
+      objectReference: {fileID: 1476671357}
+    - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
+      propertyPath: _impactAudio
+      value: 
+      objectReference: {fileID: 858262633}
     - target: {fileID: 2460115580079856217, guid: 8e0ceaf19737c6347a6e17e95e04c1a3, type: 3}
       propertyPath: isLaserActive
       value: 1

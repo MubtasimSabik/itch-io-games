@@ -174,6 +174,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &3939887563243809315
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -192,6 +193,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -213,9 +216,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 9611065ed335eef47a2b8238bc33257a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -225,7 +230,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!95 &3952082804412213809
 Animator:
@@ -346,17 +350,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc88c075e8add6844900c02c10324e30, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  idleClip: {fileID: 8300000, guid: 3fbb6a3b50049e749b01d529b282f551, type: 3}
   alertClip: {fileID: 8300000, guid: 91248c9b390e3af488d6d420d8489746, type: 3}
-  attackClip: {fileID: 8300000, guid: 14db2ecc59875644197427848f2c10c7, type: 3}
   walkClip: {fileID: 8300000, guid: f4d1907a4fbac254cae7c0cc4678b8be, type: 3}
   slowWalkSpeed: 3
   slowWalkDuration: 4
   idleDuration: 2
   alertDuration: 1
-  attackRange: 52
   leftBound: {fileID: 0}
   rightBound: {fileID: 0}
+  isAggro: 1
+  idleClip: {fileID: 8300000, guid: 3fbb6a3b50049e749b01d529b282f551, type: 3}
+  attackClip: {fileID: 8300000, guid: 14db2ecc59875644197427848f2c10c7, type: 3}
+  attackRange: 52
   player: {fileID: 0}
   acceptedLayers:
     serializedVersion: 2
@@ -367,7 +372,11 @@ MonoBehaviour:
   - {fileID: 2652099802658686880, guid: f77d2dfef27ca964b8b35e5f2d738b2b, type: 3}
   - {fileID: 2652099802658686880, guid: 7f7e432cafb9d624f8f3b3f7d8f6236c, type: 3}
   firePoint: {fileID: 5196447165643820358}
-  isAggro: 1
+  loseSightTime: 1.5
+  _idleAudio: {fileID: 157898355662644212}
+  _throwAudio: {fileID: 6323637682103927391}
+  _alertAudio: {fileID: 427379686261627783}
+  _walkAudio: {fileID: 97192002079608068}
 --- !u!114 &-4127156764590350119
 MonoBehaviour:
   m_ObjectHideFlags: 0

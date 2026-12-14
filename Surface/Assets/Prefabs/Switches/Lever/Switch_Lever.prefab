@@ -34,6 +34,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: -187.305, z: 0}
 --- !u!212 &5038861006615521489
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -52,6 +53,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -73,9 +76,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1619598775
   m_SortingLayer: -1
   m_SortingOrder: 4
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: d9e7ec3f78d7c064fb4c82518ba317a4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -85,7 +90,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &847632733702839332
 GameObject:
@@ -250,6 +254,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 165.4, y: -187.305, z: 8.188995}
 --- !u!212 &980421510494345334
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -268,6 +273,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -289,9 +296,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: d9e7ec3f78d7c064fb4c82518ba317a4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -301,7 +310,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &3848359999810092752
 GameObject:
@@ -421,7 +429,7 @@ MonoBehaviour:
   colorSwitchSpeed: 1
   colorA: {r: 0.6792453, g: 0.5497891, b: 0.31078678, a: 1}
   colorB: {r: 1, g: 1, b: 1, a: 1}
-  RandomPeriod: 1
+  randomPeriod: 1
 --- !u!1 &4941750244892369930
 GameObject:
   m_ObjectHideFlags: 0
@@ -517,14 +525,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3190a3f53d755d46b1f01e1caad668c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  leverAudioClip: {fileID: 8300000, guid: a8fc2abdd77fea74ba430c16f2877343, type: 3}
+  showSpinner: {fileID: 3848359999810092752}
+  holdDuration: 1
   leverOff: {fileID: 776316512657772711}
   leverOn: {fileID: 1934530777622030948}
+  leverAudioClip: {fileID: 8300000, guid: a8fc2abdd77fea74ba430c16f2877343, type: 3}
   ePrompt: {fileID: 5419083756918653774}
-  showSpinner: {fileID: 3848359999810092752}
   bridgeController1: {fileID: 0}
   bridgeController2: {fileID: 0}
-  holdDuration: 1
+  _leverAudio: {fileID: 7035474852595978230}
 --- !u!1 &5419083756918653774
 GameObject:
   m_ObjectHideFlags: 0
@@ -572,6 +581,7 @@ CanvasRenderer:
   m_CullTransparentMesh: 1
 --- !u!212 &5103061314086948470
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -590,6 +600,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -611,9 +623,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 8202824974454482563, guid: 5a21a9a2212466844a0c368cdd0f2af9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -623,7 +637,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &6204695815228554521
 GameObject:

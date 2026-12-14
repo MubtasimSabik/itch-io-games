@@ -311,3 +311,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bounce: 32
   bounceClip: {fileID: 8300000, guid: f47a297e64ea941439a7da1116e75f50, type: 3}
+  _bounceAudio: {fileID: 271289992306414996}

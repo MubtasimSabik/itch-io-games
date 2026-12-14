@@ -22,7 +22,7 @@ namespace Environmental
 
         public AudioClip terminalAudioClip;
 
-        private AudioSource _terminalAudio;
+        [SerializeField] private AudioSource _terminalAudio;
         private CapsuleCollider2D _aggroArea;
         private BoxCollider2D _promptArea;
         private bool _used;
@@ -33,7 +33,6 @@ namespace Environmental
         {
             SetTerminalState(isOn);
             ShowPrompt(false);
-            _terminalAudio = FindAudio("Terminal_Audio");
             _aggroArea = GetComponent<CapsuleCollider2D>();
             _promptArea = GetComponent<BoxCollider2D>();
         }
