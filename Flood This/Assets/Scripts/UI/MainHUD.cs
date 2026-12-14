@@ -73,7 +73,7 @@ namespace UI
             clockText.text = FormatTime(_sessionTime);
 
             var displayHighScore = Mathf.Max(_sessionTime, _highScore);
-            highScoreText.text = "High Score: " + (displayHighScore > 0 ? FormatTime(displayHighScore) : "--:--");
+            highScoreText.text = "Best score: " + (displayHighScore > 0 ? FormatTime(displayHighScore) : "--:--");
 
             weatherText.text = isRain ? "Weather: Rain" : "Weather: Calm";
         }
