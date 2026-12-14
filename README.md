@@ -4,10 +4,10 @@ Source code for the games I've put up on [itch.io](https://mubtasimsabik.itch.io
 
 | Game | What it is | Play | Source |
 |------|------------|------|--------|
-| **Mechs on Beats** | 2.5D neon rhythm beat-'em-up: hits on the beat land harder, and every enemy attacks on the beat. Unity 6, C#, WebGL (desktop and phones). | [itch.io](https://mubtasimsabik.itch.io/mechs-on-beats) | [`mechs-on-beats/`](mechs-on-beats) |
+| **Mechs on Beats** | 2.5D neon rhythm beat-'em-up: hits on the beat land harder, and every enemy attacks on the beat. Unity 6, C#, WebGL (desktop and phones). | [itch.io](https://mubtasimsabik.itch.io/mechs-on-beats) | [`Mechs on Beats/`](Mechs%20on%20Beats) |
 | **Surface** | 2D puzzle platformer about not fighting: build your way through with a handful of barriers, and nobody gets hurt. Unity 6, C#, Windows and WebGL. | [itch.io](https://mubtasimsabik.itch.io/surface) | [`Surface/`](Surface) |
 
 ## Notes
 
 - The Unity projects use Git LFS for audio, models and textures. Install [Git LFS](https://git-lfs.com) before cloning, or the assets come down as small pointer files.
-- To open a game, add its folder (for example `mechs-on-beats/`) in Unity Hub, not the repository root.
+- To open a game, add its folder (for example `Mechs on Beats/`) in Unity Hub, not the repository root.
