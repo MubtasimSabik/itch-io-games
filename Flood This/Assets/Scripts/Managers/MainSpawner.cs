@@ -19,14 +19,12 @@ namespace Managers
 
         void SpawnPlayer(PlayerSelectionData selection, Transform spawnPoint, string playerTag)
         {
-            //Debug.Log($"Spawning [{selection.antName}] with item [{selection.itemName}] for tag [{playerTag}]");
             
             var antPath = $"Ants/{selection.antName}"; // load prefab
             var antPrefab = Resources.Load<GameObject>(antPath);
 
             if (antPrefab == null)
             {
-                //Debug.LogError($"Ant prefab not found at path: {antPath}");
                 return;
             }
 
@@ -116,6 +114,5 @@ namespace Managers
                     mb.enabled = on;
             }
         }
-        
     }
 }

@@ -18,8 +18,6 @@ namespace Managers
         {
             _deadCount++;
         
-    
-
             if (_deadCount >= 2 && !_gameOverTriggered)
             {
                 _gameOverTriggered = true;
@@ -35,8 +33,6 @@ namespace Managers
 
                 GameOverData.SurvivedTime = survivedTime;
 
-                //Debug.Log($"Both players are dead. Survived time: {survivedTime:0.00}");
-                
                 StartCoroutine(TransitionAfterDelay());
             }
         }

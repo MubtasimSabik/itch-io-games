@@ -60,7 +60,6 @@ namespace Managers
 
         private void SetupInput(GameObject ant, PlayerSelectionData selection)
         {
-            //Debug.Log($"Assigning {selection.inputActions?.name} with map {selection.actionMapName} to {ant.name}");
 
             var playerInput = ant.GetComponent<PlayerInput>();
             if (playerInput == null || selection.inputActions == null || string.IsNullOrEmpty(selection.actionMapName))
@@ -83,8 +82,6 @@ namespace Managers
             
             playerInput.enabled = true;
             playerInput.ActivateInput();  
-
-            //Debug.Log($"{ant.name} map={playerInput.currentActionMap?.name} (schemes disabled)");
         }
 
         private void SetFloatTarget(GameObject ant)
@@ -94,5 +91,3 @@ namespace Managers
         }
     }
 }
-
-

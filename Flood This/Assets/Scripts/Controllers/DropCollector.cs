@@ -1,45 +1,46 @@
 using UI;
 using UnityEngine;
 
-public class DropCollector : MonoBehaviour
+namespace Controllers
 {
-    [SerializeField] private DropCounterHUD hudController;
-    [SerializeField] private int maxDrops = 8;
-    
-    private int _currentDrops;
-
-    public void CollectDrop()
+    public class DropCollector : MonoBehaviour
     {
+        [SerializeField] private DropCounterHUD hudController;
+        [SerializeField] private int maxDrops = 8;
 
-        //Debug.Log("Collected Drop");
-        
-        if (_currentDrops >= maxDrops) return;
+        private int _currentDrops;
 
-        _currentDrops++;
-        if (hudController != null)
+        public void CollectDrop()
         {
-            hudController.UpdateDropCount(_currentDrops);
-        }
-    }
 
-    public void ResetDropCount()
-    {
-        _currentDrops = 0;
-        if (hudController != null)
+            if (_currentDrops >= maxDrops) return;
+
+            _currentDrops++;
+            if (hudController != null)
+            {
+                hudController.UpdateDropCount(_currentDrops);
+            }
+        }
+
+        public void ResetDropCount()
         {
-            hudController.UpdateDropCount(_currentDrops);
+            _currentDrops = 0;
+            if (hudController != null)
+            {
+                hudController.UpdateDropCount(_currentDrops);
+            }
         }
-    }
-    
-    public void TriggerFlashHUD()
-    {
-        if (hudController != null)
+
+        public void TriggerFlashHUD()
         {
-            hudController.FlashFullHUD();
+            if (hudController != null)
+            {
+                hudController.FlashFullHUD();
+            }
         }
+
+        public int CurrentDropCount => _currentDrops;
+
+        public bool IsFull => _currentDrops >= maxDrops;
     }
-
-    public int CurrentDropCount => _currentDrops;
-
-    public bool IsFull => _currentDrops >= maxDrops;
 }

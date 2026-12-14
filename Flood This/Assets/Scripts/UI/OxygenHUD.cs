@@ -122,7 +122,6 @@ namespace UI
 
         void Die()
         {
-            //Debug.Log($"{player?.name} died due to oxygen loss.");
 
             if (o2HUD != null)
                 o2HUD.SetActive(false);
@@ -135,16 +134,6 @@ namespace UI
                 _playerAnimations.floatTarget = puddleSpawner.CurrentContactPoint;
                 _playerAnimations.PlayDeath();
             }
-            
         }
-
-        // external init hook
-        // public void Initialize(GameObject playerRef, PuddleSpawner puddleRef)
-        // {
-        //     player = playerRef;
-        //     puddleSpawner = puddleRef;
-        //     playerHead = player.transform.Find("PlayerHead");
-        //     _playerAnimations = player.GetComponent<PlayerAnimations>();
-        // }
     }
 }

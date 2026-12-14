@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Player
 {
+    /// <summary>Keeps a child (such as the HUD) facing the same way when its parent flips.</summary>
     public class LockFlip : MonoBehaviour
     {
         private Vector3 _initialLocalScale;
@@ -9,23 +10,16 @@ namespace Player
 
         private void Start()
         {
-            var transform1 = transform;
-            _parent = transform1.parent;
-            _initialLocalScale = transform1.localScale;
+            _parent = transform.parent;
+            _initialLocalScale = transform.localScale;
         }
 
         private void LateUpdate()
         {
-            //if (_parent = null) return;
-        
-            float parentX = _parent.lossyScale.x;
-            float signFix = parentX >= 0 ? 1f : -1f;
+            if (_parent == null) return;
 
-            transform.localScale = new Vector3(
-                _initialLocalScale.x * signFix,
-                _initialLocalScale.y,
-                _initialLocalScale.z
-            );
+            var signFix = _parent.lossyScale.x >= 0 ? 1f : -1f;
+            transform.localScale = new Vector3(_initialLocalScale.x * signFix, _initialLocalScale.y, _initialLocalScale.z);
         }
     }
 }

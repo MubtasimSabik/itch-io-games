@@ -37,31 +37,3 @@ namespace Mechanics
         }
     }
 }
-
-
-// using UnityEngine;
-//
-// namespace Mechanics
-// {
-//     public class PourZone : MonoBehaviour
-//     {
-//         public GameObject infoPanel; 
-//         private const string PlayerLayerName = "Player";
-//
-//         private void OnTriggerEnter2D(Collider2D other)
-//         {
-//             if (infoPanel != null && other.gameObject.layer == LayerMask.NameToLayer(PlayerLayerName))
-//             {
-//                 infoPanel.SetActive(true);
-//             }
-//         }
-//
-//         private void OnTriggerExit2D(Collider2D other)
-//         {
-//             if (infoPanel != null && other.gameObject.layer == LayerMask.NameToLayer(PlayerLayerName))
-//             {
-//                 infoPanel.SetActive(false);
-//             }
-//         }
-//     }
-// }

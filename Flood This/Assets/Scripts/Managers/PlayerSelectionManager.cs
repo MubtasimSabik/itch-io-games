@@ -16,15 +16,12 @@ namespace Managers
             {
                 Instance = this;
                 DontDestroyOnLoad(gameObject);
-                //Debug.Log("PlayerSelectionManager registered.");
             }
             else
             {
-                //Debug.LogWarning("Duplicate PlayerSelectionManager destroyed.");
                 Destroy(gameObject);
             }
         }
-
     }
 
     [System.Serializable]

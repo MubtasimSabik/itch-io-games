@@ -37,7 +37,6 @@ namespace Managers
             {
                 var managerGo = new GameObject("HighscoreManager (Auto)");
                 managerGo.AddComponent<HighscoreManager>();
-                //Debug.Log("HighscoreManager was missing — created on the fly.");
             }
             
             _highscoreDisplay = highscorePanel.GetComponent<HighscoreDisplayTitle>();
@@ -61,7 +60,6 @@ namespace Managers
             SkipToMenu = false;
         }
 
-
         void OnEnable()
         {
             _startAction = new InputAction("Start");
@@ -71,11 +69,6 @@ namespace Managers
             _selectAction.AddBinding("<Keyboard>/space");
             _selectAction.AddBinding("<Keyboard>/numpadPlus");
             
-            //_selectAction.AddBinding("<Joystick>/button9");
-            // _startAction.AddBinding("<Gamepad>/start");
-            // _startAction.AddBinding("<Joystick>/button10");
-
-
             _startAction.performed += OnStartPressed;
             _selectAction.performed += OnSelectPressed;
 
@@ -96,7 +89,6 @@ namespace Managers
         {
             if (AntSelected)
             {
-                //Debug.Log("Start pressed — Menu locked after ant selection.");
                 return;
             }
 
@@ -113,19 +105,15 @@ namespace Managers
 
             if (backgroundCanvasGroup != null)
                 backgroundCanvasGroup.alpha = _menuOpened ? 180f / 255f : 1f;
-
-            //Debug.Log($"Start pressed on {ctx.control.device.displayName}. Menu toggled: {_menuOpened}");
         }
 
         private void OnSelectPressed(InputAction.CallbackContext ctx)
         {
             if (AntSelected)
             {
-                //Debug.Log("Select pressed — Input locked after ant selection.");
                 return;
             }
 
-            //Debug.Log("Select button pressed");
             _highscoreOpened = !_highscoreOpened;
 
             // Close menu panel if highscore is opening (unless locked)
@@ -152,10 +140,7 @@ namespace Managers
 
             if (backgroundCanvasGroup != null)
                 backgroundCanvasGroup.alpha = _highscoreOpened ? 180f / 255f : 1f;
-
-            //Debug.Log($"Select pressed. Highscore panel: {(_highscoreOpened ? "shown" : "hidden")}");
         }
-
 
         public static void LockMenuAfterSelection()
         {

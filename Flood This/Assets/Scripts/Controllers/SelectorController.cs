@@ -1,7 +1,6 @@
 using Managers;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace Controllers
 {
@@ -23,13 +22,7 @@ namespace Controllers
     
         private int _currentIndex;
         private float _lastMoveTime;
-        private Image _selectorImage;
 
-        void Awake()
-        {
-            _selectorImage = GetComponent<Image>();
-        }
-    
         void Start()
         {
             if (antOptions.Length > 0)
@@ -37,10 +30,6 @@ namespace Controllers
                 _currentIndex = Mathf.Clamp(startIndex, 0, antOptions.Length - 1);
                 UpdatePosition();
             }
-            // else
-            // {
-            //     Debug.LogWarning($"[{gameObject.name}] No ant options assigned to selector.");
-            // }
         }
 
         public void HandleMove(InputAction.CallbackContext context)
@@ -51,33 +40,17 @@ namespace Controllers
             OnMove(value);
         }
     
-  
         public void HandleSelect(InputAction.CallbackContext context)
         {
             if (!isActiveSelector || isLocked) return;
 
             isLocked = true;
-            //gameObject.SetActive(false); // hide selector
-
-            //Debug.Log($"{playerName} locked ant at index {_currentIndex}");
 
             manager.NotifySelectorLocked(playerName, _currentIndex);
         }
     
-        private void SetGreyedOut(bool greyed)
-        {
-            if (_selectorImage != null)
-            {
-                _selectorImage.color = greyed ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
-            }
-        }
-
-
-    
         private void OnMove(float direction)
         {
-            Debug.Log($"{gameObject.name} OnMove: {direction}");
-
             if (Time.time - _lastMoveTime < moveCooldown || Mathf.Abs(direction) < inputThreshold)
                 return;
 
@@ -121,7 +94,6 @@ namespace Controllers
                 UpdatePosition();
         }
 
-
         private void UpdatePosition()
         {
             if (_currentIndex >= 0 && _currentIndex < antOptions.Length)
@@ -132,11 +104,6 @@ namespace Controllers
             {
                 Debug.LogWarning($"[{gameObject.name}] Invalid _currentIndex {_currentIndex}");
             }
-        }
-
-        public int GetCurrentIndex()
-        {
-            return _currentIndex;
         }
     }
 }

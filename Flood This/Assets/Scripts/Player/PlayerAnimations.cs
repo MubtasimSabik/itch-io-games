@@ -8,7 +8,6 @@ namespace Player
     {
         [Header("Floating on Death")]
         public Transform floatTarget; // set to PuddleSpawner.CurrentContactPoint
-        //public Transform heldItem;    // item to destroy on death
 
         private Animator _anim;
         private Rigidbody2D _rb;
@@ -54,13 +53,8 @@ namespace Player
 
         private void FloatWithWater()
         {
-            // if (_puddleSpawner == null && floatTarget != null)
-            //     _puddleSpawner = floatTarget.GetComponentInParent<PuddleSpawner>();
 
             _puddleSpawner = FindFirstObjectByType<PuddleSpawner>();
-        
-            // if (_puddleSpawner == null)
-            //     Debug.LogWarning("Could not find PuddleSpawner in scene.");
         
             if (_puddleSpawner != null)
             {
@@ -70,15 +64,11 @@ namespace Player
                     float targetY = currentContact.position.y + FloatOffset;
                     Vector3 pos = transform.position;
 
-                    //Debug.Log($"Floating: currentY = {pos.y}, targetY = {targetY}");
-
                     pos.y = Mathf.MoveTowards(pos.y, targetY, FloatSpeed * Time.deltaTime);
                     transform.position = pos;
                 }
             }
         }
-
-
 
         public void PlayMovement(Vector2 moveInput, bool isGrounded)
         {
@@ -106,7 +96,6 @@ namespace Player
         {
             _isPouring = false;
         }
-
 
         public void PlayDeath()
         {
@@ -141,7 +130,6 @@ namespace Player
                 _puddleSpawner = floatTarget.GetComponentInParent<PuddleSpawner>();
             }
             FindAnyObjectByType<DeathManager>()?.RegisterDeath();
-
         }
     }
 }

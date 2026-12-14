@@ -3,7 +3,6 @@ using Controllers;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-
 namespace Managers
 {
     public class SelectionPhaseManager : MonoBehaviour
@@ -31,8 +30,6 @@ namespace Managers
         public InputActionAsset player1InputActionsAsset;
         public InputActionAsset player2InputActionsAsset;
 
-
-    
         private int _antLockCount;
         private int _itemLockCount;
 
@@ -50,11 +47,8 @@ namespace Managers
         {
             if (PlayerSelectionManager.Instance == null)
             {
-                //Debug.LogError("PlayerSelectionManager is missing.");
                 return;
             }
-            
-            //var device = Keyboard.current;
             
             if (playerName == "Player1")
             {
@@ -80,7 +74,6 @@ namespace Managers
 
         private void ProceedToItemSelection()
         {
-            //Debug.Log("Both players selected ants. Switching to item selection.");
 
             // Disable ant selector input
             if (p1SelectorAnt.TryGetComponent(out SelectorController p1Ant))
@@ -96,15 +89,12 @@ namespace Managers
 
             // Show item UI
             itemPanel.SetActive(true);
-            //P1_Selector_Item.SetActive(true);
-            //P2_Selector_Item.SetActive(true);
         }
         
         public void NotifyItemLocked(string playerName, int selectedIndex) // Item selection phase
         {
             if (PlayerSelectionManager.Instance == null)
             {
-                //Debug.LogError("PlayerSelectionManager is missing.");
                 return;
             }
 
@@ -117,7 +107,6 @@ namespace Managers
 
             if (_itemLockCount >= 2)
             {
-                //Debug.Log("Both players selected items. Showing Ready Panel.");
 
                 antPanel.SetActive(false);
                 itemPanel.SetActive(false);
@@ -151,12 +140,6 @@ namespace Managers
                 p2Image.sprite = p2Icon;
         }
 
-        // private IEnumerator ProceedToGameAfterDelay()
-        // {
-        //     yield return new WaitForSeconds(4f);
-        //     UnityEngine.SceneManagement.SceneManager.LoadScene("Tutorial");
-        // }
-        
         private IEnumerator ProceedToGameAfterDelay()
         {
             yield return new WaitForSeconds(2.5f);
@@ -169,15 +152,8 @@ namespace Managers
             selection.player2Selection.inputActions = player2InputActionsAsset;
             selection.player2Selection.actionMapName = "Player_2";
 
-
-            //Debug.Log($"P1 assigned asset: {player1InputActionsAsset?.name}, map: Player_1");
-            //Debug.Log($"P2 assigned asset: {player2InputActionsAsset?.name}, map: Player_2");
-
-
             UnityEngine.SceneManagement.SceneManager.LoadScene("Tutorial");
         }
-
-
 
         private string GetAntNameFromIndex(int index)
         {

@@ -30,10 +30,6 @@ namespace Controllers
                 _currentIndex = Mathf.Clamp(startIndex, 0, itemOptions.Length - 1);
                 UpdatePosition();
             }
-            // else
-            // {
-            //     Debug.LogWarning($"[{gameObject.name}] No item options assigned.");
-            // }
 
             _jumpReleased = false;
         }
@@ -55,7 +51,6 @@ namespace Controllers
                 MoveRight();
 
             _lastMoveTime = Time.time;
-            //Debug.Log($"{playerName} MOVE: {_currentIndex}");
         }
         
         // HANDLE SELECT INPUT
@@ -71,7 +66,6 @@ namespace Controllers
                 if (input == 0f)
                 {
                     _jumpReleased = true;
-                    //Debug.Log($"{playerName} SELECT: Jump released → Ready for input.");
                 }
                 return;
             }
@@ -80,7 +74,6 @@ namespace Controllers
             if (context.performed && input > 0f)
             {
                 _isLocked = true;
-                //Debug.Log($"{playerName} SELECT: Locked item index {_currentIndex}");
                 manager.NotifyItemLocked(playerName, _currentIndex);
             }
         }
@@ -120,11 +113,6 @@ namespace Controllers
         private void UpdatePosition()
         {
             transform.position = itemOptions[_currentIndex].position;
-        }
-
-        public int GetCurrentIndex()
-        {
-            return _currentIndex;
         }
     }
 }

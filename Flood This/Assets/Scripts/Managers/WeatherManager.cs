@@ -14,7 +14,6 @@ namespace Managers
         public MainHUD hud; // assign in Inspector
 
         private int _currentPhaseIndex;
-        //private float _phaseTimer = 0f;
 
         private List<WeatherPhase> _phases;
         private Coroutine _rainDelayCoroutine;
@@ -42,10 +41,6 @@ namespace Managers
                 new WeatherPhase(WeatherPhase.PhaseType.Calm, 15f),
                 new WeatherPhase(WeatherPhase.PhaseType.Rain, 150f,8f,  0.70f)
             };
-            // _phases = new List<WeatherPhase>
-            // {
-            //     new WeatherPhase(WeatherPhase.PhaseType.Rain, 300f, 8f, 0.1f) //Extreme rain for testing
-            // };
         }
 
         private IEnumerator RunWeatherCycle()
@@ -93,10 +88,7 @@ namespace Managers
             rainController.StopRain();
             if (hud != null)
                 hud.SetStorm(false); // Pause the storm timer
-
-            //Debug.Log("Weather forced to calm.");
         }
-
     }
 
     [Serializable]

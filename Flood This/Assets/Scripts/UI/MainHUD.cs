@@ -40,7 +40,6 @@ namespace UI
             {
                 var managerGo = new GameObject("HighscoreManager (Auto)");
                 managerGo.AddComponent<HighscoreManager>();
-                //Debug.Log("HighscoreManager was missing, created on the fly.");
             }
             _highScore = HighscoreManager.Instance.GetTopScore();
             UpdateUI();
@@ -94,4 +93,3 @@ namespace UI
         public float GetSessionTime() => _sessionTime; // pass at gameover
     }
 }
-
