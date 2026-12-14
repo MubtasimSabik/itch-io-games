@@ -19,3 +19,23 @@ menu once ants are picked, so any other route back to the title would have left 
 
 **Checked.** Compiles cleanly. To check by hand: finish a match, enter both names, hold Space (or Numpad +)
 for a second.
+
+## Scores saved with BinaryFormatter, which won't survive a web build
+
+**Symptom.** None visible on Windows. The web build was the problem: scores would most likely never be kept.
+
+**Cause.** `HighscoreManager` wrote the list to `persistentDataPath/highscores.dat` with `BinaryFormatter`.
+`BinaryFormatter` is obsolete in current .NET and unsafe to read. On the web, files in `persistentDataPath` are
+only kept if they are flushed to the browser's storage, which the game never did. Each name entry also saved
+twice and redrew the table twice.
+
+**Fix.**
+- The table lives in `Rules/ScoreTable` (sorted, capped at 15, JSON). It is saved in `PlayerPrefs`, which
+  persists on Windows and in the browser.
+- On Windows, if there is no saved table yet, the old `highscores.dat` is read once and its scores carried over.
+  The old file is left in place.
+- One save and one redraw per finished game.
+
+**Checked.**
+- 9 EditMode tests on `ScoreTable` pass: order, ties, the cap, the JSON round-trip, and bad saved data.
+- The import was run against a real `highscores.dat` from a 2.4 install: both scores came across.

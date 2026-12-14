@@ -99,12 +99,6 @@ namespace Managers
             if (BothReady())
             {
                 AddFinalScore();
-                HighscoreManager.Instance.SaveScores();
-
-                // Update UI
-                var display = FindFirstObjectByType<HighscoreDisplay>();
-                if (display != null)
-                    display.SendMessage("DisplayScores");
 
                 if (holdToContinueText != null)
                     holdToContinueText.gameObject.SetActive(true);
