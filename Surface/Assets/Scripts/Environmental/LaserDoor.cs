@@ -1,19 +1,25 @@
-using UnityEngine;
 using Switches;
+using UnityEngine;
 
 namespace Environmental
 {
+    /// <summary>A door that opens (disappears) once its laser receiver has been powered, with the door sound.</summary>
     public class LaserDoor : MonoBehaviour
     {
-        public LaserReceiver laserReceiver;  // Assign the LaserReceiver in the Inspector
-        public GameObject laserDoor;        // Assign the door object to deactivate
+        public LaserReceiver laserReceiver;
+        [Tooltip("The door object that is switched off when the receiver is powered.")]
+        public GameObject laserDoor;
 
-        void Update()
+        public AudioClip doorClip;
+        [SerializeField] private AudioSource _doorAudio;
+
+        private void Update()
         {
-            if (laserReceiver != null && laserReceiver.isActivated)
-            {
-                laserDoor.SetActive(false);  // Disable the door when laser is received
-            }
+            if (laserReceiver == null || !laserReceiver.isActivated) return;
+
+            laserDoor.SetActive(false);
+            if (_doorAudio != null && doorClip != null) _doorAudio.PlayOneShot(doorClip);
+            enabled = false; // open for good: stop checking
         }
     }
 }
