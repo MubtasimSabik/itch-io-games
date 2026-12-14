@@ -5,6 +5,7 @@ Source code for the games I've put up on [itch.io](https://mubtasimsabik.itch.io
 | Game | What it is | Play | Source |
 |------|------------|------|--------|
 | **Mechs on Beats** | 2.5D neon rhythm beat-'em-up: hits on the beat land harder, and every enemy attacks on the beat. Unity 6, C#, WebGL (desktop and phones). | [itch.io](https://mubtasimsabik.itch.io/mechs-on-beats) | [`mechs-on-beats/`](mechs-on-beats) |
+| **Surface** | 2D puzzle platformer about not fighting: build your way through with a handful of barriers, and nobody gets hurt. Unity 6, C#, Windows and WebGL. | [itch.io](https://mubtasimsabik.itch.io/surface) | [`Surface/`](Surface) |
 
 ## Notes
 
