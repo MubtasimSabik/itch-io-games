@@ -1,0 +1,72 @@
+import { ROOM_CODE_LENGTH, isValidRoomCode, normalizeRoomCode } from '@flood/shared';
+import { describeConnectionError } from '../net/errors';
+import { createLobbyScene } from './LobbyScene';
+import { el, type Scene, type SceneContext } from './scene';
+import { createTitleScene } from './TitleScene';
+
+/** Type a room code (or arrive with one from an invite link) and join. */
+export function createJoinScene(ctx: SceneContext, prefilledCode = ''): Scene {
+  const input = el('input', {
+    type: 'text',
+    value: prefilledCode,
+    maxLength: ROOM_CODE_LENGTH,
+    placeholder: 'CODE',
+    autocomplete: 'off',
+    spellcheck: false,
+    // Phone keyboards start in caps and don't "fix" the code.
+    autocapitalize: 'characters',
+    ariaLabel: 'Room code',
+  });
+  const joinButton = el('button', { type: 'submit' }, 'Join');
+  const backButton = el('button', { type: 'button', className: 'secondary' }, 'Back');
+  const error = el('p', { className: 'error', role: 'alert' });
+
+  // A <form>, so the keyboard's Enter/Go key submits.
+  const form = el(
+    'form',
+    { className: 'scene' },
+    el('h1', {}, 'Join Game'),
+    el('p', { className: 'hint' }, 'Enter the 4-character code from your partner.'),
+    input,
+    joinButton,
+    backButton,
+    error,
+  );
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const code = normalizeRoomCode(input.value);
+    if (!isValidRoomCode(code)) {
+      error.textContent = `Room codes are ${ROOM_CODE_LENGTH} letters or numbers.`;
+      return;
+    }
+
+    joinButton.disabled = true;
+    joinButton.textContent = 'Joining…';
+    error.textContent = '';
+
+    ctx.connection.join(code).then(
+      (room) => {
+        ctx.show(createLobbyScene(ctx, room));
+      },
+      (err: unknown) => {
+        error.textContent = describeConnectionError(err, code);
+        joinButton.disabled = false;
+        joinButton.textContent = 'Join';
+      },
+    );
+  });
+
+  backButton.addEventListener('click', () => {
+    ctx.show(createTitleScene(ctx));
+  });
+
+  // Invite links arrive with the code filled in, so Join is the next tap.
+  // Otherwise focus the input, which opens the keyboard on most phones.
+  requestAnimationFrame(() => {
+    if (prefilledCode) joinButton.focus();
+    else input.focus();
+  });
+
+  return { element: form };
+}
