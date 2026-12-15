@@ -63,3 +63,12 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **Partner's ant: interpolated 100 ms in the past.** With updates every 50 ms there are almost always two to blend between, even when one arrives late.
 - **Drops: moved forward to line up with your own ant.** They fall at a constant speed, so they can be drawn exactly where they are "now" from your predicted point of view: the time since the last update plus the number of unacknowledged inputs × 50 ms. A drop that reaches your leaf is hidden straight away; the server's catch confirms it a moment later.
 - **Two clocks on the client:** a fixed 20 Hz step (sample input, send, predict) and the display frame rate (draw, blending between the last two predicted steps).
+
+## Session flow (M3)
+
+- **The room's phases are a pure state machine** (`server/src/rooms/flow.ts`): `lobby → countdown → playing → over`, with `paused` for drops. `applyFlowEvent(flow, event)` returns the new flow; the room only works out when events happen (both ready, a drop, a reconnect, a leave, a tick) and carries out the result. That keeps the rules for edge cases (a drop during the countdown, a leave during the resume countdown) in one tested place.
+- **All phase timing runs in the fixed server tick,** not in separate timers: the countdown and the pause tick down by `dt`, like the game. One clock, so nothing can drift out of order.
+- **Drops pause the round; the seat is held for 20 s** (`allowReconnection` in `onDrop`). If the player comes back, a 3-2-1 resumes the same round, so nobody is thrown back in mid-jump. If not, Colyseus calls `onLeave` and the round ends with the score.
+- **Two levels of reconnecting.** The SDK reconnects by itself while the page is alive (retry delay capped at 2 s, since the player is looking at the screen). Mobile browsers also reload background tabs, so the reconnection token is kept in `sessionStorage` and used on start-up. A reloaded page numbers its inputs from 1 again, so a reconnect gets a fresh input queue on the server.
+- **Phase changes clear inputs on both sides:** the server's queues and the client's prediction. Nothing pressed during a countdown or while offline is applied late.
+- **Play again reuses the Ready flag,** so the lobby and the game-over screen share one rule: both players ready → countdown → a new round in the same room. If a partner leaves after a round, "Find a new partner" goes back to the lobby with the same code.
