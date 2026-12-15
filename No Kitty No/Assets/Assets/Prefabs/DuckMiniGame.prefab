@@ -332,7 +332,7 @@ MonoBehaviour:
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
-  m_UseSpriteMesh: 0
+  m_UseSpriteMesh: 1
   m_PixelsPerUnitMultiplier: 1
 --- !u!61 &4139403125491220645
 BoxCollider2D:
@@ -393,6 +393,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   topLimitY: -240
+  leftLimitX: -300
+  rightLimitX: 300
+  initialPosition: {x: 339, y: -402}
 --- !u!50 &4899492208855711750
 Rigidbody2D:
   serializedVersion: 5
@@ -495,7 +498,7 @@ MonoBehaviour:
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
-  m_UseSpriteMesh: 0
+  m_UseSpriteMesh: 1
   m_PixelsPerUnitMultiplier: 1
 --- !u!61 &6898538324630452917
 BoxCollider2D:
