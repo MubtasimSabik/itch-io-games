@@ -27,3 +27,27 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **One design resolution, 720×1280 portrait, letterboxed.** Pixi content lives in a `world` container scaled to fit. The HTML menu layer is positioned over exactly the same box, and its font size is set in design pixels (`1em` = 40 design px), so menus and game scale together.
 - **Render resolution capped at 2× device pixels.** 3× phone screens cost a lot of fill rate for little visible gain.
 - **Invite link copy has an `execCommand` fallback.** `navigator.clipboard` only exists on https pages, so it's missing when testing on phones over the LAN (`http://192.168...`). itch.io is https, so production uses the modern API.
+
+## Game rules (M2)
+
+- **Numbers come from the Unity original,** read from its scripts, scene and prefabs and checked against the Windows build (the scene file alone gave wrong platform heights: they sit under an offset parent). See `docs/GAME_DESIGN.md`.
+- **Rules are pure: `stepGame(state, inputs, dt)` returns a new state.** It copies the state and the helpers mutate the copy, which keeps the step code short without giving up purity. Randomness (where drops fall) comes from a seed stored in the state, so a round is reproducible in tests.
+- **The rules use their own plain state, not the Colyseus schema.** `shared/logic` has no network code at all. After each tick the server copies the result into the schema, leaving out what clients don't draw (timers, the seed). Colyseus then sends only the fields that changed.
+- **No physics engine.** The ant only needs walking, gravity, one-way platforms and walls; about 60 lines of `ant.ts` that are easy to test and explain.
+- **Exact jump arc.** Gravity uses `y += vy*dt - g*dt²/2` instead of `y += vy*dt`. At 20 Hz the simple version loses ~0.1 units of jump height, and the hardest jump in the level (0.95, floor to the first platform) became impossible.
+- **Swept drop catching.** At 20 Hz a drop falls 0.15 units per tick and a leaf is 0.07 thick, so drops could skip past it. A drop is caught if the stretch it fell through this tick overlaps the stretch the leaf covered.
+- **One flower moved.** In the build, the lower right flower's trigger is behind the wall (x 3.96) and can't be reached; the port puts it just inside. A test checks every flower and platform is reachable.
+- **Drowned ants don't catch drops.** In the original, a dead ant's leaf may still catch; the port keeps it simple.
+
+## Networking (M2)
+
+- **Fixed timestep via `setFixedTimestep(step, TICK_RATE)`.** The rules always advance by exactly 1/20 s; Colyseus runs catch-up steps if the timer is late. The patch rate is tied to the same constant.
+- **Inputs are events, applied on the next tick.** `move` carries the held direction and is sent only when it changes; `jump` and `pour` are one-off presses the server remembers until its next tick, then clears. This mirrors the original's input events, and both players' inputs land at the same moment.
+- **Input messages are validated on the server** (`isMoveMessage`): anything malformed is ignored. Clients can't send positions or scores at all.
+- **M2 round flow is temporary:** the round starts as soon as both players are in, and a player leaving ends it. M3 replaces this with Ready buttons, a countdown, and pausing for reconnects.
+
+## Client (M2)
+
+- **The bottom 220 design px are reserved for the touch controls,** and the anthill is scaled into the space above (106 px per unit instead of 128). Thumbs never cover the floor, where player 1 starts.
+- **Controls are HTML buttons using pointer events.** Each finger has its own `pointerId`, so one thumb can hold Left while the other taps Jump. A direction is held while any key or finger holds it, and released when the window loses focus, so it can't get stuck.
+- **The renderer draws the latest state with no smoothing yet,** so movement steps at 20 Hz. Interpolation is M3.
