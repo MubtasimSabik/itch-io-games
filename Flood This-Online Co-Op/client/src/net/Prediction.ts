@@ -72,6 +72,18 @@ export class OwnAntPredictor {
     if (this.pending.length > MAX_PENDING) this.pending.shift();
   }
 
+  /**
+   * Stop predicting until the next server update, e.g. when the round pauses
+   * or ends. Inputs the server never applied are dropped, not replayed later.
+   */
+  reset(): void {
+    this.current = null;
+    this.previous = null;
+    this.pending = [];
+    this.errorX = 0;
+    this.errorY = 0;
+  }
+
   /** A server update arrived: restart from the server's ant and replay what it hasn't seen. */
   reconcile(server: PlayerState): void {
     if (!server.alive) {

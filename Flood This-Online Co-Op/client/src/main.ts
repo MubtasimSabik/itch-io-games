@@ -3,6 +3,7 @@ import { GameConnection } from './net/GameConnection';
 import { readInviteCode } from './net/invite';
 import { computeLetterbox } from './render/layout';
 import { WaterBackground } from './render/WaterBackground';
+import { sceneForRoom } from './scenes/GameScene';
 import { createJoinScene } from './scenes/JoinScene';
 import { SceneManager, type SceneContext } from './scenes/scene';
 import { createTitleScene } from './scenes/TitleScene';
@@ -64,6 +65,14 @@ async function start(): Promise<void> {
       scenes.show(scene);
     },
   };
+
+  // Was this tab in a game before the page reloaded (mobile browsers do that
+  // to background tabs)? Then rejoin the same seat.
+  const restored = await ctx.connection.restore();
+  if (restored) {
+    ctx.show(sceneForRoom(ctx, restored));
+    return;
+  }
 
   // Opened from an invite link? Go straight to Join with the code filled in.
   const inviteCode = readInviteCode();

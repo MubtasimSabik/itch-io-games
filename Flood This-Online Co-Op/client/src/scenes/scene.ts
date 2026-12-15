@@ -28,6 +28,11 @@ export interface SceneContext {
   show: (scene: Scene) => void;
 }
 
+/** Phases where the game screen is shown; otherwise it's the lobby (or the game-over panel). */
+export function isRoundPhase(phase: string): boolean {
+  return phase === 'countdown' || phase === 'playing' || phase === 'paused';
+}
+
 /** Shows one scene at a time inside a container element. */
 export class SceneManager {
   private current: Scene | null = null;

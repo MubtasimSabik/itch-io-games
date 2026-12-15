@@ -199,3 +199,15 @@ input {
 .pad:active {
   transform: scale(0.96);
 }
+
+/* Big centred text over the game: the countdown, "Waiting for your partner…", "Reconnecting…". */
+.overlay-message {
+  position: absolute;
+  top: 38%;
+  left: 5%;
+  right: 5%;
+  text-align: center;
+  font-size: 1.6em;
+  font-weight: 800;
+  text-shadow: 0 0.08em 0.3em rgba(0, 0, 0, 0.6);
+}
