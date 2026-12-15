@@ -8,6 +8,15 @@ export const MAX_PLAYERS = 2;
 export const DEFAULT_SERVER_PORT = 2567;
 
 /**
+ * Server simulation and network update rate, in ticks per second. Each tick
+ * the server applies inputs, steps the game rules and sends the changes.
+ * 20 Hz keeps bandwidth and server CPU low; clients smooth the gaps by
+ * interpolating (M3). Raising it makes input feel snappier at the cost of
+ * more messages per second.
+ */
+export const TICK_RATE = 20;
+
+/**
  * Room codes are 4 characters from this alphabet. It leaves out characters that
  * are easy to confuse when reading a code aloud or typing it on a phone:
  * 0/O, 1/I/L. That leaves 31 characters, so 31^4 = ~923k possible codes.
