@@ -72,3 +72,19 @@ or while standing where two ground pieces meet.
 - Move speed and jump force are unchanged. The dead pour fields are gone and `OnDisable` is guarded.
 
 **Checked.** Compiles cleanly. Not feel-tested by hand; the timings match the ones that worked in Surface.
+
+## Bits of other sprites show up in the UI (builds only)
+
+**Symptom.** In builds, UI images (the HUD bars, key prompts, title-screen ants, the "Flooded!" banner) could
+show pieces of other sprites around them. The editor looked fine.
+
+**Cause.** The sprite atlases from the optimization pass use tight packing: each sprite is cut to its outline and
+other sprites are packed into its empty corners. A UI `Image` draws its sprite as a plain rectangle, so it also
+drew whatever had been packed into that rectangle. The editor only uses the atlases in builds. Checking the
+packed pages showed 25 of the 41 sprites used by UI images had other sprites inside their rectangle.
+
+**Fix.** The 41 sprites used by UI images are imported with a full-rectangle mesh, so the packer keeps their whole
+rectangle to themselves. No scene changes. The atlases stay the same size (64 MB).
+
+**Checked.** Re-packed the atlases and tested every UI sprite's rectangle against every other sprite's triangles
+on the same page: none overlap. To check by hand: the HUD, title screen and tutorial in a new build.
