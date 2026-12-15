@@ -2,7 +2,7 @@
 
 A 2-player online co-op port of my Unity game **Flood This!!**, rebuilt in TypeScript with PixiJS and a server-authoritative NodeJS/Colyseus backend. Each player uses their own phone; one hosts, the other joins with a 4-character room code or an invite link.
 
-> Work in progress. Milestone 1 (rooms and joining) is done; gameplay starts in Milestone 2. See [docs/PLAN.md](docs/PLAN.md).
+> Work in progress. Milestones 1 (rooms and joining) and 2 (core game loop) are done. See [docs/PLAN.md](docs/PLAN.md) and the agreed mechanics in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 ## Run locally
 
@@ -15,7 +15,9 @@ npm run dev
 
 This starts the game server on port 2567 and the client on http://localhost:5173.
 
-**Test alone:** open http://localhost:5173 in two browser tabs. Host in one, then join from the other with the code, or paste the invite link into the second tab.
+**Test alone:** open http://localhost:5173 in two browser tabs. Host in one, then join from the other with the code, or paste the invite link into the second tab. The round starts when both are in.
+
+**Controls:** A/D or ←/→ to move, Space/W/↑ to jump, E/S/↓ to pour at a flower. On phones, use the on-screen buttons.
 
 **Test on phones:** Vite prints a `Network:` address such as `http://192.168.1.20:5173`. Open it on two phones on the same Wi-Fi. If a phone can't connect, allow Node through your computer's firewall for private networks (ports 5173 and 2567).
 

@@ -1,4 +1,14 @@
+import type { Container, Ticker } from 'pixi.js';
 import type { GameConnection } from '../net/GameConnection';
+
+/** The Pixi side, for scenes that draw (the game). */
+export interface Stage {
+  /** Container in design pixels (720x1280), already letterboxed. */
+  world: Container;
+  /** The menus' animated backdrop; the game hides it. */
+  background: Container;
+  ticker: Ticker;
+}
 
 /**
  * A scene is one screen of the game (Title, Join, Lobby, and later Game and
@@ -14,6 +24,7 @@ export interface Scene {
 /** What every scene gets: the connection, and a way to switch scenes. */
 export interface SceneContext {
   connection: GameConnection;
+  stage: Stage;
   show: (scene: Scene) => void;
 }
 
