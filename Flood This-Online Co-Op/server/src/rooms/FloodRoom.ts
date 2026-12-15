@@ -5,14 +5,17 @@ import {
   MAX_PLAYERS,
   Messages,
   PlayerState,
+  RECONNECT_SECONDS,
   TICK_RATE,
   createGame,
   generateUniqueRoomCode,
   isInputMessage,
   isRaining,
+  isReadyMessage,
   stepGame,
   type GameState,
 } from '@flood/shared';
+import { applyFlowEvent, createFlow, type FlowEvent } from './flow';
 import { InputQueue } from './InputQueue';
 
 /**
@@ -26,12 +29,17 @@ const ROOM_CODES_KEY = 'flood:roomCodes';
  * One game session for two players. Server-authoritative: clients send
  * inputs, the server runs the rules (from @flood/shared) at a fixed tick and
  * Colyseus syncs the resulting state back to both clients.
+ *
+ * The session's phases (lobby, countdown, playing, paused, over) are a small
+ * state machine in flow.ts. This class works out when its events happen and
+ * carries out what it decides.
  */
 export class FloodRoom extends Room<{ state: FloodState }> {
   override maxClients = MAX_PLAYERS;
   override state = new FloodState();
 
-  /** The rules' state while a round is running. The synced `state` is a copy of it. */
+  private flow = createFlow();
+  /** The rules' state for the current round. The synced `state` is a copy of it. */
   private game: GameState | null = null;
   /** Each player's waiting inputs, indexed by slot - 1. */
   private readonly inputQueues = [new InputQueue(), new InputQueue()];
@@ -43,84 +51,131 @@ export class FloodRoom extends Room<{ state: FloodState }> {
     this.roomId = generateUniqueRoomCode(taken);
     await this.presence.sadd(ROOM_CODES_KEY, this.roomId);
 
-    this.registerInputHandlers();
+    this.onMessage(Messages.input, (client, message: unknown) => {
+      // Inputs only go into the player's queue. Nothing moves until the next
+      // tick, which applies both players' inputs at the same moment.
+      if (!isInputMessage(message)) return; // malformed: ignore
+      const slot = this.state.players.get(client.sessionId)?.slot;
+      if (slot !== undefined) this.inputQueues[slot - 1]?.push(message);
+    });
+
+    this.onMessage(Messages.ready, (client, message: unknown) => {
+      const player = this.state.players.get(client.sessionId);
+      if (!player || !isReadyMessage(message)) return;
+      if (this.state.phase !== 'lobby' && this.state.phase !== 'over') return;
+      player.ready = message.ready;
+      if (this.everyoneReady()) this.handle({ type: 'bothReady' });
+    });
 
     // Send state updates at the tick rate (Colyseus's default is also 20 Hz,
     // but this keeps the two tied to one constant).
     this.patchRate = 1000 / TICK_RATE;
-    // Fixed timestep: the rules always advance by exactly 1/TICK_RATE s,
-    // however late the timer fires. Colyseus runs extra steps to catch up.
+    // Fixed timestep: everything advances by exactly 1/TICK_RATE s, however
+    // late the timer fires. Colyseus runs extra steps to catch up.
     this.setFixedTimestep((ctx) => {
       this.tick(ctx.dt);
     }, TICK_RATE);
 
-    console.log(`[${this.roomId}] room created`);
+    this.log('room created');
   }
 
   override onJoin(client: Client): void {
     const player = new PlayerState();
     player.slot = this.firstFreeSlot();
+    this.state.players.set(client.sessionId, player);
     // A fresh queue: this client numbers its inputs from 1.
     this.inputQueues[player.slot - 1] = new InputQueue();
-    this.state.players.set(client.sessionId, player);
-    console.log(`[${this.roomId}] player ${player.slot} joined (${client.sessionId})`);
-
-    // M2: start as soon as both are here. M3 adds Ready buttons and a countdown.
-    if (this.state.players.size === MAX_PLAYERS && this.state.phase === 'waiting') {
-      this.startRound();
-    }
+    this.log(`player ${player.slot} joined`);
   }
 
+  /** A connection dropped without the player leaving: hold their seat. */
+  override onDrop(client: Client): void {
+    const player = this.state.players.get(client.sessionId);
+    if (!player) return;
+    player.connected = false;
+    // If they don't come back in time, Colyseus calls onLeave for them.
+    // (The returned promise is handled inside Colyseus.)
+    void this.allowReconnection(client, RECONNECT_SECONDS);
+    this.log(`player ${player.slot} dropped, holding seat for ${RECONNECT_SECONDS} s`);
+    this.handle({ type: 'dropped' });
+  }
+
+  override onReconnect(client: Client): void {
+    const player = this.state.players.get(client.sessionId);
+    if (!player) return;
+    player.connected = true;
+    // A fresh queue: inputs sent while offline are stale, and a reloaded page
+    // numbers its inputs from 1 again.
+    this.inputQueues[player.slot - 1] = new InputQueue();
+    this.log(`player ${player.slot} reconnected`);
+    if (this.everyoneConnected()) this.handle({ type: 'reconnected' });
+  }
+
+  /** Left for good: on purpose, or the reconnect window ran out. */
   override onLeave(client: Client): void {
     const player = this.state.players.get(client.sessionId);
     this.state.players.delete(client.sessionId);
-    console.log(`[${this.roomId}] player ${player?.slot ?? '?'} left`);
-
-    // M2: a round can't go on without both players, so it ends. M3 replaces
-    // this with a pause and a 20-second reconnect window.
-    if (this.state.phase === 'playing') this.state.phase = 'over';
+    // Whoever stays has to tap Ready again for the next partner.
+    this.state.players.forEach((p) => {
+      p.ready = false;
+    });
+    this.log(`player ${player?.slot ?? '?'} left`);
+    this.handle({ type: 'left' });
   }
 
   override async onDispose(): Promise<void> {
     // Free the code so a future room can reuse it.
     await this.presence.srem(ROOM_CODES_KEY, this.roomId);
-    console.log(`[${this.roomId}] room disposed`);
+    this.log('room disposed');
   }
 
-  private startRound(): void {
-    // The seed only decides where drops fall. Math.random is fine for that;
-    // the rules themselves stay pure and replayable from the seed.
-    this.game = createGame(Math.floor(Math.random() * 2 ** 31));
-    for (const queue of this.inputQueues) queue.clear();
-    this.state.phase = 'playing';
+  /** Feeds an event to the flow state machine and carries out the result. */
+  private handle(event: FlowEvent): void {
+    const before = this.flow.phase;
+    const result = applyFlowEvent(this.flow, event);
+    this.flow = result.flow;
+
+    if (result.startNewGame) {
+      // The seed only decides where drops fall. Math.random is fine for that;
+      // the rules themselves stay pure and replayable from the seed.
+      this.game = createGame(Math.floor(Math.random() * 2 ** 31));
+    }
+
+    const phase = this.flow.phase;
+    if (phase !== before) {
+      this.log(`${before} -> ${phase}`);
+      // A new phase starts with clean inputs, so nothing pressed during the
+      // countdown or a pause is applied late.
+      for (const queue of this.inputQueues) queue.clear();
+      if (phase === 'playing') {
+        this.state.players.forEach((p) => {
+          p.ready = false;
+        });
+      }
+    }
+
+    this.state.phase = phase;
+    this.state.countdown = Math.ceil(this.flow.countdownLeft);
+    this.state.pauseSecondsLeft = Math.ceil(this.flow.pauseLeft);
     this.syncState();
-    console.log(`[${this.roomId}] round started`);
-  }
-
-  /**
-   * Input messages only go into the player's queue. Nothing moves until the
-   * next tick, which takes one input from each queue, so both players'
-   * inputs are applied at the same moment.
-   */
-  private registerInputHandlers(): void {
-    this.onMessage(Messages.input, (client, message: unknown) => {
-      if (!isInputMessage(message)) return; // malformed: ignore
-      const slot = this.state.players.get(client.sessionId)?.slot;
-      if (slot !== undefined) this.inputQueues[slot - 1]?.push(message);
-    });
   }
 
   private tick(dt: number): void {
-    if (this.state.phase !== 'playing' || this.game === null) return;
-
-    const inputs = this.inputQueues.map((queue) => queue.takeForTick());
-    this.game = stepGame(this.game, inputs, dt);
-
-    if (this.game.over) {
-      this.state.phase = 'over';
-      console.log(`[${this.roomId}] round over: ${this.game.clock.toFixed(1)} s`);
+    if (this.flow.phase === 'playing' && this.game !== null) {
+      const inputs = this.inputQueues.map((queue) => queue.takeForTick());
+      this.game = stepGame(this.game, inputs, dt);
     }
-    this.syncState();
+    this.handle({ type: 'tick', dt, gameOver: this.game?.over ?? false });
+  }
+
+  private everyoneReady(): boolean {
+    const players = [...this.state.players.values()];
+    return players.length === MAX_PLAYERS && players.every((p) => p.ready && p.connected);
+  }
+
+  private everyoneConnected(): boolean {
+    const players = [...this.state.players.values()];
+    return players.length === MAX_PLAYERS && players.every((p) => p.connected);
   }
 
   /** Copies the rules' state into the synced schema. Colyseus sends only what changed. */
@@ -178,5 +233,9 @@ export class FloodRoom extends Room<{ state: FloodState }> {
     }
     // Unreachable: maxClients stops a third player before onJoin.
     throw new Error('Room is full');
+  }
+
+  private log(message: string): void {
+    console.log(`[${this.roomId}] ${message}`);
   }
 }

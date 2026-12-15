@@ -5,6 +5,7 @@ import type { AntInput } from './logic/types';
  * drop counts or scores. The server decides what happens.
  *
  *   'input'  InputMessage  one per client step (TICK_RATE per second)
+ *   'ready'  ReadyMessage  the Ready / Play again button
  *
  * Inputs are numbered so the client can predict its own ant: it moves the ant
  * straight away, and when the server reports the last input it applied
@@ -13,6 +14,7 @@ import type { AntInput } from './logic/types';
  */
 export const Messages = {
   input: 'input',
+  ready: 'ready',
 } as const;
 
 export type MoveDirection = -1 | 0 | 1;
@@ -33,5 +35,17 @@ export function isInputMessage(value: unknown): value is InputMessage {
     (v.move === -1 || v.move === 0 || v.move === 1) &&
     typeof v.jump === 'boolean' &&
     typeof v.pour === 'boolean'
+  );
+}
+
+export interface ReadyMessage {
+  ready: boolean;
+}
+
+export function isReadyMessage(value: unknown): value is ReadyMessage {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Record<string, unknown>).ready === 'boolean'
   );
 }
