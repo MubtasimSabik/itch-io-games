@@ -145,3 +145,57 @@ input {
   user-select: text;
   -webkit-user-select: text;
 }
+
+/* --- Game screen --- */
+
+/* Fills the letterboxed area; only its children catch touches. */
+.game-ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  pointer-events: none;
+}
+
+.over-panel {
+  position: absolute;
+  top: 18%;
+}
+
+/* The bottom 220 design px (5.5em) are the controls; the game is drawn above them. */
+.controls {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 5.5em;
+  padding: 0.5em 0.4em;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4em;
+  background: rgba(0, 0, 0, 0.25);
+  touch-action: none;
+}
+
+.control-group {
+  display: flex;
+  gap: 0.4em;
+  width: 48%;
+}
+
+.pad {
+  flex: 1;
+  height: 100%;
+  font-size: 1.1em;
+  background: rgba(255, 255, 255, 0.85);
+  touch-action: none;
+}
+
+.pad.action {
+  background: var(--accent);
+}
+
+.pad:active {
+  transform: scale(0.96);
+}

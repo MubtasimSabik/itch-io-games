@@ -59,6 +59,7 @@ async function start(): Promise<void> {
   const scenes = new SceneManager(uiElement);
   const ctx: SceneContext = {
     connection: new GameConnection(),
+    stage: { world, background, ticker: app.ticker },
     show: (scene) => {
       scenes.show(scene);
     },

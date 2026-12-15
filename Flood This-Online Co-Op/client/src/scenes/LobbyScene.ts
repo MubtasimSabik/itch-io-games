@@ -2,6 +2,7 @@ import { Callbacks } from '@colyseus/sdk';
 import { MAX_PLAYERS } from '@flood/shared';
 import type { FloodRoomConnection } from '../net/GameConnection';
 import { buildInviteLink, copyText } from '../net/invite';
+import { createGameScene } from './GameScene';
 import { el, type Scene, type SceneContext } from './scene';
 import { createTitleScene } from './TitleScene';
 
@@ -30,6 +31,10 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
   const unsubscribers = [
     callbacks.onAdd('players', render, true),
     callbacks.onRemove('players', render),
+    // The server starts the round when both players are in.
+    callbacks.listen('phase', (phase) => {
+      if (phase === 'playing') ctx.show(createGameScene(ctx, room));
+    }),
   ];
   render();
 
@@ -64,6 +69,11 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     copyButton,
     status,
     you,
+    el(
+      'p',
+      { className: 'hint' },
+      'Catch the rain on your leaf and pour it out at a flower. Every missed drop floods the anthill.',
+    ),
     leaveButton,
   );
 
