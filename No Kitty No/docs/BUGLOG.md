@@ -45,3 +45,19 @@ at that one size. The full-screen panels were stretched to the screen instead of
 
 **Checked.** At 1080×1080 every converted panel keeps its original size and position (computed, not eyeballed).
 To check by hand: play the duck, door and kite minigames in a 16:9 window.
+
+## Bits of other sprites show up in the minigames (builds only)
+
+**Symptom.** In the builds, the minigames showed stray pieces of other art: a lever floating beside the duck,
+thin lines across the window. The editor looked fine.
+
+**Cause.** The sprite atlases from the optimization pass use tight packing: each sprite is cut to its outline and
+other sprites are packed into its empty corners. Sprites in the world are drawn with that outline, but a UI
+`Image` draws its sprite as a plain rectangle unless "Use Sprite Mesh" is on, so it also drew whatever had
+been packed into the rectangle. The editor only uses the atlases in builds, which is why it didn't show there.
+
+**Fix.** "Use Sprite Mesh" is on for every UI image whose sprite comes from an atlas: 26 images, 8 in prefabs and
+18 in scenes. The scene copies of the prefabs inherit it. Each image draws only its own sprite.
+
+**Checked.** Every UI image with an atlased sprite now has it set. To check by hand: a new build's duck, door and
+kite minigames and the credits.
