@@ -170,3 +170,18 @@ bounced segments hide as soon as the bounce stops.
 **Fix.** It keeps only the selected index; `SpawnBarrier` switches on the spawned copy.
 
 **Verified.** Compiles; the prefabs no longer change when the game runs.
+
+## Bits of other sprites show up in the menus (builds only)
+
+**Symptom.** In builds, UI images (the pause, death and finish menus, the main menu title buttons, the prologue
+arrows, the hold-to-use spinner) could show pieces of other sprites around them. The editor looked fine.
+
+**Cause.** The sprite atlases use tight packing: each sprite is cut to its outline and other sprites are packed into
+its empty corners. A UI `Image` draws its sprite as a plain rectangle, so it also drew whatever had been packed
+into that rectangle. The editor only uses the atlases in builds.
+
+**Fix.** The 18 sprites used by UI images are imported with a full-rectangle mesh, so the packer keeps their whole
+rectangle to themselves. No scene changes.
+
+**Checked.** Re-packed the atlases and tested every UI sprite's rectangle against every other sprite's triangles
+on the same page: none overlap. To check by hand: the menus and a lever prompt in a new build.
