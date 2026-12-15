@@ -9,6 +9,8 @@
       html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
       /* The game is 16:9: as large as the window allows, centred, black bars if the shape differs. */
       #unity-canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; background: #000; outline: none; }
+      /* Surface draws its own cursor; hide the system one over the game (Cursor.visible alone is unreliable in browsers). */
+      #unity-canvas { cursor: none !important; }
       #loading { position: absolute; left: 50%; top: 50%; width: 40%; max-width: 240px; height: 6px; transform: translate(-50%, -50%); border: 2px solid #fff; }
       #loading-fill { width: 0; height: 100%; background: #fff; }
     </style>
