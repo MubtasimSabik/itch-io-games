@@ -10,7 +10,7 @@ const DT = 0.05;
 
 function step(state: GameState, times = 1): GameState {
   let result = state;
-  for (let i = 0; i < times; i++) result = stepGame(result, [NO_INPUT, NO_INPUT], DT);
+  for (let i = 0; i < times; i++) result = stepGame(result, [[NO_INPUT], [NO_INPUT]], DT);
   return result;
 }
 
@@ -32,7 +32,7 @@ describe('stepGame', () => {
   it("doesn't change the state it was given", () => {
     const game = createGame(1);
     const copy = cloneGame(game);
-    stepGame(game, [{ move: 1, jump: true, pour: false }, NO_INPUT], DT);
+    stepGame(game, [[{ move: 1, jump: true, pour: false }], []], DT);
     expect(game).toEqual(copy);
   });
 
@@ -109,6 +109,16 @@ describe('stepGame', () => {
     expect(game.over).toBe(true);
     expect(seconds).toBeGreaterThan(120);
     expect(seconds).toBeLessThan(300);
+  });
+
+  it('applies each input as one movement step, and waits when there are none', () => {
+    const game = createGame(1);
+    const right = { ...NO_INPUT, move: 1 as const };
+    const x0 = firstAnt(game).x;
+    const two = stepGame(game, [[right, right], []], DT);
+    expect(firstAnt(two).x).toBeCloseTo(x0 + 2 * 3 * DT);
+    const none = stepGame(two, [[], []], DT);
+    expect(firstAnt(none).x).toBe(firstAnt(two).x);
   });
 
   it('freezes everything once the game is over', () => {

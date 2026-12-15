@@ -21,11 +21,22 @@ export const PlayerState = schema(
     /** False while the player's connection has dropped (reconnect window, M3). */
     connected: t.boolean().default(true),
 
-    // The player's ant. Positions are feet, in world units.
-    x: t.float32().default(0),
-    y: t.float32().default(0),
+    // The player's ant. Positions are feet, in world units. Full 64-bit
+    // numbers, not float32: the client replays movement from these values,
+    // and a rounded y of -2.0700001 instead of -2.07 would drop the ant
+    // through the platform it's standing on.
+    x: t.number().default(0),
+    y: t.number().default(0),
     facing: t.int8().default(1),
     grounded: t.boolean().default(true),
+    // Movement internals. Only the player's own client uses these: to
+    // predict its ant, it restarts from exactly the server's movement state.
+    vy: t.number().default(0),
+    coyoteTimer: t.number().default(0),
+    jumpBufferTimer: t.number().default(0),
+    /** The last input (by seq) the server applied to this ant. */
+    ackSeq: t.uint32().default(0),
+
     drops: t.uint8().default(0),
     air: t.uint8().default(0),
     alive: t.boolean().default(true),

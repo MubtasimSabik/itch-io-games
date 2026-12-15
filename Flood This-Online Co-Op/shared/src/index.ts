@@ -8,4 +8,4 @@ export * from './logic/level';
 export * from './logic/water';
 export * from './logic/weather';
 export { createGame, stepGame } from './logic/game';
-export { leafPosition, touchingFlower } from './logic/ant';
+export { createAnt, leafPosition, moveAnt, touchingFlower } from './logic/ant';

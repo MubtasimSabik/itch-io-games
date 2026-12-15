@@ -11,7 +11,7 @@ import {
   LEAF_CAPACITY,
   LEAF_HALF_WIDTH,
 } from './tuning';
-import { NO_INPUT, type AntInput, type AntState, type DropState, type GameState } from './types';
+import { type AntInput, type AntState, type DropState, type GameState } from './types';
 import { addMissedDrop, createWater, waterSurface } from './water';
 import { createWeather, isRaining, stepWeather } from './weather';
 
@@ -47,9 +47,16 @@ export function cloneGame(state: GameState): GameState {
  * tests can compare before and after. Inside, it works on a copy and the
  * helpers mutate that copy, which keeps the step code short and readable.
  *
- * `inputs` is indexed like `state.ants` (slot - 1). A missing entry means no input.
+ * `inputs` is indexed like `state.ants` (slot - 1). Each entry is that ant's
+ * movement steps for this tick: usually one input, but none if the player's
+ * input is late (the ant waits) or a few if several arrived at once. Each
+ * input is one step of `dt`, exactly as the player's own client predicted it.
  */
-export function stepGame(state: GameState, inputs: readonly AntInput[], dt: number): GameState {
+export function stepGame(
+  state: GameState,
+  inputs: readonly (readonly AntInput[])[],
+  dt: number,
+): GameState {
   const next = cloneGame(state);
   if (next.over) return next;
 
@@ -63,13 +70,14 @@ export function stepGame(state: GameState, inputs: readonly AntInput[], dt: numb
   const surface = waterSurface(next.water);
   const leavesBefore = next.ants.map(leafPosition);
   next.ants.forEach((ant, index) => {
-    const input = inputs[index] ?? NO_INPUT;
     if (!ant.alive) {
       float(ant, surface);
       return;
     }
-    moveAnt(ant, input, dt);
-    if (input.pour) pour(ant);
+    for (const input of inputs[index] ?? []) {
+      moveAnt(ant, input, dt);
+      if (input.pour) pour(ant);
+    }
     breathe(ant, surface, dt);
   });
 

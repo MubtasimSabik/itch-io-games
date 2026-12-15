@@ -4,17 +4,16 @@ import {
   FloodState,
   MAX_PLAYERS,
   Messages,
-  NO_INPUT,
   PlayerState,
   TICK_RATE,
   createGame,
   generateUniqueRoomCode,
-  isMoveMessage,
+  isInputMessage,
   isRaining,
   stepGame,
-  type AntInput,
   type GameState,
 } from '@flood/shared';
+import { InputQueue } from './InputQueue';
 
 /**
  * Presence set holding every room code in use. Presence is Colyseus's shared
@@ -34,8 +33,8 @@ export class FloodRoom extends Room<{ state: FloodState }> {
 
   /** The rules' state while a round is running. The synced `state` is a copy of it. */
   private game: GameState | null = null;
-  /** Latest input per player, indexed by slot - 1. */
-  private playerInputs: AntInput[] = [{ ...NO_INPUT }, { ...NO_INPUT }];
+  /** Each player's waiting inputs, indexed by slot - 1. */
+  private readonly inputQueues = [new InputQueue(), new InputQueue()];
 
   override async onCreate(): Promise<void> {
     // The 4-character code IS the room ID, so joining by code is just
@@ -61,6 +60,8 @@ export class FloodRoom extends Room<{ state: FloodState }> {
   override onJoin(client: Client): void {
     const player = new PlayerState();
     player.slot = this.firstFreeSlot();
+    // A fresh queue: this client numbers its inputs from 1.
+    this.inputQueues[player.slot - 1] = new InputQueue();
     this.state.players.set(client.sessionId, player);
     console.log(`[${this.roomId}] player ${player.slot} joined (${client.sessionId})`);
 
@@ -90,46 +91,30 @@ export class FloodRoom extends Room<{ state: FloodState }> {
     // The seed only decides where drops fall. Math.random is fine for that;
     // the rules themselves stay pure and replayable from the seed.
     this.game = createGame(Math.floor(Math.random() * 2 ** 31));
-    this.playerInputs = [{ ...NO_INPUT }, { ...NO_INPUT }];
+    for (const queue of this.inputQueues) queue.clear();
     this.state.phase = 'playing';
     this.syncState();
     console.log(`[${this.roomId}] round started`);
   }
 
   /**
-   * Input messages only update `this.playerInputs`. Nothing moves until the next
-   * tick, so both players' inputs are applied at the same moment, in order.
+   * Input messages only go into the player's queue. Nothing moves until the
+   * next tick, which takes one input from each queue, so both players'
+   * inputs are applied at the same moment.
    */
   private registerInputHandlers(): void {
-    this.onMessage(Messages.move, (client, message: unknown) => {
-      const input = this.inputFor(client);
-      if (input && isMoveMessage(message)) input.move = message.dir;
+    this.onMessage(Messages.input, (client, message: unknown) => {
+      if (!isInputMessage(message)) return; // malformed: ignore
+      const slot = this.state.players.get(client.sessionId)?.slot;
+      if (slot !== undefined) this.inputQueues[slot - 1]?.push(message);
     });
-    this.onMessage(Messages.jump, (client) => {
-      const input = this.inputFor(client);
-      if (input) input.jump = true;
-    });
-    this.onMessage(Messages.pour, (client) => {
-      const input = this.inputFor(client);
-      if (input) input.pour = true;
-    });
-  }
-
-  private inputFor(client: Client): AntInput | undefined {
-    const slot = this.state.players.get(client.sessionId)?.slot;
-    return slot === undefined ? undefined : this.playerInputs[slot - 1];
   }
 
   private tick(dt: number): void {
     if (this.state.phase !== 'playing' || this.game === null) return;
 
-    this.game = stepGame(this.game, this.playerInputs, dt);
-
-    // Presses are used once. The held direction stays until the client changes it.
-    for (const input of this.playerInputs) {
-      input.jump = false;
-      input.pour = false;
-    }
+    const inputs = this.inputQueues.map((queue) => queue.takeForTick());
+    this.game = stepGame(this.game, inputs, dt);
 
     if (this.game.over) {
       this.state.phase = 'over';
@@ -150,6 +135,10 @@ export class FloodRoom extends Room<{ state: FloodState }> {
       player.y = ant.y;
       player.facing = ant.facing;
       player.grounded = ant.grounded;
+      player.vy = ant.vy;
+      player.coyoteTimer = ant.coyoteTimer;
+      player.jumpBufferTimer = ant.jumpBufferTimer;
+      player.ackSeq = this.inputQueues[player.slot - 1]?.ackSeq ?? 0;
       player.drops = ant.drops;
       player.air = ant.air;
       player.alive = ant.alive;
