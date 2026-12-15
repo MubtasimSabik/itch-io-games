@@ -37,14 +37,14 @@ flowchart LR
 ```
 
 - 15 missed drops make the long puddle; 8 more make the first water layer.
-- Each layer raises the surface **0.42**. At layer 16 (surface 2.22), the water is above every platform; the rain also stops for good once the surface passes 1.88.
+- Each layer raises the surface **0.42**. By layer 15 (surface 1.38) the water is over the head of an ant on the highest platform. At layer 17 (surface 2.22) the surface passes 1.88 and the rain stops for good; the clock stops with it.
 - Rising water covers the low platforms, so there's less and less room to stand above it.
 
 ## Air and drowning
 
 - An ant is **underwater** when its head (0.55 above its feet) is below the water surface.
 - Underwater: lose **1 air per second**, from **7**. Above water: gain **1 air per 0.8 s** back to 7.
-- At 0 air the ant **drowns**: it floats on the surface and can't act. The other ant plays on alone.
+- At 0 air the ant **drowns**: it floats on the surface and can't move, pour or catch drops. The other ant plays on alone.
 - **Game over** when both ants have drowned.
 
 ## Weather and difficulty
