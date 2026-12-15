@@ -1,12 +1,5 @@
-import type { MoveDirection } from '@flood/shared';
+import type { AntInput, MoveDirection } from '@flood/shared';
 import { el } from '../scenes/scene';
-
-/** Where inputs go. The game scene wires these to room.send(). */
-export interface InputSink {
-  move: (dir: MoveDirection) => void;
-  jump: () => void;
-  pour: () => void;
-}
 
 const LEFT_KEYS = new Set(['ArrowLeft', 'KeyA']);
 const RIGHT_KEYS = new Set(['ArrowRight', 'KeyD']);
@@ -14,13 +7,16 @@ const JUMP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW']);
 const POUR_KEYS = new Set(['KeyE', 'ArrowDown', 'KeyS', 'Enter']);
 
 /**
- * Turns keyboard and touch into the three inputs the server understands.
+ * Turns keyboard and touch into the input the game understands: a held
+ * direction, plus jump and pour presses.
  *
  * Left/right are "held" inputs. Several things can hold the same direction
  * at once (the A key, the left arrow, a finger on the pad), so each direction
  * keeps a set of what's holding it. The direction only counts as released
- * when the set is empty. `move` is sent only when the overall direction
- * changes, not on every key event.
+ * when the set is empty.
+ *
+ * The game scene calls sample() once per fixed step. Presses are remembered
+ * until then, so a quick tap between two steps is never lost.
  */
 export class InputController {
   /** The on-screen buttons, to put in the page. */
@@ -28,9 +24,10 @@ export class InputController {
 
   private readonly leftHolders = new Set<string>();
   private readonly rightHolders = new Set<string>();
-  private lastDirection: MoveDirection = 0;
+  private jumpPressed = false;
+  private pourPressed = false;
 
-  constructor(private readonly sink: InputSink) {
+  constructor() {
     this.controls = this.createControls();
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
@@ -50,8 +47,8 @@ export class InputController {
     if (LEFT_KEYS.has(event.code)) this.hold(this.leftHolders, source);
     else if (RIGHT_KEYS.has(event.code)) this.hold(this.rightHolders, source);
     // Holding a key repeats keydown; a jump or pour should happen once per press.
-    else if (JUMP_KEYS.has(event.code) && !event.repeat) this.sink.jump();
-    else if (POUR_KEYS.has(event.code) && !event.repeat) this.sink.pour();
+    else if (JUMP_KEYS.has(event.code) && !event.repeat) this.jumpPressed = true;
+    else if (POUR_KEYS.has(event.code) && !event.repeat) this.pourPressed = true;
     else return;
     event.preventDefault(); // stop Space from scrolling or clicking a focused button
   };
@@ -62,28 +59,31 @@ export class InputController {
     this.release(this.rightHolders, source);
   };
 
+  /** The input for this step. Clears the presses, so each one is used once. */
+  sample(): AntInput {
+    const left = this.leftHolders.size > 0 ? 1 : 0;
+    const right = this.rightHolders.size > 0 ? 1 : 0;
+    const input: AntInput = {
+      move: (right - left) as MoveDirection,
+      jump: this.jumpPressed,
+      pour: this.pourPressed,
+    };
+    this.jumpPressed = false;
+    this.pourPressed = false;
+    return input;
+  }
+
   private readonly releaseAll = (): void => {
     this.leftHolders.clear();
     this.rightHolders.clear();
-    this.sendDirection();
   };
 
   private hold(holders: Set<string>, source: string): void {
     holders.add(source);
-    this.sendDirection();
   }
 
   private release(holders: Set<string>, source: string): void {
-    if (holders.delete(source)) this.sendDirection();
-  }
-
-  private sendDirection(): void {
-    const left = this.leftHolders.size > 0 ? 1 : 0;
-    const right = this.rightHolders.size > 0 ? 1 : 0;
-    const direction = (right - left) as MoveDirection;
-    if (direction === this.lastDirection) return;
-    this.lastDirection = direction;
-    this.sink.move(direction);
+    holders.delete(source);
   }
 
   /** Left thumb: left/right pads. Right thumb: Jump and Pour. */
@@ -91,10 +91,10 @@ export class InputController {
     const leftPad = this.holdButton('◀', 'Move left', this.leftHolders);
     const rightPad = this.holdButton('▶', 'Move right', this.rightHolders);
     const jump = this.pressButton('Jump', () => {
-      this.sink.jump();
+      this.jumpPressed = true;
     });
     const pour = this.pressButton('Pour', () => {
-      this.sink.pour();
+      this.pourPressed = true;
     });
     return el(
       'div',
