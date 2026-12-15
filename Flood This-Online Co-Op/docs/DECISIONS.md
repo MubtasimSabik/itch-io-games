@@ -51,3 +51,15 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **The bottom 220 design px are reserved for the touch controls,** and the anthill is scaled into the space above (106 px per unit instead of 128). Thumbs never cover the floor, where player 1 starts.
 - **Controls are HTML buttons using pointer events.** Each finger has its own `pointerId`, so one thumb can hold Left while the other taps Jump. A direction is held while any key or finger holds it, and released when the window loses focus, so it can't get stuck.
 - **The renderer draws the latest state with no smoothing yet,** so movement steps at 20 Hz. Interpolation is M3.
+
+## Netcode (M3)
+
+- **Own ant: client-side prediction with server reconciliation.** Without it, a press had to reach the server and come back before anything moved (50-150 ms). Now the client numbers each input, sends it, and applies it straight away with the same shared `moveAnt()`. Each update tells it the last input the server applied (`ackSeq`); it restarts from the server's ant and replays the newer inputs. Only movement is predicted; catching, pouring, air and drowning stay server decisions (`client/src/net/Prediction.ts`).
+- **One input = one movement step, on both sides.** The first version applied one input per server tick and repeated the last move when an input was late. Measured against the live server, 5% of updates then needed a correction of 0.17 units or more (up to 0.55). Applying exactly the inputs that arrived, each as one step, made the prediction exact: corrections are 0 after the first update.
+- **A token bucket stops speed hacks.** The server may apply several waiting inputs in one tick (to catch up after jitter), but only as many as its budget allows: one step per tick on average, at most 4 banked. Sending inputs faster doesn't move the ant faster (tested).
+- **If inputs stop, the server takes over after 250 ms:** the ant stops walking and falls normally. Before that it just waits, so a late packet doesn't cause a misprediction.
+- **Corrections fade instead of snapping.** Any difference is kept as an offset that decays (~63% every 0.1 s), so the ant never visibly jumps. Differences over 1 unit snap.
+- **Movement fields sync as 64-bit numbers.** The client replays movement from them; a float32 `y` of -2.0700001 instead of -2.07 would drop the ant through its platform.
+- **Partner's ant: interpolated 100 ms in the past.** With updates every 50 ms there are almost always two to blend between, even when one arrives late.
+- **Drops: moved forward to line up with your own ant.** They fall at a constant speed, so they can be drawn exactly where they are "now" from your predicted point of view: the time since the last update plus the number of unacknowledged inputs × 50 ms. A drop that reaches your leaf is hidden straight away; the server's catch confirms it a moment later.
+- **Two clocks on the client:** a fixed 20 Hz step (sample input, send, predict) and the display frame rate (draw, blending between the last two predicted steps).
