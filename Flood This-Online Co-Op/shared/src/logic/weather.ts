@@ -32,10 +32,7 @@ export function stepWeather(
   // up to 1.2999999, which would make a 1.3 s wait a whole extra tick.
   next.phaseTime += dt;
   const finished = currentPhase(next);
-  if (
-    next.phaseTime >= finished.duration - 1e-9 &&
-    next.phaseIndex < WEATHER_PHASES.length - 1
-  ) {
+  if (next.phaseTime >= finished.duration - 1e-9 && next.phaseIndex < WEATHER_PHASES.length - 1) {
     // Carry the leftover time into the next phase, so no time is lost.
     next.phaseTime -= finished.duration;
     next.phaseIndex++;

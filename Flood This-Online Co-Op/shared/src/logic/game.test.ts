@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { leafPosition } from './ant';
-import { createGame, stepGame } from './game';
+import { cloneGame, createGame, stepGame } from './game';
 import { FLOOR_Y } from './level';
 import { LEAF_CAPACITY, MAX_AIR } from './tuning';
 import { NO_INPUT, type GameState } from './types';
@@ -31,7 +31,7 @@ function dropAboveLeaf(): GameState {
 describe('stepGame', () => {
   it("doesn't change the state it was given", () => {
     const game = createGame(1);
-    const copy = structuredClone(game);
+    const copy = cloneGame(game);
     stepGame(game, [{ move: 1, jump: true, pour: false }, NO_INPUT], DT);
     expect(game).toEqual(copy);
   });
@@ -95,6 +95,20 @@ describe('stepGame', () => {
     expect(game.ants[1]?.alive).toBe(true);
     expect(game.ants[1]?.air).toBe(MAX_AIR);
     expect(game.over).toBe(false);
+  });
+
+  it('ends a round where nobody plays in about 3 minutes', () => {
+    // The lose condition is reachable without any special setup: if nobody
+    // catches anything, the water rises until both ants drown.
+    let game = createGame(7);
+    let seconds = 0;
+    while (!game.over && seconds < 600) {
+      game = step(game);
+      seconds += DT;
+    }
+    expect(game.over).toBe(true);
+    expect(seconds).toBeGreaterThan(120);
+    expect(seconds).toBeLessThan(300);
   });
 
   it('freezes everything once the game is over', () => {

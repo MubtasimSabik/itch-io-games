@@ -29,6 +29,17 @@ export function createGame(seed: number): GameState {
   };
 }
 
+/** A deep copy of the game state. The state is plain data, so copying each part is enough. */
+export function cloneGame(state: GameState): GameState {
+  return {
+    ...state,
+    ants: state.ants.map((ant) => ({ ...ant })),
+    drops: state.drops.map((drop) => ({ ...drop })),
+    water: { ...state.water },
+    weather: { ...state.weather },
+  };
+}
+
 /**
  * Advances the game by one fixed step: the single entry point the server calls.
  *
@@ -39,7 +50,7 @@ export function createGame(seed: number): GameState {
  * `inputs` is indexed like `state.ants` (slot - 1). A missing entry means no input.
  */
 export function stepGame(state: GameState, inputs: readonly AntInput[], dt: number): GameState {
-  const next = structuredClone(state);
+  const next = cloneGame(state);
   if (next.over) return next;
 
   // 1. Weather: advance the phase, maybe spawn a drop.

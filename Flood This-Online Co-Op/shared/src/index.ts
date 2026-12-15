@@ -1,3 +1,11 @@
 export * from './constants';
+export * from './messages';
 export * from './schema';
 export * from './logic/roomCode';
+export * from './logic/types';
+export * from './logic/tuning';
+export * from './logic/level';
+export * from './logic/water';
+export * from './logic/weather';
+export { createGame, stepGame } from './logic/game';
+export { leafPosition, touchingFlower } from './logic/ant';
