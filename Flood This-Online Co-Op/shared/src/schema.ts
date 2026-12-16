@@ -23,19 +23,20 @@ export const PlayerState = schema(
     /** Tapped Ready (lobby) or Play again (game over). */
     ready: t.boolean().default(false),
 
-    // The player's ant. Positions are feet, in world units. Full 64-bit
-    // numbers, not float32: the client replays movement from these values,
-    // and a rounded y of -2.0700001 instead of -2.07 would drop the ant
-    // through the platform it's standing on.
-    x: t.number().default(0),
-    y: t.number().default(0),
+    // The player's ant. Positions are feet, in world units. Sent as float64:
+    // the client replays movement from these values, and a y of -3.4500000477
+    // (float32) instead of -3.45 is just below the platform, so the replayed
+    // ant falls through it. Note: t.number() isn't enough, it quietly sends
+    // float32 when the rounding error is under 0.0001 (see schema.test.ts).
+    x: t.float64().default(0),
+    y: t.float64().default(0),
     facing: t.int8().default(1),
     grounded: t.boolean().default(true),
     // Movement internals. Only the player's own client uses these: to
     // predict its ant, it restarts from exactly the server's movement state.
-    vy: t.number().default(0),
-    coyoteTimer: t.number().default(0),
-    jumpBufferTimer: t.number().default(0),
+    vy: t.float64().default(0),
+    coyoteTimer: t.float64().default(0),
+    jumpBufferTimer: t.float64().default(0),
     /** The last input (by seq) the server applied to this ant. */
     ackSeq: t.uint32().default(0),
 
@@ -87,6 +88,11 @@ export const FloodState = schema(
 
     /** Clouds are grey and the clock runs. */
     raining: t.boolean().default(false),
+    /**
+     * Game steps since the round started. Lets the client place drops on a
+     * smooth timeline instead of by when each update happened to arrive.
+     */
+    tick: t.uint32().default(0),
     /** Team score in seconds. */
     clock: t.float32().default(0),
   },
