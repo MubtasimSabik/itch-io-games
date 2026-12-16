@@ -6,7 +6,7 @@ import { ErrorCode } from '@colyseus/sdk';
  * Colyseus reports both "no such room" and "room is full" with the same code
  * (MATCHMAKE_INVALID_ROOM_ID, 522): a full room is "locked", and locked rooms
  * can't be joined by ID. The message text is the only way to tell them apart:
- *   room "K7QF" not found   |   room "K7QF" is locked
+ *   room "4827" not found   |   room "4827" is locked
  * (checked against @colyseus/core 0.18's MatchMaker.joinById).
  */
 export function describeConnectionError(error: unknown, code?: string): string {

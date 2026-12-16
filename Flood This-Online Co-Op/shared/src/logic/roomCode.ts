@@ -31,10 +31,10 @@ export function generateUniqueRoomCode(
 
 /**
  * Turns what a player typed (or what came from an invite link) into the
- * canonical form: trimmed and upper-case. "k7qf " -> "K7QF".
+ * canonical form, without spaces: " 48 27" -> "4827".
  */
 export function normalizeRoomCode(input: string): string {
-  return input.trim().toUpperCase();
+  return input.replace(/\s/g, '');
 }
 
 /** True if `code` is exactly ROOM_CODE_LENGTH characters, all from the alphabet. */

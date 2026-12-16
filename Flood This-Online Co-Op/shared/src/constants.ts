@@ -41,12 +41,12 @@ export const COUNTDOWN_SECONDS = 3;
 export const RECONNECT_SECONDS = 20;
 
 /**
- * Room codes are 4 characters from this alphabet. It leaves out characters that
- * are easy to confuse when reading a code aloud or typing it on a phone:
- * 0/O, 1/I/L. That leaves 31 characters, so 31^4 = ~923k possible codes.
+ * Room codes are 4 digits: quick to read out and to type on a phone's number
+ * pad, and with no letters there's nothing to confuse (0/O, 1/I/L).
+ * That's 10,000 codes; the server picks one that isn't in use.
  */
-export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const ROOM_CODE_ALPHABET = '0123456789';
 export const ROOM_CODE_LENGTH = 4;
 
-/** Query-string key used by invite links, e.g. https://example.com/?room=K7QF */
+/** Query-string key used by invite links, e.g. https://example.com/?room=4827 */
 export const INVITE_QUERY_KEY = 'room';
