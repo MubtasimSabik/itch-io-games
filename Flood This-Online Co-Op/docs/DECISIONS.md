@@ -36,7 +36,7 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **No physics engine.** The ant only needs walking, gravity, one-way platforms and walls; about 60 lines of `ant.ts` that are easy to test and explain.
 - **Exact jump arc.** Gravity uses `y += vy*dt - g*dt²/2` instead of `y += vy*dt`. At 20 Hz the simple version loses ~0.1 units of jump height, and the hardest jump in the level (0.95, floor to the first platform) became impossible.
 - **Swept drop catching.** At 20 Hz a drop falls 0.15 units per tick and a leaf is 0.07 thick, so drops could skip past it. A drop is caught if the stretch it fell through this tick overlaps the stretch the leaf covered.
-- **One flower moved.** In the build, the lower right flower's trigger is behind the wall (x 3.96) and can't be reached; the port puts it just inside. A test checks every flower and platform is reachable.
+- **Mirrored objects need full 3D transforms.** The original mirrors right-hand pieces (walls, flowers, a roof edge) by rotating them 180° around the y axis, which also mirrors their children's offsets. Reading only the z angle placed two flowers' pour zones wrongly, one of them apparently behind the wall; an earlier version of the port "moved" it to compensate. Both the exporter and the flower positions now use full quaternion maths, and a test checks every flower can be reached.
 - **Drowned ants don't catch drops.** In the original, a dead ant's leaf may still catch; the port keeps it simple.
 
 ## Networking (M2)

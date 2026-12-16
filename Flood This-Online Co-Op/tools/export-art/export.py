@@ -191,6 +191,25 @@ def pack(sprites: dict[str, dict], width: int = 1024) -> tuple[Image.Image, dict
     return atlas, frames
 
 
+def quat_multiply(a, b):
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return (aw * bx + ax * bw + ay * bz - az * by,
+            aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw,
+            aw * bw - ax * bx - ay * by - az * bz)
+
+
+def quat_rotate(q, v):
+    """Rotates vector v by quaternion q."""
+    x, y, z, w = q
+    vx, vy, vz = v
+    t = (2 * (y * vz - z * vy), 2 * (z * vx - x * vz), 2 * (x * vy - y * vx))
+    return (vx + w * t[0] + (y * t[2] - z * t[1]),
+            vy + w * t[1] + (z * t[0] - x * t[2]),
+            vz + w * t[2] + (x * t[1] - y * t[0]))
+
+
 def level_layout(project: Path) -> list[dict]:
     """Every sprite placed in the built Main scene, in world units (y up)."""
     import UnityPy  # only needed for this step
@@ -208,22 +227,33 @@ def level_layout(project: Path) -> list[dict]:
         transforms = {o.path_id: o.read() for o in objects if o.type.name in ("Transform", "RectTransform")}
 
         def world(tr):
+            """
+            World transform, with full 3D rotation maths. Unity artists often
+            mirror a sprite by rotating it 180 degrees around the y axis rather
+            than flipping it, and a mirrored parent mirrors its children's
+            positions too, so only reading the z angle gets both wrong.
+            Returns 2D position, rotation (radians), scale and whether it's mirrored.
+            """
             chain = []
             while tr is not None:
                 chain.append(tr)
                 f = tr.m_Father
                 tr = transforms.get(f.path_id) if f and f.path_id else None
-            x = y = rot = 0.0
-            sx = sy = 1.0
+            pos, rot, scale = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0), (1.0, 1.0, 1.0)
             for t in reversed(chain):
-                p, s, q = t.m_LocalPosition, t.m_LocalScale, t.m_LocalRotation
-                lx, ly = p.x * sx, p.y * sy
-                x += lx * math.cos(rot) - ly * math.sin(rot)
-                y += lx * math.sin(rot) + ly * math.cos(rot)
-                rot += 2 * math.atan2(q.z, q.w)
-                sx *= s.x
-                sy *= s.y
-            return x, y, rot, sx, sy
+                p, q, s = t.m_LocalPosition, t.m_LocalRotation, t.m_LocalScale
+                d = quat_rotate(rot, (p.x * scale[0], p.y * scale[1], p.z * scale[2]))
+                pos = (pos[0] + d[0], pos[1] + d[1], pos[2] + d[2])
+                rot = quat_multiply(rot, (q.x, q.y, q.z, q.w))
+                scale = (scale[0] * s.x, scale[1] * s.y, scale[2] * s.z)
+            # Project the sprite's x and y axes onto the screen.
+            ax = quat_rotate(rot, (scale[0], 0, 0))
+            ay = quat_rotate(rot, (0, scale[1], 0))
+            mirrored = ax[0] * ay[1] - ax[1] * ay[0] < 0
+            if mirrored:
+                ax = (-ax[0], -ax[1], -ax[2])
+            angle = math.atan2(ax[1], ax[0])
+            return pos[0], pos[1], angle, math.hypot(ax[0], ax[1]), math.hypot(ay[0], ay[1]), mirrored
 
         placed = []
         for o in objects:
@@ -238,13 +268,13 @@ def level_layout(project: Path) -> list[dict]:
             if sprite in SKIP_IN_LEVEL:
                 continue
             tr = next(transforms[c.component.path_id] for c in go.m_Component if c.component.path_id in transforms)
-            x, y, rot, sx, sy = world(tr)
+            x, y, rot, sx, sy, mirrored = world(tr)
             placed.append({
                 "frame": sprite,
                 "x": round(x, 4), "y": round(y, 4),
                 "rotation": round(math.degrees(rot), 2),
                 "scaleX": round(sx, 4), "scaleY": round(sy, 4),
-                "flipX": bool(r.m_FlipX),
+                "flipX": bool(r.m_FlipX) != mirrored,
                 "layer": SORTING_LAYERS.get(r.m_SortingLayerID, 0),
                 "order": r.m_SortingOrder,
                 "name": go.m_Name,

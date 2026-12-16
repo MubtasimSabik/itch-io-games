@@ -100,9 +100,7 @@ The camera shows x −2.81…2.81 and y −5…5. In the port, **1 unit = 128 de
 | Platform | (−1.44, 0.11)       | 2.44  |
 | Platform | (1.60, 0.41)        | 1.48  |
 
-Flowers (pour zones, circles): (−2.05, −4.08) r 0.58 · (−2.23, 0.56) r 0.46 · (2.91, 0.97) r 0.43 · **(2.55, −1.66) r 0.46**.
-
-> The last flower's trigger sits behind the right wall in the build (x ≈ 3.96, out of reach), so the port moves it just inside the wall, reachable from the platform at (1.22, −2.07).
+Flowers (pour zones, circles): (−2.05, −4.08) r 0.58 · (2.18, −1.66) r 0.46 · (−2.23, 0.56) r 0.46 · (2.14, 0.86) r 0.43.
 
 Spawns: player 1 on the floor at x −1.35; player 2 on the platform at (1.22, −2.07). Rain spawns at y 3.5, x between −2.7 and 2.7, falling at 3 units/s.
 
