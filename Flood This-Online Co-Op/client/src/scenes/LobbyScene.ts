@@ -1,4 +1,4 @@
-import { ANT_COUNT, MAX_PLAYERS, Messages } from '@flood/shared';
+import { ANT_COUNT, LEAF_COUNT, MAX_PLAYERS, Messages } from '@flood/shared';
 import type { FloodRoomConnection } from '../net/GameConnection';
 import { buildInviteLink, copyText } from '../net/invite';
 import { createGameScene } from './GameScene';
@@ -19,31 +19,30 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
   const readyButton = el('button', { type: 'button' }, 'Ready');
   const leaveButton = el('button', { type: 'button', className: 'secondary' }, 'Leave');
 
-  // Ant picker: yours with arrows, your partner's next to it.
+  // Ant and leaf picker: yours with arrows, your partner's next to it.
+  // Each card shows the leaf above the ant, the way it's held in the game.
+  const myLeaf = el('img', { className: 'pixel-art leaf', alt: 'Your leaf' });
   const myAnt = el('img', { className: 'pixel-art', alt: 'Your ant' });
+  const partnerLeaf = el('img', { className: 'pixel-art leaf', alt: "Your partner's leaf" });
   const partnerAnt = el('img', { className: 'pixel-art', alt: "Your partner's ant" });
   const partnerLabel = el('span', {}, 'Partner');
-  const previousAnt = el(
-    'button',
-    { type: 'button', className: 'secondary', ariaLabel: 'Previous ant' },
-    '◀',
-  );
-  const nextAnt = el(
-    'button',
-    { type: 'button', className: 'secondary', ariaLabel: 'Next ant' },
-    '▶',
-  );
   const picker = el(
     'div',
     { className: 'ant-picker' },
     el(
       'div',
       { className: 'ant-card' },
+      myLeaf,
       myAnt,
       el('span', {}, 'You'),
-      el('div', { className: 'arrows' }, previousAnt, nextAnt),
+      arrowRow('Ant', (direction) => {
+        cycleAnt(direction);
+      }),
+      arrowRow('Leaf', (direction) => {
+        cycleLeaf(direction);
+      }),
     ),
-    el('div', { className: 'ant-card' }, partnerAnt, partnerLabel),
+    el('div', { className: 'ant-card' }, partnerLeaf, partnerAnt, partnerLabel),
   );
 
   /** Asks the server for the next ant in `direction`, skipping your partner's. */
@@ -53,17 +52,16 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     if (!me) return;
     let ant = me.ant;
     for (let i = 0; i < ANT_COUNT; i++) {
-      ant = ((ant - 1 + direction + ANT_COUNT) % ANT_COUNT) + 1;
+      ant = wrap(ant + direction, ANT_COUNT);
       if (ant !== partner?.ant) break;
     }
     room.send(Messages.pickAnt, { ant });
   }
-  previousAnt.addEventListener('click', () => {
-    cycleAnt(-1);
-  });
-  nextAnt.addEventListener('click', () => {
-    cycleAnt(1);
-  });
+
+  function cycleLeaf(direction: 1 | -1): void {
+    const me = room.state.players.get(room.sessionId);
+    if (me) room.send(Messages.pickLeaf, { leaf: wrap(me.leaf + direction, LEAF_COUNT) });
+  }
 
   function render(): void {
     const me = room.state.players.get(room.sessionId);
@@ -84,9 +82,15 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     readyButton.disabled = !full;
     readyButton.textContent = me?.ready ? 'Not ready' : 'Ready';
 
-    if (me?.ant) setImage(myAnt, antImage(me.ant));
-    partnerAnt.style.visibility = partner?.ant ? 'visible' : 'hidden';
-    if (partner?.ant) setImage(partnerAnt, antImage(partner.ant));
+    if (me?.ant) setImage(myAnt, artImage(`ant${me.ant}`));
+    if (me) setImage(myLeaf, artImage(`leaf${me.leaf}`));
+    const showPartner = partner?.ant ? 'visible' : 'hidden';
+    partnerAnt.style.visibility = showPartner;
+    partnerLeaf.style.visibility = showPartner;
+    if (partner?.ant) {
+      setImage(partnerAnt, artImage(`ant${partner.ant}`));
+      setImage(partnerLeaf, artImage(`leaf${partner.leaf}`));
+    }
     partnerLabel.textContent = partner ? 'Partner' : 'Waiting…';
   }
 
@@ -156,8 +160,34 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
   };
 }
 
-function antImage(ant: number): string {
-  return `${import.meta.env.BASE_URL}art/ui/ant${ant}.png`;
+function artImage(name: string): string {
+  return `${import.meta.env.BASE_URL}art/ui/${name}.png`;
+}
+
+/** 1..count, wrapping around at both ends. */
+function wrap(value: number, count: number): number {
+  return ((value - 1 + count) % count) + 1;
+}
+
+/** "Ant ◀ ▶": a label with previous/next buttons. */
+function arrowRow(label: string, onPick: (direction: 1 | -1) => void): HTMLElement {
+  const previous = el(
+    'button',
+    { type: 'button', className: 'secondary', ariaLabel: `Previous ${label.toLowerCase()}` },
+    '◀',
+  );
+  const next = el(
+    'button',
+    { type: 'button', className: 'secondary', ariaLabel: `Next ${label.toLowerCase()}` },
+    '▶',
+  );
+  previous.addEventListener('click', () => {
+    onPick(-1);
+  });
+  next.addEventListener('click', () => {
+    onPick(1);
+  });
+  return el('div', { className: 'arrows' }, previous, el('span', {}, label), next);
 }
 
 /** Only touches the DOM when the picture changes (render runs 20 times a second). */

@@ -21,6 +21,12 @@ export const TICK_RATE = 20;
  * 1 brown, 2 red, 3 orange, 4 grey. The two players' ants are always different.
  */
 export const ANT_COUNT = 4;
+/**
+ * And one of the original's six leaves (the thing they catch rain with:
+ * a leaf, a flower, a cup...). Both players may pick the same one.
+ */
+export const LEAF_COUNT = 6;
+
 /** Each slot's ant until its player picks another: red for the host, grey for the joiner. */
 export const DEFAULT_ANTS = [2, 4] as const;
 

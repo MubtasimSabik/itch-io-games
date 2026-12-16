@@ -13,6 +13,7 @@ import {
   generateUniqueRoomCode,
   isInputMessage,
   isPickAntMessage,
+  isPickLeafMessage,
   isRaining,
   isReadyMessage,
   stepGame,
@@ -77,6 +78,13 @@ export class FloodRoom extends Room<{ state: FloodState }> {
       // The two ants must look different: the partner's ant can't be picked.
       if (this.antTakenByOther(message.ant, client.sessionId)) return;
       player.ant = message.ant;
+    });
+
+    this.onMessage(Messages.pickLeaf, (client, message: unknown) => {
+      const player = this.state.players.get(client.sessionId);
+      if (!player || !isPickLeafMessage(message)) return;
+      if (this.state.phase !== 'lobby' && this.state.phase !== 'over') return;
+      player.leaf = message.leaf;
     });
 
     // Send state updates at the tick rate (Colyseus's default is also 20 Hz,

@@ -82,7 +82,7 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **Bilinear filtering, as in the original** (its sprites use Unity's bilinear mode). At ~1.2 screen pixels per art pixel, nearest-neighbour would make some art pixels double and others not.
 - **The view is wider than before:** x ±3.4 instead of the walls' inner faces, so the side walls show fully, as the original's camera did. It fits the same height (106 px per unit).
 - **Draw order follows Unity's sorting layers:** background (sky, clouds, wall, roof), platforms, walls and flowers, drops, ants, then water in front (85% opaque, so a drowning ant stays visible).
-- **Players pick one of the four ants in the lobby,** like the original's selection screen. The server keeps the two different. Both players get the green leaf.
+- **Players pick one of the four ants in the lobby,** like the original's selection screen. The server keeps the two different. They also pick one of the six leaves (any; both may have the same).
 - **Music follows the water,** at the original's two thresholds, crossfading. All three tracks loop together, silent except the current one, so a switch never restarts a track.
 - **Sound effects are synthesized** with the Web Audio API (a few lines each: oscillators and filtered noise). The original had none, and this needs no files or licences.
 - **Audio unlocks on the first tap or key,** anywhere (browsers block sound until a user gesture). Music downloads in the background meanwhile.

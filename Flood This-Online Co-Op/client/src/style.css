@@ -258,7 +258,19 @@ input {
 
 .ant-card .arrows {
   display: flex;
+  align-items: center;
   gap: 0.3em;
+}
+
+.ant-card .arrows span {
+  width: 2.6em;
+  text-align: center;
+}
+
+/* The leaf sits just above the ant's head, as it's held in the game. */
+.ant-card img.leaf {
+  height: 1.6em;
+  margin-bottom: -0.6em;
 }
 
 .ant-card .arrows button {

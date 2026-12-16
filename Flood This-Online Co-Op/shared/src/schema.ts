@@ -24,6 +24,8 @@ export const PlayerState = schema(
     ready: t.boolean().default(false),
     /** Which of the original's ants this player picked (1-4, see ANT_COUNT). */
     ant: t.uint8().default(0),
+    /** Which of the original's leaves this player catches rain with (1-6, see LEAF_COUNT). */
+    leaf: t.uint8().default(1),
 
     // The player's ant. Positions are feet, in world units. Sent as float64:
     // the client replays movement from these values, and a y of -3.4500000477

@@ -135,13 +135,13 @@ export class GameView extends Container {
       const isMe = sessionId === mySessionId;
       let view = this.ants.get(sessionId);
       const skin = player.ant || 1;
-      if (view && view.antSkin !== skin) {
-        // The player picked another ant between rounds.
+      if (view && (view.antSkin !== skin || view.leafSkin !== player.leaf)) {
+        // The player picked another ant or leaf between rounds.
         view.destroy({ children: true });
         view = undefined;
       }
       if (!view) {
-        view = new AntView(skin);
+        view = new AntView(skin, player.leaf || 1);
         this.ants.set(sessionId, view);
         this.antLayer.addChild(view);
       }

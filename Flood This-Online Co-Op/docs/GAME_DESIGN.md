@@ -10,14 +10,14 @@ _Working together for survival._
 
 ## Decisions for the port
 
-| Question          | Decision                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Co-op split       | **Same jobs, like the original.** Both ants catch and pour. Teamwork comes from covering different parts of the anthill.              |
-| Controls          | **On-screen buttons.** Left thumb: left/right pads. Right thumb: Jump and Pour. Keyboard on desktop.                                  |
-| Rhythm            | **None.** The original has no beat sync: the music only switches tracks as the water rises. So no client/server clock sync is needed. |
-| Ant/leaf choice   | Dropped. Each player has a colour instead (player 1 orange, player 2 teal).                                                           |
-| Tutorial          | Dropped for now; a one-line "how to play" in the lobby instead.                                                                       |
-| Best-scores table | Out of scope (no persistence).                                                                                                        |
+| Question          | Decision                                                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Co-op split       | **Same jobs, like the original.** Both ants catch and pour. Teamwork comes from covering different parts of the anthill.                                        |
+| Controls          | **On-screen buttons.** Left thumb: left/right pads. Right thumb: Jump and Pour. Keyboard on desktop.                                                            |
+| Rhythm            | **None.** The original has no beat sync: the music only switches tracks as the water rises. So no client/server clock sync is needed.                           |
+| Ant/leaf choice   | Kept, in the lobby: each player picks one of the 4 ants (always different from the partner's) and one of the 6 leaves. The ant's colour is the player's colour. |
+| Tutorial          | Dropped for now; a one-line "how to play" in the lobby instead.                                                                                                 |
+| Best-scores table | Out of scope (no persistence).                                                                                                                                  |
 
 ## Core loop
 
