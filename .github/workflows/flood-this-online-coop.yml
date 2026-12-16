@@ -1,0 +1,65 @@
+# Flood This-Online Co-Op: checks on every push and pull request that touches it,
+# and publishes the game page to GitHub Pages from main.
+name: Flood This-Online Co-Op
+
+on:
+  push:
+    paths:
+      - 'Flood This-Online Co-Op/**'
+      - '.github/workflows/flood-this-online-coop.yml'
+  pull_request:
+    paths:
+      - 'Flood This-Online Co-Op/**'
+      - '.github/workflows/flood-this-online-coop.yml'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: Flood This-Online Co-Op
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Only this game's folder (and the site's root page): the Unity
+          # projects' LFS assets aren't needed.
+          sparse-checkout: |
+            Flood This-Online Co-Op
+            .github
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: Flood This-Online Co-Op/.nvmrc
+          cache: npm
+          cache-dependency-path: Flood This-Online Co-Op/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - name: Lay out the Pages site
+        # The game goes in its own folder, so other games can share the site later.
+        run: |
+          mkdir -p ../_site/flood-this-online-coop
+          cp -r client/dist/. ../_site/flood-this-online-coop/
+          cp ../.github/pages/index.html ../_site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    # Only main is published.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}flood-this-online-coop/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
