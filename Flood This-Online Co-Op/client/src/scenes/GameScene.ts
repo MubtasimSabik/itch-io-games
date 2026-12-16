@@ -3,6 +3,7 @@ import { InputController } from '../input/InputController';
 import type { FloodRoomConnection } from '../net/GameConnection';
 import { OwnAntPredictor } from '../net/Prediction';
 import { INTERPOLATION_DELAY_MS, SnapshotBuffer } from '../net/Snapshots';
+import { TickClock } from '../net/TickClock';
 import { GameView, formatClock } from '../render/GameView';
 import { createLobbyScene } from './LobbyScene';
 import { el, isRoundPhase, type Scene, type SceneContext } from './scene';
@@ -33,6 +34,7 @@ export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): S
     room.send(Messages.input, message);
   }, STEP_MS / 1000);
   const snapshots = new SnapshotBuffer();
+  const tickClock = new TickClock();
   let lastUpdateTime = performance.now();
 
   /** Set when the player leaves on purpose, so it isn't shown as a lost connection. */
@@ -171,18 +173,26 @@ export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): S
     }
 
     const alpha = stepClock / STEP_MS;
+
+    // Drops line up with the predicted ant: they're drawn at the step this
+    // phone is on, which is ahead of the last update by the time since it
+    // arrived plus the inputs the server hasn't applied yet. Smoothed by
+    // TickClock so drops fall evenly. Frozen while not playing.
+    let dropLeadSeconds = 0;
+    if (room.state.phase === 'playing') {
+      const target = room.state.tick + (now - lastUpdateTime) / STEP_MS + predictor.stepsAhead;
+      const renderTick = tickClock.advance(target, ticker.deltaMS, STEP_MS);
+      dropLeadSeconds = Math.max(0, renderTick - room.state.tick) * (STEP_MS / 1000);
+    } else {
+      tickClock.reset();
+    }
+
     view.update(room.state, room.sessionId, now, {
       antPose: (sessionId) =>
         sessionId === room.sessionId
           ? predictor.pose(alpha, ticker.deltaMS / 1000)
           : snapshots.pose(sessionId, now - INTERPOLATION_DELAY_MS),
-      // Line drops up with the predicted ant: the time since the last update,
-      // plus how many steps the prediction is ahead of the server. Frozen
-      // while not playing, since nothing falls then.
-      dropLeadSeconds:
-        room.state.phase === 'playing'
-          ? (now - lastUpdateTime + predictor.stepsAhead * STEP_MS) / 1000
-          : 0,
+      dropLeadSeconds,
     });
   };
   ctx.stage.ticker.add(onFrame);

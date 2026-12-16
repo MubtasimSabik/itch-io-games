@@ -139,6 +139,7 @@ export class FloodRoom extends Room<{ state: FloodState }> {
       // The seed only decides where drops fall. Math.random is fine for that;
       // the rules themselves stay pure and replayable from the seed.
       this.game = createGame(Math.floor(Math.random() * 2 ** 31));
+      this.state.tick = 0;
     }
 
     const phase = this.flow.phase;
@@ -164,6 +165,7 @@ export class FloodRoom extends Room<{ state: FloodState }> {
     if (this.flow.phase === 'playing' && this.game !== null) {
       const inputs = this.inputQueues.map((queue) => queue.takeForTick());
       this.game = stepGame(this.game, inputs, dt);
+      this.state.tick++;
     }
     this.handle({ type: 'tick', dt, gameOver: this.game?.over ?? false });
   }
