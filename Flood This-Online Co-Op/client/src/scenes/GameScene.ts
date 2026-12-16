@@ -70,7 +70,11 @@ export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): S
     const me = room.state.players.get(room.sessionId);
     const partner = [...room.state.players.values()].find((p) => p !== me);
     overPanel.replaceChildren(
-      el('h1', {}, 'Flooded!'),
+      el('img', {
+        className: 'pixel-art flooded',
+        src: `${import.meta.env.BASE_URL}art/ui/flooded.png`,
+        alt: 'You got flooded!',
+      }),
       el('p', { className: 'hint' }, 'You survived'),
       el('p', { className: 'room-code' }, formatClock(room.state.clock)),
       el('p', { className: 'status' }, me ? describeStats('You', me) : ''),

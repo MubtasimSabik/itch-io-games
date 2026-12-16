@@ -1,207 +1,22 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import {
-  DROP_RADIUS,
-  DROP_SPEED,
   FLOOR_Y,
-  FLOWERS,
-  HEAD_HEIGHT,
   LEAF_CAPACITY,
-  LEAF_HALF_WIDTH,
   LEAF_HEIGHT,
   LEAF_OFFSET_X,
-  MAX_AIR,
-  PLATFORMS,
-  VIEW_BOTTOM,
-  VIEW_LEFT,
-  VIEW_RIGHT,
-  VIEW_TOP,
-  WALL_LEFT,
-  WALL_RIGHT,
   createWater,
   waterSurface,
   type FloodState,
-  type PlayerState,
 } from '@flood/shared';
 import type { AntPose } from '../net/Prediction';
-import { COLORS, playerColor } from './palette';
-import { PX_PER_UNIT, toPixels, toScreenX, toScreenY } from './coords';
-
-/** Small puddles appear at these x positions, in order (from the original's spawn points). */
-const PUDDLE_XS = [-1.3, 1.13, -0.08, 2.15, -2.29];
-
-/**
- * Draws the synced room state with placeholder graphics. It only reads the
- * state; it never decides anything about the game.
- *
- * Where things are drawn comes from the smoothing layer (see `RenderTiming`),
- * not straight from the 20 Hz updates.
- */
-export class GameView extends Container {
-  private readonly sky = new Graphics();
-  private readonly water = new Graphics();
-  private readonly dropLayer = new Container();
-  private readonly antLayer = new Container();
-  private readonly drops = new Map<string, Graphics>();
-  private readonly ants = new Map<string, AntSprite>();
-  private readonly clockText: Text;
-  private readonly weatherText: Text;
-  /** What the water was last drawn for, so it's only redrawn when it changes. */
-  private waterKey = '';
-
-  constructor() {
-    super();
-    this.sky.rect(0, 0, 1, 1).fill(0xffffff);
-    this.sky.position.set(toScreenX(VIEW_LEFT), toScreenY(VIEW_TOP));
-    this.sky.scale.set(toPixels(VIEW_RIGHT - VIEW_LEFT), toPixels(VIEW_TOP - VIEW_BOTTOM));
-
-    this.clockText = new Text({
-      text: '00:00',
-      style: { fill: COLORS.text, fontSize: 56, fontWeight: '800', fontFamily: 'system-ui' },
-    });
-    this.clockText.anchor.set(0.5, 0);
-    this.clockText.position.set(toScreenX(0), toScreenY(4.85));
-
-    this.weatherText = new Text({
-      text: '',
-      style: { fill: COLORS.text, fontSize: 26, fontFamily: 'system-ui' },
-    });
-    this.weatherText.anchor.set(0.5, 0);
-    this.weatherText.position.set(toScreenX(0), toScreenY(4.25));
-
-    this.addChild(
-      this.sky,
-      createLevelGraphics(),
-      this.dropLayer,
-      this.antLayer,
-      this.water,
-      this.clockText,
-      this.weatherText,
-    );
-  }
-
-  /** Called every frame with the latest synced state and where to draw things. */
-  update(state: FloodState, mySessionId: string, timeMs: number, timing: RenderTiming): void {
-    this.sky.tint = state.raining ? COLORS.skyRain : COLORS.skyCalm;
-    this.clockText.text = formatClock(state.clock);
-    this.weatherText.text = state.raining ? 'Rain' : 'Calm';
-
-    this.updateWater(state);
-    const poses = this.updateAnts(state, mySessionId, timeMs, timing);
-    const me = state.players.get(mySessionId);
-    const myPose = poses.get(mySessionId);
-    const myLeaf =
-      me?.alive && myPose && me.drops < LEAF_CAPACITY
-        ? { x: myPose.x + myPose.facing * LEAF_OFFSET_X, y: myPose.y + LEAF_HEIGHT }
-        : null;
-    this.updateDrops(state, timing.dropLeadSeconds, myLeaf);
-  }
-
-  private updateWater(state: FloodState): void {
-    const key = `${state.smallPuddles}/${state.longPuddle}/${state.waterLayers}`;
-    if (key === this.waterKey) return;
-    this.waterKey = key;
-
-    const g = this.water.clear();
-    const surface = waterSurface({ ...createWater(), layers: state.waterLayers });
-    if (surface !== null) {
-      // Deep water: one translucent block from the floor up to the surface.
-      // Drawn in front of the ants so they look submerged.
-      const top = toScreenY(surface);
-      g.rect(
-        toScreenX(WALL_LEFT),
-        top,
-        toPixels(WALL_RIGHT - WALL_LEFT),
-        toScreenY(FLOOR_Y) - top,
-      ).fill({ color: COLORS.water, alpha: 0.55 });
-    } else if (state.longPuddle) {
-      g.rect(
-        toScreenX(WALL_LEFT),
-        toScreenY(FLOOR_Y + 0.08),
-        toPixels(WALL_RIGHT - WALL_LEFT),
-        toPixels(0.08),
-      ).fill({ color: COLORS.water, alpha: 0.8 });
-    } else {
-      for (const x of PUDDLE_XS.slice(0, state.smallPuddles)) {
-        g.ellipse(toScreenX(x), toScreenY(FLOOR_Y), toPixels(0.35), toPixels(0.05)).fill({
-          color: COLORS.water,
-          alpha: 0.8,
-        });
-      }
-    }
-  }
-
-  /**
-   * Keeps one circle per synced drop: creates new ones, moves them, removes old ones.
-   *
-   * Drops fall at a constant speed, so they can be moved forward exactly to
-   * line up with your own (predicted) ant: `leadSeconds` ahead of the last
-   * update. A drop that reaches your leaf is hidden straight away. That's only
-   * a visual guess; the server still decides the catch, and its update
-   * arrives a moment later.
-   */
-  private updateDrops(
-    state: FloodState,
-    leadSeconds: number,
-    myLeaf: { x: number; y: number } | null,
-  ): void {
-    for (const [id, drop] of state.drops) {
-      let sprite = this.drops.get(id);
-      if (!sprite) {
-        sprite = new Graphics().circle(0, 0, toPixels(0.07)).fill(COLORS.drop);
-        this.drops.set(id, sprite);
-        this.dropLayer.addChild(sprite);
-      }
-      const y = drop.y - DROP_SPEED * leadSeconds;
-      sprite.position.set(toScreenX(drop.x), toScreenY(y));
-      if (
-        myLeaf &&
-        Math.abs(drop.x - myLeaf.x) <= LEAF_HALF_WIDTH + DROP_RADIUS &&
-        y <= myLeaf.y + DROP_RADIUS &&
-        y >= myLeaf.y - 0.3
-      ) {
-        sprite.visible = false;
-      }
-    }
-    for (const [id, sprite] of this.drops) {
-      if (!state.drops.has(id)) {
-        sprite.destroy();
-        this.drops.delete(id);
-      }
-    }
-  }
-
-  /** Draws each ant where the smoothing layer says. Returns those positions. */
-  private updateAnts(
-    state: FloodState,
-    mySessionId: string,
-    timeMs: number,
-    timing: RenderTiming,
-  ): Map<string, AntPose> {
-    const poses = new Map<string, AntPose>();
-    for (const [sessionId, player] of state.players) {
-      let sprite = this.ants.get(sessionId);
-      if (!sprite) {
-        sprite = new AntSprite(player.slot, sessionId === mySessionId);
-        this.ants.set(sessionId, sprite);
-        this.antLayer.addChild(sprite);
-      }
-      const pose = timing.antPose(sessionId) ?? {
-        x: player.x,
-        y: player.y,
-        facing: player.facing < 0 ? -1 : 1,
-      };
-      poses.set(sessionId, pose);
-      sprite.update(player, pose, timeMs);
-    }
-    for (const [sessionId, sprite] of this.ants) {
-      if (!state.players.has(sessionId)) {
-        sprite.destroy({ children: true });
-        this.ants.delete(sessionId);
-      }
-    }
-    return poses;
-  }
-}
+import { AntView } from './AntView';
+import { Clouds } from './Clouds';
+import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout';
+import { toScreenX, toScreenY } from './coords';
+import { DropsView, type DropEvent } from './DropsView';
+import { createLevel } from './LevelView';
+import { COLORS, PIXEL_FONT, antColor } from './palette';
+import { WaterView } from './WaterView';
 
 /** Where to draw moving things this frame. Built by the game scene from prediction and interpolation. */
 export interface RenderTiming {
@@ -211,122 +26,233 @@ export interface RenderTiming {
   dropLeadSeconds: number;
 }
 
-/** One ant: body, leaf with drop counter, and an air meter when it's running low. */
-class AntSprite extends Container {
-  private readonly body = new Graphics();
-  private readonly leaf = new Graphics();
-  private readonly dropCount: Text;
-  private readonly airText: Text;
-  private readonly color: number;
+/** Things worth a sound or a bigger effect. GameScene passes these on to the audio. */
+export type GameViewEvent =
+  DropEvent | 'pour' | 'partnerPour' | 'waterRose' | 'drowned' | 'fullLeaf';
 
-  constructor(slot: number, isMe: boolean) {
+/**
+ * Draws the synced room state with the original game's art. It only reads
+ * the state; it never decides anything about the game.
+ *
+ * Draw order follows the original's sorting layers, back to front:
+ * background (sky, clouds, wall, roof), platforms, walls and flowers, drops,
+ * ants, water (in front, so ants look submerged), then text and flashes.
+ */
+export class GameView extends Container {
+  /** Everything that shakes. */
+  private readonly world = new Container();
+  private readonly clouds = new Clouds();
+  private readonly drops: DropsView;
+  private readonly antLayer = new Container();
+  private readonly water = new WaterView();
+  private readonly ants = new Map<string, AntView>();
+  private readonly clockText: Text;
+  private readonly popups = new Container();
+  private readonly flash = new Graphics();
+
+  private shakeAmount = 0;
+  private lastTimeMs = 0;
+  private readonly lastSeen = new Map<string, { poured: number; drops: number; alive: boolean }>();
+  private lastLayers = 0;
+
+  constructor(private readonly onEvent: (event: GameViewEvent) => void = () => undefined) {
     super();
-    this.color = playerColor(slot);
+    this.drops = new DropsView(onEvent);
 
-    // Drawn around the feet at (0, 0), y up being negative in screen space.
-    const w = toPixels(0.5);
-    const h = toPixels(HEAD_HEIGHT);
-    this.body.roundRect(-w / 2, -h, w, h, toPixels(0.12)).fill(0xffffff);
-    if (isMe) this.body.stroke({ color: 0xffffff, width: 4 });
-    this.body.tint = this.color;
+    const level = createLevel();
+    this.water.alpha = 0.85; // a little see-through, so a drowning ant is still visible
+    this.world.addChild(
+      level.background,
+      this.clouds,
+      level.midground,
+      level.foreground,
+      this.drops,
+      this.antLayer,
+      this.water,
+      this.popups,
+    );
 
-    this.leaf.ellipse(0, 0, toPixels(LEAF_HALF_WIDTH), toPixels(0.06)).fill(0xffffff);
-    this.leaf.y = -toPixels(LEAF_HEIGHT);
-
-    this.dropCount = new Text({
-      text: '',
-      style: { fill: COLORS.text, fontSize: 22, fontWeight: '700', fontFamily: 'system-ui' },
+    this.clockText = new Text({
+      text: '00:00',
+      style: {
+        fill: COLORS.text,
+        fontSize: 64,
+        fontFamily: PIXEL_FONT,
+        stroke: { color: COLORS.textShadow, width: 8 },
+      },
     });
-    this.dropCount.anchor.set(0.5, 1);
-    this.dropCount.y = -toPixels(LEAF_HEIGHT + 0.1);
+    this.clockText.anchor.set(0.5, 0);
+    this.clockText.position.set(DESIGN_WIDTH / 2, 18);
 
-    this.airText = new Text({
-      text: '',
-      style: { fill: 0xbfe9ff, fontSize: 22, fontWeight: '700', fontFamily: 'system-ui' },
-    });
-    this.airText.anchor.set(0.5, 0);
-    this.airText.y = 4;
+    this.flash.rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(0xffffff);
+    this.flash.alpha = 0;
 
-    this.addChild(this.body, this.leaf, this.dropCount, this.airText);
+    this.addChild(this.world, this.clockText, this.flash);
   }
 
-  update(player: PlayerState, pose: AntPose, timeMs: number): void {
-    this.position.set(toScreenX(pose.x), toScreenY(pose.y));
+  /** Called every frame with the latest synced state and where to draw things. */
+  update(state: FloodState, mySessionId: string, timeMs: number, timing: RenderTiming): void {
+    const deltaSeconds =
+      this.lastTimeMs === 0 ? 0 : Math.min(0.1, (timeMs - this.lastTimeMs) / 1000);
+    this.lastTimeMs = timeMs;
 
-    if (!player.alive) {
-      this.body.tint = COLORS.dead;
-      this.leaf.visible = false;
-      this.dropCount.text = '';
-      this.airText.text = '';
-      return;
+    this.clockText.text = formatClock(state.clock);
+    this.clouds.update(deltaSeconds, state.raining);
+    this.water.update(state, timeMs);
+
+    if (state.waterLayers > this.lastLayers && this.lastLayers > 0) {
+      this.shake(10);
+      this.onEvent('waterRose');
     }
+    this.lastLayers = state.waterLayers;
 
-    // Alive: undo the drowned look. The same sprite carries on into the next
-    // round after Play again, so this has to be set every time, not once.
-    this.body.tint = this.color;
-    this.leaf.visible = true;
+    const myLeaf = this.updateAnts(state, mySessionId, timing, deltaSeconds, timeMs);
+    const surface = waterSurface({ ...createWater(), layers: state.waterLayers });
+    this.drops.update(
+      state.drops,
+      timing.dropLeadSeconds,
+      Math.max(FLOOR_Y, surface ?? FLOOR_Y),
+      myLeaf,
+      deltaSeconds,
+    );
 
-    const full = player.drops >= LEAF_CAPACITY;
-    this.leaf.x = pose.facing * LEAF_OFFSET_X * PX_PER_UNIT;
-    // A full leaf flashes, like the original's counter.
-    const flashOn = Math.floor(timeMs / 150) % 2 === 0;
-    this.leaf.tint = full && flashOn ? COLORS.leafFull : COLORS.leaf;
-    this.dropCount.x = this.leaf.x;
-    this.dropCount.text = `${player.drops}/${LEAF_CAPACITY}`;
-    this.airText.text = player.air < MAX_AIR ? `Air ${player.air}` : '';
-  }
-}
-
-/** The anthill itself: walls, floor, platforms and flowers. Drawn once. */
-function createLevelGraphics(): Graphics {
-  const g = new Graphics();
-  const top = toScreenY(VIEW_TOP);
-  const bottom = toScreenY(VIEW_BOTTOM);
-
-  // Walls, from the screen edge to each wall's inner face.
-  g.rect(
-    toScreenX(VIEW_LEFT) - 200,
-    top,
-    toScreenX(WALL_LEFT) - toScreenX(VIEW_LEFT) + 200,
-    bottom - top,
-  ).fill(COLORS.dirtDark);
-  g.rect(
-    toScreenX(WALL_RIGHT),
-    top,
-    toScreenX(VIEW_RIGHT) - toScreenX(WALL_RIGHT) + 200,
-    bottom - top,
-  ).fill(COLORS.dirtDark);
-  // Floor.
-  g.rect(
-    toScreenX(VIEW_LEFT),
-    toScreenY(FLOOR_Y),
-    toPixels(VIEW_RIGHT - VIEW_LEFT),
-    bottom - toScreenY(FLOOR_Y),
-  ).fill(COLORS.dirt);
-
-  for (const p of PLATFORMS) {
-    g.roundRect(
-      toScreenX(p.x - p.width / 2),
-      toScreenY(p.top),
-      toPixels(p.width),
-      toPixels(0.1),
-      4,
-    ).fill(COLORS.platform);
+    this.updateEffects(deltaSeconds);
   }
 
-  for (const f of FLOWERS) {
-    const cx = toScreenX(f.x);
-    const cy = toScreenY(f.y);
-    const petal = toPixels(0.12);
-    for (let i = 0; i < 5; i++) {
-      const angle = (i / 5) * Math.PI * 2;
-      g.circle(cx + Math.cos(angle) * petal, cy + Math.sin(angle) * petal, petal).fill(
-        COLORS.flower,
+  /** Draws the ants; returns your own leaf's position if it can catch (for drawing catches early). */
+  private updateAnts(
+    state: FloodState,
+    mySessionId: string,
+    timing: RenderTiming,
+    deltaSeconds: number,
+    timeMs: number,
+  ): { x: number; y: number } | null {
+    let myLeaf: { x: number; y: number } | null = null;
+
+    for (const [sessionId, player] of state.players) {
+      const isMe = sessionId === mySessionId;
+      let view = this.ants.get(sessionId);
+      const skin = player.ant || 1;
+      if (view && view.antSkin !== skin) {
+        // The player picked another ant between rounds.
+        view.destroy({ children: true });
+        view = undefined;
+      }
+      if (!view) {
+        view = new AntView(skin);
+        this.ants.set(sessionId, view);
+        this.antLayer.addChild(view);
+      }
+      // Your own ant is drawn on top of your partner's.
+      if (isMe) this.antLayer.setChildIndex(view, this.antLayer.children.length - 1);
+
+      const pose = timing.antPose(sessionId) ?? {
+        x: player.x,
+        y: player.y,
+        facing: player.facing < 0 ? -1 : 1,
+        grounded: player.grounded,
+      };
+      view.update(
+        { ...pose, alive: player.alive, drops: player.drops, air: player.air },
+        toScreenX(pose.x),
+        toScreenY(pose.y),
+        deltaSeconds,
+        timeMs,
       );
+
+      this.noticeChanges(sessionId, isMe, player, view, pose);
+      if (isMe && player.alive && player.drops < LEAF_CAPACITY) {
+        myLeaf = { x: pose.x + pose.facing * LEAF_OFFSET_X, y: pose.y + LEAF_HEIGHT };
+      }
     }
-    g.circle(cx, cy, petal * 0.8).fill(COLORS.flowerCentre);
+
+    for (const [sessionId, view] of this.ants) {
+      if (!state.players.has(sessionId)) {
+        view.destroy({ children: true });
+        this.ants.delete(sessionId);
+        this.lastSeen.delete(sessionId);
+      }
+    }
+    return myLeaf;
   }
-  return g;
+
+  /** Pours, drownings and a full leaf: the moments worth an animation, a flash or a sound. */
+  private noticeChanges(
+    sessionId: string,
+    isMe: boolean,
+    player: { poured: number; drops: number; alive: boolean; ant: number },
+    view: AntView,
+    pose: AntPose,
+  ): void {
+    const before = this.lastSeen.get(sessionId);
+    this.lastSeen.set(sessionId, {
+      poured: player.poured,
+      drops: player.drops,
+      alive: player.alive,
+    });
+    if (!before) return;
+
+    if (player.poured > before.poured) {
+      view.playPour();
+      this.popup(`+${before.drops}`, pose.x, pose.y + 1.2, antColor(player.ant));
+      if (isMe) {
+        this.onEvent('pour');
+      } else {
+        // Your partner just saved some water: a short flash in their colour.
+        this.flashScreen(antColor(player.ant), 0.25);
+        this.onEvent('partnerPour');
+      }
+    }
+    if (isMe && player.drops >= LEAF_CAPACITY && before.drops < LEAF_CAPACITY) {
+      this.onEvent('fullLeaf');
+    }
+    if (before.alive && !player.alive) {
+      this.shake(16);
+      this.flashScreen(0x2050a0, 0.35);
+      this.onEvent('drowned');
+    }
+  }
+
+  /** Shakes the anthill. Stronger shakes win over weaker ones. */
+  shake(pixels: number): void {
+    this.shakeAmount = Math.max(this.shakeAmount, pixels);
+  }
+
+  private flashScreen(color: number, alpha: number): void {
+    this.flash.tint = color;
+    this.flash.alpha = alpha;
+  }
+
+  /** A short text that floats up and fades, e.g. "+6" after a pour. */
+  private popup(text: string, x: number, y: number, color: number): void {
+    const label = new Text({
+      text,
+      style: {
+        fill: color,
+        fontSize: 44,
+        fontFamily: PIXEL_FONT,
+        stroke: { color: COLORS.textShadow, width: 6 },
+      },
+    });
+    label.anchor.set(0.5);
+    label.position.set(toScreenX(x), toScreenY(y));
+    this.popups.addChild(label);
+  }
+
+  private updateEffects(deltaSeconds: number): void {
+    // Shake: a random offset that dies away over about a quarter of a second.
+    this.shakeAmount *= Math.max(0, 1 - deltaSeconds * 8);
+    const shake = this.shakeAmount < 0.5 ? 0 : this.shakeAmount;
+    this.world.position.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+    this.flash.alpha = Math.max(0, this.flash.alpha - deltaSeconds * 1.5);
+
+    for (const label of [...this.popups.children]) {
+      label.y -= 60 * deltaSeconds;
+      label.alpha -= deltaSeconds * 1.2;
+      if (label.alpha <= 0) label.destroy();
+    }
+  }
 }
 
 export function formatClock(seconds: number): string {

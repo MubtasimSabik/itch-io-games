@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, Messages } from '@flood/shared';
+import { ANT_COUNT, MAX_PLAYERS, Messages } from '@flood/shared';
 import type { FloodRoomConnection } from '../net/GameConnection';
 import { buildInviteLink, copyText } from '../net/invite';
 import { createGameScene } from './GameScene';
@@ -19,6 +19,52 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
   const readyButton = el('button', { type: 'button' }, 'Ready');
   const leaveButton = el('button', { type: 'button', className: 'secondary' }, 'Leave');
 
+  // Ant picker: yours with arrows, your partner's next to it.
+  const myAnt = el('img', { className: 'pixel-art', alt: 'Your ant' });
+  const partnerAnt = el('img', { className: 'pixel-art', alt: "Your partner's ant" });
+  const partnerLabel = el('span', {}, 'Partner');
+  const previousAnt = el(
+    'button',
+    { type: 'button', className: 'secondary', ariaLabel: 'Previous ant' },
+    '◀',
+  );
+  const nextAnt = el(
+    'button',
+    { type: 'button', className: 'secondary', ariaLabel: 'Next ant' },
+    '▶',
+  );
+  const picker = el(
+    'div',
+    { className: 'ant-picker' },
+    el(
+      'div',
+      { className: 'ant-card' },
+      myAnt,
+      el('span', {}, 'You'),
+      el('div', { className: 'arrows' }, previousAnt, nextAnt),
+    ),
+    el('div', { className: 'ant-card' }, partnerAnt, partnerLabel),
+  );
+
+  /** Asks the server for the next ant in `direction`, skipping your partner's. */
+  function cycleAnt(direction: 1 | -1): void {
+    const me = room.state.players.get(room.sessionId);
+    const partner = [...room.state.players.values()].find((p) => p !== me);
+    if (!me) return;
+    let ant = me.ant;
+    for (let i = 0; i < ANT_COUNT; i++) {
+      ant = ((ant - 1 + direction + ANT_COUNT) % ANT_COUNT) + 1;
+      if (ant !== partner?.ant) break;
+    }
+    room.send(Messages.pickAnt, { ant });
+  }
+  previousAnt.addEventListener('click', () => {
+    cycleAnt(-1);
+  });
+  nextAnt.addEventListener('click', () => {
+    cycleAnt(1);
+  });
+
   function render(): void {
     const me = room.state.players.get(room.sessionId);
     const partner = [...room.state.players.values()].find((p) => p !== me);
@@ -37,6 +83,11 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
 
     readyButton.disabled = !full;
     readyButton.textContent = me?.ready ? 'Not ready' : 'Ready';
+
+    if (me?.ant) setImage(myAnt, antImage(me.ant));
+    partnerAnt.style.visibility = partner?.ant ? 'visible' : 'hidden';
+    if (partner?.ant) setImage(partnerAnt, antImage(partner.ant));
+    partnerLabel.textContent = partner ? 'Partner' : 'Waiting…';
   }
 
   // Re-render on every state update (20 a second): it only sets a few texts.
@@ -85,6 +136,7 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     el('p', { className: 'room-code' }, code),
     copyButton,
     status,
+    picker,
     players,
     readyButton,
     el(
@@ -102,4 +154,13 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
       room.onLeave.remove(onLeave);
     },
   };
+}
+
+function antImage(ant: number): string {
+  return `${import.meta.env.BASE_URL}art/ui/ant${ant}.png`;
+}
+
+/** Only touches the DOM when the picture changes (render runs 20 times a second). */
+function setImage(img: HTMLImageElement, src: string): void {
+  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
 }

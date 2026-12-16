@@ -1,10 +1,12 @@
 :root {
-  --bg: #0b2540;
-  --panel: rgba(6, 24, 44, 0.82);
-  --text: #eaf6ff;
-  --muted: #8fb3cf;
-  --accent: #ffd23f;
-  --danger: #ff6b6b;
+  /* Warm soil browns, after the original's HUD panels. */
+  --bg: #2b1a0e;
+  --panel: rgba(58, 34, 16, 0.92);
+  --panel-border: #a8703a;
+  --text: #fff4e0;
+  --muted: #e0c29a;
+  --accent: #f2c94c;
+  --danger: #ff7a6b;
   /* Set from main.ts: design-pixels -> CSS-pixels scale of the letterboxed area. */
   --scale: 1;
 }
@@ -25,7 +27,9 @@ body {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
+  /* The original's pixel font (loaded in main.ts), with fallbacks for missing glyphs. */
   font-family:
+    PixelGame,
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -59,7 +63,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* Menus sit in the lower part of the screen, under the poster's title. */
+  justify-content: flex-end;
+  padding-bottom: 6%;
+  box-sizing: border-box;
   pointer-events: none;
 }
 
@@ -71,8 +78,10 @@ body {
   align-items: center;
   gap: 0.6em;
   padding: 1em 0.8em;
-  border-radius: 0.6em;
+  border-radius: 0.3em;
+  border: 0.12em solid var(--panel-border);
   background: var(--panel);
+  box-shadow: 0 0.2em 0 rgba(0, 0, 0, 0.35);
   text-align: center;
 }
 
@@ -219,4 +228,46 @@ input {
   font-size: 1.6em;
   font-weight: 800;
   text-shadow: 0 0.08em 0.3em rgba(0, 0, 0, 0.6);
+}
+
+/* Pixel art in HTML (ant pictures, the game-over panel): keep the pixels crisp. */
+.pixel-art {
+  image-rendering: pixelated;
+}
+
+/* --- Ant picker (lobby) --- */
+.ant-picker {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.ant-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  font-size: 0.6em;
+  color: var(--muted);
+}
+
+.ant-card img {
+  height: 3.6em;
+}
+
+.ant-card .arrows {
+  display: flex;
+  gap: 0.3em;
+}
+
+.ant-card .arrows button {
+  width: 2.4em;
+  min-height: max(44px, 1.4em);
+  font-size: 1.2em;
+  padding: 0;
+}
+
+.flooded {
+  width: 5.5em;
 }

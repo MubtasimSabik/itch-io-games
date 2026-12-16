@@ -2,7 +2,9 @@ import { Application, Container } from 'pixi.js';
 import { GameConnection } from './net/GameConnection';
 import { readInviteCode } from './net/invite';
 import { computeLetterbox } from './render/layout';
-import { WaterBackground } from './render/WaterBackground';
+import { loadArt } from './render/art/art';
+import { COLORS } from './render/palette';
+import { TitleBackground } from './render/TitleBackground';
 import { sceneForRoom } from './scenes/GameScene';
 import { createJoinScene } from './scenes/JoinScene';
 import { SceneManager, type SceneContext } from './scenes/scene';
@@ -15,6 +17,15 @@ function getElement(id: string): HTMLElement {
   return element;
 }
 
+/**
+ * Loads the pixel font before anything draws text: Pixi renders text into a
+ * texture once, so a font that arrives later wouldn't show until the text changes.
+ */
+async function loadFont(): Promise<void> {
+  const font = new FontFace('PixelGame', `url(${import.meta.env.BASE_URL}fonts/PixelGame.otf)`);
+  document.fonts.add(await font.load());
+}
+
 async function start(): Promise<void> {
   const gameElement = getElement('game');
   const uiElement = getElement('ui');
@@ -23,7 +34,7 @@ async function start(): Promise<void> {
   const app = new Application();
   await app.init({
     resizeTo: window,
-    background: 0x0b2540,
+    background: COLORS.soil,
     antialias: true,
     // Render at the screen's real pixel density so it's sharp on phones,
     // capped at 2 because 3x screens cost a lot of fill rate for little gain.
@@ -36,11 +47,9 @@ async function start(): Promise<void> {
   const world = new Container();
   app.stage.addChild(world);
 
-  const background = new WaterBackground();
+  // Art, the menu backdrop and the original's pixel font, before the first screen.
+  const [background] = await Promise.all([TitleBackground.load(), loadArt(), loadFont()]);
   world.addChild(background);
-  app.ticker.add((ticker) => {
-    background.update(ticker.deltaMS);
-  });
 
   // Scale and centre the world, and put the HTML menu layer over the same area.
   function layout(): void {

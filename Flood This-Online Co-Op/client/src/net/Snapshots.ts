@@ -25,7 +25,12 @@ export class SnapshotBuffer {
   record(state: FloodState, time: number): void {
     const ants = new Map<string, AntPose>();
     for (const [sessionId, player] of state.players) {
-      ants.set(sessionId, { x: player.x, y: player.y, facing: player.facing < 0 ? -1 : 1 });
+      ants.set(sessionId, {
+        x: player.x,
+        y: player.y,
+        facing: player.facing < 0 ? -1 : 1,
+        grounded: player.grounded,
+      });
     }
     this.snapshots.push({ time, ants });
     if (this.snapshots.length > MAX_SNAPSHOTS) this.snapshots.shift();
@@ -43,7 +48,7 @@ export class SnapshotBuffer {
       const b = after.ants.get(sessionId);
       if (!a || !b) return b ?? a ?? null;
       const t = Math.min(1, Math.max(0, (renderTime - before.time) / (after.time - before.time)));
-      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), facing: b.facing };
+      return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), facing: b.facing, grounded: b.grounded };
     }
     // renderTime is past the newest update (updates stopped): hold the latest.
     return this.snapshots.at(-1)?.ants.get(sessionId) ?? null;
