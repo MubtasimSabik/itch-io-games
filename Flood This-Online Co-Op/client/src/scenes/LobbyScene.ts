@@ -129,7 +129,7 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     'div',
     { className: 'scene' },
     el('p', { className: 'hint' }, 'Room code'),
-    el('p', { className: 'room-code' }, code),
+    el('p', { className: 'room-code readable' }, code),
     copyButton,
     status,
     picker,

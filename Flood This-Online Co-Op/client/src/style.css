@@ -295,3 +295,19 @@ input {
   border: 0.08em solid var(--panel-border);
   color: var(--text);
 }
+
+/*
+ * The join code, in the lobby and the join box: a plain, heavy system font.
+ * The pixel font's digits are hard to tell apart at a glance, and this is
+ * the one thing players read out to each other.
+ */
+.readable {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

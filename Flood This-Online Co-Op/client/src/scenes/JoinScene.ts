@@ -10,6 +10,7 @@ export function createJoinScene(ctx: SceneContext, prefilledCode = ''): Scene {
     type: 'text',
     value: prefilledCode,
     maxLength: ROOM_CODE_LENGTH,
+    className: 'readable',
     placeholder: '0000',
     autocomplete: 'off',
     spellcheck: false,
