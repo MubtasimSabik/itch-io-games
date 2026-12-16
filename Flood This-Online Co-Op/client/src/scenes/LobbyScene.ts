@@ -36,7 +36,7 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
       arrowRow('Ant', (direction) => {
         cycleAnt(direction);
       }),
-      arrowRow('Leaf', (direction) => {
+      arrowRow('Item', (direction) => {
         cycleLeaf(direction);
       }),
     ),
@@ -138,7 +138,7 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     el(
       'p',
       { className: 'hint' },
-      'Catch the rain on your leaf and pour it out at a flower. Every missed drop floods the anthill.',
+      'Catch the rain with your item and pour it out at a flower. Every missed drop floods the anthill.',
     ),
     leaveButton,
   );

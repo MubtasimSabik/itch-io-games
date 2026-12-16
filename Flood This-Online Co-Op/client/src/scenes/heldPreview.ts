@@ -19,7 +19,7 @@ export function createHeldPreview(label: string): {
   show: (ant: number, leaf: number) => void;
 } {
   const antImage = el('img', { className: 'pixel-art', alt: `${label} ant` });
-  const leafImage = el('img', { className: 'pixel-art', alt: `${label} leaf` });
+  const leafImage = el('img', { className: 'pixel-art', alt: `${label} item` });
   const element = el('div', { className: 'held' }, antImage, leafImage);
   element.style.width = `${BOX_WIDTH * EM_PER_UNIT}em`;
   element.style.height = `${BOX_HEIGHT * EM_PER_UNIT}em`;

@@ -249,8 +249,8 @@ export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): S
 
 function describeStats(who: string, player: PlayerState): string {
   const drops = player.caught === 1 ? 'drop' : 'drops';
-  const leaves = player.poured === 1 ? 'leaf' : 'leaves';
-  return `${who}: caught ${player.caught} ${drops}, poured ${player.poured} ${leaves}`;
+  const times = player.poured === 1 ? 'time' : 'times';
+  return `${who}: caught ${player.caught} ${drops}, poured ${player.poured} ${times}`;
 }
 
 /** Which scene a room belongs in right now. Used when a reloaded tab rejoins. */
