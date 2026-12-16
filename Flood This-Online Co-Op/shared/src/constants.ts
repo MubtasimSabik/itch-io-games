@@ -16,6 +16,14 @@ export const DEFAULT_SERVER_PORT = 2567;
  */
 export const TICK_RATE = 20;
 
+/**
+ * Players pick one of the original's four ants in the lobby:
+ * 1 brown, 2 red, 3 orange, 4 grey. The two players' ants are always different.
+ */
+export const ANT_COUNT = 4;
+/** Each slot's ant until its player picks another: red for the host, grey for the joiner. */
+export const DEFAULT_ANTS = [2, 4] as const;
+
 /** Seconds of 3-2-1 before a round starts, and before it resumes after a pause. */
 export const COUNTDOWN_SECONDS = 3;
 

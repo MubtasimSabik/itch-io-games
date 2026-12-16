@@ -1,5 +1,7 @@
 import { Room, type Client } from 'colyseus';
 import {
+  ANT_COUNT,
+  DEFAULT_ANTS,
   DropView,
   FloodState,
   MAX_PLAYERS,
@@ -10,6 +12,7 @@ import {
   createGame,
   generateUniqueRoomCode,
   isInputMessage,
+  isPickAntMessage,
   isRaining,
   isReadyMessage,
   stepGame,
@@ -67,6 +70,15 @@ export class FloodRoom extends Room<{ state: FloodState }> {
       if (this.everyoneReady()) this.handle({ type: 'bothReady' });
     });
 
+    this.onMessage(Messages.pickAnt, (client, message: unknown) => {
+      const player = this.state.players.get(client.sessionId);
+      if (!player || !isPickAntMessage(message)) return;
+      if (this.state.phase !== 'lobby' && this.state.phase !== 'over') return;
+      // The two ants must look different: the partner's ant can't be picked.
+      if (this.antTakenByOther(message.ant, client.sessionId)) return;
+      player.ant = message.ant;
+    });
+
     // Send state updates at the tick rate (Colyseus's default is also 20 Hz,
     // but this keeps the two tied to one constant).
     this.patchRate = 1000 / TICK_RATE;
@@ -82,6 +94,7 @@ export class FloodRoom extends Room<{ state: FloodState }> {
   override onJoin(client: Client): void {
     const player = new PlayerState();
     player.slot = this.firstFreeSlot();
+    player.ant = this.freeAnt(DEFAULT_ANTS[player.slot - 1] ?? 1, client.sessionId);
     this.state.players.set(client.sessionId, player);
     // A fresh queue: this client numbers its inputs from 1.
     this.inputQueues[player.slot - 1] = new InputQueue();
@@ -168,6 +181,22 @@ export class FloodRoom extends Room<{ state: FloodState }> {
       this.state.tick++;
     }
     this.handle({ type: 'tick', dt, gameOver: this.game?.over ?? false });
+  }
+
+  private antTakenByOther(ant: number, sessionId: string): boolean {
+    for (const [id, other] of this.state.players) {
+      if (id !== sessionId && other.ant === ant) return true;
+    }
+    return false;
+  }
+
+  /** `preferred` if nobody else has it, otherwise the next free ant. */
+  private freeAnt(preferred: number, sessionId: string): number {
+    for (let i = 0; i < ANT_COUNT; i++) {
+      const ant = ((preferred - 1 + i) % ANT_COUNT) + 1;
+      if (!this.antTakenByOther(ant, sessionId)) return ant;
+    }
+    return preferred;
   }
 
   private everyoneReady(): boolean {
