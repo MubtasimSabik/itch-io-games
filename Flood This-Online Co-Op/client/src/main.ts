@@ -1,8 +1,12 @@
-import { Application, Container } from 'pixi.js';
+import { Application, Container, Graphics } from 'pixi.js';
+import { audio } from './audio/Audio';
+import { createCornerButtons } from './scenes/cornerButtons';
 import { GameConnection } from './net/GameConnection';
 import { readInviteCode } from './net/invite';
-import { computeLetterbox } from './render/layout';
-import { WaterBackground } from './render/WaterBackground';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, computeLetterbox } from './render/layout';
+import { loadArt } from './render/art/art';
+import { COLORS } from './render/palette';
+import { TitleBackground } from './render/TitleBackground';
 import { sceneForRoom } from './scenes/GameScene';
 import { createJoinScene } from './scenes/JoinScene';
 import { SceneManager, type SceneContext } from './scenes/scene';
@@ -15,6 +19,15 @@ function getElement(id: string): HTMLElement {
   return element;
 }
 
+/**
+ * Loads the pixel font before anything draws text: Pixi renders text into a
+ * texture once, so a font that arrives later wouldn't show until the text changes.
+ */
+async function loadFont(): Promise<void> {
+  const font = new FontFace('PixelGame', `url(${import.meta.env.BASE_URL}fonts/PixelGame.otf)`);
+  document.fonts.add(await font.load());
+}
+
 async function start(): Promise<void> {
   const gameElement = getElement('game');
   const uiElement = getElement('ui');
@@ -23,7 +36,7 @@ async function start(): Promise<void> {
   const app = new Application();
   await app.init({
     resizeTo: window,
-    background: 0x0b2540,
+    background: COLORS.soil,
     antialias: true,
     // Render at the screen's real pixel density so it's sharp on phones,
     // capped at 2 because 3x screens cost a lot of fill rate for little gain.
@@ -35,16 +48,55 @@ async function start(): Promise<void> {
   // Everything in `world` is in design pixels (720x1280).
   const world = new Container();
   app.stage.addChild(world);
+  // Clip to the game area, so nothing (like a drifting cloud) shows in the
+  // letterbox bars. An axis-aligned rectangle mask is cheap: the GPU just
+  // limits drawing to that rectangle.
+  const frame = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(0xffffff);
+  world.addChild(frame);
+  world.mask = frame;
 
-  const background = new WaterBackground();
+  // Art, the menu backdrop and the original's pixel font, before the first screen.
+  const [background] = await Promise.all([TitleBackground.load(), loadArt(), loadFont()]);
   world.addChild(background);
-  app.ticker.add((ticker) => {
-    background.update(ticker.deltaMS);
-  });
+
+  // Music downloads in the background; it starts on the first tap.
+  void audio.load();
+  // Browsers only allow sound after a user gesture. Any tap or key counts,
+  // including the plan's "unlock on the Ready tap".
+  for (const type of ['pointerup', 'touchend', 'keydown']) {
+    window.addEventListener(type, () => {
+      audio.unlock();
+    });
+  }
+  const corner = createCornerButtons();
+  document.body.appendChild(corner);
 
   // Scale and centre the world, and put the HTML menu layer over the same area.
+  // Phones with notches and rounded corners report "safe area" insets in CSS.
+  // A hidden probe element turns them into pixels we can read.
+  const safeArea = document.createElement('div');
+  safeArea.style.cssText =
+    'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+  document.body.appendChild(safeArea);
+
+  // No long-press menus: a thumb resting on a control would otherwise open one.
+  window.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+  });
+
   function layout(): void {
-    const box = computeLetterbox(window.innerWidth, window.innerHeight);
+    const inset = getComputedStyle(safeArea);
+    const top = parseFloat(inset.paddingTop) || 0;
+    const right = parseFloat(inset.paddingRight) || 0;
+    const bottom = parseFloat(inset.paddingBottom) || 0;
+    const left = parseFloat(inset.paddingLeft) || 0;
+    // Fit the game inside the safe area, then shift it there.
+    const box = computeLetterbox(
+      window.innerWidth - left - right,
+      window.innerHeight - top - bottom,
+    );
+    box.x += left;
+    box.y += top;
     world.scale.set(box.scale);
     world.position.set(box.x, box.y);
 
@@ -53,6 +105,10 @@ async function start(): Promise<void> {
     uiElement.style.width = `${box.width}px`;
     uiElement.style.height = `${box.height}px`;
     uiElement.style.setProperty('--scale', String(box.scale));
+    // Mute and fullscreen sit in the game area's top-right corner.
+    corner.style.left = `${box.x + box.width}px`;
+    corner.style.top = `${box.y}px`;
+    corner.style.setProperty('--scale', String(box.scale));
   }
   window.addEventListener('resize', layout);
   layout();

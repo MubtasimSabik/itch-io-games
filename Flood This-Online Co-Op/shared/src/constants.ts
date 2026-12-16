@@ -16,6 +16,20 @@ export const DEFAULT_SERVER_PORT = 2567;
  */
 export const TICK_RATE = 20;
 
+/**
+ * Players pick one of the original's four ants in the lobby:
+ * 1 brown, 2 red, 3 orange, 4 grey. The two players' ants are always different.
+ */
+export const ANT_COUNT = 4;
+/**
+ * And one of the original's six leaves (the thing they catch rain with:
+ * a leaf, a flower, a cup...). Both players may pick the same one.
+ */
+export const LEAF_COUNT = 6;
+
+/** Each slot's ant until its player picks another: red for the host, grey for the joiner. */
+export const DEFAULT_ANTS = [2, 4] as const;
+
 /** Seconds of 3-2-1 before a round starts, and before it resumes after a pause. */
 export const COUNTDOWN_SECONDS = 3;
 
@@ -27,12 +41,12 @@ export const COUNTDOWN_SECONDS = 3;
 export const RECONNECT_SECONDS = 20;
 
 /**
- * Room codes are 4 characters from this alphabet. It leaves out characters that
- * are easy to confuse when reading a code aloud or typing it on a phone:
- * 0/O, 1/I/L. That leaves 31 characters, so 31^4 = ~923k possible codes.
+ * Room codes are 4 digits: quick to read out and to type on a phone's number
+ * pad, and with no letters there's nothing to confuse (0/O, 1/I/L).
+ * That's 10,000 codes; the server picks one that isn't in use.
  */
-export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const ROOM_CODE_ALPHABET = '0123456789';
 export const ROOM_CODE_LENGTH = 4;
 
-/** Query-string key used by invite links, e.g. https://example.com/?room=K7QF */
+/** Query-string key used by invite links, e.g. https://example.com/?room=4827 */
 export const INVITE_QUERY_KEY = 'room';

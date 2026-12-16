@@ -3,3 +3,5 @@ dist
 coverage
 package-lock.json
 docs/PLAN.md
+client/src/render/art/manifest.generated.ts
+client/public/art/atlas.json

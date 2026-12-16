@@ -2,7 +2,7 @@
 
 A 2-player online co-op port of my Unity game **Flood This!!**, rebuilt in TypeScript with PixiJS and a server-authoritative NodeJS/Colyseus backend. Each player uses their own phone; one hosts, the other joins with a 4-character room code or an invite link.
 
-> Work in progress. Milestones 1 (rooms and joining) and 2 (core game loop) are done. See [docs/PLAN.md](docs/PLAN.md) and the agreed mechanics in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
+> Work in progress. Milestones 1-4 are done: rooms and joining, the core game, the co-op flow with prediction and reconnects, and the original art and music. See [docs/PLAN.md](docs/PLAN.md) and the agreed mechanics in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 ## Run locally
 
@@ -39,3 +39,10 @@ CI runs the same checks, plus a production build, on every push.
 | `docs/`   | Plan, design decisions, architecture diagrams                   |
 
 More: [architecture](docs/architecture.md) · [decisions](docs/DECISIONS.md)
+
+## Credits
+
+- Game design and programming: me. Port to TypeScript, PixiJS and Colyseus: me, with Claude (an AI coding agent).
+- Art: [Zala Sredensek](https://www.linkedin.com/in/zala-sredensek-776368197/), from the original Flood This!!, used with permission.
+- Music: [Psychic Emanation](https://open.spotify.com/artist/6sRwhWHRitHz4oTsl5UXef), from the original, used with permission.
+- Font: PixelGame, from the original.

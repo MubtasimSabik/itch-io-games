@@ -35,7 +35,7 @@ export function createTitleScene(ctx: SceneContext, message = ''): Scene {
   const element = el(
     'div',
     { className: 'scene' },
-    el('h1', {}, 'Flood This!!'),
+    // The poster behind shows the title; the panel only needs the tagline.
     el('p', { className: 'tagline' }, 'Working together for survival.'),
     hostButton,
     joinButton,

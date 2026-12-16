@@ -16,8 +16,8 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 
 - **Colyseus 0.18, schema v5 with the `schema()` builder.** The builder avoids decorators, so neither tsx nor Vite needs `experimentalDecorators` / `useDefineForClassFields: false`. The client imports the same schema classes from `shared/`, so the synced state is fully typed on both sides.
 - **The room code _is_ the Colyseus room ID.** Joining by code is then just `client.joinById(code)`, with no lookup table. The code is set in `onCreate` (the only place Colyseus allows it).
-- **Code uniqueness via Presence.** In-use codes are kept in a Presence set (`flood:roomCodes`) and removed in `onDispose`. Presence is in-memory for one process and can be swapped for Redis if the server is ever scaled out, without changing the room code. With 31^4 ≈ 923k codes and a handful of live rooms, collisions are rare anyway; the retry loop is capped so a bug can't hang the server.
-- **Code alphabet** drops `0/O` and `1/I/L`, so codes survive being read aloud or squinted at on a phone. 4 characters is short enough to type with a thumb.
+- **Code uniqueness via Presence.** In-use codes are kept in a Presence set (`flood:roomCodes`) and removed in `onDispose`. Presence is in-memory for one process and can be swapped for Redis if the server is ever scaled out, without changing the room code. With 10,000 codes and a handful of live rooms, a free one is found in a try or two; the retry loop is capped so a bug can't hang the server.
+- **Room codes are 4 digits** (changed from letters and digits during M4 testing). Digits are quicker to read out and type on a phone's number pad, and with no letters nothing can be confused (0/O, 1/I/L). 10,000 codes is plenty for a handful of live rooms; the server picks one that's free, and the join box opens the number pad.
 - **"Room full" vs "wrong code".** Colyseus returns error 522 (`MATCHMAKE_INVALID_ROOM_ID`) for both: a full room is _locked_, and locked rooms can't be joined by ID. The only difference is the message text (`is locked` vs `not found`), so `client/src/net/errors.ts` checks it. Verified against `@colyseus/core` 0.18's `MatchMaker.joinById`; re-check on a Colyseus upgrade.
 - **Server URL in development** is the page's own hostname on port 2567. A phone that opens `http://192.168.x.x:5173` then talks to `http://192.168.x.x:2567` without any config. Production builds set `VITE_SERVER_URL`.
 
@@ -36,7 +36,7 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **No physics engine.** The ant only needs walking, gravity, one-way platforms and walls; about 60 lines of `ant.ts` that are easy to test and explain.
 - **Exact jump arc.** Gravity uses `y += vy*dt - g*dt²/2` instead of `y += vy*dt`. At 20 Hz the simple version loses ~0.1 units of jump height, and the hardest jump in the level (0.95, floor to the first platform) became impossible.
 - **Swept drop catching.** At 20 Hz a drop falls 0.15 units per tick and a leaf is 0.07 thick, so drops could skip past it. A drop is caught if the stretch it fell through this tick overlaps the stretch the leaf covered.
-- **One flower moved.** In the build, the lower right flower's trigger is behind the wall (x 3.96) and can't be reached; the port puts it just inside. A test checks every flower and platform is reachable.
+- **Mirrored objects need full 3D transforms.** The original mirrors right-hand pieces (walls, flowers, a roof edge) by rotating them 180° around the y axis, which also mirrors their children's offsets. Reading only the z angle placed two flowers' pour zones wrongly, one of them apparently behind the wall; an earlier version of the port "moved" it to compensate. Both the exporter and the flower positions now use full quaternion maths, and a test checks every flower can be reached.
 - **Drowned ants don't catch drops.** In the original, a dead ant's leaf may still catch; the port keeps it simple.
 
 ## Networking (M2)
@@ -73,3 +73,22 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **Two levels of reconnecting.** The SDK reconnects by itself while the page is alive (retry delay capped at 2 s, since the player is looking at the screen). Mobile browsers also reload background tabs, so the reconnection token is kept in `sessionStorage` and used on start-up. A reloaded page numbers its inputs from 1 again, so a reconnect gets a fresh input queue on the server.
 - **Phase changes clear inputs on both sides:** the server's queues and the client's prediction. Nothing pressed during a countdown or while offline is applied late.
 - **Play again reuses the Ready flag,** so the lobby and the game-over screen share one rule: both players ready → countdown → a new round in the same room. If a partner leaves after a round, "Find a new partner" goes back to the lobby with the same code.
+
+## Art and audio (M4)
+
+- **The original's own art, music and font,** used with the artists' permission, instead of new vector art. The port should look like Flood This!!, and the pixel art suits Pixi well.
+- **An exporter instead of hand-placing sprites** (`tools/export-art/`). It reads the Unity project and its build, shrinks the originals' 8x pixel art back to real pixels (detected per sprite, allowing 2% soft edges), trims it, and packs one atlas with each sprite's Unity pivot as its Pixi anchor. It also writes every sprite placed in the built scene (position, rotation, scale, layer) and the animation timings. Re-running it reproduces the art exactly; the output is committed, so building the game doesn't need Unity.
+- **Each frame keeps its own pixels-per-unit.** The originals were imported at different scales (from 12.5 to 187 pixels per unit after shrinking), so `artSprite()` sizes each sprite from its frame's value, like Unity does.
+- **Bilinear filtering, as in the original** (its sprites use Unity's bilinear mode). At ~1.2 screen pixels per art pixel, nearest-neighbour would make some art pixels double and others not.
+- **The view is wider than before:** x ±3.4 instead of the walls' inner faces, so the side walls show fully, as the original's camera did. It fits the same height (106 px per unit).
+- **Draw order follows Unity's sorting layers:** background (sky, clouds, wall, roof), platforms, walls and flowers, drops, ants, then water in front (85% opaque, so a drowning ant stays visible).
+- **Players pick one of the four ants in the lobby,** like the original's selection screen. The server keeps the two different. They also pick one of the six leaves (any; both may have the same).
+- **Music follows the water,** at the original's two thresholds, crossfading. All three tracks loop together, silent except the current one, so a switch never restarts a track.
+- **Sound effects are synthesized** with the Web Audio API (a few lines each: oscillators and filtered noise). The original had none, and this needs no files or licences.
+- **Audio unlocks on the first tap or key,** anywhere (browsers block sound until a user gesture). Music downloads in the background meanwhile.
+- **Splashes are drawn early, like catches:** a drop that reaches the floor or water on screen splashes there and then. The server's update confirms it a moment later.
+- **Fits inside phones' safe areas** (notches, rounded corners), read from CSS `env(safe-area-inset-*)`.
+- **Each leaf is held where the original's prefab put it,** with its own offset and size in the hand (the cup at 0.59x, for example), exported from the prefabs. The rules' catch point uses the same hold point. The lobby composes its ant-and-leaf picture from the same numbers.
+- **Deep water and the long puddle are almost clear (30%),** so platforms and ants behind them stay visible. Small puddles and drops keep the original look.
+- **Counters and air bars have their own layer above the water,** so a submerged ant's air is still readable.
+- **HUD visibility follows the original:** the air bar shows while air drops or refills and for 3 s after it's full; the drop counter shows from 6 drops, stays 3 s after the leaf fills, and flashes red (and reappears) when a drop falls through the full leaf. Your partner's counter flashes too, from where their leaf is drawn.

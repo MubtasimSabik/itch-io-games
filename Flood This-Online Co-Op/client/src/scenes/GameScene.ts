@@ -1,4 +1,12 @@
-import { MAX_PLAYERS, Messages, TICK_RATE, type PlayerState } from '@flood/shared';
+import {
+  MAX_PLAYERS,
+  Messages,
+  TICK_RATE,
+  createWater,
+  waterSurface,
+  type PlayerState,
+} from '@flood/shared';
+import { audio, trackForWater } from '../audio/Audio';
 import { InputController } from '../input/InputController';
 import type { FloodRoomConnection } from '../net/GameConnection';
 import { OwnAntPredictor } from '../net/Prediction';
@@ -25,7 +33,14 @@ const MAX_CATCH_UP_MS = 250;
  *   smoothly in between.
  */
 export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): Scene {
-  const view = new GameView();
+  const view = new GameView((event) => {
+    if (event === 'caught') {
+      const me = room.state.players.get(room.sessionId);
+      audio.play('caught', 1 + (me?.drops ?? 0) * 0.08); // higher as the leaf fills
+    } else {
+      audio.play(event);
+    }
+  });
   ctx.stage.world.addChild(view);
   ctx.stage.background.visible = false;
 
@@ -70,7 +85,11 @@ export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): S
     const me = room.state.players.get(room.sessionId);
     const partner = [...room.state.players.values()].find((p) => p !== me);
     overPanel.replaceChildren(
-      el('h1', {}, 'Flooded!'),
+      el('img', {
+        className: 'pixel-art flooded',
+        src: `${import.meta.env.BASE_URL}art/ui/flooded.png`,
+        alt: 'You got flooded!',
+      }),
       el('p', { className: 'hint' }, 'You survived'),
       el('p', { className: 'room-code' }, formatClock(room.state.clock)),
       el('p', { className: 'status' }, me ? describeStats('You', me) : ''),
@@ -113,6 +132,7 @@ export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): S
 
   // --- Server updates ---
   let lastPhase = room.state.phase;
+  let lastCountdown = room.state.countdown;
   const onStateChange = (): void => {
     lastUpdateTime = performance.now();
     snapshots.record(room.state, lastUpdateTime);
@@ -128,7 +148,22 @@ export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): S
       // didn't apply are dropped, and prediction restarts from its state.
       predictor.reset();
     }
+    // Countdown beeps: one per number, a higher one for "go".
+    if (
+      phase === 'countdown' &&
+      room.state.countdown !== lastCountdown &&
+      room.state.countdown > 0
+    ) {
+      audio.play('countdown');
+    }
+    if (phase === 'playing' && lastPhase === 'countdown') audio.play('go');
+    lastCountdown = room.state.countdown;
     lastPhase = phase;
+
+    // The music follows the water, as in the original.
+    audio.playMusic(
+      trackForWater(waterSurface({ ...createWater(), layers: room.state.waterLayers })),
+    );
 
     const me = room.state.players.get(room.sessionId);
     if (me && phase === 'playing') predictor.reconcile(me);
@@ -214,8 +249,8 @@ export function createGameScene(ctx: SceneContext, room: FloodRoomConnection): S
 
 function describeStats(who: string, player: PlayerState): string {
   const drops = player.caught === 1 ? 'drop' : 'drops';
-  const leaves = player.poured === 1 ? 'leaf' : 'leaves';
-  return `${who}: caught ${player.caught} ${drops}, poured ${player.poured} ${leaves}`;
+  const times = player.poured === 1 ? 'time' : 'times';
+  return `${who}: caught ${player.caught} ${drops}, poured ${player.poured} ${times}`;
 }
 
 /** Which scene a room belongs in right now. Used when a reloaded tab rejoins. */

@@ -1,6 +1,6 @@
 import { INVITE_QUERY_KEY, isValidRoomCode, normalizeRoomCode } from '@flood/shared';
 
-/** The room code from an invite link (`?room=K7QF`), or null if there isn't a valid one. */
+/** The room code from an invite link (`?room=4827`), or null if there isn't a valid one. */
 export function readInviteCode(): string | null {
   const raw = new URLSearchParams(window.location.search).get(INVITE_QUERY_KEY);
   if (!raw) return null;

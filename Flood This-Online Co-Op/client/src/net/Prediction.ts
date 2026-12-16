@@ -18,6 +18,7 @@ export interface AntPose {
   x: number;
   y: number;
   facing: -1 | 1;
+  grounded: boolean;
 }
 
 /**
@@ -137,6 +138,7 @@ export class OwnAntPredictor {
       x: lerp(this.previous.x, this.current.x, alpha) + this.errorX,
       y: lerp(this.previous.y, this.current.y, alpha) + this.errorY,
       facing: this.current.facing,
+      grounded: this.current.grounded,
     };
   }
 }

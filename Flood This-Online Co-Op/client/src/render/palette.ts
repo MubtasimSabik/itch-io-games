@@ -1,23 +1,29 @@
-/** Placeholder colours for M2. The final palette comes in M4. */
+/**
+ * Colours. The game art is the original's sprites; these are for the bits
+ * drawn in code (text, flashes) and the HTML screens.
+ */
 export const COLORS = {
-  skyCalm: 0x7ec8e3,
-  skyRain: 0x4a6378,
-  dirt: 0x6b4a2f,
-  dirtDark: 0x4e3420,
-  platform: 0x9c6b3f,
-  flower: 0xff6fb5,
-  flowerCentre: 0xffd23f,
-  water: 0x2f80c8,
-  drop: 0x9fd8ff,
-  leaf: 0x55b84a,
-  leafFull: 0xd6f35a,
-  dead: 0x8a8a8a,
-  text: 0xffffff,
+  /** Behind everything, outside the walls. */
+  soil: 0x2b1a0e,
+  text: 0xfff4e0,
+  textShadow: 0x2b1a0e,
 } as const;
 
-/** Each player's colour identity, indexed by slot - 1. */
-export const PLAYER_COLORS = [0xff9f1c, 0x2ec4b6] as const;
+/** Each ant's colour, by ant number (1 brown, 2 red, 3 orange, 4 grey). Used for its player's text and flashes. */
+export const ANT_COLORS: Record<number, number> = {
+  1: 0xa0612e,
+  2: 0xd2382f,
+  3: 0xf0892b,
+  4: 0xa9b3bb,
+};
 
-export function playerColor(slot: number): number {
-  return PLAYER_COLORS[slot - 1] ?? 0xffffff;
+export function antColor(ant: number): number {
+  return ANT_COLORS[ant] ?? 0xffffff;
 }
+
+export function cssColor(color: number): string {
+  return `#${color.toString(16).padStart(6, '0')}`;
+}
+
+/** The original's pixel font, loaded in main.ts. */
+export const PIXEL_FONT = 'PixelGame, system-ui, sans-serif';

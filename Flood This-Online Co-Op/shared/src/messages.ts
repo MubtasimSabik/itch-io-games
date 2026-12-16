@@ -1,3 +1,4 @@
+import { ANT_COUNT, LEAF_COUNT } from './constants';
 import type { AntInput } from './logic/types';
 
 /**
@@ -6,6 +7,8 @@ import type { AntInput } from './logic/types';
  *
  *   'input'  InputMessage  one per client step (TICK_RATE per second)
  *   'ready'  ReadyMessage  the Ready / Play again button
+ *   'pickAnt' PickAntMessage  choosing an ant in the lobby
+ *   'pickLeaf' PickLeafMessage  choosing a leaf in the lobby
  *
  * Inputs are numbered so the client can predict its own ant: it moves the ant
  * straight away, and when the server reports the last input it applied
@@ -15,6 +18,8 @@ import type { AntInput } from './logic/types';
 export const Messages = {
   input: 'input',
   ready: 'ready',
+  pickAnt: 'pickAnt',
+  pickLeaf: 'pickLeaf',
 } as const;
 
 export type MoveDirection = -1 | 0 | 1;
@@ -48,4 +53,24 @@ export function isReadyMessage(value: unknown): value is ReadyMessage {
     value !== null &&
     typeof (value as Record<string, unknown>).ready === 'boolean'
   );
+}
+
+export interface PickAntMessage {
+  ant: number;
+}
+
+export function isPickAntMessage(value: unknown): value is PickAntMessage {
+  if (typeof value !== 'object' || value === null) return false;
+  const ant = (value as Record<string, unknown>).ant;
+  return typeof ant === 'number' && Number.isInteger(ant) && ant >= 1 && ant <= ANT_COUNT;
+}
+
+export interface PickLeafMessage {
+  leaf: number;
+}
+
+export function isPickLeafMessage(value: unknown): value is PickLeafMessage {
+  if (typeof value !== 'object' || value === null) return false;
+  const leaf = (value as Record<string, unknown>).leaf;
+  return typeof leaf === 'number' && Number.isInteger(leaf) && leaf >= 1 && leaf <= LEAF_COUNT;
 }

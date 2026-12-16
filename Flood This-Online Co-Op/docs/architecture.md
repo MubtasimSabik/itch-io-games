@@ -34,16 +34,16 @@ sequenceDiagram
 
   P1->>S: create("flood")
   Note over S: onCreate: pick unused 4-char code,<br/>roomId = code
-  S-->>P1: joined room K7QF (slot 1)
-  P1-->>P2: invite link ?room=K7QF<br/>(chat app, or read the code aloud)
-  P2->>S: joinById("K7QF")
+  S-->>P1: joined room 4827 (slot 1)
+  P1-->>P2: invite link ?room=4827<br/>(chat app, or read the code aloud)
+  P2->>S: joinById("4827")
   Note over S: onJoin: slot 2,<br/>room now full, so locked
   S-->>P1: state patch: 2 players
   S-->>P2: full state: 2 players
   Note over P1,P2: Lobby shows "2 players connected"
 ```
 
-A third player calling `joinById("K7QF")` gets error 522 ("is locked") and sees _"That room is full"_. A code that doesn't exist gets 522 ("not found") and sees _"No game found with code …"_.
+A third player calling `joinById("4827")` gets error 522 ("is locked") and sees _"That room is full"_. A code that doesn't exist gets 522 ("not found") and sees _"No game found with code …"_.
 
 ## The game tick
 

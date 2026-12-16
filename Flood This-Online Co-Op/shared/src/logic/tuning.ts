@@ -23,9 +23,12 @@ export const BODY_HEIGHT = 0.85;
 export const HEAD_HEIGHT = 0.55;
 
 // --- Leaf (leaf prefabs and DropCollector) ---
-/** Leaf centre, relative to the feet. x is towards the way the ant faces. */
-export const LEAF_OFFSET_X = 0.2;
-export const LEAF_HEIGHT = 0.85;
+/**
+ * Leaf centre, relative to the feet. x is towards the way the ant faces.
+ * From the ant prefab's HoldPoint plus the leaf's offset in the hand.
+ */
+export const LEAF_OFFSET_X = 0.145;
+export const LEAF_HEIGHT = 0.848;
 export const LEAF_HALF_WIDTH = 0.31;
 export const LEAF_CAPACITY = 8;
 

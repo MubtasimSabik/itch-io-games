@@ -10,11 +10,13 @@ export function createJoinScene(ctx: SceneContext, prefilledCode = ''): Scene {
     type: 'text',
     value: prefilledCode,
     maxLength: ROOM_CODE_LENGTH,
-    placeholder: 'CODE',
+    className: 'readable',
+    placeholder: '0000',
     autocomplete: 'off',
     spellcheck: false,
-    // Phone keyboards start in caps and don't "fix" the code.
-    autocapitalize: 'characters',
+    // Phones show the number pad.
+    inputMode: 'numeric',
+    pattern: '[0-9]*',
     ariaLabel: 'Room code',
   });
   const joinButton = el('button', { type: 'submit' }, 'Join');
@@ -37,7 +39,7 @@ export function createJoinScene(ctx: SceneContext, prefilledCode = ''): Scene {
     event.preventDefault();
     const code = normalizeRoomCode(input.value);
     if (!isValidRoomCode(code)) {
-      error.textContent = `Room codes are ${ROOM_CODE_LENGTH} letters or numbers.`;
+      error.textContent = `Room codes are ${ROOM_CODE_LENGTH} digits.`;
       return;
     }
 

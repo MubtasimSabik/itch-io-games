@@ -44,14 +44,16 @@ export const PLATFORMS: readonly Platform[] = [
   { x: 1.6, top: 0.41, width: 1.48 },
 ];
 
-/** Pour zones. Standing in one, Pour empties the leaf. */
+/**
+ * Pour zones. Standing in one, Pour empties the leaf. The two on the right
+ * sit under mirrored parents in the original (rotated 180 degrees around y),
+ * which mirrors their offsets too.
+ */
 export const FLOWERS: readonly Flower[] = [
-  { x: -2.05, y: -4.08, radius: 0.58 },
-  // In the build this one sits behind the right wall (x 3.96) and can't be
-  // reached, so the port moves it just inside the wall.
-  { x: 2.55, y: -1.66, radius: 0.46 },
-  { x: -2.23, y: 0.56, radius: 0.46 },
-  { x: 2.91, y: 0.97, radius: 0.43 },
+  { x: -2.05, y: -4.083, radius: 0.58 },
+  { x: 2.177, y: -1.662, radius: 0.46 },
+  { x: -2.227, y: 0.561, radius: 0.46 },
+  { x: 2.139, y: 0.856, radius: 0.432 },
 ];
 
 /** Where each player's ant starts (feet position), indexed by slot - 1. */
