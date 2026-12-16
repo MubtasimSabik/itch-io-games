@@ -283,6 +283,28 @@ def level_layout(project: Path) -> list[dict]:
         return placed
 
 
+def leaf_holds(project: Path) -> dict:
+    """
+    Where each leaf sits in the ant's hand, from the prefabs: the ant's
+    HoldPoint plus the leaf's own offset, relative to the ant sprite's pivot,
+    with the art facing left (as drawn). Also each leaf's scale in the hand.
+    """
+    ant = (project / "Assets" / "Resources" / "Ants" / "Ant_Red.prefab").read_text(encoding="utf-8")
+    hold = re.search(r"m_Name: HoldPoint.*?m_LocalPosition: \{x: (\S+), y: (\S+),", ant, re.S)
+    if hold is None:  # the GameObject comes before its Transform; search the other way round
+        block = ant[: ant.index("m_Name: HoldPoint")]
+        hold = list(re.finditer(r"m_LocalPosition: \{x: (\S+), y: (\S+),", block))[-1]
+    hold_x, hold_y = float(hold.group(1)), float(hold.group(2))
+    holds = {}
+    for n in range(1, 7):
+        leaf = (project / "Assets" / "Resources" / "Items" / f"Leaf_{n}.prefab").read_text(encoding="utf-8")
+        p = re.search(r"m_LocalPosition: \{x: (\S+), y: (\S+),", leaf)
+        s = re.search(r"m_LocalScale: \{x: (\S+),", leaf)
+        holds[n] = {"x": round(hold_x + float(p.group(1)), 4), "y": round(hold_y + float(p.group(2)), 4),
+                    "scale": round(float(s.group(1)), 4)}
+    return holds
+
+
 def animations() -> dict:
     """Frame order and timing, from the original .anim files (Ant_1 stands for all four)."""
     return {
@@ -363,6 +385,15 @@ export interface ArtAnimation {{
   fps: number;
   loop: boolean;
 }}
+
+/**
+ * Where each leaf (1-6) is held: offset from the ant sprite's pivot in world
+ * units, with the art facing left as drawn, and the leaf's scale in the hand.
+ */
+export const LEAF_HOLDS: Record<number, {{ x: number; y: number; scale: number }}> = {json.dumps(leaf_holds(project), indent=2)};
+
+/** Size (texture pixels) and anchor of each frame, for composing art in HTML (the lobby picker). */
+export const FRAME_BOXES: Record<string, {{ w: number; h: number; ax: number; ay: number }}> = {json.dumps({n: {"w": f["frame"]["w"], "h": f["frame"]["h"], "ax": f["anchor"]["x"], "ay": f["anchor"]["y"]} for n, f in frames.items() if n.startswith("leaf") or n.endswith("_idle0")}, indent=2)};
 
 /** Ant frame names are prefixed with the ant (e.g. "ant2_" + "walk1"). */
 export const ANIMATIONS: Record<string, ArtAnimation> = {json.dumps(animations(), indent=2)};

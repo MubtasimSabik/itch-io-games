@@ -624,6 +624,107 @@ export interface ArtAnimation {
   loop: boolean;
 }
 
+/**
+ * Where each leaf (1-6) is held: offset from the ant sprite's pivot in world
+ * units, with the art facing left as drawn, and the leaf's scale in the hand.
+ */
+export const LEAF_HOLDS: Record<number, { x: number; y: number; scale: number }> = {
+  "1": {
+    "x": -0.1453,
+    "y": 0.4277,
+    "scale": 1.0
+  },
+  "2": {
+    "x": -0.106,
+    "y": 0.489,
+    "scale": 0.8939
+  },
+  "3": {
+    "x": -0.134,
+    "y": 0.414,
+    "scale": 1.0
+  },
+  "4": {
+    "x": -0.114,
+    "y": 0.507,
+    "scale": 0.59
+  },
+  "5": {
+    "x": -0.129,
+    "y": 0.469,
+    "scale": 0.82
+  },
+  "6": {
+    "x": -0.1,
+    "y": 0.486,
+    "scale": 1.0
+  }
+};
+
+/** Size (texture pixels) and anchor of each frame, for composing art in HTML (the lobby picker). */
+export const FRAME_BOXES: Record<string, { w: number; h: number; ax: number; ay: number }> = {
+  "ant1_idle0": {
+    "w": 49,
+    "h": 69,
+    "ax": 0.4753,
+    "ay": 0.501
+  },
+  "ant2_idle0": {
+    "w": 49,
+    "h": 69,
+    "ax": 0.6122,
+    "ay": 0.4203
+  },
+  "ant3_idle0": {
+    "w": 49,
+    "h": 69,
+    "ax": 0.6122,
+    "ay": 0.4203
+  },
+  "ant4_idle0": {
+    "w": 49,
+    "h": 69,
+    "ax": 0.6122,
+    "ay": 0.4203
+  },
+  "leaf4": {
+    "w": 46,
+    "h": 56,
+    "ax": 0.5652,
+    "ay": 0.5893
+  },
+  "leaf2": {
+    "w": 64,
+    "h": 37,
+    "ax": 0.5625,
+    "ay": 0.4865
+  },
+  "leaf6": {
+    "w": 41,
+    "h": 30,
+    "ax": 0.5854,
+    "ay": 0.4333
+  },
+  "leaf5": {
+    "w": 56,
+    "h": 28,
+    "ax": 0.5357,
+    "ay": 0.4643
+  },
+  "leaf3": {
+    "w": 47,
+    "h": 26,
+    "ax": 0.5106,
+    "ay": 0.6154
+  },
+  "leaf1": {
+    "w": 57,
+    "h": 18,
+    "ax": 0.5614,
+    "ay": 0.3889
+  }
+};
+
 /** Ant frame names are prefixed with the ant (e.g. "ant2_" + "walk1"). */
 export const ANIMATIONS: Record<string, ArtAnimation> = {
   "idle": {
