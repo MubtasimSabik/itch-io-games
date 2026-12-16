@@ -274,7 +274,7 @@ def main() -> None:
     atlas, frames = pack(sprites)
     atlas.save(OUT_ART / "atlas.png", optimize=True)
     sheet = {"frames": frames, "meta": {"image": "atlas.png", "format": "RGBA8888", "size": {"w": atlas.width, "h": atlas.height}, "scale": "1"}}
-    (OUT_ART / "atlas.json").write_text(json.dumps(sheet, indent=1), encoding="utf-8")
+    (OUT_ART / "atlas.json").write_text(json.dumps(sheet, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"atlas {atlas.size}, {len(frames)} frames")
 
     # Standalone images for the HTML screens (the lobby's ant picker, the game-over panel).
@@ -328,7 +328,7 @@ export interface ArtAnimation {{
 /** Ant frame names are prefixed with the ant (e.g. "ant2_" + "walk1"). */
 export const ANIMATIONS: Record<string, ArtAnimation> = {json.dumps(animations(), indent=2)};
 """
-    OUT_MANIFEST.write_text(manifest, encoding="utf-8")
+    OUT_MANIFEST.write_text(manifest, encoding="utf-8", newline="\n")
     print("wrote", OUT_MANIFEST.relative_to(REPO))
 
 
