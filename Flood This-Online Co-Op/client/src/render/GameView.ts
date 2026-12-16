@@ -28,7 +28,7 @@ export interface RenderTiming {
 
 /** Things worth a sound or a bigger effect. GameScene passes these on to the audio. */
 export type GameViewEvent =
-  DropEvent | 'pour' | 'partnerPour' | 'waterRose' | 'drowned' | 'fullLeaf';
+  DropEvent | 'pour' | 'partnerPour' | 'waterRose' | 'drowned' | 'fullLeaf' | 'jump';
 
 /**
  * Draws the synced room state with the original game's art. It only reads
@@ -54,6 +54,8 @@ export class GameView extends Container {
   private lastTimeMs = 0;
   private readonly lastSeen = new Map<string, { poured: number; drops: number; alive: boolean }>();
   private lastLayers = 0;
+  /** Your own ant's last drawn pose, to hear it jump the moment it leaves the ground. */
+  private myLastPose: AntPose | null = null;
 
   constructor(private readonly onEvent: (event: GameViewEvent) => void = () => undefined) {
     super();
@@ -161,6 +163,12 @@ export class GameView extends Container {
       );
 
       this.noticeChanges(sessionId, isMe, player, view, pose);
+      if (isMe) {
+        // Left the ground going up: a jump (walking off a ledge goes down).
+        const last = this.myLastPose;
+        if (last && last.grounded && !pose.grounded && pose.y > last.y) this.onEvent('jump');
+        this.myLastPose = pose;
+      }
       if (isMe && player.alive && player.drops < LEAF_CAPACITY) {
         myLeaf = { x: pose.x + pose.facing * LEAF_OFFSET_X, y: pose.y + LEAF_HEIGHT };
       }

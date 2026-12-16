@@ -271,3 +271,23 @@ input {
 .flooded {
   width: 5.5em;
 }
+
+/* Mute and fullscreen: positioned by main.ts at the game area's top-right corner. */
+.corner {
+  position: fixed;
+  transform: translateX(-100%);
+  display: flex;
+  gap: calc(8px * var(--scale));
+  padding: calc(12px * var(--scale));
+  z-index: 10;
+}
+
+.corner-button {
+  width: max(44px, calc(76px * var(--scale)));
+  min-height: max(44px, calc(76px * var(--scale)));
+  padding: 0;
+  font-size: max(20px, calc(36px * var(--scale)));
+  background: var(--panel);
+  border: 0.08em solid var(--panel-border);
+  color: var(--text);
+}
