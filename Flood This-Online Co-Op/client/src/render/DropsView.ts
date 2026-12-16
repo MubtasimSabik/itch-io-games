@@ -12,6 +12,8 @@ interface ShownDrop {
   sprite: Sprite;
   /** Already splashed (on the floor or a leaf), so hidden until the server removes it. */
   done: boolean;
+  /** Full leaves this drop has already fallen through (so each flashes once). */
+  passed: Set<string>;
   x: number;
   lastY: number;
 }
@@ -22,7 +24,18 @@ interface Splash {
   age: number;
 }
 
-export type DropEvent = 'landed' | 'caught';
+export type DropEvent = 'landed' | 'caught' | 'passedFull';
+
+/** A leaf, for drawing catches and full-leaf flashes. */
+export interface LeafSpot {
+  /** The ant's session id. */
+  id: string;
+  x: number;
+  y: number;
+  full: boolean;
+  /** Your own leaf: its catches are drawn straight away (they're predicted). */
+  mine: boolean;
+}
 
 /**
  * Falling drops and their splashes.
@@ -37,7 +50,9 @@ export class DropsView extends Container {
   private readonly shown = new Map<string, ShownDrop>();
   private readonly splashes: Splash[] = [];
 
-  constructor(private readonly onEvent: (event: DropEvent) => void = () => undefined) {
+  constructor(
+    private readonly onEvent: (event: DropEvent, leafId?: string) => void = () => undefined,
+  ) {
     super();
   }
 
@@ -45,13 +60,19 @@ export class DropsView extends Container {
     drops: ReadonlyMap<string, DropView>,
     leadSeconds: number,
     floorY: number,
-    myLeaf: { x: number; y: number } | null,
+    leaves: readonly LeafSpot[],
     deltaSeconds: number,
   ): void {
     for (const [id, drop] of drops) {
       let shown = this.shown.get(id);
       if (!shown) {
-        shown = { sprite: artSprite('Drop_1', DROP_SCALE), done: false, x: drop.x, lastY: drop.y };
+        shown = {
+          sprite: artSprite('Drop_1', DROP_SCALE),
+          done: false,
+          passed: new Set(),
+          x: drop.x,
+          lastY: drop.y,
+        };
         this.shown.set(id, shown);
         this.addChild(shown.sprite);
       }
@@ -63,14 +84,25 @@ export class DropsView extends Container {
       if (y <= floorY) {
         this.finish(shown, drop.x, floorY, DROP_SCALE);
         this.onEvent('landed');
-      } else if (
-        myLeaf &&
-        Math.abs(drop.x - myLeaf.x) <= LEAF_HALF_WIDTH + DROP_RADIUS &&
-        y <= myLeaf.y + DROP_RADIUS &&
-        y >= myLeaf.y - 0.3
-      ) {
-        this.finish(shown, drop.x, myLeaf.y, CATCH_SPLASH_SCALE);
-        this.onEvent('caught');
+        continue;
+      }
+      for (const leaf of leaves) {
+        const atLeaf =
+          Math.abs(drop.x - leaf.x) <= LEAF_HALF_WIDTH + DROP_RADIUS &&
+          y <= leaf.y + DROP_RADIUS &&
+          y >= leaf.y - 0.3;
+        if (!atLeaf) continue;
+        if (leaf.full) {
+          // Falls straight through a full leaf: tell that ant's counter to flash.
+          if (!shown.passed.has(leaf.id)) {
+            shown.passed.add(leaf.id);
+            this.onEvent('passedFull', leaf.id);
+          }
+        } else if (leaf.mine) {
+          this.finish(shown, drop.x, leaf.y, CATCH_SPLASH_SCALE);
+          this.onEvent('caught');
+          break;
+        }
       }
     }
 

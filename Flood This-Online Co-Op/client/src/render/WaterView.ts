@@ -15,6 +15,8 @@ const LONG_PUDDLE_PIECES = [
 ];
 /** Water layers are centred on x 0.02 (the wave puddle spawn point). */
 const LAYER_X = 0.02;
+/** Deep water and the long puddle are almost clear, so what's behind (and in) them stays visible. */
+const DEEP_WATER_ALPHA = 0.3;
 
 /**
  * The flood, drawn the way the original builds it:
@@ -53,12 +55,15 @@ export class WaterView extends Container {
       for (let i = 0; i < state.waterLayers; i++) {
         const top = i === state.waterLayers - 1;
         const strip = artSprite(top ? 'puddle_wave2' : 'puddle_wave1');
+        strip.alpha = DEEP_WATER_ALPHA;
         strip.position.set(toScreenX(LAYER_X), toScreenY(FIRST_LAYER_Y + i * LAYER_HEIGHT));
         this.addChild(strip);
         if (top) this.waves = strip;
       }
     } else if (state.longPuddle) {
-      for (const piece of LONG_PUDDLE_PIECES) this.place('puddle_full', piece.x, piece.y);
+      for (const piece of LONG_PUDDLE_PIECES) {
+        this.place('puddle_full', piece.x, piece.y).alpha = DEEP_WATER_ALPHA;
+      }
     } else {
       for (const x of SMALL_PUDDLE_XS.slice(0, state.smallPuddles)) {
         this.place('puddle_small', x, SMALL_PUDDLE_Y);
@@ -66,9 +71,10 @@ export class WaterView extends Container {
     }
   }
 
-  private place(frame: string, x: number, y: number): void {
+  private place(frame: string, x: number, y: number): Sprite {
     const sprite = artSprite(frame);
     sprite.position.set(toScreenX(x), toScreenY(y));
     this.addChild(sprite);
+    return sprite;
   }
 }

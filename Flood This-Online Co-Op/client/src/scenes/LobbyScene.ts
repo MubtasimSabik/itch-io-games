@@ -2,6 +2,7 @@ import { ANT_COUNT, LEAF_COUNT, MAX_PLAYERS, Messages } from '@flood/shared';
 import type { FloodRoomConnection } from '../net/GameConnection';
 import { buildInviteLink, copyText } from '../net/invite';
 import { createGameScene } from './GameScene';
+import { createHeldPreview } from './heldPreview';
 import { el, isRoundPhase, type Scene, type SceneContext } from './scene';
 import { createTitleScene } from './TitleScene';
 
@@ -21,10 +22,8 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
 
   // Ant and leaf picker: yours with arrows, your partner's next to it.
   // Each card shows the leaf above the ant, the way it's held in the game.
-  const myLeaf = el('img', { className: 'pixel-art leaf', alt: 'Your leaf' });
-  const myAnt = el('img', { className: 'pixel-art', alt: 'Your ant' });
-  const partnerLeaf = el('img', { className: 'pixel-art leaf', alt: "Your partner's leaf" });
-  const partnerAnt = el('img', { className: 'pixel-art', alt: "Your partner's ant" });
+  const myPicture = createHeldPreview('Your');
+  const partnerPicture = createHeldPreview("Your partner's");
   const partnerLabel = el('span', {}, 'Partner');
   const picker = el(
     'div',
@@ -32,8 +31,7 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     el(
       'div',
       { className: 'ant-card' },
-      myLeaf,
-      myAnt,
+      myPicture.element,
       el('span', {}, 'You'),
       arrowRow('Ant', (direction) => {
         cycleAnt(direction);
@@ -42,7 +40,7 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
         cycleLeaf(direction);
       }),
     ),
-    el('div', { className: 'ant-card' }, partnerLeaf, partnerAnt, partnerLabel),
+    el('div', { className: 'ant-card' }, partnerPicture.element, partnerLabel),
   );
 
   /** Asks the server for the next ant in `direction`, skipping your partner's. */
@@ -82,15 +80,9 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     readyButton.disabled = !full;
     readyButton.textContent = me?.ready ? 'Not ready' : 'Ready';
 
-    if (me?.ant) setImage(myAnt, artImage(`ant${me.ant}`));
-    if (me) setImage(myLeaf, artImage(`leaf${me.leaf}`));
-    const showPartner = partner?.ant ? 'visible' : 'hidden';
-    partnerAnt.style.visibility = showPartner;
-    partnerLeaf.style.visibility = showPartner;
-    if (partner?.ant) {
-      setImage(partnerAnt, artImage(`ant${partner.ant}`));
-      setImage(partnerLeaf, artImage(`leaf${partner.leaf}`));
-    }
+    if (me?.ant) myPicture.show(me.ant, me.leaf);
+    partnerPicture.element.style.visibility = partner?.ant ? 'visible' : 'hidden';
+    if (partner?.ant) partnerPicture.show(partner.ant, partner.leaf);
     partnerLabel.textContent = partner ? 'Partner' : 'Waiting…';
   }
 
@@ -160,10 +152,6 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
   };
 }
 
-function artImage(name: string): string {
-  return `${import.meta.env.BASE_URL}art/ui/${name}.png`;
-}
-
 /** 1..count, wrapping around at both ends. */
 function wrap(value: number, count: number): number {
   return ((value - 1 + count) % count) + 1;
@@ -188,9 +176,4 @@ function arrowRow(label: string, onPick: (direction: 1 | -1) => void): HTMLEleme
     onPick(1);
   });
   return el('div', { className: 'arrows' }, previous, el('span', {}, label), next);
-}
-
-/** Only touches the DOM when the picture changes (render runs 20 times a second). */
-function setImage(img: HTMLImageElement, src: string): void {
-  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
 }

@@ -1,17 +1,24 @@
 import { Container, type Sprite } from 'pixi.js';
-import { LEAF_CAPACITY, LEAF_HEIGHT, LEAF_OFFSET_X, MAX_AIR } from '@flood/shared';
+import { LEAF_CAPACITY, MAX_AIR } from '@flood/shared';
 import { artSprite, frameScale, setFrame, texture } from './art/art';
-import { ANIMATIONS } from './art/manifest.generated';
+import { ANIMATIONS, LEAF_HOLDS } from './art/manifest.generated';
 import { toPixels } from './coords';
 
 /** In the original the ant's sprite pivot sits 0.42 above its feet (the feet collider's bottom). */
-const PIVOT_ABOVE_FEET = 0.42;
+export const PIVOT_ABOVE_FEET = 0.42;
 /** Where the drop counter and air bar sit, relative to the feet, on the side away from the leaf. */
 const COUNTER_OFFSET = { x: 0.42, y: 0.62 };
 const AIR_OFFSET = { x: 0.68, y: 0.62 };
-/** The HUD pieces get their size in world units from the exporter; no extra scale. */
-const COUNTER_SCALE = 1;
-const AIR_SCALE = 1;
+
+// HUD visibility, as in the original.
+/** The drop counter shows from this many drops on the leaf. */
+const COUNTER_SHOWS_FROM = 6;
+/** Seconds the counter stays after the leaf fills up, and after a drop falls through a full leaf. */
+const FULL_COUNTER_TIME = 3;
+/** Seconds the red flash lasts after a drop falls through a full leaf. */
+const FLASH_TIME = 1;
+/** Seconds the air bar stays once air is full again. */
+const AIR_SHOWN_AFTER_FULL = 3;
 
 const LANDING_TIME = 0.1; // seconds the landing frame shows
 const POUR_TIME = 1; // seconds of the pour animation (3 frames at 3 fps)
@@ -30,16 +37,23 @@ export interface AntLook {
 
 /**
  * One ant, drawn with the original's sprites: idle, walk, jump, pour and
- * death frames, the leaf it holds, its drop counter and its air bar.
+ * death frames, and the leaf it holds. Its drop counter and air bar are in
+ * a separate `hud` container, which the game view puts above the water and
+ * platforms so they stay readable when the ant is underwater.
+ *
  * Everything here is visual; the position comes from prediction or
  * interpolation, and the game state from the server.
  */
 export class AntView extends Container {
+  /** The drop counter and air bar. Added to a layer above the water by GameView. */
+  readonly hud = new Container();
+
   private readonly body: Sprite;
   private readonly leaf: Sprite;
   private readonly counter: Sprite;
   private readonly airBar: Sprite;
   private readonly prefix: string;
+  private readonly hold: { x: number; y: number; scale: number };
   /** The body's current frame name. */
   private bodyFrame: string;
 
@@ -51,7 +65,10 @@ export class AntView extends Container {
   private squash = 0; // >0 squashed (landing), <0 stretched (take-off)
   private lastX = 0;
   private walkSpeed = 0;
-  private airShownFor = 0;
+  private airFullFor = 99;
+  private wasFull = false;
+  private fullFor = 99;
+  private flashFor = 99;
 
   constructor(
     readonly antSkin: number,
@@ -61,15 +78,25 @@ export class AntView extends Container {
     this.prefix = `ant${antSkin}_`;
     this.bodyFrame = `${this.prefix}idle0`;
     this.body = artSprite(this.bodyFrame);
-    this.leaf = artSprite(`leaf${leafSkin}`);
-    this.counter = artSprite('counter0', COUNTER_SCALE);
-    this.airBar = artSprite('air_full', AIR_SCALE);
-    this.addChild(this.body, this.leaf, this.counter, this.airBar);
+    this.hold = LEAF_HOLDS[leafSkin] ?? { x: -0.145, y: 0.428, scale: 1 };
+    this.leaf = artSprite(`leaf${leafSkin}`, this.hold.scale);
+    this.counter = artSprite('counter0');
+    this.airBar = artSprite('air_full');
+    this.counter.visible = false;
+    this.airBar.visible = false;
+    this.addChild(this.body, this.leaf);
+    this.hud.addChild(this.counter, this.airBar);
   }
 
   /** The ant just poured: play the pour animation. */
   playPour(): void {
     this.pourFor = 0;
+  }
+
+  /** A drop fell straight through the full leaf: flash the counter red. */
+  flashFull(): void {
+    this.flashFor = 0;
+    this.fullFor = 0;
   }
 
   /** Called every frame. Position is in design pixels; `look` drives the animation. */
@@ -82,17 +109,17 @@ export class AntView extends Container {
   ): void {
     this.time += deltaSeconds;
     this.position.set(screenX, screenY);
+    this.hud.position.set(screenX, screenY);
 
     if (!look.alive) {
       this.showFrame('death');
       this.body.y = -toPixels(PIVOT_ABOVE_FEET);
       this.leaf.visible = false;
-      this.counter.visible = false;
-      this.airBar.visible = false;
+      this.hud.visible = false;
       return;
     }
     this.leaf.visible = true;
-    this.counter.visible = true;
+    this.hud.visible = true;
 
     this.trackMovement(look, deltaSeconds);
     this.showFrame(this.pickFrame(look));
@@ -105,34 +132,58 @@ export class AntView extends Container {
     this.body.scale.set(bodyScale * mirror * squashX, bodyScale * squashY);
     this.body.y = -toPixels(PIVOT_ABOVE_FEET) * squashY;
 
-    // The leaf is held where the rules say it is (that's where it catches),
-    // and tips over while pouring.
+    // The leaf sits in the ant's hands, exactly where the original's prefab
+    // put it (each leaf has its own offset and size), and tips while pouring.
     const leafScale = Math.abs(this.leaf.scale.y);
     this.leaf.scale.set(leafScale * mirror, leafScale);
-    this.leaf.position.set(toPixels(look.facing * LEAF_OFFSET_X), -toPixels(LEAF_HEIGHT) * squashY);
+    this.leaf.position.set(
+      toPixels(this.hold.x * mirror),
+      -toPixels(PIVOT_ABOVE_FEET + this.hold.y) * squashY,
+    );
     this.leaf.rotation = this.pourFor < POUR_TIME ? look.facing * 0.6 : 0;
 
-    // Drop counter: a ring that fills with each drop, red and flashing when full.
+    this.updateCounter(look, deltaSeconds, timeMs);
+    this.updateAirBar(look, deltaSeconds);
+  }
+
+  /**
+   * The drop counter, as in the original: hidden until the leaf holds 6
+   * drops. When it fills up it stays for 3 s, then hides. A drop falling
+   * through the full leaf flashes it red and shows it for 3 s more.
+   */
+  private updateCounter(look: AntLook, deltaSeconds: number, timeMs: number): void {
     const full = look.drops >= LEAF_CAPACITY;
-    const flashOn = Math.floor(timeMs / 150) % 2 === 0;
-    setFrame(
-      this.counter,
-      full ? (flashOn ? 'counter_full' : 'counter8') : `counter${look.drops}`,
-      COUNTER_SCALE,
-    );
+    if (full && !this.wasFull) this.fullFor = 0;
+    this.wasFull = full;
+    this.fullFor += deltaSeconds;
+    this.flashFor += deltaSeconds;
+
+    if (full) {
+      this.counter.visible = this.fullFor < FULL_COUNTER_TIME;
+      const flashing = this.flashFor < FLASH_TIME && Math.floor(timeMs / 120) % 2 === 0;
+      setFrame(this.counter, flashing ? 'counter_full' : 'counter8');
+    } else {
+      this.counter.visible = look.drops >= COUNTER_SHOWS_FROM;
+      setFrame(this.counter, `counter${look.drops}`);
+    }
     this.counter.position.set(
       toPixels(-look.facing * COUNTER_OFFSET.x),
       -toPixels(COUNTER_OFFSET.y),
     );
+  }
 
-    // Air bar: shown while air is below full, and for 2 s after it refills (as in the original).
-    this.airShownFor = look.air < MAX_AIR ? 0 : this.airShownFor + deltaSeconds;
-    this.airBar.visible = this.airShownFor < 2;
-    setFrame(
-      this.airBar,
-      look.air >= MAX_AIR ? 'air_full' : look.air <= 0 ? 'air_empty' : `air${look.air}`,
-      AIR_SCALE,
-    );
+  /**
+   * The air bar: shown while air goes down or comes back, and for 3 s after
+   * it's full again. (`airFullFor` starts high, so an ant that never lost air
+   * never shows it.)
+   */
+  private updateAirBar(look: AntLook, deltaSeconds: number): void {
+    if (look.air < MAX_AIR) this.airFullFor = 0;
+    else this.airFullFor += deltaSeconds;
+
+    this.airBar.visible = look.air < MAX_AIR || this.airFullFor < AIR_SHOWN_AFTER_FULL;
+    const frame = look.air >= MAX_AIR ? 'air_full' : look.air <= 0 ? 'air_empty' : `air${look.air}`;
+    setFrame(this.airBar, frame);
     this.airBar.position.set(toPixels(-look.facing * AIR_OFFSET.x), -toPixels(AIR_OFFSET.y));
   }
 
@@ -176,6 +227,11 @@ export class AntView extends Container {
     // returns early, so give it its size here.
     const size = frameScale(frame);
     this.body.scale.set(Math.sign(this.body.scale.x || 1) * size, size);
+  }
+
+  override destroy(): void {
+    this.hud.destroy({ children: true });
+    super.destroy({ children: true });
   }
 }
 

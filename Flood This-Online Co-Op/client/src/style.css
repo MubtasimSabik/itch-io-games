@@ -252,8 +252,13 @@ input {
   color: var(--muted);
 }
 
-.ant-card img {
-  height: 3.6em;
+/* An ant holding its leaf: positioned by heldPreview.ts. */
+.held {
+  position: relative;
+}
+
+.held img {
+  position: absolute;
 }
 
 .ant-card .arrows {
@@ -265,19 +270,6 @@ input {
 .ant-card .arrows span {
   width: 2.6em;
   text-align: center;
-}
-
-/* The leaf sits just above the ant's head, as it's held in the game. */
-.ant-card img.leaf {
-  height: 1.6em;
-  margin-bottom: -0.6em;
-}
-
-.ant-card .arrows button {
-  width: 2.4em;
-  min-height: max(44px, 1.4em);
-  font-size: 1.2em;
-  padding: 0;
 }
 
 .flooded {

@@ -13,7 +13,7 @@ import { AntView } from './AntView';
 import { Clouds } from './Clouds';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './layout';
 import { toScreenX, toScreenY } from './coords';
-import { DropsView, type DropEvent } from './DropsView';
+import { DropsView, type LeafSpot } from './DropsView';
 import { createLevel } from './LevelView';
 import { COLORS, PIXEL_FONT, antColor } from './palette';
 import { WaterView } from './WaterView';
@@ -28,7 +28,7 @@ export interface RenderTiming {
 
 /** Things worth a sound or a bigger effect. GameScene passes these on to the audio. */
 export type GameViewEvent =
-  DropEvent | 'pour' | 'partnerPour' | 'waterRose' | 'drowned' | 'fullLeaf' | 'jump';
+  'landed' | 'caught' | 'pour' | 'partnerPour' | 'waterRose' | 'drowned' | 'fullLeaf' | 'jump';
 
 /**
  * Draws the synced room state with the original game's art. It only reads
@@ -36,7 +36,8 @@ export type GameViewEvent =
  *
  * Draw order follows the original's sorting layers, back to front:
  * background (sky, clouds, wall, roof), platforms, walls and flowers, drops,
- * ants, water (in front, so ants look submerged), then text and flashes.
+ * ants, water (in front, so ants look submerged), the ants' counters and air
+ * bars (above the water, so they're readable underwater), then text and flashes.
  */
 export class GameView extends Container {
   /** Everything that shakes. */
@@ -45,6 +46,8 @@ export class GameView extends Container {
   private readonly drops: DropsView;
   private readonly antLayer = new Container();
   private readonly water = new WaterView();
+  /** Drop counters and air bars: above the water and platforms, so they're readable underwater. */
+  private readonly hudLayer = new Container();
   private readonly ants = new Map<string, AntView>();
   private readonly clockText: Text;
   private readonly popups = new Container();
@@ -56,13 +59,22 @@ export class GameView extends Container {
   private lastLayers = 0;
   /** Your own ant's last drawn pose, to hear it jump the moment it leaves the ground. */
   private myLastPose: AntPose | null = null;
+  private mySessionId = '';
 
   constructor(private readonly onEvent: (event: GameViewEvent) => void = () => undefined) {
     super();
-    this.drops = new DropsView(onEvent);
+    this.drops = new DropsView((event, leafId) => {
+      if (event !== 'passedFull') {
+        onEvent(event);
+        return;
+      }
+      // A drop fell through a full leaf: that ant's counter flashes red.
+      const ant = leafId === undefined ? undefined : this.ants.get(leafId);
+      ant?.flashFull();
+      if (leafId === this.mySessionId) onEvent('fullLeaf');
+    });
 
     const level = createLevel();
-    this.water.alpha = 0.85; // a little see-through, so a drowning ant is still visible
     this.world.addChild(
       level.background,
       this.clouds,
@@ -71,6 +83,7 @@ export class GameView extends Container {
       this.drops,
       this.antLayer,
       this.water,
+      this.hudLayer,
       this.popups,
     );
 
@@ -108,28 +121,29 @@ export class GameView extends Container {
     }
     this.lastLayers = state.waterLayers;
 
-    const myLeaf = this.updateAnts(state, mySessionId, timing, deltaSeconds, timeMs);
+    this.mySessionId = mySessionId;
+    const leaves = this.updateAnts(state, mySessionId, timing, deltaSeconds, timeMs);
     const surface = waterSurface({ ...createWater(), layers: state.waterLayers });
     this.drops.update(
       state.drops,
       timing.dropLeadSeconds,
       Math.max(FLOOR_Y, surface ?? FLOOR_Y),
-      myLeaf,
+      leaves,
       deltaSeconds,
     );
 
     this.updateEffects(deltaSeconds);
   }
 
-  /** Draws the ants; returns your own leaf's position if it can catch (for drawing catches early). */
+  /** Draws the ants; returns where their leaves are (for drawing catches and full-leaf flashes). */
   private updateAnts(
     state: FloodState,
     mySessionId: string,
     timing: RenderTiming,
     deltaSeconds: number,
     timeMs: number,
-  ): { x: number; y: number } | null {
-    let myLeaf: { x: number; y: number } | null = null;
+  ): LeafSpot[] {
+    const leaves: LeafSpot[] = [];
 
     for (const [sessionId, player] of state.players) {
       const isMe = sessionId === mySessionId;
@@ -137,13 +151,14 @@ export class GameView extends Container {
       const skin = player.ant || 1;
       if (view && (view.antSkin !== skin || view.leafSkin !== player.leaf)) {
         // The player picked another ant or leaf between rounds.
-        view.destroy({ children: true });
+        view.destroy();
         view = undefined;
       }
       if (!view) {
         view = new AntView(skin, player.leaf || 1);
         this.ants.set(sessionId, view);
         this.antLayer.addChild(view);
+        this.hudLayer.addChild(view.hud);
       }
       // Your own ant is drawn on top of your partner's.
       if (isMe) this.antLayer.setChildIndex(view, this.antLayer.children.length - 1);
@@ -169,19 +184,25 @@ export class GameView extends Container {
         if (last && last.grounded && !pose.grounded && pose.y > last.y) this.onEvent('jump');
         this.myLastPose = pose;
       }
-      if (isMe && player.alive && player.drops < LEAF_CAPACITY) {
-        myLeaf = { x: pose.x + pose.facing * LEAF_OFFSET_X, y: pose.y + LEAF_HEIGHT };
+      if (player.alive) {
+        leaves.push({
+          id: sessionId,
+          x: pose.x + pose.facing * LEAF_OFFSET_X,
+          y: pose.y + LEAF_HEIGHT,
+          full: player.drops >= LEAF_CAPACITY,
+          mine: isMe,
+        });
       }
     }
 
     for (const [sessionId, view] of this.ants) {
       if (!state.players.has(sessionId)) {
-        view.destroy({ children: true });
+        view.destroy();
         this.ants.delete(sessionId);
         this.lastSeen.delete(sessionId);
       }
     }
-    return myLeaf;
+    return leaves;
   }
 
   /** Pours, drownings and a full leaf: the moments worth an animation, a flash or a sound. */
@@ -210,9 +231,6 @@ export class GameView extends Container {
         this.flashScreen(antColor(player.ant), 0.25);
         this.onEvent('partnerPour');
       }
-    }
-    if (isMe && player.drops >= LEAF_CAPACITY && before.drops < LEAF_CAPACITY) {
-      this.onEvent('fullLeaf');
     }
     if (before.alive && !player.alive) {
       this.shake(16);

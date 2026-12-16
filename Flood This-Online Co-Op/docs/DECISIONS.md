@@ -88,3 +88,7 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **Audio unlocks on the first tap or key,** anywhere (browsers block sound until a user gesture). Music downloads in the background meanwhile.
 - **Splashes are drawn early, like catches:** a drop that reaches the floor or water on screen splashes there and then. The server's update confirms it a moment later.
 - **Fits inside phones' safe areas** (notches, rounded corners), read from CSS `env(safe-area-inset-*)`.
+- **Each leaf is held where the original's prefab put it,** with its own offset and size in the hand (the cup at 0.59x, for example), exported from the prefabs. The rules' catch point uses the same hold point. The lobby composes its ant-and-leaf picture from the same numbers.
+- **Deep water and the long puddle are almost clear (30%),** so platforms and ants behind them stay visible. Small puddles and drops keep the original look.
+- **Counters and air bars have their own layer above the water,** so a submerged ant's air is still readable.
+- **HUD visibility follows the original:** the air bar shows while air drops or refills and for 3 s after it's full; the drop counter shows from 6 drops, stays 3 s after the leaf fills, and flashes red (and reappears) when a drop falls through the full leaf. Your partner's counter flashes too, from where their leaf is drawn.
