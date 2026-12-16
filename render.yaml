@@ -1,0 +1,17 @@
+# Render Blueprint: the game server for Flood This-Online Co-Op.
+# In Render: New > Blueprint > pick this repository. Render reads this file.
+services:
+  - type: web
+    name: flood-this-online-coop
+    runtime: node
+    # Free: sleeps after 15 idle minutes and takes about a minute to wake.
+    # The game page wakes it on load and shows a message while it does.
+    plan: free
+    # Only this folder is built, and only changes in it trigger a deploy.
+    rootDir: Flood This-Online Co-Op
+    buildCommand: npm ci
+    startCommand: npm run start -w server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '26'
