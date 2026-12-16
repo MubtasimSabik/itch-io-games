@@ -9,9 +9,9 @@ const PIVOT_ABOVE_FEET = 0.42;
 /** Where the drop counter and air bar sit, relative to the feet, on the side away from the leaf. */
 const COUNTER_OFFSET = { x: 0.42, y: 0.62 };
 const AIR_OFFSET = { x: 0.68, y: 0.62 };
-/** On-screen sizes (world units) for the HUD pieces, which aren't pixel art. */
-const COUNTER_SCALE = 0.62;
-const AIR_SCALE = 0.62;
+/** The HUD pieces get their size in world units from the exporter; no extra scale. */
+const COUNTER_SCALE = 1;
+const AIR_SCALE = 1;
 
 const LANDING_TIME = 0.1; // seconds the landing frame shows
 const POUR_TIME = 1; // seconds of the pour animation (3 frames at 3 fps)
@@ -55,7 +55,7 @@ export class AntView extends Container {
 
   constructor(
     readonly antSkin: number,
-    leafSkin = 1,
+    readonly leafSkin = 1,
   ) {
     super();
     this.prefix = `ant${antSkin}_`;

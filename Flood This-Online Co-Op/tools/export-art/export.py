@@ -81,6 +81,10 @@ SPRITES["flooded"] = "UI/Flooded!.png"
 
 # HUD art is smooth vector-style, not pixel art: just cap its size.
 MAX_SIZE = {"counter": 96, "air": 64, "flooded": 268}
+# The HUD sprites lived on a Unity UI canvas, where their pixels-per-unit
+# setting meant nothing. Give them a size in world units instead (the full,
+# uncropped image across its longest side).
+WORLD_SIZE = {"counter": 0.36, "air": 0.42}
 
 # Sprites in the built scene we don't draw: black squares that masked the
 # area outside the walls (the port crops its view instead).
@@ -141,6 +145,9 @@ def load_sprite(name: str, path: Path) -> dict:
     ppu *= factor
     pivot_x *= factor
     pivot_y *= factor
+    world = next((v for prefix, v in WORLD_SIZE.items() if name.startswith(prefix)), None)
+    if world:
+        ppu = max(img.size) / world
 
     box = img.getbbox() or (0, 0, img.width, img.height)
     img = img.crop(box)
@@ -281,6 +288,8 @@ def main() -> None:
     (OUT_ART / "ui").mkdir(exist_ok=True)
     for n in ANTS:
         sprites[f"ant{n}_idle0"]["image"].save(OUT_ART / "ui" / f"ant{n}.png", optimize=True)
+    for n in range(1, 7):
+        sprites[f"leaf{n}"]["image"].save(OUT_ART / "ui" / f"leaf{n}.png", optimize=True)
     sprites["flooded"]["image"].save(OUT_ART / "ui" / "flooded.png", optimize=True)
 
     title = Image.open(sprites_dir / "Flood This!!.png").convert("RGB")
