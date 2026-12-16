@@ -1,9 +1,9 @@
-import { Application, Container } from 'pixi.js';
+import { Application, Container, Graphics } from 'pixi.js';
 import { audio } from './audio/Audio';
 import { createCornerButtons } from './scenes/cornerButtons';
 import { GameConnection } from './net/GameConnection';
 import { readInviteCode } from './net/invite';
-import { computeLetterbox } from './render/layout';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, computeLetterbox } from './render/layout';
 import { loadArt } from './render/art/art';
 import { COLORS } from './render/palette';
 import { TitleBackground } from './render/TitleBackground';
@@ -48,6 +48,12 @@ async function start(): Promise<void> {
   // Everything in `world` is in design pixels (720x1280).
   const world = new Container();
   app.stage.addChild(world);
+  // Clip to the game area, so nothing (like a drifting cloud) shows in the
+  // letterbox bars. An axis-aligned rectangle mask is cheap: the GPU just
+  // limits drawing to that rectangle.
+  const frame = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(0xffffff);
+  world.addChild(frame);
+  world.mask = frame;
 
   // Art, the menu backdrop and the original's pixel font, before the first screen.
   const [background] = await Promise.all([TitleBackground.load(), loadArt(), loadFont()]);
