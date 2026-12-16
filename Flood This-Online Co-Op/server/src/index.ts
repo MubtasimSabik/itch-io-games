@@ -9,8 +9,11 @@ const server = defineServer({
     [ROOM_NAME]: defineRoom(FloodRoom),
   },
   express: (app) => {
-    // Hosting platforms ping this to check the server is alive.
+    // Hosting platforms ping this to check the server is alive, and the game
+    // page pings it on load to wake a sleeping free-tier server early. The
+    // page is on another origin (GitHub Pages), so allow cross-origin reads.
     app.get('/health', (_req, res) => {
+      res.set('Access-Control-Allow-Origin', '*');
       res.json({ ok: true });
     });
   },

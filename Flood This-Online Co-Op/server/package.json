@@ -11,10 +11,10 @@
   "dependencies": {
     "@colyseus/schema": "^5.0.53",
     "@flood/shared": "*",
-    "colyseus": "^0.18.12"
+    "colyseus": "^0.18.12",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6",
-    "tsx": "^4.23.16"
+    "@types/express": "^5.0.6"
   }
 }
