@@ -73,3 +73,18 @@ Short notes on choices that aren't obvious from the code. Newest at the bottom o
 - **Two levels of reconnecting.** The SDK reconnects by itself while the page is alive (retry delay capped at 2 s, since the player is looking at the screen). Mobile browsers also reload background tabs, so the reconnection token is kept in `sessionStorage` and used on start-up. A reloaded page numbers its inputs from 1 again, so a reconnect gets a fresh input queue on the server.
 - **Phase changes clear inputs on both sides:** the server's queues and the client's prediction. Nothing pressed during a countdown or while offline is applied late.
 - **Play again reuses the Ready flag,** so the lobby and the game-over screen share one rule: both players ready → countdown → a new round in the same room. If a partner leaves after a round, "Find a new partner" goes back to the lobby with the same code.
+
+## Art and audio (M4)
+
+- **The original's own art, music and font,** used with the artists' permission, instead of new vector art. The port should look like Flood This!!, and the pixel art suits Pixi well.
+- **An exporter instead of hand-placing sprites** (`tools/export-art/`). It reads the Unity project and its build, shrinks the originals' 8x pixel art back to real pixels (detected per sprite, allowing 2% soft edges), trims it, and packs one atlas with each sprite's Unity pivot as its Pixi anchor. It also writes every sprite placed in the built scene (position, rotation, scale, layer) and the animation timings. Re-running it reproduces the art exactly; the output is committed, so building the game doesn't need Unity.
+- **Each frame keeps its own pixels-per-unit.** The originals were imported at different scales (from 12.5 to 187 pixels per unit after shrinking), so `artSprite()` sizes each sprite from its frame's value, like Unity does.
+- **Bilinear filtering, as in the original** (its sprites use Unity's bilinear mode). At ~1.2 screen pixels per art pixel, nearest-neighbour would make some art pixels double and others not.
+- **The view is wider than before:** x ±3.4 instead of the walls' inner faces, so the side walls show fully, as the original's camera did. It fits the same height (106 px per unit).
+- **Draw order follows Unity's sorting layers:** background (sky, clouds, wall, roof), platforms, walls and flowers, drops, ants, then water in front (85% opaque, so a drowning ant stays visible).
+- **Players pick one of the four ants in the lobby,** like the original's selection screen. The server keeps the two different. Both players get the green leaf.
+- **Music follows the water,** at the original's two thresholds, crossfading. All three tracks loop together, silent except the current one, so a switch never restarts a track.
+- **Sound effects are synthesized** with the Web Audio API (a few lines each: oscillators and filtered noise). The original had none, and this needs no files or licences.
+- **Audio unlocks on the first tap or key,** anywhere (browsers block sound until a user gesture). Music downloads in the background meanwhile.
+- **Splashes are drawn early, like catches:** a drop that reaches the floor or water on screen splashes there and then. The server's update confirms it a moment later.
+- **Fits inside phones' safe areas** (notches, rounded corners), read from CSS `env(safe-area-inset-*)`.
