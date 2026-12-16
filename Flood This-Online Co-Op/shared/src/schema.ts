@@ -18,14 +18,28 @@ export const PlayerState = schema(
   {
     /** 1 for the host, 2 for the joiner. Picks the ant and the colour. */
     slot: t.uint8().default(0),
-    /** False while the player's connection has dropped (reconnect window, M3). */
+    /** False while the player's connection has dropped and their seat is held. */
     connected: t.boolean().default(true),
+    /** Tapped Ready (lobby) or Play again (game over). */
+    ready: t.boolean().default(false),
 
-    // The player's ant. Positions are feet, in world units.
-    x: t.float32().default(0),
-    y: t.float32().default(0),
+    // The player's ant. Positions are feet, in world units. Sent as float64:
+    // the client replays movement from these values, and a y of -3.4500000477
+    // (float32) instead of -3.45 is just below the platform, so the replayed
+    // ant falls through it. Note: t.number() isn't enough, it quietly sends
+    // float32 when the rounding error is under 0.0001 (see schema.test.ts).
+    x: t.float64().default(0),
+    y: t.float64().default(0),
     facing: t.int8().default(1),
     grounded: t.boolean().default(true),
+    // Movement internals. Only the player's own client uses these: to
+    // predict its ant, it restarts from exactly the server's movement state.
+    vy: t.float64().default(0),
+    coyoteTimer: t.float64().default(0),
+    jumpBufferTimer: t.float64().default(0),
+    /** The last input (by seq) the server applied to this ant. */
+    ackSeq: t.uint32().default(0),
+
     drops: t.uint8().default(0),
     air: t.uint8().default(0),
     alive: t.boolean().default(true),
@@ -45,12 +59,23 @@ export const DropView = schema(
 );
 export type DropView = SchemaType<typeof DropView>;
 
-/** waiting: lobby, not enough players yet. playing: round running. over: everyone drowned. */
-export type RoundPhase = 'waiting' | 'playing' | 'over';
+/**
+ * Where the room is in the session:
+ *   lobby      waiting for two players to tap Ready
+ *   countdown  3-2-1, before a round starts or resumes
+ *   playing    the round is running
+ *   paused     a player's connection dropped; waiting for them to come back
+ *   over       the round has ended; Play again goes back through countdown
+ */
+export type RoundPhase = 'lobby' | 'countdown' | 'playing' | 'paused' | 'over';
 
 export const FloodState = schema(
   {
-    phase: t.string().default('waiting'),
+    phase: t.string().default('lobby'),
+    /** Whole seconds left in the countdown (3, 2, 1). */
+    countdown: t.uint8().default(0),
+    /** Whole seconds left for a dropped player to come back. */
+    pauseSecondsLeft: t.uint8().default(0),
     /** Keyed by Colyseus sessionId. */
     players: t.map(PlayerState),
     /** Falling drops, keyed by drop id. */
@@ -63,6 +88,11 @@ export const FloodState = schema(
 
     /** Clouds are grey and the clock runs. */
     raining: t.boolean().default(false),
+    /**
+     * Game steps since the round started. Lets the client place drops on a
+     * smooth timeline instead of by when each update happened to arrive.
+     */
+    tick: t.uint32().default(0),
     /** Team score in seconds. */
     clock: t.float32().default(0),
   },

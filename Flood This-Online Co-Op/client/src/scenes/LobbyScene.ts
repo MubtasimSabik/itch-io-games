@@ -1,42 +1,59 @@
-import { Callbacks } from '@colyseus/sdk';
-import { MAX_PLAYERS } from '@flood/shared';
+import { MAX_PLAYERS, Messages } from '@flood/shared';
 import type { FloodRoomConnection } from '../net/GameConnection';
 import { buildInviteLink, copyText } from '../net/invite';
 import { createGameScene } from './GameScene';
-import { el, type Scene, type SceneContext } from './scene';
+import { el, isRoundPhase, type Scene, type SceneContext } from './scene';
 import { createTitleScene } from './TitleScene';
 
 /**
  * Waiting room. Shows the room code big enough to read across a table, an
- * invite link to send in a chat app, and who's connected.
+ * invite link to send in a chat app, who's connected, and the Ready button.
+ * When both players are ready, the server starts the countdown and this
+ * switches to the game screen.
  */
 export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): Scene {
   const code = room.roomId;
   const status = el('p', { className: 'status' });
-  const you = el('p', { className: 'hint' });
-  const copyButton = el('button', { type: 'button' }, 'Copy invite link');
+  const players = el('p', { className: 'hint' });
+  const copyButton = el('button', { type: 'button', className: 'secondary' }, 'Copy invite link');
+  const readyButton = el('button', { type: 'button' }, 'Ready');
   const leaveButton = el('button', { type: 'button', className: 'secondary' }, 'Leave');
 
   function render(): void {
-    const count = room.state.players.size;
-    status.textContent =
-      count >= MAX_PLAYERS ? `${count} players connected` : 'Waiting for your partner…';
     const me = room.state.players.get(room.sessionId);
-    you.textContent = me ? `You are Player ${me.slot}` : '';
+    const partner = [...room.state.players.values()].find((p) => p !== me);
+    const full = room.state.players.size >= MAX_PLAYERS;
+
+    if (!full) status.textContent = 'Waiting for your partner…';
+    else if (partner && !partner.connected) status.textContent = 'Your partner is reconnecting…';
+    else if (me?.ready && partner?.ready) status.textContent = 'Starting…';
+    else status.textContent = '2 players connected';
+
+    const describe = (label: string, ready: boolean | undefined): string =>
+      `${label}: ${ready ? 'ready ✓' : 'not ready'}`;
+    players.textContent = full
+      ? `${describe(`You (Player ${me?.slot ?? '?'})`, me?.ready)} · ${describe('Partner', partner?.ready)}`
+      : `You are Player ${me?.slot ?? '?'}`;
+
+    readyButton.disabled = !full;
+    readyButton.textContent = me?.ready ? 'Not ready' : 'Ready';
   }
 
-  // Re-render whenever a player joins or leaves. `true` = also run for
-  // players already in the room, so the joiner sees the host straight away.
-  const callbacks = Callbacks.get(room);
-  const unsubscribers = [
-    callbacks.onAdd('players', render, true),
-    callbacks.onRemove('players', render),
-    // The server starts the round when both players are in.
-    callbacks.listen('phase', (phase) => {
-      if (phase === 'playing') ctx.show(createGameScene(ctx, room));
-    }),
-  ];
+  // Re-render on every state update (20 a second): it only sets a few texts.
+  const onStateChange = (): void => {
+    if (isRoundPhase(room.state.phase)) {
+      ctx.show(createGameScene(ctx, room));
+      return;
+    }
+    render();
+  };
+  room.onStateChange(onStateChange);
   render();
+
+  readyButton.addEventListener('click', () => {
+    const me = room.state.players.get(room.sessionId);
+    room.send(Messages.ready, { ready: !me?.ready });
+  });
 
   copyButton.addEventListener('click', () => {
     void copyText(buildInviteLink(code)).then((copied) => {
@@ -56,7 +73,7 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
   leaveButton.addEventListener('click', () => {
     leaving = true;
     leaveButton.disabled = true;
-    void room.leave().finally(() => {
+    void ctx.connection.leave(room).finally(() => {
       ctx.show(createTitleScene(ctx));
     });
   });
@@ -68,7 +85,8 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
     el('p', { className: 'room-code' }, code),
     copyButton,
     status,
-    you,
+    players,
+    readyButton,
     el(
       'p',
       { className: 'hint' },
@@ -80,9 +98,7 @@ export function createLobbyScene(ctx: SceneContext, room: FloodRoomConnection): 
   return {
     element,
     dispose: () => {
-      unsubscribers.forEach((unsubscribe) => {
-        unsubscribe();
-      });
+      room.onStateChange.remove(onStateChange);
       room.onLeave.remove(onLeave);
     },
   };

@@ -1,6 +1,6 @@
 # Architecture
 
-Server-authoritative: phones send inputs, the server owns the game state and syncs it back. This page grows with each milestone; right now it covers rooms and joining (M1) and the game tick (M2).
+Server-authoritative: phones send inputs, the server owns the game state and syncs it back. This page grows with each milestone; right now it covers rooms and joining (M1), the game tick (M2), and prediction and the session flow (M3).
 
 ## Packages
 
@@ -65,3 +65,37 @@ sequenceDiagram
 ```
 
 The client never decides anything: it draws what the server sends. Catching a drop, the water rising, drowning and the score all happen in `shared/logic`, run by the server.
+
+## Prediction and smoothing
+
+```mermaid
+sequenceDiagram
+  participant P as Your phone
+  participant S as Server
+
+  Note over P: step n: sample input,<br/>move own ant now (moveAnt)
+  P->>S: input {seq: n, move, jump, pour}
+  Note over P: keeps n in "pending"
+  Note over S: tick: apply waiting inputs<br/>(token bucket: ~1 per tick)
+  S-->>P: patch: ant state, ackSeq = n
+  Note over P: restart from server ant,<br/>replay pending inputs > n,<br/>fade any difference
+```
+
+- **Your ant:** predicted (above). Each input is one movement step on both sides, so the prediction matches the server exactly in normal play.
+- **Your partner's ant:** drawn 100 ms in the past, blended between the two updates around that time.
+- **Drops:** moved forward to "now" from your phone's point of view, so they line up with your predicted leaf.
+
+## Session flow
+
+```mermaid
+stateDiagram-v2
+  [*] --> lobby
+  lobby --> countdown: both ready
+  countdown --> playing: 3 s
+  playing --> over: both ants drowned
+  over --> countdown: both tap Play again
+  playing --> paused: a phone drops
+  paused --> countdown: it reconnects (resume)
+  paused --> over: 20 s pass
+  countdown --> lobby: drop or leave before a new round
+```

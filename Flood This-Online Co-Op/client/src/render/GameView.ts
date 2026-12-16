@@ -1,5 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import {
+  DROP_RADIUS,
+  DROP_SPEED,
   FLOOR_Y,
   FLOWERS,
   HEAD_HEIGHT,
@@ -20,6 +22,7 @@ import {
   type FloodState,
   type PlayerState,
 } from '@flood/shared';
+import type { AntPose } from '../net/Prediction';
 import { COLORS, playerColor } from './palette';
 import { PX_PER_UNIT, toPixels, toScreenX, toScreenY } from './coords';
 
@@ -30,8 +33,8 @@ const PUDDLE_XS = [-1.3, 1.13, -0.08, 2.15, -2.29];
  * Draws the synced room state with placeholder graphics. It only reads the
  * state; it never decides anything about the game.
  *
- * M2 draws the latest state as-is, so movement steps at the 20 Hz tick rate.
- * M3 adds interpolation to smooth that out.
+ * Where things are drawn comes from the smoothing layer (see `RenderTiming`),
+ * not straight from the 20 Hz updates.
  */
 export class GameView extends Container {
   private readonly sky = new Graphics();
@@ -76,15 +79,21 @@ export class GameView extends Container {
     );
   }
 
-  /** Called every frame with the latest synced state. */
-  update(state: FloodState, mySessionId: string, timeMs: number): void {
+  /** Called every frame with the latest synced state and where to draw things. */
+  update(state: FloodState, mySessionId: string, timeMs: number, timing: RenderTiming): void {
     this.sky.tint = state.raining ? COLORS.skyRain : COLORS.skyCalm;
     this.clockText.text = formatClock(state.clock);
     this.weatherText.text = state.raining ? 'Rain' : 'Calm';
 
     this.updateWater(state);
-    this.updateDrops(state);
-    this.updateAnts(state, mySessionId, timeMs);
+    const poses = this.updateAnts(state, mySessionId, timeMs, timing);
+    const me = state.players.get(mySessionId);
+    const myPose = poses.get(mySessionId);
+    const myLeaf =
+      me?.alive && myPose && me.drops < LEAF_CAPACITY
+        ? { x: myPose.x + myPose.facing * LEAF_OFFSET_X, y: myPose.y + LEAF_HEIGHT }
+        : null;
+    this.updateDrops(state, timing.dropLeadSeconds, myLeaf);
   }
 
   private updateWater(state: FloodState): void {
@@ -121,8 +130,20 @@ export class GameView extends Container {
     }
   }
 
-  /** Keeps one circle per synced drop: creates new ones, moves them, removes old ones. */
-  private updateDrops(state: FloodState): void {
+  /**
+   * Keeps one circle per synced drop: creates new ones, moves them, removes old ones.
+   *
+   * Drops fall at a constant speed, so they can be moved forward exactly to
+   * line up with your own (predicted) ant: `leadSeconds` ahead of the last
+   * update. A drop that reaches your leaf is hidden straight away. That's only
+   * a visual guess; the server still decides the catch, and its update
+   * arrives a moment later.
+   */
+  private updateDrops(
+    state: FloodState,
+    leadSeconds: number,
+    myLeaf: { x: number; y: number } | null,
+  ): void {
     for (const [id, drop] of state.drops) {
       let sprite = this.drops.get(id);
       if (!sprite) {
@@ -130,7 +151,16 @@ export class GameView extends Container {
         this.drops.set(id, sprite);
         this.dropLayer.addChild(sprite);
       }
-      sprite.position.set(toScreenX(drop.x), toScreenY(drop.y));
+      const y = drop.y - DROP_SPEED * leadSeconds;
+      sprite.position.set(toScreenX(drop.x), toScreenY(y));
+      if (
+        myLeaf &&
+        Math.abs(drop.x - myLeaf.x) <= LEAF_HALF_WIDTH + DROP_RADIUS &&
+        y <= myLeaf.y + DROP_RADIUS &&
+        y >= myLeaf.y - 0.3
+      ) {
+        sprite.visible = false;
+      }
     }
     for (const [id, sprite] of this.drops) {
       if (!state.drops.has(id)) {
@@ -140,7 +170,14 @@ export class GameView extends Container {
     }
   }
 
-  private updateAnts(state: FloodState, mySessionId: string, timeMs: number): void {
+  /** Draws each ant where the smoothing layer says. Returns those positions. */
+  private updateAnts(
+    state: FloodState,
+    mySessionId: string,
+    timeMs: number,
+    timing: RenderTiming,
+  ): Map<string, AntPose> {
+    const poses = new Map<string, AntPose>();
     for (const [sessionId, player] of state.players) {
       let sprite = this.ants.get(sessionId);
       if (!sprite) {
@@ -148,7 +185,13 @@ export class GameView extends Container {
         this.ants.set(sessionId, sprite);
         this.antLayer.addChild(sprite);
       }
-      sprite.update(player, timeMs);
+      const pose = timing.antPose(sessionId) ?? {
+        x: player.x,
+        y: player.y,
+        facing: player.facing < 0 ? -1 : 1,
+      };
+      poses.set(sessionId, pose);
+      sprite.update(player, pose, timeMs);
     }
     for (const [sessionId, sprite] of this.ants) {
       if (!state.players.has(sessionId)) {
@@ -156,7 +199,16 @@ export class GameView extends Container {
         this.ants.delete(sessionId);
       }
     }
+    return poses;
   }
+}
+
+/** Where to draw moving things this frame. Built by the game scene from prediction and interpolation. */
+export interface RenderTiming {
+  /** Smoothed position for an ant, or null to use the latest update as-is. */
+  antPose: (sessionId: string) => AntPose | null;
+  /** How far ahead of the last update to draw drops, in seconds. */
+  dropLeadSeconds: number;
 }
 
 /** One ant: body, leaf with drop counter, and an air meter when it's running low. */
@@ -198,8 +250,8 @@ class AntSprite extends Container {
     this.addChild(this.body, this.leaf, this.dropCount, this.airText);
   }
 
-  update(player: PlayerState, timeMs: number): void {
-    this.position.set(toScreenX(player.x), toScreenY(player.y));
+  update(player: PlayerState, pose: AntPose, timeMs: number): void {
+    this.position.set(toScreenX(pose.x), toScreenY(pose.y));
 
     if (!player.alive) {
       this.body.tint = COLORS.dead;
@@ -209,8 +261,13 @@ class AntSprite extends Container {
       return;
     }
 
+    // Alive: undo the drowned look. The same sprite carries on into the next
+    // round after Play again, so this has to be set every time, not once.
+    this.body.tint = this.color;
+    this.leaf.visible = true;
+
     const full = player.drops >= LEAF_CAPACITY;
-    this.leaf.x = player.facing * LEAF_OFFSET_X * PX_PER_UNIT;
+    this.leaf.x = pose.facing * LEAF_OFFSET_X * PX_PER_UNIT;
     // A full leaf flashes, like the original's counter.
     const flashOn = Math.floor(timeMs / 150) % 2 === 0;
     this.leaf.tint = full && flashOn ? COLORS.leafFull : COLORS.leaf;

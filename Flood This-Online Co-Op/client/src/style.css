@@ -9,6 +9,15 @@
   --scale: 1;
 }
 
+/*
+ * The `hidden` attribute is only a weak browser default (display: none), so
+ * any class that sets `display` (like .scene's flex) overrides it. This makes
+ * `element.hidden = true` always hide the element.
+ */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -198,4 +207,16 @@ input {
 
 .pad:active {
   transform: scale(0.96);
+}
+
+/* Big centred text over the game: the countdown, "Waiting for your partner…", "Reconnecting…". */
+.overlay-message {
+  position: absolute;
+  top: 38%;
+  left: 5%;
+  right: 5%;
+  text-align: center;
+  font-size: 1.6em;
+  font-weight: 800;
+  text-shadow: 0 0.08em 0.3em rgba(0, 0, 0, 0.6);
 }

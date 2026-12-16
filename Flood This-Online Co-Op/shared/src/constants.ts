@@ -16,6 +16,16 @@ export const DEFAULT_SERVER_PORT = 2567;
  */
 export const TICK_RATE = 20;
 
+/** Seconds of 3-2-1 before a round starts, and before it resumes after a pause. */
+export const COUNTDOWN_SECONDS = 3;
+
+/**
+ * How long a dropped player's seat is held, in seconds. Phones lock their
+ * screens and switch apps all the time; within this window they come back
+ * into the same round. The partner sees the round paused meanwhile.
+ */
+export const RECONNECT_SECONDS = 20;
+
 /**
  * Room codes are 4 characters from this alphabet. It leaves out characters that
  * are easy to confuse when reading a code aloud or typing it on a phone:
