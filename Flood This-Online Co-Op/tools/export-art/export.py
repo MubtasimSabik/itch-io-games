@@ -283,26 +283,38 @@ def level_layout(project: Path) -> list[dict]:
         return placed
 
 
-def leaf_holds(project: Path) -> dict:
-    """
-    Where each leaf sits in the ant's hand, from the prefabs: the ant's
-    HoldPoint plus the leaf's own offset, relative to the ant sprite's pivot,
-    with the art facing left (as drawn). Also each leaf's scale in the hand.
-    """
+def hold_point(project: Path) -> dict:
+    """Where the ant's hand (the HoldPoint) is, relative to the ant sprite's pivot, art facing left."""
     ant = (project / "Assets" / "Resources" / "Ants" / "Ant_Red.prefab").read_text(encoding="utf-8")
-    hold = re.search(r"m_Name: HoldPoint.*?m_LocalPosition: \{x: (\S+), y: (\S+),", ant, re.S)
-    if hold is None:  # the GameObject comes before its Transform; search the other way round
-        block = ant[: ant.index("m_Name: HoldPoint")]
-        hold = list(re.finditer(r"m_LocalPosition: \{x: (\S+), y: (\S+),", block))[-1]
-    hold_x, hold_y = float(hold.group(1)), float(hold.group(2))
+    m = re.search(r"m_Name: HoldPoint.*?m_LocalPosition: \{x: (\S+), y: (\S+),", ant, re.S)
+    return {"x": float(m.group(1)), "y": float(m.group(2))}
+
+
+def leaf_holds(project: Path) -> dict:
+    """Each leaf's offset from the hand (in the hand's own space) and its scale, from the prefabs."""
     holds = {}
     for n in range(1, 7):
         leaf = (project / "Assets" / "Resources" / "Items" / f"Leaf_{n}.prefab").read_text(encoding="utf-8")
         p = re.search(r"m_LocalPosition: \{x: (\S+), y: (\S+),", leaf)
         s = re.search(r"m_LocalScale: \{x: (\S+),", leaf)
-        holds[n] = {"x": round(hold_x + float(p.group(1)), 4), "y": round(hold_y + float(p.group(2)), 4),
-                    "scale": round(float(s.group(1)), 4)}
+        holds[n] = {"x": float(p.group(1)), "y": float(p.group(2)), "scale": float(s.group(1))}
     return holds
+
+
+def pour_keys(project: Path) -> list:
+    """
+    The pour animation also moves and turns the hand (and so the item). Its
+    keyframes, from the clip (the same in all four ants' clips): time, hand
+    position and angle in degrees (counter-clockwise, art facing left).
+    """
+    clip = (project / "Assets" / "Sprites" / "Ant_Sprite" / "Ant_1" / "Pour.anim").read_text(encoding="utf-8")
+    euler = clip[clip.index("m_EulerCurves:"):clip.index("m_PositionCurves:")]
+    position = clip[clip.index("m_PositionCurves:"):clip.index("m_ScaleCurves:")]
+    key = r"time: (\S+)\s+value: \{x: (\S+), y: (\S+), z: (\S+)\}"
+    angles = re.findall(key, euler)
+    places = re.findall(key, position)
+    return [{"t": round(float(a[0]), 4), "x": float(p[1]), "y": float(p[2]), "angle": float(a[3])}
+            for a, p in zip(angles, places)]
 
 
 def animations() -> dict:
@@ -386,11 +398,14 @@ export interface ArtAnimation {{
   loop: boolean;
 }}
 
-/**
- * Where each leaf (1-6) is held: offset from the ant sprite's pivot in world
- * units, with the art facing left as drawn, and the leaf's scale in the hand.
- */
+/** The ant's hand (HoldPoint): offset from the ant sprite's pivot, world units, art facing left. */
+export const HOLD_POINT = {json.dumps(hold_point(project))};
+
+/** Each leaf (1-6): its offset from the hand, in the hand's own space, and its scale in the hand. */
 export const LEAF_HOLDS: Record<number, {{ x: number; y: number; scale: number }}> = {json.dumps(leaf_holds(project), indent=2)};
+
+/** The pour animation's hand keyframes: seconds, hand offset from the pivot, angle (degrees, CCW). */
+export const POUR_HAND_KEYS: {{ t: number; x: number; y: number; angle: number }}[] = {json.dumps(pour_keys(project), indent=2)};
 
 /** Size (texture pixels) and anchor of each frame, for composing art in HTML (the lobby picker). */
 export const FRAME_BOXES: Record<string, {{ w: number; h: number; ax: number; ay: number }}> = {json.dumps({n: {"w": f["frame"]["w"], "h": f["frame"]["h"], "ax": f["anchor"]["x"], "ay": f["anchor"]["y"]} for n, f in frames.items() if n.startswith("leaf") or n.endswith("_idle0")}, indent=2)};

@@ -1,7 +1,7 @@
 import { Container, type Sprite } from 'pixi.js';
 import { LEAF_CAPACITY, MAX_AIR } from '@flood/shared';
 import { artSprite, frameScale, setFrame, texture } from './art/art';
-import { ANIMATIONS, LEAF_HOLDS } from './art/manifest.generated';
+import { ANIMATIONS, HOLD_POINT, LEAF_HOLDS, POUR_HAND_KEYS } from './art/manifest.generated';
 import { toPixels } from './coords';
 
 /** In the original the ant's sprite pivot sits 0.42 above its feet (the feet collider's bottom). */
@@ -78,7 +78,7 @@ export class AntView extends Container {
     this.prefix = `ant${antSkin}_`;
     this.bodyFrame = `${this.prefix}idle0`;
     this.body = artSprite(this.bodyFrame);
-    this.hold = LEAF_HOLDS[leafSkin] ?? { x: -0.145, y: 0.428, scale: 1 };
+    this.hold = LEAF_HOLDS[leafSkin] ?? { x: 0.054, y: 0.088, scale: 1 };
     this.leaf = artSprite(`leaf${leafSkin}`, this.hold.scale);
     this.counter = artSprite('counter0');
     this.airBar = artSprite('air_full');
@@ -132,15 +132,20 @@ export class AntView extends Container {
     this.body.scale.set(bodyScale * mirror * squashX, bodyScale * squashY);
     this.body.y = -toPixels(PIVOT_ABOVE_FEET) * squashY;
 
-    // The leaf sits in the ant's hands, exactly where the original's prefab
-    // put it (each leaf has its own offset and size), and tips while pouring.
+    // The item sits in the ant's hand, as in the original: the hand point,
+    // plus the item's own offset and size from its prefab. While pouring, the
+    // hand moves and turns with the bending body (keyframes from the
+    // original's pour clip), and the item turns with it.
+    const hand = this.pourFor < POUR_TIME ? pourHand(this.pourFor) : { ...HOLD_POINT, angle: 0 };
+    const radians = (hand.angle * Math.PI) / 180;
+    // Item position: the hand, plus the item's offset turned by the hand's angle.
+    const itemX = hand.x + this.hold.x * Math.cos(radians) - this.hold.y * Math.sin(radians);
+    const itemY = hand.y + this.hold.x * Math.sin(radians) + this.hold.y * Math.cos(radians);
     const leafScale = Math.abs(this.leaf.scale.y);
     this.leaf.scale.set(leafScale * mirror, leafScale);
-    this.leaf.position.set(
-      toPixels(this.hold.x * mirror),
-      -toPixels(PIVOT_ABOVE_FEET + this.hold.y) * squashY,
-    );
-    this.leaf.rotation = this.pourFor < POUR_TIME ? look.facing * 0.6 : 0;
+    this.leaf.position.set(toPixels(itemX * mirror), -toPixels(PIVOT_ABOVE_FEET + itemY) * squashY);
+    // Unity angles are counter-clockwise with y up; on screen y points down.
+    this.leaf.rotation = -radians * mirror;
 
     this.updateCounter(look, deltaSeconds, timeMs);
     this.updateAirBar(look, deltaSeconds);
@@ -242,6 +247,23 @@ function airFrame(air: number): string {
   if (air >= MAX_AIR) return 'air_full';
   if (air <= 0) return 'air_empty';
   return `air${MAX_AIR - air}`;
+}
+
+/** Where the hand is `seconds` into the pour: between the clip's keyframes, holding the last. */
+function pourHand(seconds: number): { x: number; y: number; angle: number } {
+  const last = POUR_HAND_KEYS[POUR_HAND_KEYS.length - 1];
+  for (let i = 1; i < POUR_HAND_KEYS.length; i++) {
+    const a = POUR_HAND_KEYS[i - 1];
+    const b = POUR_HAND_KEYS[i];
+    if (!a || !b || seconds > b.t) continue;
+    const t = Math.max(0, (seconds - a.t) / (b.t - a.t));
+    return {
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+      angle: a.angle + (b.angle - a.angle) * t,
+    };
+  }
+  return last ? { x: last.x, y: last.y, angle: last.angle } : { ...HOLD_POINT, angle: 0 };
 }
 
 /** The frame of an animation at `seconds` in. Non-looping animations hold their last frame. */

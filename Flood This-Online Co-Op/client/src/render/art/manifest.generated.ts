@@ -624,42 +624,64 @@ export interface ArtAnimation {
   loop: boolean;
 }
 
-/**
- * Where each leaf (1-6) is held: offset from the ant sprite's pivot in world
- * units, with the art facing left as drawn, and the leaf's scale in the hand.
- */
+/** The ant's hand (HoldPoint): offset from the ant sprite's pivot, world units, art facing left. */
+export const HOLD_POINT = {"x": -0.199, "y": 0.34};
+
+/** Each leaf (1-6): its offset from the hand, in the hand's own space, and its scale in the hand. */
 export const LEAF_HOLDS: Record<number, { x: number; y: number; scale: number }> = {
   "1": {
-    "x": -0.1453,
-    "y": 0.4277,
+    "x": 0.05371845,
+    "y": 0.08768013,
     "scale": 1.0
   },
   "2": {
-    "x": -0.106,
-    "y": 0.489,
-    "scale": 0.8939
+    "x": 0.093,
+    "y": 0.149,
+    "scale": 0.89393
   },
   "3": {
-    "x": -0.134,
-    "y": 0.414,
+    "x": 0.065,
+    "y": 0.074,
     "scale": 1.0
   },
   "4": {
-    "x": -0.114,
-    "y": 0.507,
+    "x": 0.085,
+    "y": 0.167,
     "scale": 0.59
   },
   "5": {
-    "x": -0.129,
-    "y": 0.469,
+    "x": 0.07,
+    "y": 0.129,
     "scale": 0.82
   },
   "6": {
-    "x": -0.1,
-    "y": 0.486,
+    "x": 0.099,
+    "y": 0.146,
     "scale": 1.0
   }
 };
+
+/** The pour animation's hand keyframes: seconds, hand offset from the pivot, angle (degrees, CCW). */
+export const POUR_HAND_KEYS: { t: number; x: number; y: number; angle: number }[] = [
+  {
+    "t": 0.0,
+    "x": -0.33,
+    "y": 0.24,
+    "angle": 27.76
+  },
+  {
+    "t": 0.3333,
+    "x": -0.41,
+    "y": 0.15,
+    "angle": 52.05
+  },
+  {
+    "t": 0.6667,
+    "x": -0.33,
+    "y": 0.24,
+    "angle": 27.76
+  }
+];
 
 /** Size (texture pixels) and anchor of each frame, for composing art in HTML (the lobby picker). */
 export const FRAME_BOXES: Record<string, { w: number; h: number; ax: number; ay: number }> = {

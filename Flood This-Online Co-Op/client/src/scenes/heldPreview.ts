@@ -1,4 +1,4 @@
-import { FRAME_BOXES, FRAME_PPU, LEAF_HOLDS } from '../render/art/manifest.generated';
+import { FRAME_BOXES, FRAME_PPU, HOLD_POINT, LEAF_HOLDS } from '../render/art/manifest.generated';
 import { PIVOT_ABOVE_FEET } from '../render/AntView';
 import { el } from './scene';
 
@@ -29,11 +29,14 @@ export function createHeldPreview(label: string): {
     const key = `${ant}/${leaf}`;
     if (key === shown) return; // runs on every state update; only touch the DOM on change
     shown = key;
-    const hold = LEAF_HOLDS[leaf] ?? { x: -0.145, y: 0.428, scale: 1 };
+    const hold = LEAF_HOLDS[leaf] ?? { x: 0.054, y: 0.088, scale: 1 };
     // The ant's pivot, measured from the box's bottom-left, in world units.
     const pivot = { x: BOX_WIDTH / 2 + 0.1, y: PIVOT_ABOVE_FEET };
     place(antImage, `ant${ant}_idle0`, `ant${ant}`, pivot.x, pivot.y, 1);
-    place(leafImage, `leaf${leaf}`, `leaf${leaf}`, pivot.x + hold.x, pivot.y + hold.y, hold.scale);
+    // The item: the ant's hand point, plus the item's own offset in the hand.
+    const itemX = pivot.x + HOLD_POINT.x + hold.x;
+    const itemY = pivot.y + HOLD_POINT.y + hold.y;
+    place(leafImage, `leaf${leaf}`, `leaf${leaf}`, itemX, itemY, hold.scale);
   }
 
   /** Puts an image's anchor (its Unity pivot) at (x, y) world units from the box's bottom-left. */
