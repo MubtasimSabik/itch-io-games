@@ -182,8 +182,7 @@ export class AntView extends Container {
     else this.airFullFor += deltaSeconds;
 
     this.airBar.visible = look.air < MAX_AIR || this.airFullFor < AIR_SHOWN_AFTER_FULL;
-    const frame = look.air >= MAX_AIR ? 'air_full' : look.air <= 0 ? 'air_empty' : `air${look.air}`;
-    setFrame(this.airBar, frame);
+    setFrame(this.airBar, airFrame(look.air));
     this.airBar.position.set(toPixels(-look.facing * AIR_OFFSET.x), -toPixels(AIR_OFFSET.y));
   }
 
@@ -233,6 +232,16 @@ export class AntView extends Container {
     this.hud.destroy({ children: true });
     super.destroy({ children: true });
   }
+}
+
+/**
+ * The air bar's frame. The art's numbers count white (used-up) stripes, not
+ * air left: the original shows bar_6 at 1 air and bar_1 at 6 air.
+ */
+function airFrame(air: number): string {
+  if (air >= MAX_AIR) return 'air_full';
+  if (air <= 0) return 'air_empty';
+  return `air${MAX_AIR - air}`;
 }
 
 /** The frame of an animation at `seconds` in. Non-looping animations hold their last frame. */
