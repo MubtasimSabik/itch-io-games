@@ -122,6 +122,10 @@ async function start(): Promise<void> {
     },
   };
 
+  // Start waking the game server now (free hosting sleeps when idle), so it's
+  // usually awake by the time someone taps Host or Join.
+  ctx.connection.wake().catch(() => undefined);
+
   // Was this tab in a game before the page reloaded (mobile browsers do that
   // to background tabs)? Then rejoin the same seat.
   const restored = await ctx.connection.restore();
