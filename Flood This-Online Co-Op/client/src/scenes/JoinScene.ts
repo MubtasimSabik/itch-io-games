@@ -1,7 +1,7 @@
 import { ROOM_CODE_LENGTH, isValidRoomCode, normalizeRoomCode } from '@flood/shared';
 import { describeConnectionError } from '../net/errors';
 import { createLobbyScene } from './LobbyScene';
-import { el, type Scene, type SceneContext } from './scene';
+import { WAKING_UP, el, type Scene, type SceneContext } from './scene';
 import { createTitleScene } from './TitleScene';
 
 /** Type a room code (or arrive with one from an invite link) and join. */
@@ -22,6 +22,7 @@ export function createJoinScene(ctx: SceneContext, prefilledCode = ''): Scene {
   const joinButton = el('button', { type: 'submit' }, 'Join');
   const backButton = el('button', { type: 'button', className: 'secondary' }, 'Back');
   const error = el('p', { className: 'error', role: 'alert' });
+  const waiting = el('p', { className: 'hint', role: 'status' });
 
   // A <form>, so the keyboard's Enter/Go key submits.
   const form = el(
@@ -32,6 +33,7 @@ export function createJoinScene(ctx: SceneContext, prefilledCode = ''): Scene {
     input,
     joinButton,
     backButton,
+    waiting,
     error,
   );
 
@@ -46,12 +48,14 @@ export function createJoinScene(ctx: SceneContext, prefilledCode = ''): Scene {
     joinButton.disabled = true;
     joinButton.textContent = 'Joining…';
     error.textContent = '';
+    if (!ctx.connection.awake) waiting.textContent = WAKING_UP;
 
     ctx.connection.join(code).then(
       (room) => {
         ctx.show(createLobbyScene(ctx, room));
       },
       (err: unknown) => {
+        waiting.textContent = '';
         error.textContent = describeConnectionError(err, code);
         joinButton.disabled = false;
         joinButton.textContent = 'Join';

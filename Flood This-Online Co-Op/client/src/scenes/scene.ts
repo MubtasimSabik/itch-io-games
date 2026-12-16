@@ -28,6 +28,12 @@ export interface SceneContext {
   show: (scene: Scene) => void;
 }
 
+/**
+ * Shown while the server wakes up. On the free hosting plan it sleeps after
+ * 15 idle minutes, and the first player then waits about a minute.
+ */
+export const WAKING_UP = 'Waking up the game server. This can take up to a minute…';
+
 /** Phases where the game screen is shown; otherwise it's the lobby (or the game-over panel). */
 export function isRoundPhase(phase: string): boolean {
   return phase === 'countdown' || phase === 'playing' || phase === 'paused';
