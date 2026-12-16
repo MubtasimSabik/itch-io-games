@@ -9,6 +9,15 @@
   --scale: 1;
 }
 
+/*
+ * The `hidden` attribute is only a weak browser default (display: none), so
+ * any class that sets `display` (like .scene's flex) overrides it. This makes
+ * `element.hidden = true` always hide the element.
+ */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
