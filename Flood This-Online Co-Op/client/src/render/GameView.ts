@@ -261,6 +261,11 @@ class AntSprite extends Container {
       return;
     }
 
+    // Alive: undo the drowned look. The same sprite carries on into the next
+    // round after Play again, so this has to be set every time, not once.
+    this.body.tint = this.color;
+    this.leaf.visible = true;
+
     const full = player.drops >= LEAF_CAPACITY;
     this.leaf.x = pose.facing * LEAF_OFFSET_X * PX_PER_UNIT;
     // A full leaf flashes, like the original's counter.
