@@ -93,11 +93,25 @@ SKIP_IN_LEVEL = {"Square"}
 SORTING_LAYERS = {-778867369: 1, -1430953701: 2, -966693123: 3}  # Background, Midground, Foreground
 
 
+# Unity's sprite "alignment" setting: where the pivot is. Only 9 (Custom) uses
+# the stored spritePivot; with any other setting Unity ignores it, and a
+# stale value can be left behind (the brown ant's idle frames have one).
+ALIGNMENT_PIVOTS = {
+    0: (0.5, 0.5), 1: (0, 1), 2: (0.5, 1), 3: (1, 1), 4: (0, 0.5),
+    5: (1, 0.5), 6: (0, 0), 7: (0.5, 0), 8: (1, 0),
+}
+
+
 def read_meta(png: Path) -> dict:
     text = png.with_name(png.name + ".meta").read_text(encoding="utf-8")
     ppu = float(re.search(r"spritePixelsToUnits: (\S+)", text).group(1))
-    pivot = re.search(r"spritePivot: \{x: (\S+), y: (\S+)\}", text)
-    return {"ppu": ppu, "pivot": (float(pivot.group(1)), float(pivot.group(2)))}
+    alignment = int(re.search(r"^  alignment: (\d+)", text, re.M).group(1))
+    if alignment == 9:
+        stored = re.search(r"spritePivot: \{x: (\S+), y: (\S+)\}", text)
+        pivot = (float(stored.group(1)), float(stored.group(2)))
+    else:
+        pivot = ALIGNMENT_PIVOTS[alignment]
+    return {"ppu": ppu, "pivot": pivot}
 
 
 def block_size(img: Image.Image) -> int:

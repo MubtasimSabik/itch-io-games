@@ -688,8 +688,8 @@ export const FRAME_BOXES: Record<string, { w: number; h: number; ax: number; ay:
   "ant1_idle0": {
     "w": 49,
     "h": 69,
-    "ax": 0.4753,
-    "ay": 0.501
+    "ax": 0.6122,
+    "ay": 0.4203
   },
   "ant2_idle0": {
     "w": 49,
