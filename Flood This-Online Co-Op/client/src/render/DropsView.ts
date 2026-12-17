@@ -7,11 +7,25 @@ import { toScreenX, toScreenY } from './coords';
 /** The drop prefab's scale in the original. */
 const DROP_SCALE = 0.55;
 const CATCH_SPLASH_SCALE = 0.35;
+/**
+ * How far below your leaf the server's copy of a drop must be before an
+ * early-drawn catch counts as wrong. The server's drop trails the drawn one,
+ * so this leaves room for that delay.
+ */
+const MISSED_CATCH_MARGIN = 0.4;
 
 interface ShownDrop {
   sprite: Sprite;
   /** Already splashed (on the floor or a leaf), so hidden until the server removes it. */
   done: boolean;
+  /**
+   * Where your leaf was when this drop looked caught on screen. That's only a
+   * guess: if the server still has the drop falling well below that height,
+   * it wasn't caught, and the drop is shown again.
+   */
+  caughtAtY: number | null;
+  /** The server said this drop wasn't caught: don't guess a catch again. */
+  missed: boolean;
   /** Full leaves this drop has already fallen through (so each flashes once). */
   passed: Set<string>;
   x: number;
@@ -69,6 +83,8 @@ export class DropsView extends Container {
         shown = {
           sprite: artSprite('Drop_1', DROP_SCALE),
           done: false,
+          caughtAtY: null,
+          missed: false,
           passed: new Set(),
           x: drop.x,
           lastY: drop.y,
@@ -79,6 +95,15 @@ export class DropsView extends Container {
       const y = drop.y - DROP_SPEED * leadSeconds;
       shown.lastY = y;
       shown.sprite.position.set(toScreenX(drop.x), toScreenY(y));
+
+      // A catch drawn early that the server didn't count: show the drop again,
+      // so what you see matches your counter.
+      if (shown.caughtAtY !== null && drop.y < shown.caughtAtY - MISSED_CATCH_MARGIN) {
+        shown.caughtAtY = null;
+        shown.done = false;
+        shown.missed = true;
+        shown.sprite.visible = true;
+      }
       if (shown.done) continue;
 
       if (y <= floorY) {
@@ -98,8 +123,9 @@ export class DropsView extends Container {
             shown.passed.add(leaf.id);
             this.onEvent('passedFull', leaf.id);
           }
-        } else if (leaf.mine) {
+        } else if (leaf.mine && !shown.missed) {
           this.finish(shown, drop.x, leaf.y, CATCH_SPLASH_SCALE);
+          shown.caughtAtY = leaf.y;
           this.onEvent('caught');
           break;
         }

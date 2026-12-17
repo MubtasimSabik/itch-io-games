@@ -10,11 +10,14 @@ export const PIVOT_ABOVE_FEET = 0.42;
 const COUNTER_OFFSET = { x: 0.42, y: 0.62 };
 const AIR_OFFSET = { x: 0.68, y: 0.62 };
 
-// HUD visibility, as in the original.
-/** The drop counter shows from this many drops on the leaf. */
-const COUNTER_SHOWS_FROM = 6;
-/** Seconds the counter stays after the leaf fills up, and after a drop falls through a full leaf. */
-const FULL_COUNTER_TIME = 3;
+/** The drop counter and air bar are drawn at 80% of their exported size. */
+const HUD_SCALE = 0.8;
+
+// HUD visibility.
+/** The drop counter shows for this long after each catch (or a drop falling through a full leaf). */
+const COUNTER_SHOWN_FOR = 2;
+/** It fades out over the last part of that time. */
+const COUNTER_FADE = 0.4;
 /** Seconds the red flash lasts after a drop falls through a full leaf. */
 const FLASH_TIME = 1;
 /** Seconds the air bar stays once air is full again. */
@@ -66,8 +69,9 @@ export class AntView extends Container {
   private lastX = 0;
   private walkSpeed = 0;
   private airFullFor = 99;
-  private wasFull = false;
-  private fullFor = 99;
+  private lastDrops = 0;
+  /** Seconds since the last catch or full-leaf flash. Starts high: nothing to show yet. */
+  private counterShownFor = 99;
   private flashFor = 99;
 
   constructor(
@@ -80,8 +84,8 @@ export class AntView extends Container {
     this.body = artSprite(this.bodyFrame);
     this.hold = LEAF_HOLDS[leafSkin] ?? { x: 0.054, y: 0.088, scale: 1 };
     this.leaf = artSprite(`leaf${leafSkin}`, this.hold.scale);
-    this.counter = artSprite('counter0');
-    this.airBar = artSprite('air_full');
+    this.counter = artSprite('counter0', HUD_SCALE);
+    this.airBar = artSprite('air_full', HUD_SCALE);
     this.counter.visible = false;
     this.airBar.visible = false;
     this.addChild(this.body, this.leaf);
@@ -96,7 +100,7 @@ export class AntView extends Container {
   /** A drop fell straight through the full leaf: flash the counter red. */
   flashFull(): void {
     this.flashFor = 0;
-    this.fullFor = 0;
+    this.counterShownFor = 0;
   }
 
   /** Called every frame. Position is in design pixels; `look` drives the animation. */
@@ -152,25 +156,29 @@ export class AntView extends Container {
   }
 
   /**
-   * The drop counter, as in the original: hidden until the leaf holds 6
-   * drops. When it fills up it stays for 3 s, then hides. A drop falling
-   * through the full leaf flashes it red and shows it for 3 s more.
+   * The drop counter: shown for 2 s after each catch, then it fades away. A
+   * drop falling through a full leaf flashes it red and shows it again.
+   * Pouring (back to 0 drops) hides it straight away.
    */
   private updateCounter(look: AntLook, deltaSeconds: number, timeMs: number): void {
-    const full = look.drops >= LEAF_CAPACITY;
-    if (full && !this.wasFull) this.fullFor = 0;
-    this.wasFull = full;
-    this.fullFor += deltaSeconds;
+    if (look.drops > this.lastDrops) this.counterShownFor = 0;
+    if (look.drops === 0) this.counterShownFor = 99;
+    this.lastDrops = look.drops;
+    this.counterShownFor += deltaSeconds;
     this.flashFor += deltaSeconds;
 
-    if (full) {
-      this.counter.visible = this.fullFor < FULL_COUNTER_TIME;
-      const flashing = this.flashFor < FLASH_TIME && Math.floor(timeMs / 120) % 2 === 0;
-      setFrame(this.counter, flashing ? 'counter_full' : 'counter8');
-    } else {
-      this.counter.visible = look.drops >= COUNTER_SHOWS_FROM;
-      setFrame(this.counter, `counter${look.drops}`);
-    }
+    this.counter.visible = this.counterShownFor < COUNTER_SHOWN_FOR;
+    // Fully visible, then fading to nothing over the last COUNTER_FADE seconds.
+    const timeLeft = COUNTER_SHOWN_FOR - this.counterShownFor;
+    this.counter.alpha = Math.min(1, Math.max(0, timeLeft / COUNTER_FADE));
+
+    const full = look.drops >= LEAF_CAPACITY;
+    const flashing = full && this.flashFor < FLASH_TIME && Math.floor(timeMs / 120) % 2 === 0;
+    setFrame(
+      this.counter,
+      flashing ? 'counter_full' : `counter${Math.min(look.drops, LEAF_CAPACITY)}`,
+      HUD_SCALE,
+    );
     this.counter.position.set(
       toPixels(-look.facing * COUNTER_OFFSET.x),
       -toPixels(COUNTER_OFFSET.y),
@@ -187,7 +195,7 @@ export class AntView extends Container {
     else this.airFullFor += deltaSeconds;
 
     this.airBar.visible = look.air < MAX_AIR || this.airFullFor < AIR_SHOWN_AFTER_FULL;
-    setFrame(this.airBar, airFrame(look.air));
+    setFrame(this.airBar, airFrame(look.air), HUD_SCALE);
     this.airBar.position.set(toPixels(-look.facing * AIR_OFFSET.x), -toPixels(AIR_OFFSET.y));
   }
 
