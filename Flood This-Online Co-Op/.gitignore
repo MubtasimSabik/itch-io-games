@@ -5,6 +5,8 @@ coverage/
 .env
 .env.*
 !.env.example
+# Holds only the public game server address, no secrets.
+!client/.env.production
 .DS_Store
 Thumbs.db
 .vscode/*
