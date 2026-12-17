@@ -29,7 +29,7 @@ export function createJoinScene(ctx: SceneContext, prefilledCode = ''): Scene {
     'form',
     { className: 'scene' },
     el('h1', {}, 'Join Game'),
-    el('p', { className: 'hint' }, 'Enter the 4-character code from your partner.'),
+    el('p', { className: 'hint' }, 'Enter the 4-digit code from your partner.'),
     input,
     joinButton,
     backButton,
